@@ -1,4 +1,4 @@
-# Arena Afterglow 1.1.1 — Desktop LAN Hotfix (Electron)
+# Arena Afterglow 1.1.3 — Graphics Update (Electron)
 
 A camada desktop mantém o ícone, splash screen e painel LAN da 1.0.1. A atualização 1.1.0 otimiza o motor sem alterar as regras ou o protocolo LAN 1. A camada Electron está separada em `desktop/` e `server/desktop_entry.py`.
 
@@ -34,8 +34,8 @@ No Windows x64, após a preparação, execute `gerar_executaveis.bat` (ou `npm r
 
 Arquivos esperados na pasta `dist/`:
 
-- `Arena-Afterglow-1.1.1-x64-setup.exe` — instalador por usuário, sem solicitação intencional de elevação.
-- `Arena-Afterglow-1.1.1-x64-portable.exe` — executável sem instalação (extrai recursos temporários para execução).
+- `Arena-Afterglow-1.1.3-x64-setup.exe` — instalador por usuário, sem solicitação intencional de elevação.
+- `Arena-Afterglow-1.1.3-x64-portable.exe` — executável sem instalação (extrai recursos temporários para execução).
 
 Os executáveis finais devem funcionar sem Node.js, Python de sistema ou navegador externo e sem downloads durante o jogo, após validação em Windows. A versão portátil pode persistir configurações no perfil do usuário: não é promessa de armazenamento totalmente removível. Os binários serão **não assinados**; SmartScreen ou políticas corporativas podem bloqueá-los. Não contorne os controles; obtenha autorização ou assinatura apropriada. Acesso LAN depende da política de rede do host. Não há mecanismo de atualização automática nesta etapa.
 
@@ -81,3 +81,11 @@ O leitor do pipe do processo Python usa um descritor bruto duplicado em vez de `
 Versão do pacote desktop 1.1.1, motor web 1.1.0, API de compatibilidade 1.0.0 e protocolo 1. Aplique o patch sobre o projeto-fonte 1.1.0, execute `preparar_desktop.bat`, `iniciar_desktop.bat`, teste F10 → Hospedar LAN e depois `gerar_executaveis.bat`. Instale o novo setup ou use o novo portátil. Não copie os arquivos do patch diretamente sobre o EXE instalado.
 
 Não foram alterados gráficos ou mecânicas: a ausência de ganho perceptível de FPS relatada na 1.1.0 exige medir renderização real. Em Configurações → HUD, ative Mostrar FPS, jogue por aproximadamente 60 s e exporte o relatório JSON pelo botão Exportar desempenho. Compare o mesmo cenário com preset Baixo/escala 70% e com o preset usual; use o Gerenciador de Tarefas para conferir GPU 3D, CPU e RAM. Sem GPU/Windows real não é possível concluir qual componente limita FPS.
+
+## Atualização 1.1.2
+
+Configurações → HUD permite escolher o limite de FPS e a janela do relatório. O menu nativo Alt → Desempenho permite selecionar FPS desbloqueado (experimental), salvar, fechar e reabrir o aplicativo. Para voltar ao comportamento anterior, selecione Sincronização padrão (VSync). A política é local ao aplicativo e não é definida por um anfitrião LAN. Veja [PERFORMANCE_112.md](PERFORMANCE_112.md).
+
+## Atualização 1.1.3
+
+Em Configurações → Gráficos, desmarque VSync, confirme e reabra o aplicativo. O controle nativo Alt → Desempenho permanece como alternativa, inclusive quando conectado a um host remoto. O limite de FPS não força o compositor a produzir mais frames. A captura de desempenho inclui os switches aplicados, a memória e os núcleos disponíveis. Consulte [GRAPHICS_113.md](GRAPHICS_113.md).

@@ -1,13 +1,18 @@
-import {app,BrowserWindow,Menu,dialog,ipcMain,session,nativeTheme} from 'electron';
+import {totalmem,availableParallelism} from 'node:os';
+import {app,BrowserWindow,Menu,dialog,ipcMain,session,nativeTheme,screen} from 'electron';
 import {dirname,join} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
-import {appendFileSync,mkdirSync} from 'node:fs';
+import {appendFileSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {GameServer,pythonCommand,lanOrigin,checkServer,allowsRequest} from './server-process.mjs';
+import {framePolicy,frameSwitches,summarizeDesktopMetrics} from './frame-policy.mjs';
 import {isPanelSender,shouldChooseLan} from './desktop-policy.mjs';
 const here=dirname(fileURLToPath(import.meta.url));
 const icon=join(here,'assets','icon.png');
+const framePrefsPath=join(app.getPath('userData'),'frame-policy.json');
+let framePrefs=framePolicy(null);try{framePrefs=framePolicy(JSON.parse(readFileSync(framePrefsPath,'utf8')));}catch{}
+for(const flag of frameSwitches(framePrefs))app.commandLine.appendSwitch(flag);
 const panelURL=pathToFileURL(join(here,'connect.html')).href;
-let splash;
+let splash,changingFramePolicy=false;
 const lifetime=new AbortController();
 let window,connectWindow,server,origin=null,busy=false,quitting=false,allowQuit=false,currentMode=null;
 const root=app.isPackaged?join(process.resourcesPath,'game'):join(here,'..');
@@ -65,8 +70,17 @@ function openConnect(){
   connectWindow=new BrowserWindow({parent:window,modal:true,width:520,height:470,useContentSize:true,resizable:false,show:false,title:'Arena Afterglow — Conexão LAN',icon,backgroundColor:'#1b1816',autoHideMenuBar:true,webPreferences:{preload:join(here,'connect-preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true}});
   connectWindow.setMenu(null);connectWindow.webContents.setWindowOpenHandler(()=>({action:'deny'}));connectWindow.webContents.on('will-navigate',e=>e.preventDefault());connectWindow.webContents.on('will-redirect',e=>e.preventDefault());connectWindow.once('ready-to-show',()=>connectWindow?.show());connectWindow.on('close',e=>{if(busy&&!quitting)e.preventDefault();});connectWindow.on('closed',()=>connectWindow=null);connectWindow.loadFile(join(here,'connect.html')).catch(e=>{log(String(e));connectWindow?.destroy();});
 }
+async function changeFramePolicy(unlocked){
+  if(busy||quitting||changingFramePolicy||unlocked===framePrefs.unlocked){installMenu();return false;}
+  changingFramePolicy=true;try{
+  const result=await dialog.showMessageBox(window,{type:'warning',title:'Modo de apresentação',message:unlocked?'Desbloquear FPS (experimental)? Pode aumentar consumo, temperatura e tearing.':'Restaurar sincronização padrão?',detail:'O aplicativo será fechado e a sessão LAN atual será encerrada. Abra o executável novamente para aplicar a preferência. O limite de FPS continua configurável em Configurações → Gráficos.',buttons:['Cancelar','Salvar e fechar'],defaultId:0,cancelId:0});
+  if(result.response!==1||quitting||busy){installMenu();return false;}
+  try{mkdirSync(app.getPath('userData'),{recursive:true});writeFileSync(framePrefsPath,JSON.stringify(framePolicy({unlocked})));app.quit();return true;}catch(e){alert('Não foi possível salvar a preferência',e);installMenu();return false;}
+  }finally{changingFramePolicy=false;}
+}
 function installMenu(){Menu.setApplicationMenu(Menu.buildFromTemplate([
   {label:'Jogo',submenu:[{label:'Solo / servidor local',click:()=>switchMode('local')},{label:'Hospedar LAN',click:()=>switchMode('lan')},{label:'Conexão LAN…',accelerator:'F10',click:openConnect},{type:'separator'},{role:'quit',label:'Sair'}]},
+  {label:'Desempenho',submenu:[{label:'Sincronização padrão (VSync)',type:'radio',checked:!framePrefs.unlocked,click:()=>changeFramePolicy(false)},{label:'FPS desbloqueado (experimental)',type:'radio',checked:framePrefs.unlocked,click:()=>changeFramePolicy(true)}]},
   {label:'Janela',submenu:[{label:'Tela cheia',accelerator:'F11',click:()=>window?.setFullScreen(!window.isFullScreen())},{role:'minimize',label:'Minimizar'}]}
 ]));}
 if(!app.requestSingleInstanceLock())app.quit();else{
@@ -75,6 +89,17 @@ if(!app.requestSingleInstanceLock())app.quit();else{
     if(process.platform==='win32')app.setAppUserModelId('com.arenaafterglow.desktop');nativeTheme.themeSource='dark';
     app.on('gpu-info-update',()=>{try{log(`GPU features: ${JSON.stringify(app.getGPUFeatureStatus())}\n`);}catch{}});
     security();installMenu();newWindow();showSplash();
+    log(`Presentation policy: ${JSON.stringify(framePrefs)}`);
+    ipcMain.handle('desktop:diagnostics',event=>{
+      if(!window||event.sender!==window.webContents||event.senderFrame!==window.webContents.mainFrame||!origin||currentMode==='remote'||!allowsRequest(event.senderFrame.url,origin)||new URL(origin).hostname!=='127.0.0.1')return null;
+      try{const display=screen.getDisplayMatching(window.getBounds());return {desktopVersion:app.getVersion(),unlockedRequested:framePrefs.unlocked,frameSwitches:frameSwitches(framePrefs).filter(flag=>app.commandLine.hasSwitch(flag)),hardware:{ramGiB:totalmem()/2**30,logicalCores:availableParallelism()},displayHz:Number.isFinite(display.displayFrequency)?display.displayFrequency:null,gpuFeatures:app.getGPUFeatureStatus(),memory:summarizeDesktopMetrics(app.getAppMetrics()),measuredAt:new Date().toISOString()};}catch{return null;}
+    });
+    const validGameSender=event=>!!window&&event.sender===window.webContents&&event.senderFrame===window.webContents.mainFrame&&!!origin&&allowsRequest(event.senderFrame.url,origin);
+    ipcMain.handle('desktop:frame-status',event=>validGameSender(event)?{unlockedRequested:framePrefs.unlocked,frameSwitches:frameSwitches(framePrefs).filter(flag=>app.commandLine.hasSwitch(flag))}:null);
+    ipcMain.handle('desktop:set-vsync',async(event,enabled)=>{
+      if(typeof enabled!=='boolean'||!validGameSender(event))return false;
+      return changeFramePolicy(!enabled);
+    });
     ipcMain.on('desktop:open-panel',event=>{if(window&&event.sender===window.webContents&&event.senderFrame===window.webContents.mainFrame&&origin&&allowsRequest(event.senderFrame.url,origin))openConnect();});
     const valid=event=>isPanelSender(event,connectWindow?.webContents,panelURL);
     ipcMain.on('desktop:cancel',event=>{if(valid(event)&&!busy)connectWindow?.close();});

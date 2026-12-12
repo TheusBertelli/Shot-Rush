@@ -36,3 +36,9 @@
 .ev-shell .create-layout,.ev-shell .create-layout>*{min-width:0;max-width:100%;box-sizing:border-box}
 .ev-shell #create-preview canvas{width:100%;max-width:100%;height:auto;object-fit:contain}
 @media(min-width:1000px){.ev-shell .create-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ev-shell #menu-section #settings .panel{max-height:none;overflow:visible}.ev-shell #settings .settings-category{min-height:0}.ev-shell #settings .settings-actions+p{flex:none;margin-bottom:6px}}
+
+/* 1.1.3: graphics tools; keep the HUD tab dedicated to HUD and capture. */
+#settings .graphics-auto{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:5px}
+#settings .graphics-auto button{padding:6px 10px;min-height:30px}
+#settings #auto-graphics-status{font-size:11px;color:var(--muted)}
+#settings #vsync-status{font-size:11px;margin:3px 0}

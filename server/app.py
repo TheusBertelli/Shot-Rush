@@ -42,7 +42,7 @@ def local_addresses():
 
 def status():
     port = int(os.getenv('PORT', '3000'))
-    return {'version': VERSION, 'buildVersion': '1.1.0', 'protocol': PROTOCOL, 'phase': 5, 'mode': 'lan',
+    return {'version': VERSION, 'buildVersion': '1.1.3', 'protocol': PROTOCOL, 'phase': 5, 'mode': 'lan',
             'lanUrls': [f'http://{ip}:{port}' for ip in local_addresses()] if os.getenv('HOST', '127.0.0.1') == '0.0.0.0' else [],
             'threeReady': (PUBLIC / 'vendor' / 'three.module.js').is_file()}
 
@@ -136,12 +136,13 @@ async def process_request(connection, request):
         return response(404, b'Not found')
 
 
-async def main():
+async def main(*, listen_socket=None):
     port = int(os.getenv('PORT', '3000'))
     host = os.getenv('HOST', '127.0.0.1')
     if not (PUBLIC / 'vendor' / 'three.module.js').is_file():
         print('Three.js ausente. Consulte INSTALACAO.md para copiar a biblioteca.')
-    async with serve(websocket, host, port, process_request=process_request,
+    endpoint = {"sock": listen_socket} if listen_socket is not None else {"host": host, "port": port}
+    async with serve(websocket, process_request=process_request, **endpoint,
                      max_size=4096, compression=None, ping_interval=5, ping_timeout=15):
         print(f'Local: http://127.0.0.1:{port}', flush=True)
         if host == '0.0.0.0':

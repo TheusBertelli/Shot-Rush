@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.1.3 — Graphics Update
+
+- Controle VSync independente na aba Gráficos (Electron, reinício necessário), limite de FPS separado e registro dos switches aplicados.
+- Ajuste automático por GPU, memória e núcleos lógicos; migração do antigo Competitive para Personalizado.
+- Bloom opcional HDR quando suportado, blur em resolução reduzida e liberação de recursos ao desativar.
+- Física, balanceamento, mapas, áudio e protocolo LAN preservados.
+
+## 1.1.2 — Frame Unlocked
+
+- Modo experimental de FPS desbloqueado no Electron, com opção de sincronização padrão e preferência persistente.
+- Limites de FPS configuráveis em Solo e LAN, preset Competitive opcional e resolução adaptativa compatível com limite de 30 FPS.
+- Captura local de desempenho de 30/60/120 segundos, contexto da arena e GPU, estatísticas de frames lentos, tempo GPU assíncrono quando suportado e diagnóstico desktop.
+- Redução de trabalho em menus e de alterações de texto redundantes no HUD Solo.
+- Preserva correção de bind/build da 1.1.1, API de compatibilidade 1.0.0, protocolo 1 e regras físicas.
+- Não há ganho de FPS certificado em hardware real; a validação Windows e WebGL continua necessária.
+
 ## 1.1.1 — Desktop LAN Hotfix
 
 - Corrige falha de bind na troca de servidor (`WinError 10048`): nova tentativa na porta 3000 e fallback 3001–3005 somente em caso de porta ocupada.

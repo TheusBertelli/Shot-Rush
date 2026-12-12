@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createServer} from 'node:net';
+import {createServer,createConnection} from 'node:net';
+import {reservePort,withCleanup} from '../desktop/verify-helpers.mjs';
 import {fileURLToPath} from 'node:url';
 import {GameServer,lanOrigin,allowsRequest,pythonCommand} from '../desktop/server-process.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
-async function reserve(){const s=createServer();await new Promise((resolve,reject)=>{s.once('error',reject);s.listen(0,'127.0.0.1',resolve);});return {s,port:s.address().port};}
+async function reserve(host='127.0.0.1'){const s=createServer();await new Promise((resolve,reject)=>{s.once('error',reject);s.listen(0,host,resolve);});return {s,port:s.address().port};}
 const close=s=>new Promise(resolve=>s.close(resolve));
 test('desktop accepts private IPv4 and rejects public or ambiguous endpoints',()=>{
  for(const [address,expected] of [['192.168.1.10','http://192.168.1.10:3000'],['10.0.0.5:4567','http://10.0.0.5:4567'],['172.31.2.3','http://172.31.2.3:3000']])assert.equal(lanOrigin(address),expected);
@@ -48,9 +49,9 @@ test('desktop IPC rejects untrusted window, subframe and non-panel URL',()=>{
  assert.equal(isPanelSender({sender:wc,senderFrame:frame},wc,'file:///wrong'),false);
  assert.equal(isPanelSender({},null,url),false);
 });
-test('desktop package has 1.1.1 identity and preserves engine protocol compatibility',()=>{
+test('desktop package has 1.1.3 identity and preserves engine protocol compatibility',()=>{
  const pkg=JSON.parse(readFileSync(new URL('../package.json',import.meta.url)));
- assert.equal(pkg.version,'1.1.1');assert.equal(pkg.build.win.signExecutable,false);assert.notEqual(pkg.build.win.signAndEditExecutable,false);
+ assert.equal(pkg.version,'1.1.3');assert.equal(pkg.build.win.signExecutable,false);assert.notEqual(pkg.build.win.signAndEditExecutable,false);
  assert.equal(pkg.build.win.icon,'desktop/assets/icon.ico');
  const ico=readFileSync(new URL('../desktop/assets/icon.ico',import.meta.url));assert.equal(ico.readUInt16LE(2),1);assert.ok(ico.readUInt16LE(4)>=6);
  assert.ok(pkg.build.files.includes('desktop/splash.*'));assert.ok(pkg.build.files.includes('desktop/assets/**'));
@@ -59,7 +60,7 @@ test('desktop package has 1.1.1 identity and preserves engine protocol compatibi
 
 import {PortInUseError} from '../desktop/server-process.mjs';
 test('occupied port has a short typed error without a Python shutdown crash',async()=>{
- const {s,port}=await reserve();const logs=[];const server=new GameServer({root,command:pythonCommand(false),port,log:x=>logs.push(x)});
+ const {s,port}=await reserve('0.0.0.0');const logs=[];const server=new GameServer({root,command:pythonCommand(false),port,log:x=>logs.push(x)});
  try{
   await assert.rejects(server.start({lan:true,requireAssets:false}),error=>error instanceof PortInUseError&&error.message===`A porta ${port} está em uso.`);
   assert.equal(server.child,null);assert.equal(s.listening,true);
@@ -67,7 +68,7 @@ test('occupied port has a short typed error without a Python shutdown crash',asy
  }finally{await server.stop();await close(s);}
 });
 test('desktop falls back to a free port and publishes that port to LAN clients',async()=>{
- const held=await reserve(),free=await reserve();await close(free.s);
+ const held=await reserve('0.0.0.0'),free=await reserve('0.0.0.0');await close(free.s);
  const server=new GameServer({root,command:pythonCommand(false)});
  try{
   const {origin,status}=await server.startAvailable({lan:true,requireAssets:false,ports:[held.port,free.port],retryDelay:0});
@@ -87,4 +88,22 @@ test('desktop cancels port fallback when application is closing',async()=>{
  const held=await reserve(),controller=new AbortController(),server=new GameServer({root,command:pythonCommand(false),log:line=>{if(line.includes('ocupada;'))controller.abort();}});
  try{await assert.rejects(server.startAvailable({requireAssets:false,ports:[held.port],retryDelay:100,signal:controller.signal}),{name:'AbortError'});assert.equal(server.child,null);}
  finally{await server.stop();await close(held.s);}
+});
+
+test('package verifier releases a reservation even after an unexpected TCP probe',async()=>{
+ const reservation=await reservePort();
+ try{
+  const client=createConnection({host:'127.0.0.1',port:reservation.port});
+  client.on('error',()=>{});
+  await new Promise(resolve=>client.once('connect',resolve));
+  await reservation.close();
+  client.destroy();
+  await reservation.close();
+  assert.equal(reservation.server.listening,false);
+ }finally{await reservation.close();}
+});
+test('package verifier preserves original errors during cleanup',async()=>{
+ const original=Error('original failure'),cleanup=Error('cleanup failure');
+ await assert.rejects(withCleanup(async()=>{throw original;},async()=>{throw cleanup;}),e=>e instanceof AggregateError&&e.errors[0]===original&&e.errors[1]===cleanup);
+ await assert.rejects(withCleanup(async()=>{throw original;},async()=>{}),e=>e===original);
 });

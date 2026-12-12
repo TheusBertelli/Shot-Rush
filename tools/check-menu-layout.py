@@ -13,7 +13,7 @@ def module(page,name,code):
 def no_imports(s):return re.sub(r'^import .*?;\s*','',s,flags=re.M)
 NATIVE="const uiCue=()=>{};\n"+no_imports(source('js/ui/native-controls.js'))
 MENU="const insideGameHost=()=>false, publicGameURL=()=>null, navigateGame=()=>{}, syncGameRoute=()=>{};\n"+no_imports(source('js/ui/menu.js'))
-SETTINGS=source('js/entities/mouse-look.js')+'\n'+no_imports(source('js/ui/settings.js'))
+SETTINGS=source('js/ui/hardware-graphics.js')+'\n'+source('js/entities/mouse-look.js')+'\n'+no_imports(source('js/ui/settings.js'))
 LAN=source('js/network/lan.js');CONFIG=LAN[LAN.index('const configFields='):LAN.index("config($('room-config'));")]
 PREVIEW=no_imports(source('js/ui/arena-preview.js'))
 MAPS={p.stem:json.loads(p.read_text()) for p in (ROOT/'js/world').glob('*.json') if p.stem in ('foundry','oasis','metro','outpost','courtyard','industrial-zone','maze','compound','resoforge')}
@@ -64,6 +64,14 @@ with sync_playwright() as p:
    for tab in page.locator('[data-settings-tab]').all():
     tab.click();controls(page)
     if w>=1000 and tab.get_attribute('data-settings-tab')=='graphics':viewport_fit(page,'.settings-actions+p',w,h)
+    if tab.get_attribute('data-settings-tab')=='graphics':
+     page.locator('#fpsLimit + .game-select').click();page.get_by_role('option',name='120 FPS',exact=True).click();assert page.locator('#fpsLimit').input_value()=='120';controls(page)
+     assert page.locator('#desktop-vsync').is_disabled();assert page.locator('#bloom').is_visible();page.locator('#bloom').check();assert page.locator('#bloom').is_checked();page.locator('#auto-graphics').click();assert not page.locator('#bloom').is_checked();assert page.locator('#quality').input_value()=='custom';assert page.locator('#quality option[value=competitive]').count()==0
+     if w>=1000:viewport_fit(page,'#fpsLimit + .game-select',w,h);viewport_fit(page,'#auto-graphics',w,h)
+    if tab.get_attribute('data-settings-tab')=='hud':
+     assert not page.locator('#fpsLimit + .game-select').is_visible()
+     page.locator('#profileSeconds + .game-select').click();page.get_by_role('option',name='120 segundos',exact=True).click();assert page.locator('#profileSeconds').input_value()=='120';controls(page)
+     if w>=1000:viewport_fit(page,'#profileSeconds + .game-select',w,h)
    for nav_id,section in [(('#controls-open' if doc=='index' else '#lan-controls'),'#controls'),(('#shop-open' if doc=='index' else '#lan-arsenal'),'#shop')]:
     page.locator(nav_id).click();assert page.locator(section).is_visible();controls(page)
    if doc=='index':
