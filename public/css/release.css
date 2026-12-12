@@ -1,0 +1,23 @@
+/* Phase 5: Signal identity, accessibility and compact competitive HUD. */
+:root{--cross-thickness:2px;--static-gap:5px}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #efb76b;outline-offset:3px}
+#settings .panel{width:min(850px,96vw);max-height:94vh;overflow:auto}
+#settings .settings-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 22px;align-items:center}
+.settings-intro{color:var(--muted);font-size:12px;margin:4px 0 14px}
+.settings-actions{display:flex;flex-wrap:wrap;gap:8px}.settings-actions button{flex:1 1 160px;font-size:11px}
+#crosshair i:nth-child(-n+2){width:var(--cross-thickness);left:calc(var(--cross-thickness) / -2)}
+#crosshair i:nth-child(3),#crosshair i:nth-child(4){height:var(--cross-thickness);top:calc(var(--cross-thickness) / -2)}
+#crosshair b{width:var(--cross-thickness);height:var(--cross-thickness);left:calc(var(--cross-thickness) / -2);top:calc(var(--cross-thickness) / -2)}
+:root[data-cross-style="static"] #crosshair{--gap:var(--static-gap)}
+:root[data-cross-style="dot"] #crosshair i{display:none}
+:root[data-cross-style="dot"] #crosshair b{width:calc(var(--cross-thickness) + 2px);height:calc(var(--cross-thickness) + 2px);left:calc((var(--cross-thickness) + 2px) / -2);top:calc((var(--cross-thickness) + 2px) / -2);border-radius:50%}
+:root.radar-off #radar{display:none!important}
+:root[data-radar-size="large"] #radar{width:clamp(100px,15vw,172px);height:auto;aspect-ratio:1}
+#telemetry-display{font-size:10px;line-height:1.5;max-width:220px;text-align:right;white-space:normal;font-variant-numeric:tabular-nums}
+#scoreboard .score-window{max-height:90vh;overflow:auto}.score-table td{overflow-wrap:anywhere}.score-table th{white-space:nowrap}
+#match-header .participant-name{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.reduced-motion .overlay,.reduced-motion #respawn-notice,.reduced-motion #combat-medal,.reduced-motion #game,.reduced-motion .healthbar i{animation:none!important;transition:none!important}
+@media(max-width:650px){#settings .settings-grid{grid-template-columns:1fr}.settings-actions{flex-direction:column}.settings-actions button{flex:auto}.score-window{padding:10px}.score-table td,.score-table th{padding:5px 3px;font-size:10px}#telemetry-display{max-width:110px;font-size:9px}.hud-bottom .hint{display:none}}
+@media(prefers-reduced-motion:reduce){.screen,.overlay,.hero,.map-preview{animation:none!important;transition:none!important}}
+
+#armor-hud{min-width:146px;max-width:215px;display:grid;gap:5px;background:#142029ed;border-left:3px solid #8bc2f4;text-shadow:0 1px 3px #000;bottom:118px}.armor-track{width:100%;height:5px;background:#43505c;overflow:hidden}.armor-track i{display:block;height:100%;background:#8bc2f4;transition:width .1s linear}#armor-hud.no-armor .armor-track{display:none}.reduced-motion .armor-track i{transition:none} @media(max-height:540px){#armor-hud{bottom:94px;left:8px;min-width:110px;padding:4px 6px}}

@@ -1,0 +1,21 @@
+// Low-poly virtual silhouettes. Coordinates are cosmetic, local to the held prop.
+// One compact definition per weapon, shared by all remote characters.
+const steel=0x64727a, dark=0x293137, polymer=0x42484a, wood=0x98613b, accent=0xd4b478;
+const p=(x,y,z,w,h,d,c=dark,finish='matte',move='fixed',rx=0)=>({x,y,z,w,h,d,c,finish,move,rx});
+const metal=(x,y,z,w,h,d,move='fixed',rx=0)=>p(x,y,z,w,h,d,steel,'metal',move,rx);
+const tube=(x,y,z,w,h,d,c=steel,move='fixed')=>p(x,y,z,w,h,d,c,'round',move);
+const grip=p(0,-.082,.018,.075,.14,.08,polymer,'matte','fixed',-.18);
+const sight=z=>metal(0,.095,z,.033,.04,.033);
+const rail=(z,d)=>metal(0,.075,z,.074,.018,d);
+const muzzle=(z,y=.025)=>tube(0,y,z,.064,.064,.055);
+const stock=(z,c=polymer)=>p(0,-.015,z,.10,.12,.19,c);
+export const WORLD_WEAPONS=Object.freeze({
+ pistol:{tip:[0,.025,-.29],support:-.06,parts:[p(0,-.008,-.12,.088,.065,.29,polymer),metal(0,.042,-.12,.084,.062,.30,'slide'),grip,tube(0,.025,-.25,.040,.040,.065),sight(-.23),metal(0,-.15,.01,.067,.025,.071,'mag')]},
+ smg:{tip:[0,.025,-.55],support:-.29,parts:[p(0,0,-.15,.11,.13,.36),rail(-.15,.30),stock(.16),grip,p(0,-.115,-.17,.075,.21,.085,polymer,'matte','mag',-.12),tube(0,.025,-.44,.05,.05,.16),muzzle(-.52),sight(-.30),p(0,-.01,-.30,.12,.09,.16,polymer)]},
+ rifle:{tip:[0,.04,-.71],support:-.36,parts:[metal(0,.015,-.12,.10,.13,.32),p(0,.075,-.12,.10,.035,.30),stock(.19,wood),grip,p(0,.0,-.38,.11,.10,.22,wood),tube(0,.04,-.58,.042,.042,.22),muzzle(-.68,.04),sight(-.62),metal(0,-.10,-.16,.073,.15,.10,'mag',.10),metal(0,-.20,-.20,.073,.10,.095,'mag',.48),metal(.059,.045,-.11,.028,.025,.065,'slide')]},
+ sniper:{tip:[0,.035,-.88],support:-.37,parts:[p(0,-.025,-.14,.11,.13,.48,polymer),stock(.20),grip,tube(0,.035,-.56,.052,.052,.38),muzzle(-.84,.035),tube(0,.135,-.21,.075,.075,.27,dark),tube(0,.135,-.37,.104,.104,.07),tube(0,.135,-.065,.092,.092,.07),rail(-.16,.24),metal(0,-.095,-.16,.065,.12,.11,'mag'),metal(.065,.04,-.08,.06,.03,.05,'slide')]},
+ lmg:{tip:[0,.02,-.85],support:-.40,parts:[metal(0,.005,-.17,.14,.15,.40),rail(-.12,.33),stock(.21),grip,p(0,-.14,-.20,.20,.19,.21,polymer,'matte','mag'),metal(0,-.055,-.20,.21,.026,.22,'mag'),p(0,.02,-.44,.10,.10,.22),tube(0,.02,-.68,.056,.056,.25),muzzle(-.82,.02),sight(-.38)]},
+ shotgun:{tip:[0,.033,-.82],support:-.43,parts:[metal(0,.005,-.14,.10,.13,.33),stock(.21),grip,tube(0,.033,-.53,.057,.057,.52),tube(0,-.028,-.47,.049,.049,.38),p(0,-.028,-.43,.12,.095,.23,polymer,'matte','pump'),muzzle(-.79,.033),sight(-.70),p(0,-.08,-.16,.035,.035,.075,accent,'metal','shell')]},
+ launcher:{tip:[0,.045,-.71],support:-.39,parts:[tube(0,.045,-.27,.18,.18,.64,polymer),tube(0,.045,-.61,.21,.21,.075),tube(0,.045,-.43,.19,.19,.045),tube(0,.045,-.16,.19,.19,.045),tube(0,.045,.06,.20,.20,.065),grip,p(0,-.09,-.39,.07,.13,.075),p(0,.17,-.21,.10,.075,.13),p(0,.213,-.21,.036,.026,.032,accent),tube(0,.045,.10,.13,.13,.13,steel,'mag')]},
+ knife:{tip:[0,0,-.40],support:.05,parts:[p(0,0,-.025,.06,.052,.16,polymer),metal(0,0,-.112,.10,.045,.035),metal(0,0,-.25,.074,.025,.25),metal(0,0,-.385,.045,.015,.05)]}
+});

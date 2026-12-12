@@ -1,0 +1,7 @@
+import fs from 'node:fs';
+import {drawArena} from '../public/js/ui/arena-preview.js';
+// Run from the repository root after changing Foundry.
+const map=JSON.parse(fs.readFileSync('public/js/world/foundry.json'));
+let svg=[],path='',state=[];const n=x=>Number(x.toFixed(2));const ctx={fillStyle:'',strokeStyle:'',dash:[],beginPath(){path=''},moveTo(x,y){path+=`M${n(x)} ${n(y)}`},lineTo(x,y){path+=`L${n(x)} ${n(y)}`},closePath(){path+='Z'},clearRect(){svg=[]},fill(){svg.push(`<path d="${path}" fill="${this.fillStyle}"/>`)},stroke(){svg.push(`<path d="${path}" fill="none" stroke="${this.strokeStyle}"${this.dash.length?` stroke-dasharray="${this.dash.join(' ')}"`:''}/>` )},save(){state.push([this.fillStyle,this.strokeStyle,this.dash])},restore(){[this.fillStyle,this.strokeStyle,this.dash]=state.pop()},setLineDash(d){this.dash=d},arc(x,y,r){path=`M${n(x-r)} ${n(y)}a${r} ${r} 0 1 0 ${r*2} 0a${r} ${r} 0 1 0 ${-r*2} 0`}};
+drawArena({width:760,height:460,getContext:()=>ctx},map,'ffa');const result=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460">${svg.join('')}</svg>`;
+const html='public/index.html';const source=fs.readFileSync(html,'utf8');const inline=result.replace('<svg ','<svg class="initial-map-art" aria-hidden="true" focusable="false" ');const pattern=/<svg class="initial-map-art"[\s\S]*?<\/svg>/;if(!pattern.test(source))throw Error('Initial map SVG missing');fs.writeFileSync(html,source.replace(pattern,()=>inline));

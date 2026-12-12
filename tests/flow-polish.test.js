@@ -1,0 +1,14 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {PARTS,partPose,cast} from '../public/js/weapons/ballistics.js';
+import {corePose,motionPose} from '../public/js/entities/character-pose.js';
+import {legPose,LEG,ANKLE} from '../public/js/entities/leg-pose.js';
+import {damp,smoothHandling} from '../public/js/weapons/animation.js';
+import {projectedMuzzle} from '../public/js/weapons/tracer-origin.js';
+import fs from 'node:fs';
+const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`);
+test('rigid head and torso translate without compression at every crouch height',()=>{for(let i=0;i<=60;i++){const h=1.72-i*.01;const p=corePose(h);near(partPose(PARTS[0],h).h,PARTS[0].h);near(partPose(PARTS[1],h).h,PARTS[1].h);near(p.headY,1.57-i*.01);assert.ok(p.neckY>p.torsoY&&p.neckY<p.headY);const l=legPose(p.crouch,0,0,1);near(l.hip+l.knee+l.ankle,0);assert.ok(l.knee<0);near(l.pelvisY-.06-LEG*Math.cos(l.hip)-LEG*Math.cos(l.hip+l.knee),ANKLE);}});
+test('crouched hit detection covers the rigid helmet edges and lowered torso',()=>{const a={x:0,y:0,z:0,hp:100,height:1.12,scaleY:1.12/1.72,yaw:0},map={blocks:[],ramps:[]};for(const h of [.84,1.10])assert.equal(cast(map,[a],[0,h,3],[0,0,-1],6).part.zone,'head');assert.equal(cast(map,[a],[0,.55,3],[0,0,-1],6).part.zone,'torso');assert.equal(cast(map,[a],[0,1.3,3],[0,0,-1],6).target,null);});
+test('exponential damping converges identically across 30 60 and 144 FPS',()=>{for(const fps of [30,60,144]){let v=0;for(let i=0;i<fps;i++)v=damp(v,1,1/fps,12);near(v,1-Math.exp(-12));}});
+test('handling interpolates normal transitions and initializes draw on equipment change',()=>{const s={};smoothHandling(s,{draw:0,reload:0},0,0);const a=smoothHandling(s,{draw:0,reload:1},0,1/60);assert.ok(a.reload>0&&a.reload<1);const b=smoothHandling(s,{draw:1,reload:0},1,0);assert.equal(b.draw,1);assert.equal(b.reload,0);});
+test('viewmodel and world camera project muzzle to identical normalized screen coordinates',()=>{for(const fov of [30,63,90,110])for(const tip of [[.25,-.1,-1.2],[-.03,.05,-.7]]){const p=projectedMuzzle(tip,63,fov);for(const k of [0,1])near(p[k]/(-p[2]*Math.tan(fov*Math.PI/360)),tip[k]/(-tip[2]*Math.tan(63*Math.PI/360)));}});
+test('menu diagnostic route removed and both pages load final layout',()=>{for(const p of ['index','lan']){const html=fs.readFileSync(new URL(`../public/${p}.html`,import.meta.url),'utf8');assert.ok(!html.includes('id="lan-panel"')&&!html.includes('>Diagnóstico<'));assert.ok(html.includes('/css/flow-polish.css'));}const main=fs.readFileSync(new URL('../public/js/main.js',import.meta.url),'utf8');assert.ok(!/LanProbe|openLan\(|lan-panel/.test(main));});

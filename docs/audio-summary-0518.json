@@ -1,0 +1,49 @@
+{
+  "files": 178,
+  "peakMaxDbfs": -3.097887731140924,
+  "clippedSamples": 0,
+  "groups": {
+    "combat": {
+      "files": 27,
+      "peakMaxDbfs": -3.097887731140924,
+      "medianRmsDbfs": -27.188637240509482,
+      "minRmsDbfs": -32.47726120951283,
+      "maxRmsDbfs": -21.004534755775836
+    },
+    "cue": {
+      "files": 11,
+      "peakMaxDbfs": -3.4783298703862267,
+      "medianRmsDbfs": -21.795563882735742,
+      "minRmsDbfs": -23.33500002460071,
+      "maxRmsDbfs": -17.077438299516338
+    },
+    "foley": {
+      "files": 127,
+      "peakMaxDbfs": -4.4364448638739695,
+      "medianRmsDbfs": -23.86475232330912,
+      "minRmsDbfs": -29.192027882600478,
+      "maxRmsDbfs": -19.189449231132983
+    },
+    "loop": {
+      "files": 1,
+      "peakMaxDbfs": -7.488787632347882,
+      "medianRmsDbfs": -18.416377584708254,
+      "minRmsDbfs": -18.416377584708254,
+      "maxRmsDbfs": -18.416377584708254
+    },
+    "music": {
+      "files": 1,
+      "peakMaxDbfs": -6.375528689433151,
+      "medianRmsDbfs": -22.411295994957467,
+      "minRmsDbfs": -22.411295994957467,
+      "maxRmsDbfs": -22.411295994957467
+    },
+    "ui": {
+      "files": 11,
+      "peakMaxDbfs": -6.744428480478939,
+      "medianRmsDbfs": -22.45081972427595,
+      "minRmsDbfs": -25.89404592186007,
+      "maxRmsDbfs": -20.915140767087927
+    }
+  }
+}

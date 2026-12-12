@@ -1,0 +1,8 @@
+import {PARTS,partPose} from '../weapons/ballistics.js';
+import {RULES} from '../engine/physics.js';
+const head=PARTS.find(p=>p.zone==='head'),torso=PARTS.find(p=>p.zone==='torso');
+export const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+export const blend=(a,b,dt,rate)=>a+(b-a)*(1-Math.exp(-Math.max(0,dt)*rate));
+// Anchor the damage-critical regions to exactly the authoritative hitbox centers.
+export function corePose(height){const crouch=clamp((RULES.height-height)/(RULES.height-RULES.crouchHeight),0,1),headY=partPose(head,height).y,torsoY=partPose(torso,height).y;return {headY,torsoY,neckY:(torsoY+.285+headY-.159)/2,crouch};}
+export function motionPose(state,actor,dt){const core=corePose(actor.height??RULES.height),alive=actor.hp>0,total=actor.hp+(actor.armor??0),generation=actor.gen??actor.generation,reset=state.gen!==generation||(state.dead&&alive);if(reset){state.gait=0;state.phase=0;state.flinch=0;state.lastTotal=total;state.handlingPose=undefined;state.handlingIndex=undefined;state.crouch=clamp(core.crouch,0,1);}if(alive&&state.lastTotal!==undefined&&total<state.lastTotal-.01)state.flinch=1;state.lastTotal=total;state.gen=generation;state.dead=!alive;state.flinch=Math.max(0,(state.flinch??0)-dt*5.5);const prior=state.gait??0,target=alive?Math.hypot(actor.vx??0,actor.vz??0):0;state.gait=blend(prior,target,dt,12);state.crouch=core.crouch; /* physical height is already transitioned */state.phase=(state.phase??0)+4.2*(target*dt+(prior-target)*(-Math.expm1(-12*dt))/12);state.idle=(state.idle??0)+dt*2.1;return {...core,crouch:state.crouch,speed:state.gait,phase:state.phase,breath:Math.sin(state.idle),flinch:state.flinch};}

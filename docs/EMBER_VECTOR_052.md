@@ -1,0 +1,11 @@
+# 0.5.2 — Ember Vector
+
+Menu lateral Vector, cores carvão/coral Ember, navegação Início/Solo/Multiplayer/Arsenal/Configurações/Controles; no celular a navegação se reorganiza em grade. Mantidos os IDs e os fluxos da v0.5.1. O combate e mapas não foram alterados. As miniaturas são isométricas e geradas dos JSONs das arenas (obstáculos, rampas e spawns), não screenshots cinematográficas. Seletores e setas sincronizados; no lobby apenas o host altera o mapa. Use Aplicar configurações para compartilhar as alterações com a sala. Na criação da sala o chat ainda não está disponível, pois não existe uma sala.
+
+## Chat LAN
+- Chat da sala no lobby e na partida, não é um canal público do servidor. Enter abre o campo na partida com mouse capturado; Enter envia e recolhe, Esc cancela/recolhe (alguns navegadores liberam a captura do mouse com Esc). Enquanto digita, os comandos de jogo são suspensos. A partida continua em tempo real e o jogador pode sofrer dano. Após 15 segundos sem digitar, o campo recolhe. Mensagens novas aparecem discretamente por 6 segundos. O texto não enviado permanece no campo até sair da sala.
+- O servidor autentica o remetente pela sessão, restringe mensagens a membros da sala, limita a 240 caracteres e quatro mensagens em cinco segundos por participante. Histórico de 60 mensagens mantido em memória por sala, entregue ao entrar/reconectar, removido quando a sala é destruída. Não há persistência no disco, chat global, chat de equipe ou mensagens privadas. HTML é exibido como texto, não executado.
+- Protocolo WebSocket v1: `chat.send {text}`; servidor responde `chat.message {roomId,message:{id,nick,sender,text,time}}`; ao entrar/reconectar `chat.history {roomId,messages}`. Erros CHAT_INVALID e CHAT_RATE.
+
+## Validação
+`npm test` e `python -m unittest discover -s tests -p "test_*.py"` (servidor já iniciado, mesma PORT). Testes incluem chat entre sockets independentes, histórico, reconexão, isolamento, validação e limite. Menus testados em Chromium isolado com módulos e mapas reais e conexão simulada, 320/390/768/1024/1440 px. O acesso do Chromium ao servidor local está bloqueado no ambiente de teste; Three.js não está no pacote, portanto HUD com WebGL/pointer lock precisa de validação prática. Menus responsivos não significam suporte a controles de toque no FPS.

@@ -1,0 +1,1 @@
+# WebSockets 16.0 incluido em server/_vendor; sem instalacao pip.

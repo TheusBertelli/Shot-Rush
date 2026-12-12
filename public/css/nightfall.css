@@ -1,0 +1,33 @@
+/* Shared stable shell, independent of the active room browser state. */
+html{background:#1e1c1b}body{background:#1e1c1b}
+.screen.ev-shell{scrollbar-gutter:stable;animation:none}
+.ev-shell .lan-intro,.ev-shell .room-hub,.ev-shell #room-browser,.ev-shell #lobby{animation:none}
+.ev-shell #room-list{min-height:84px}.ev-shell #room-list .room-loading{color:var(--muted);padding:16px 0}
+#match-phase{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:clamp(12px,4dvh,48px) clamp(12px,4vw,64px);overflow:auto;text-align:center;}
+#match-phase .phase-inner{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:clamp(8px,2dvh,20px);width:min(100%,960px);max-width:100%;min-width:0;padding:0;margin:auto;}
+#match-phase #phase-kicker,#match-phase #phase-note{margin:0;max-width:100%;line-height:1.4;text-align:center;}
+#match-phase #phase-title{margin:0;max-width:100%;font-size:clamp(36px,min(10vw,18dvh),144px);line-height:1.03;letter-spacing:-.05em;overflow-wrap:anywhere;text-align:center;}
+#match-phase[data-kind=end] #phase-title{font-size:clamp(36px,min(9vw,16dvh),110px)}
+#match-phase #phase-enter{display:flex;align-items:center;justify-content:center;text-align:center;margin:0;max-width:100%;padding:12px 24px;min-height:44px;}
+
+/* 0.5.11: no cross-document snapshots or opacity-zero boot frames. */
+@view-transition{navigation:none}
+html,body{background:#1e1c1b}
+.screen.ev-shell{scrollbar-gutter:stable;overflow-y:auto}
+.ev-shell .menu-content>.solo-heading,.ev-shell .menu-content>.hero,.ev-shell .menu-content>.map-preview,.ev-shell .lan-panel:not([hidden]),.ev-shell .arena-art canvas{animation:none}
+.ev-shell .solo-heading-route{display:none}
+html[data-menu-view=home] #menu #solo-setup{display:none}
+html[data-menu-view=solo] #menu .solo-heading-home,html[data-menu-view=solo] #menu .mode-choices{display:none!important}
+html[data-menu-view=solo] #menu .solo-heading-route{display:block;grid-column:1/-1;margin:0;min-width:0}
+html[data-menu-view=solo] #menu .solo-heading-route h1{font-size:clamp(36px,4vw,60px);line-height:.98;letter-spacing:-.055em;margin:12px 0;font-weight:900}
+html[data-menu-view=solo] #menu .solo-heading-route h1 em{font-style:normal;display:inline}
+html[data-menu-view=solo] #menu .solo-heading-route h1 span{color:var(--accent)}
+html[data-menu-view=solo] #menu .solo-heading-route p{margin:0;color:var(--muted)}
+html[data-menu-view=solo] #menu .solo-config{margin:0}
+@media(min-width:1000px){html[data-menu-view=solo] #menu .menu-content{grid-template-columns:minmax(0,1fr) minmax(0,.8fr)}}
+html[data-menu-view=solo]:not([data-menu-ready]) #nav-home:not(:hover){background:none;color:var(--muted);border-left-color:transparent}
+html[data-menu-view=solo]:not([data-menu-ready]) #nav-solo{background:linear-gradient(90deg,#ff795626,#ff795607);color:var(--accent);border-left-color:var(--accent)}
+
+.initial-map-frame{position:relative;isolation:isolate;min-width:0}
+.initial-map-frame .initial-map-art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;z-index:1}
+.initial-map-frame:has(#map-preview[data-ready=true]) .initial-map-art{display:none}

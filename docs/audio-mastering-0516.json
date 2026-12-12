@@ -1,0 +1,1070 @@
+{
+  "ag-shot-smg-1.wav": {
+    "seconds": 0.5294,
+    "peak": 0.88,
+    "rms": 0.15705,
+    "stereoCorrelation": 0.9819
+  },
+  "ag-shot-smg-2.wav": {
+    "seconds": 0.534,
+    "peak": 0.88,
+    "rms": 0.15466,
+    "stereoCorrelation": 0.9821
+  },
+  "ag-shot-smg-3.wav": {
+    "seconds": 0.4741,
+    "peak": 0.88,
+    "rms": 0.16338,
+    "stereoCorrelation": 0.9823
+  },
+  "ag-shot-pistol-1.wav": {
+    "seconds": 0.6308,
+    "peak": 0.88,
+    "rms": 0.1752,
+    "stereoCorrelation": 0.9737
+  },
+  "ag-shot-pistol-2.wav": {
+    "seconds": 0.5486,
+    "peak": 0.88,
+    "rms": 0.18047,
+    "stereoCorrelation": 0.9754
+  },
+  "ag-shot-pistol-3.wav": {
+    "seconds": 0.5754,
+    "peak": 0.88,
+    "rms": 0.1909,
+    "stereoCorrelation": 0.978
+  },
+  "ag-shot-rifle-1.wav": {
+    "seconds": 0.8608,
+    "peak": 0.93995,
+    "rms": 0.21123,
+    "stereoCorrelation": 0.9452
+  },
+  "ag-shot-rifle-2.wav": {
+    "seconds": 0.8553,
+    "peak": 0.94,
+    "rms": 0.21503,
+    "stereoCorrelation": 0.944
+  },
+  "ag-shot-rifle-3.wav": {
+    "seconds": 0.8777,
+    "peak": 0.94,
+    "rms": 0.221,
+    "stereoCorrelation": 0.9538
+  },
+  "ag-shot-shotgun-1.wav": {
+    "seconds": 1.1875,
+    "peak": 0.94,
+    "rms": 0.25725,
+    "stereoCorrelation": 0.9279
+  },
+  "ag-shot-shotgun-2.wav": {
+    "seconds": 1.1851,
+    "peak": 0.94,
+    "rms": 0.26238,
+    "stereoCorrelation": 0.9373
+  },
+  "ag-shot-shotgun-3.wav": {
+    "seconds": 1.2327,
+    "peak": 0.94,
+    "rms": 0.24691,
+    "stereoCorrelation": 0.9276
+  },
+  "ag-shot-sniper-1.wav": {
+    "seconds": 1.889,
+    "peak": 0.94,
+    "rms": 0.23309,
+    "stereoCorrelation": 0.8522
+  },
+  "ag-shot-sniper-2.wav": {
+    "seconds": 1.8845,
+    "peak": 0.94,
+    "rms": 0.23529,
+    "stereoCorrelation": 0.8508
+  },
+  "ag-shot-sniper-3.wav": {
+    "seconds": 1.8773,
+    "peak": 0.94,
+    "rms": 0.23495,
+    "stereoCorrelation": 0.8579
+  },
+  "ag-shot-lmg-1.wav": {
+    "seconds": 0.7424,
+    "peak": 0.94,
+    "rms": 0.25668,
+    "stereoCorrelation": 0.9655
+  },
+  "ag-shot-lmg-2.wav": {
+    "seconds": 0.8319,
+    "peak": 0.94,
+    "rms": 0.23707,
+    "stereoCorrelation": 0.9621
+  },
+  "ag-shot-lmg-3.wav": {
+    "seconds": 0.7828,
+    "peak": 0.94,
+    "rms": 0.25398,
+    "stereoCorrelation": 0.9667
+  },
+  "ag-shot-launcher-1.wav": {
+    "seconds": 1.005,
+    "peak": 0.94,
+    "rms": 0.28225,
+    "stereoCorrelation": 0.9739
+  },
+  "ag-shot-launcher-2.wav": {
+    "seconds": 1.0111,
+    "peak": 0.94,
+    "rms": 0.27284,
+    "stereoCorrelation": 0.9678
+  },
+  "ag-shot-launcher-3.wav": {
+    "seconds": 0.9898,
+    "peak": 0.94,
+    "rms": 0.28331,
+    "stereoCorrelation": 0.9729
+  },
+  "ag-equip-smg.wav": {
+    "seconds": 0.3955,
+    "peak": 0.54,
+    "rms": 0.07239,
+    "stereoCorrelation": 0.9745
+  },
+  "ag-reload-smg.wav": {
+    "seconds": 0.3504,
+    "peak": 0.54,
+    "rms": 0.06132,
+    "stereoCorrelation": 0.9707
+  },
+  "ag-stage1-smg.wav": {
+    "seconds": 0.4334,
+    "peak": 0.54,
+    "rms": 0.067,
+    "stereoCorrelation": 0.9677
+  },
+  "ag-stage2-smg.wav": {
+    "seconds": 0.4469,
+    "peak": 0.54,
+    "rms": 0.05912,
+    "stereoCorrelation": 0.9704
+  },
+  "ag-stage3-smg.wav": {
+    "seconds": 0.4229,
+    "peak": 0.54,
+    "rms": 0.07144,
+    "stereoCorrelation": 0.9697
+  },
+  "ag-loaded-smg.wav": {
+    "seconds": 0.264,
+    "peak": 0.54,
+    "rms": 0.05099,
+    "stereoCorrelation": 0.9968
+  },
+  "ag-empty-smg.wav": {
+    "seconds": 0.1786,
+    "peak": 0.38,
+    "rms": 0.05402,
+    "stereoCorrelation": 0.9674
+  },
+  "ag-equip-pistol.wav": {
+    "seconds": 0.3425,
+    "peak": 0.54,
+    "rms": 0.06671,
+    "stereoCorrelation": 0.9785
+  },
+  "ag-reload-pistol.wav": {
+    "seconds": 0.3282,
+    "peak": 0.54,
+    "rms": 0.06241,
+    "stereoCorrelation": 0.9752
+  },
+  "ag-stage1-pistol.wav": {
+    "seconds": 0.3389,
+    "peak": 0.54,
+    "rms": 0.06426,
+    "stereoCorrelation": 0.9736
+  },
+  "ag-stage2-pistol.wav": {
+    "seconds": 0.3701,
+    "peak": 0.54,
+    "rms": 0.05562,
+    "stereoCorrelation": 0.972
+  },
+  "ag-stage3-pistol.wav": {
+    "seconds": 0.3343,
+    "peak": 0.54,
+    "rms": 0.06919,
+    "stereoCorrelation": 0.9737
+  },
+  "ag-loaded-pistol.wav": {
+    "seconds": 0.2416,
+    "peak": 0.54,
+    "rms": 0.04664,
+    "stereoCorrelation": 0.9984
+  },
+  "ag-empty-pistol.wav": {
+    "seconds": 0.1524,
+    "peak": 0.38,
+    "rms": 0.04124,
+    "stereoCorrelation": 0.9966
+  },
+  "ag-equip-rifle.wav": {
+    "seconds": 0.4641,
+    "peak": 0.54,
+    "rms": 0.0727,
+    "stereoCorrelation": 0.9742
+  },
+  "ag-reload-rifle.wav": {
+    "seconds": 0.3372,
+    "peak": 0.54,
+    "rms": 0.08395,
+    "stereoCorrelation": 0.9752
+  },
+  "ag-stage1-rifle.wav": {
+    "seconds": 0.4615,
+    "peak": 0.54,
+    "rms": 0.07212,
+    "stereoCorrelation": 0.9688
+  },
+  "ag-stage2-rifle.wav": {
+    "seconds": 0.4745,
+    "peak": 0.54,
+    "rms": 0.07843,
+    "stereoCorrelation": 0.9731
+  },
+  "ag-stage3-rifle.wav": {
+    "seconds": 0.4145,
+    "peak": 0.54,
+    "rms": 0.07419,
+    "stereoCorrelation": 0.9757
+  },
+  "ag-loaded-rifle.wav": {
+    "seconds": 0.3077,
+    "peak": 0.54,
+    "rms": 0.07306,
+    "stereoCorrelation": 0.973
+  },
+  "ag-empty-rifle.wav": {
+    "seconds": 0.1537,
+    "peak": 0.38,
+    "rms": 0.05147,
+    "stereoCorrelation": 0.9984
+  },
+  "ag-equip-shotgun.wav": {
+    "seconds": 0.4394,
+    "peak": 0.54,
+    "rms": 0.08748,
+    "stereoCorrelation": 0.9725
+  },
+  "ag-reload-shotgun.wav": {
+    "seconds": 0.3867,
+    "peak": 0.54,
+    "rms": 0.07694,
+    "stereoCorrelation": 0.9733
+  },
+  "ag-stage1-shotgun.wav": {
+    "seconds": 0.5164,
+    "peak": 0.54,
+    "rms": 0.08687,
+    "stereoCorrelation": 0.9694
+  },
+  "ag-stage2-shotgun.wav": {
+    "seconds": 0.5436,
+    "peak": 0.54,
+    "rms": 0.07423,
+    "stereoCorrelation": 0.9691
+  },
+  "ag-stage3-shotgun.wav": {
+    "seconds": 0.4838,
+    "peak": 0.54,
+    "rms": 0.08583,
+    "stereoCorrelation": 0.9754
+  },
+  "ag-loaded-shotgun.wav": {
+    "seconds": 0.3461,
+    "peak": 0.54,
+    "rms": 0.07483,
+    "stereoCorrelation": 0.967
+  },
+  "ag-empty-shotgun.wav": {
+    "seconds": 0.1821,
+    "peak": 0.38,
+    "rms": 0.06737,
+    "stereoCorrelation": 0.9609
+  },
+  "ag-equip-sniper.wav": {
+    "seconds": 0.4637,
+    "peak": 0.54,
+    "rms": 0.07129,
+    "stereoCorrelation": 0.9725
+  },
+  "ag-reload-sniper.wav": {
+    "seconds": 0.3859,
+    "peak": 0.54,
+    "rms": 0.08301,
+    "stereoCorrelation": 0.9719
+  },
+  "ag-stage1-sniper.wav": {
+    "seconds": 0.5141,
+    "peak": 0.54,
+    "rms": 0.07349,
+    "stereoCorrelation": 0.9698
+  },
+  "ag-stage2-sniper.wav": {
+    "seconds": 0.4833,
+    "peak": 0.54,
+    "rms": 0.06699,
+    "stereoCorrelation": 0.9687
+  },
+  "ag-stage3-sniper.wav": {
+    "seconds": 0.5263,
+    "peak": 0.54,
+    "rms": 0.08824,
+    "stereoCorrelation": 0.9704
+  },
+  "ag-loaded-sniper.wav": {
+    "seconds": 0.3517,
+    "peak": 0.54,
+    "rms": 0.06618,
+    "stereoCorrelation": 0.9628
+  },
+  "ag-empty-sniper.wav": {
+    "seconds": 0.1613,
+    "peak": 0.38,
+    "rms": 0.04498,
+    "stereoCorrelation": 0.9985
+  },
+  "ag-equip-lmg.wav": {
+    "seconds": 0.507,
+    "peak": 0.54,
+    "rms": 0.08771,
+    "stereoCorrelation": 0.9674
+  },
+  "ag-reload-lmg.wav": {
+    "seconds": 0.5184,
+    "peak": 0.54,
+    "rms": 0.08676,
+    "stereoCorrelation": 0.9763
+  },
+  "ag-stage1-lmg.wav": {
+    "seconds": 0.5648,
+    "peak": 0.54,
+    "rms": 0.09201,
+    "stereoCorrelation": 0.9754
+  },
+  "ag-stage2-lmg.wav": {
+    "seconds": 0.5943,
+    "peak": 0.54,
+    "rms": 0.08813,
+    "stereoCorrelation": 0.9744
+  },
+  "ag-stage3-lmg.wav": {
+    "seconds": 0.5308,
+    "peak": 0.54,
+    "rms": 0.09115,
+    "stereoCorrelation": 0.9669
+  },
+  "ag-loaded-lmg.wav": {
+    "seconds": 0.3895,
+    "peak": 0.54,
+    "rms": 0.08302,
+    "stereoCorrelation": 0.9685
+  },
+  "ag-empty-lmg.wav": {
+    "seconds": 0.1789,
+    "peak": 0.38,
+    "rms": 0.06712,
+    "stereoCorrelation": 0.9606
+  },
+  "ag-equip-launcher.wav": {
+    "seconds": 0.495,
+    "peak": 0.54,
+    "rms": 0.10181,
+    "stereoCorrelation": 0.9675
+  },
+  "ag-reload-launcher.wav": {
+    "seconds": 0.4355,
+    "peak": 0.54,
+    "rms": 0.08749,
+    "stereoCorrelation": 0.9744
+  },
+  "ag-stage1-launcher.wav": {
+    "seconds": 0.5986,
+    "peak": 0.54,
+    "rms": 0.08013,
+    "stereoCorrelation": 0.9697
+  },
+  "ag-stage2-launcher.wav": {
+    "seconds": 0.6204,
+    "peak": 0.54,
+    "rms": 0.09055,
+    "stereoCorrelation": 0.9689
+  },
+  "ag-stage3-launcher.wav": {
+    "seconds": 0.5831,
+    "peak": 0.54,
+    "rms": 0.09495,
+    "stereoCorrelation": 0.9755
+  },
+  "ag-loaded-launcher.wav": {
+    "seconds": 0.3983,
+    "peak": 0.54,
+    "rms": 0.08347,
+    "stereoCorrelation": 0.9699
+  },
+  "ag-empty-launcher.wav": {
+    "seconds": 0.1779,
+    "peak": 0.38,
+    "rms": 0.06975,
+    "stereoCorrelation": 0.9971
+  },
+  "ag-equip-knife.wav": {
+    "seconds": 0.3756,
+    "peak": 0.54,
+    "rms": 0.08702,
+    "stereoCorrelation": 0.9811
+  },
+  "ag-step-metal-1.wav": {
+    "seconds": 0.5406,
+    "peak": 0.53,
+    "rms": 0.08031,
+    "stereoCorrelation": 0.9692
+  },
+  "ag-step-metal-2.wav": {
+    "seconds": 0.5446,
+    "peak": 0.53,
+    "rms": 0.08472,
+    "stereoCorrelation": 0.9816
+  },
+  "ag-step-metal-3.wav": {
+    "seconds": 0.6,
+    "peak": 0.53,
+    "rms": 0.08061,
+    "stereoCorrelation": 0.9764
+  },
+  "ag-step-metal-4.wav": {
+    "seconds": 0.614,
+    "peak": 0.53,
+    "rms": 0.0814,
+    "stereoCorrelation": 0.9833
+  },
+  "ag-impact-metal-1.wav": {
+    "seconds": 0.7004,
+    "peak": 0.72,
+    "rms": 0.1128,
+    "stereoCorrelation": 0.967
+  },
+  "ag-impact-metal-2.wav": {
+    "seconds": 0.7635,
+    "peak": 0.72,
+    "rms": 0.09965,
+    "stereoCorrelation": 0.973
+  },
+  "ag-impact-metal-3.wav": {
+    "seconds": 0.6796,
+    "peak": 0.72,
+    "rms": 0.10889,
+    "stereoCorrelation": 0.966
+  },
+  "ag-impact-metal-4.wav": {
+    "seconds": 0.7664,
+    "peak": 0.72,
+    "rms": 0.10031,
+    "stereoCorrelation": 0.9693
+  },
+  "ag-land-metal-1.wav": {
+    "seconds": 0.8083,
+    "peak": 0.77,
+    "rms": 0.1522,
+    "stereoCorrelation": 0.9849
+  },
+  "ag-land-metal-2.wav": {
+    "seconds": 0.7661,
+    "peak": 0.77,
+    "rms": 0.15157,
+    "stereoCorrelation": 0.9843
+  },
+  "ag-step-stone-1.wav": {
+    "seconds": 0.4923,
+    "peak": 0.53,
+    "rms": 0.09997,
+    "stereoCorrelation": 0.9948
+  },
+  "ag-step-stone-2.wav": {
+    "seconds": 0.4904,
+    "peak": 0.53,
+    "rms": 0.09874,
+    "stereoCorrelation": 0.9942
+  },
+  "ag-step-stone-3.wav": {
+    "seconds": 0.474,
+    "peak": 0.53,
+    "rms": 0.09596,
+    "stereoCorrelation": 0.9944
+  },
+  "ag-step-stone-4.wav": {
+    "seconds": 0.5206,
+    "peak": 0.53,
+    "rms": 0.09504,
+    "stereoCorrelation": 0.9941
+  },
+  "ag-impact-stone-1.wav": {
+    "seconds": 0.6917,
+    "peak": 0.72,
+    "rms": 0.09058,
+    "stereoCorrelation": 0.9942
+  },
+  "ag-impact-stone-2.wav": {
+    "seconds": 0.6489,
+    "peak": 0.72,
+    "rms": 0.09897,
+    "stereoCorrelation": 0.9961
+  },
+  "ag-impact-stone-3.wav": {
+    "seconds": 0.6904,
+    "peak": 0.72,
+    "rms": 0.09541,
+    "stereoCorrelation": 0.9962
+  },
+  "ag-impact-stone-4.wav": {
+    "seconds": 0.6946,
+    "peak": 0.72,
+    "rms": 0.0917,
+    "stereoCorrelation": 0.9955
+  },
+  "ag-land-stone-1.wav": {
+    "seconds": 0.7032,
+    "peak": 0.77,
+    "rms": 0.15407,
+    "stereoCorrelation": 0.9955
+  },
+  "ag-land-stone-2.wav": {
+    "seconds": 0.6709,
+    "peak": 0.77,
+    "rms": 0.16769,
+    "stereoCorrelation": 0.9969
+  },
+  "ag-step-sand-1.wav": {
+    "seconds": 0.4686,
+    "peak": 0.53,
+    "rms": 0.09288,
+    "stereoCorrelation": 0.9922
+  },
+  "ag-step-sand-2.wav": {
+    "seconds": 0.4905,
+    "peak": 0.53,
+    "rms": 0.09979,
+    "stereoCorrelation": 0.9942
+  },
+  "ag-step-sand-3.wav": {
+    "seconds": 0.5028,
+    "peak": 0.53,
+    "rms": 0.09766,
+    "stereoCorrelation": 0.9933
+  },
+  "ag-step-sand-4.wav": {
+    "seconds": 0.4269,
+    "peak": 0.53,
+    "rms": 0.1134,
+    "stereoCorrelation": 0.9974
+  },
+  "ag-impact-sand-1.wav": {
+    "seconds": 0.6727,
+    "peak": 0.72,
+    "rms": 0.09874,
+    "stereoCorrelation": 0.9962
+  },
+  "ag-impact-sand-2.wav": {
+    "seconds": 0.5956,
+    "peak": 0.72,
+    "rms": 0.11397,
+    "stereoCorrelation": 0.9947
+  },
+  "ag-impact-sand-3.wav": {
+    "seconds": 0.6216,
+    "peak": 0.72,
+    "rms": 0.0948,
+    "stereoCorrelation": 0.9934
+  },
+  "ag-impact-sand-4.wav": {
+    "seconds": 0.6384,
+    "peak": 0.72,
+    "rms": 0.10447,
+    "stereoCorrelation": 0.996
+  },
+  "ag-land-sand-1.wav": {
+    "seconds": 0.7263,
+    "peak": 0.77,
+    "rms": 0.16522,
+    "stereoCorrelation": 0.9983
+  },
+  "ag-land-sand-2.wav": {
+    "seconds": 0.6978,
+    "peak": 0.77,
+    "rms": 0.16727,
+    "stereoCorrelation": 0.9983
+  },
+  "ag-step-snow-1.wav": {
+    "seconds": 0.5019,
+    "peak": 0.53,
+    "rms": 0.09421,
+    "stereoCorrelation": 0.9932
+  },
+  "ag-step-snow-2.wav": {
+    "seconds": 0.4307,
+    "peak": 0.53,
+    "rms": 0.09894,
+    "stereoCorrelation": 0.9897
+  },
+  "ag-step-snow-3.wav": {
+    "seconds": 0.4764,
+    "peak": 0.53,
+    "rms": 0.09408,
+    "stereoCorrelation": 0.9938
+  },
+  "ag-step-snow-4.wav": {
+    "seconds": 0.4352,
+    "peak": 0.53,
+    "rms": 0.10589,
+    "stereoCorrelation": 0.9892
+  },
+  "ag-impact-snow-1.wav": {
+    "seconds": 0.679,
+    "peak": 0.72,
+    "rms": 0.10108,
+    "stereoCorrelation": 0.9838
+  },
+  "ag-impact-snow-2.wav": {
+    "seconds": 0.6325,
+    "peak": 0.72,
+    "rms": 0.10325,
+    "stereoCorrelation": 0.9886
+  },
+  "ag-impact-snow-3.wav": {
+    "seconds": 0.6693,
+    "peak": 0.72,
+    "rms": 0.09768,
+    "stereoCorrelation": 0.9927
+  },
+  "ag-impact-snow-4.wav": {
+    "seconds": 0.5888,
+    "peak": 0.72,
+    "rms": 0.10543,
+    "stereoCorrelation": 0.99
+  },
+  "ag-land-snow-1.wav": {
+    "seconds": 0.7297,
+    "peak": 0.77,
+    "rms": 0.15945,
+    "stereoCorrelation": 0.9971
+  },
+  "ag-land-snow-2.wav": {
+    "seconds": 0.7236,
+    "peak": 0.77,
+    "rms": 0.16307,
+    "stereoCorrelation": 0.9978
+  },
+  "ag-step-wood-1.wav": {
+    "seconds": 0.5315,
+    "peak": 0.53,
+    "rms": 0.08579,
+    "stereoCorrelation": 0.9886
+  },
+  "ag-step-wood-2.wav": {
+    "seconds": 0.4946,
+    "peak": 0.53,
+    "rms": 0.09272,
+    "stereoCorrelation": 0.9813
+  },
+  "ag-step-wood-3.wav": {
+    "seconds": 0.5262,
+    "peak": 0.53,
+    "rms": 0.08704,
+    "stereoCorrelation": 0.9876
+  },
+  "ag-step-wood-4.wav": {
+    "seconds": 0.558,
+    "peak": 0.53,
+    "rms": 0.08484,
+    "stereoCorrelation": 0.9661
+  },
+  "ag-impact-wood-1.wav": {
+    "seconds": 0.6788,
+    "peak": 0.72,
+    "rms": 0.10806,
+    "stereoCorrelation": 0.9769
+  },
+  "ag-impact-wood-2.wav": {
+    "seconds": 0.6874,
+    "peak": 0.72,
+    "rms": 0.10708,
+    "stereoCorrelation": 0.9887
+  },
+  "ag-impact-wood-3.wav": {
+    "seconds": 0.712,
+    "peak": 0.72,
+    "rms": 0.10634,
+    "stereoCorrelation": 0.9893
+  },
+  "ag-impact-wood-4.wav": {
+    "seconds": 0.7529,
+    "peak": 0.72,
+    "rms": 0.10133,
+    "stereoCorrelation": 0.9888
+  },
+  "ag-land-wood-1.wav": {
+    "seconds": 0.8015,
+    "peak": 0.77,
+    "rms": 0.1537,
+    "stereoCorrelation": 0.9893
+  },
+  "ag-land-wood-2.wav": {
+    "seconds": 0.7495,
+    "peak": 0.77,
+    "rms": 0.15713,
+    "stereoCorrelation": 0.9926
+  },
+  "ag-hurt-1.wav": {
+    "seconds": 0.407,
+    "peak": 0.65,
+    "rms": 0.09274,
+    "stereoCorrelation": 0.9975
+  },
+  "ag-hurt-2.wav": {
+    "seconds": 0.4698,
+    "peak": 0.65,
+    "rms": 0.08618,
+    "stereoCorrelation": 0.9978
+  },
+  "ag-hurt-3.wav": {
+    "seconds": 0.3633,
+    "peak": 0.65,
+    "rms": 0.10093,
+    "stereoCorrelation": 0.9973
+  },
+  "ag-hurt-4.wav": {
+    "seconds": 0.4213,
+    "peak": 0.65,
+    "rms": 0.08152,
+    "stereoCorrelation": 0.9976
+  },
+  "ag-hurt-5.wav": {
+    "seconds": 0.3547,
+    "peak": 0.65,
+    "rms": 0.11256,
+    "stereoCorrelation": 0.9975
+  },
+  "ag-death-1.wav": {
+    "seconds": 0.9697,
+    "peak": 0.73,
+    "rms": 0.11685,
+    "stereoCorrelation": 0.9978
+  },
+  "ag-death-2.wav": {
+    "seconds": 0.9265,
+    "peak": 0.73,
+    "rms": 0.1219,
+    "stereoCorrelation": 0.9966
+  },
+  "ag-death-3.wav": {
+    "seconds": 1.0635,
+    "peak": 0.73,
+    "rms": 0.11426,
+    "stereoCorrelation": 0.9978
+  },
+  "ag-death-4.wav": {
+    "seconds": 0.9557,
+    "peak": 0.73,
+    "rms": 0.11926,
+    "stereoCorrelation": 0.9985
+  },
+  "ag-body-1.wav": {
+    "seconds": 0.6987,
+    "peak": 0.66,
+    "rms": 0.10732,
+    "stereoCorrelation": 0.9972
+  },
+  "ag-body-2.wav": {
+    "seconds": 0.7119,
+    "peak": 0.66,
+    "rms": 0.10553,
+    "stereoCorrelation": 0.9974
+  },
+  "ag-body-3.wav": {
+    "seconds": 0.6449,
+    "peak": 0.66,
+    "rms": 0.1149,
+    "stereoCorrelation": 0.9963
+  },
+  "ag-body-4.wav": {
+    "seconds": 0.6755,
+    "peak": 0.66,
+    "rms": 0.11338,
+    "stereoCorrelation": 0.9955
+  },
+  "ag-armor-1.wav": {
+    "seconds": 0.3222,
+    "peak": 0.66,
+    "rms": 0.16377,
+    "stereoCorrelation": 0.9957
+  },
+  "ag-armor-2.wav": {
+    "seconds": 0.3789,
+    "peak": 0.66,
+    "rms": 0.15505,
+    "stereoCorrelation": 0.9957
+  },
+  "ag-armor-3.wav": {
+    "seconds": 0.3119,
+    "peak": 0.66,
+    "rms": 0.16265,
+    "stereoCorrelation": 0.9955
+  },
+  "ag-armor-4.wav": {
+    "seconds": 0.3712,
+    "peak": 0.66,
+    "rms": 0.15009,
+    "stereoCorrelation": 0.9957
+  },
+  "ag-knife-flesh-1.wav": {
+    "seconds": 0.3812,
+    "peak": 0.66,
+    "rms": 0.14914,
+    "stereoCorrelation": 0.9979
+  },
+  "ag-knife-flesh-2.wav": {
+    "seconds": 0.3567,
+    "peak": 0.66,
+    "rms": 0.15436,
+    "stereoCorrelation": 0.9957
+  },
+  "ag-knife-flesh-3.wav": {
+    "seconds": 0.3594,
+    "peak": 0.66,
+    "rms": 0.15986,
+    "stereoCorrelation": 0.9954
+  },
+  "ag-knife-wall-1.wav": {
+    "seconds": 0.4846,
+    "peak": 0.66,
+    "rms": 0.13732,
+    "stereoCorrelation": 0.9821
+  },
+  "ag-knife-wall-2.wav": {
+    "seconds": 0.5614,
+    "peak": 0.66,
+    "rms": 0.12778,
+    "stereoCorrelation": 0.9835
+  },
+  "ag-knife-wall-3.wav": {
+    "seconds": 0.5313,
+    "peak": 0.66,
+    "rms": 0.13033,
+    "stereoCorrelation": 0.9801
+  },
+  "ag-whiz-1.wav": {
+    "seconds": 0.4407,
+    "peak": 0.66,
+    "rms": 0.16154,
+    "stereoCorrelation": 0.9377
+  },
+  "ag-whiz-2.wav": {
+    "seconds": 0.4284,
+    "peak": 0.66,
+    "rms": 0.16148,
+    "stereoCorrelation": 0.9397
+  },
+  "ag-whiz-3.wav": {
+    "seconds": 0.451,
+    "peak": 0.66,
+    "rms": 0.16809,
+    "stereoCorrelation": 0.9402
+  },
+  "ag-shot-knife-1.wav": {
+    "seconds": 0.3218,
+    "peak": 0.66,
+    "rms": 0.17332,
+    "stereoCorrelation": 0.9441
+  },
+  "ag-shot-knife-2.wav": {
+    "seconds": 0.3804,
+    "peak": 0.66,
+    "rms": 0.16577,
+    "stereoCorrelation": 0.9388
+  },
+  "ag-shot-knife-3.wav": {
+    "seconds": 0.3733,
+    "peak": 0.66,
+    "rms": 0.17015,
+    "stereoCorrelation": 0.9439
+  },
+  "ag-armor-break.wav": {
+    "seconds": 0.7039,
+    "peak": 0.66,
+    "rms": 0.11377,
+    "stereoCorrelation": 0.9831
+  },
+  "ag-explosion-1.wav": {
+    "seconds": 2.6967,
+    "peak": 0.96,
+    "rms": 0.29887,
+    "stereoCorrelation": 0.758
+  },
+  "ag-explosion-2.wav": {
+    "seconds": 2.8969,
+    "peak": 0.96,
+    "rms": 0.28732,
+    "stereoCorrelation": 0.7735
+  },
+  "ag-explosion-3.wav": {
+    "seconds": 2.9123,
+    "peak": 0.96,
+    "rms": 0.28521,
+    "stereoCorrelation": 0.7628
+  },
+  "ag-rocket-loop.wav": {
+    "seconds": 2.85,
+    "peak": 0.61,
+    "rms": 0.21418,
+    "stereoCorrelation": 0.6199
+  },
+  "ag-confirm-body.wav": {
+    "seconds": 0.15,
+    "peak": 0.6,
+    "rms": 0.10537,
+    "stereoCorrelation": 0.9994
+  },
+  "ag-confirm-head.wav": {
+    "seconds": 0.24,
+    "peak": 0.65,
+    "rms": 0.1107,
+    "stereoCorrelation": 0.9872
+  },
+  "ag-confirm-kill.wav": {
+    "seconds": 0.46,
+    "peak": 0.86,
+    "rms": 0.18936,
+    "stereoCorrelation": 0.9975
+  },
+  "ag-menu.wav": {
+    "seconds": 48.0,
+    "peak": 0.48,
+    "rms": 0.08509,
+    "stereoCorrelation": 0.9372
+  },
+  "ag-confirm-kill-head.wav": {
+    "seconds": 0.57,
+    "peak": 0.86,
+    "rms": 0.17022,
+    "stereoCorrelation": 0.996
+  },
+  "ag-count-three.wav": {
+    "seconds": 0.2,
+    "peak": 0.78,
+    "rms": 0.15443,
+    "stereoCorrelation": 0.9986
+  },
+  "ag-count-two.wav": {
+    "seconds": 0.22,
+    "peak": 0.78,
+    "rms": 0.14624,
+    "stereoCorrelation": 0.9979
+  },
+  "ag-count-one.wav": {
+    "seconds": 0.25,
+    "peak": 0.78,
+    "rms": 0.12902,
+    "stereoCorrelation": 0.9991
+  },
+  "ag-count-go.wav": {
+    "seconds": 0.73,
+    "peak": 0.94,
+    "rms": 0.17698,
+    "stereoCorrelation": 0.9873
+  },
+  "ag-result-win.wav": {
+    "seconds": 3.2,
+    "peak": 0.9,
+    "rms": 0.18604,
+    "stereoCorrelation": 0.9498
+  },
+  "ag-result-loss.wav": {
+    "seconds": 3.05,
+    "peak": 0.9,
+    "rms": 0.17467,
+    "stereoCorrelation": 0.9544
+  },
+  "ag-result-tie.wav": {
+    "seconds": 2.65,
+    "peak": 0.9,
+    "rms": 0.18489,
+    "stereoCorrelation": 0.95
+  },
+  "ag-ui-hover.wav": {
+    "seconds": 0.085,
+    "peak": 0.32,
+    "rms": 0.0513,
+    "stereoCorrelation": 1.0
+  },
+  "ag-ui-click.wav": {
+    "seconds": 0.125,
+    "peak": 0.6,
+    "rms": 0.12233,
+    "stereoCorrelation": 1.0
+  },
+  "ag-ui-tab.wav": {
+    "seconds": 0.18,
+    "peak": 0.6,
+    "rms": 0.1054,
+    "stereoCorrelation": 0.997
+  },
+  "ag-ui-open.wav": {
+    "seconds": 0.19,
+    "peak": 0.6,
+    "rms": 0.10799,
+    "stereoCorrelation": 1.0
+  },
+  "ag-ui-select.wav": {
+    "seconds": 0.14,
+    "peak": 0.6,
+    "rms": 0.11868,
+    "stereoCorrelation": 1.0
+  },
+  "ag-ui-cancel.wav": {
+    "seconds": 0.16,
+    "peak": 0.6,
+    "rms": 0.09446,
+    "stereoCorrelation": 1.0
+  },
+  "ag-ui-equip.wav": {
+    "seconds": 0.24,
+    "peak": 0.6,
+    "rms": 0.11384,
+    "stereoCorrelation": 0.9974
+  },
+  "ag-ui-remove.wav": {
+    "seconds": 0.21,
+    "peak": 0.6,
+    "rms": 0.09683,
+    "stereoCorrelation": 1.0
+  },
+  "ag-ui-deny.wav": {
+    "seconds": 0.27,
+    "peak": 0.6,
+    "rms": 0.09244,
+    "stereoCorrelation": 0.9962
+  },
+  "ag-ui-chat.wav": {
+    "seconds": 0.3,
+    "peak": 0.6,
+    "rms": 0.09274,
+    "stereoCorrelation": 0.9953
+  },
+  "ag-ui-test.wav": {
+    "seconds": 0.19,
+    "peak": 0.6,
+    "rms": 0.10805,
+    "stereoCorrelation": 1.0
+  }
+}

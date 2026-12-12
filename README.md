@@ -1,0 +1,112 @@
+# Arena Afterglow
+
+**Versão 1.0.0 · Licença MIT · Windows / navegador desktop**
+
+**FPS tático 3D para navegador, em português, com partidas offline e multiplayer em rede local.**
+
+Arena Afterglow combina movimentação responsiva, combate de arena e uma estética industrial low-poly. Jogue sozinho, treine sua mira ou reúna amigos na mesma rede, sem contas, serviços externos ou servidor de internet. O projeto usa JavaScript modular, Three.js e um servidor Python autoritativo.
+
+## Recursos
+
+- **Treino:** alvos fixos e móveis para praticar a mira.
+- **Solo:** mata-mata livre (FFA) e mata-mata em equipe (TDM 3v3) contra bots com quatro dificuldades.
+- **Multiplayer LAN:** salas, lobby, chat, equipamentos, reconexão e bots configuráveis em FFA (2–9 participantes) e TDM (até 3v3).
+- **9 arenas:** Foundry, Oasis, Metro, Outpost, Courtyard, Industrial Zone, Maze, Compound e Resoforge.
+- **7 armas + faca:** Pulse (SMG), Sidekick (pistola), Breach (escopeta), AK-47 (rifle), Precision (sniper), Atlas (metralhadora) e Comet (bazuca). Loja de oito créditos, duas armas de fogo e colete.
+- **Movimentação tática:** aceleração, fricção, counter-strafing, caminhada silenciosa, agachamento, controle aéreo, crouch-jump e tagging; física a 120 Hz.
+- **Wallbang:** penetração virtual de superfícies conforme material e espessura, com feedback visual e sonoro.
+- **Áudio 100% embutido:** 178 efeitos e músicas WAV sintetizados localmente, incluindo passos por superfície e áudio espacial. Nenhum download de áudio é necessário.
+- **Interface Ember Vector:** HUD, minimapa, placar, mira configurável, sensibilidade independente para ADS/luneta e ajustes gráficos.
+
+## Capturas de tela
+
+<!-- Após adicionar os PNGs, descomente as duas imagens abaixo. -->
+<!-- ![Menu principal](docs/screenshots/menu.png) -->
+<!-- ![Partida em andamento](docs/screenshots/partida.png) -->
+
+*Capturas do menu e de uma partida serão adicionadas em [`docs/screenshots/`](docs/screenshots/).* 
+
+## Início rápido (Windows)
+
+1. Baixe o ZIP do projeto pelo GitHub e extraia em uma pasta.
+2. Instale Python 3.10 ou superior, se ainda não estiver disponível.
+3. Execute `instalar.bat` para verificar/obter o Three.js local. Se a biblioteca já estiver presente, não há download. Se estiver ausente, é necessária uma obtenção inicial pela internet autorizada ou a cópia de uma instalação existente (veja [INSTALACAO.md](INSTALACAO.md)).
+4. Execute `iniciar.bat` e acesse **http://127.0.0.1:3000/** no navegador.
+5. Escolha Solo ou Treino. Mantenha o servidor aberto enquanto joga.
+
+Não abra `index.html` diretamente. Após preparar o Three.js, todos os modos funcionam sem internet. O WebSockets já acompanha o projeto; não é preciso instalar dependências via pip/npm para jogar.
+
+### Jogar com amigos (LAN)
+
+1. Em **um único computador**, execute `iniciar_lan.bat` em uma rede autorizada.
+2. Abra http://127.0.0.1:3000/ e entre em Multiplayer LAN. Crie uma sala e defina as configurações.
+3. Compartilhe o endereço exibido pelo anfitrião, por exemplo `http://192.168.1.10:3000` (substitua pelo IP real do host).
+4. Os amigos abrem esse mesmo endereço no navegador, informam o apelido e entram na sala. Não precisam executar outro servidor.
+5. Configure bots, equipes e equipamento no lobby; aplique as configurações e inicie a partida.
+
+O servidor usa a porta TCP 3000 para HTTP e WebSocket. A rede precisa permitir comunicação entre os dispositivos. Não exponha o servidor à internet nem altere firewall ou políticas corporativas sem autorização. Leia o [guia LAN](docs/LAN.md).
+
+## Requisitos mínimos de software
+
+| Componente | Requisito |
+|---|---|
+| Anfitrião / Solo | Python 3.10+ |
+| Navegador | Desktop atualizado, com WebGL, módulos ES, Web Audio e Pointer Lock |
+| Biblioteca gráfica | Three.js 0.160.1 (família r160), local em `public/vendor/` |
+| Entrada | Teclado e mouse |
+| Rede (LAN) | Mesma rede autorizada, com acesso à porta do anfitrião |
+
+Requisitos de CPU, RAM, GPU e FPS mínimos ainda não foram certificados em hardware físico. Comece pelo preset gráfico baixo e ajuste a resolução interna se necessário. Node.js é necessário apenas para testes e ferramentas de desenvolvimento. Fontes WOFF2 opcionais possuem fallback local.
+
+## Controles
+
+| Tecla / ação | Função |
+|---|---|
+| W A S D / mouse | Movimento / visão |
+| Espaço | Pular |
+| Shift | Caminhada silenciosa (inversão configurável) |
+| Ctrl ou C | Agachar |
+| Mouse esquerdo / direito | Disparar / ADS ou luneta |
+| R | Recarregar |
+| 1 / 2 / 3 ou scroll | Alternar armas / faca |
+| F | Inspecionar arma |
+| B | Loja de equipamentos |
+| Tab | Placar |
+| Enter | Chat LAN |
+| Esc | Menu / liberar o mouse |
+
+Em LAN, abrir a loja ou o menu não pausa a partida. As compras durante o combate são aplicadas no próximo respawn. As preferências são salvas localmente no navegador.
+
+## Desenvolvimento e testes
+
+```sh
+npm test
+```
+
+Com o servidor em execução na porta 3000, em outro terminal:
+
+```sh
+python -S -m unittest discover -s tests -p "test*.py"
+```
+
+Para validar DOM/CSS (dependências opcionais de desenvolvimento: Playwright Python e Chromium):
+
+```sh
+python tools/check-menu-layout.py
+```
+
+Defina `CHROMIUM_PATH` se usar um Chromium instalado no sistema. O validador isola a navegação e a rede; não substitui testes WebGL em partida. Para conferir a instalação local, use `diagnostico.bat`. Os testes não exigem instalação de dependências do jogo via npm ou pip.
+
+## Estrutura
+
+- `public/` — cliente, interfaces, motor 3D, mapas e banco de áudio.
+- `server/` — servidor HTTP/WebSocket, salas e simulação autoritativa.
+- `server/data/` — regras compartilhadas e dados de navegação.
+- `tests/` e `tools/` — testes automatizados e ferramentas de desenvolvimento.
+- `docs/` — documentação técnica e histórico de evolução.
+
+## Licença e histórico
+
+Código original sob [MIT](LICENSE). Dependências redistribuídas mantêm suas próprias licenças: WebSockets (BSD-3-Clause, em `server/_vendor/WEBSOCKETS-LICENSE.txt`), Three.js (MIT, junto à biblioteca quando fornecida) e fontes opcionais (SIL OFL, junto aos respectivos arquivos quando fornecidos). Consulte [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+Veja o [CHANGELOG](CHANGELOG.md), o [guia de instalação](INSTALACAO.md), o [protocolo LAN](docs/PROTOCOL.md) e a [validação da release](docs/RELEASE_100.md). Documentos de fases anteriores são mantidos como histórico. Esta release não altera mecânicas, balanceamento ou layout da hotfix.2.

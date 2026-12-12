@@ -1,0 +1,34 @@
+# Python / Node / test caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+node_modules/
+
+# Local configuration, logs and temporary files
+.env
+.env.*
+!.env.example
+*.log
+logs/
+*.pid
+*.tmp
+*.temp
+*.bak
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+playwright-report/
+test-results/
+
+# Unused local audio imports (keep instructions)
+audio_inbox/*
+!audio_inbox/LEIA-ME.txt
+
+# Runtime assets must remain versioned: public/audio/, public/js/world/,
+# server/data/, public/vendor/ (Three.js + license), server/_vendor/.

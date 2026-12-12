@@ -1,0 +1,178 @@
+"""Room lifecycle, host permissions, reconnect tokens and bounded input queues."""
+import asyncio, json, secrets, time, math
+from collections import deque
+from .match import Match, MAPS, DIFF, valid_kit, num
+
+def settings(data):
+    if not isinstance(data,dict):data={}
+    mode=data.get('mode') if data.get('mode') in ('ffa','tdm') else 'ffa'
+    def integer(k,default,lo,hi):return max(lo,min(hi,int(num(data.get(k),default))))
+    capacity=6 if mode=='tdm' else integer('maxPlayers',8,2,9)
+    return dict(mode=mode,map=data.get('map') if isinstance(data.get('map'),str) and data.get('map') in MAPS else 'foundry',maxPlayers=capacity,bots=integer('bots',4,0,capacity-1),difficulty=data.get('difficulty') if isinstance(data.get('difficulty'),str) and data.get('difficulty') in DIFF else 'medium',limit=integer('limit',15,5,100),seconds=integer('seconds',300,60,1200))
+def name(v,default):return ''.join(c for c in v if c.isprintable()).strip()[:24] or default if isinstance(v,str) else default
+class Room:
+    def __init__(self,id,host,msg):self.id=id;self.name=name(msg.get('name'),'Arena LAN');self.host=host;self.settings=settings(msg.get('settings'));self.members={};self.match=None;self.chat=deque(maxlen=60);self.chat_seq=0
+    def bot_count(self):return min(self.settings['bots'],max(0,self.settings['maxPlayers']-len(self.members)))
+    def can_start(self):
+        connected=[m for m in self.members.values() if m['connected']]
+        if not connected:return False
+        if self.settings['mode']=='ffa':return len(connected)+self.bot_count()>=2
+        counts={t:sum(m['team']==t for m in self.members.values()) for t in ('blue','red')}
+        active={m['team'] for m in connected}
+        for _ in range(self.bot_count()):
+            team=min(counts,key=counts.get);counts[team]+=1;active.add(team)
+        return len(active)==2
+    def state(self):return dict(t='room.state',roomId=self.id,name=self.name,hostId=self.host,settings=self.settings,botsEffective=sum(a['bot'] for a in self.match.actors.values()) if self.match else self.bot_count(),canStart=self.can_start(),phase='playing' if self.match else 'lobby',players=[{k:m[k] for k in ('id','nick','team','kit','vest','connected')} for m in self.members.values()])
+    def team(self,requested=None,exclude=None):
+        if self.settings['mode']!='tdm':return None
+        n={t:sum(m['team']==t and m['id']!=exclude for m in self.members.values()) for t in ('blue','red')}
+        return requested if isinstance(requested,str) and requested in n and n[requested]<3 else min(n,key=n.get)
+RECONNECT_SECONDS=120
+class Hub:
+    def __init__(self):self.rooms={};self.sessions={};self.sockets={}
+    async def send(self,ws,msg):
+        try:await asyncio.wait_for(ws.send(json.dumps(msg,separators=(',',':'),allow_nan=False)),.3)
+        except Exception:
+            try:await asyncio.wait_for(ws.close(code=1011),.15)
+            except Exception:pass
+    async def state(self,r):await asyncio.gather(*(self.send(self.sockets[id],r.state()) for id in list(r.members) if id in self.sockets))
+    async def chat_history(self,ws,r):await self.send(ws,dict(t="chat.history",roomId=r.id,messages=list(r.chat)))
+    def locate(self,id):return next((r for r in self.rooms.values() if id in r.members),None)
+    async def leave(self,id):
+        r=self.locate(id)
+        if not r:return
+        r.members.pop(id,None);self.sessions.pop(id,None)
+        if r.match:
+            r.match.actors.pop(id,None);r.match.rockets=[q for q in r.match.rockets if q['actor']['id']!=id]
+        if not r.members:self.rooms.pop(r.id,None);return
+        if r.host==id:r.host=next((m['id'] for m in r.members.values() if m['connected']),next(iter(r.members)))
+        await self.state(r)
+    async def disconnect(self,id,ws):
+        if self.sockets.get(id) is not ws:return
+        self.sockets.pop(id,None);r=self.locate(id)
+        if r:
+            m=r.members[id];m.update(connected=False,until=time.monotonic()+RECONNECT_SECONDS)
+            if r.match and id in r.match.actors:
+                a=r.match.actors[id];a.update(connected=False,hp=0);a['queue'].clear()
+            if r.host==id:r.host=next((m['id'] for m in r.members.values() if m['connected']),id)
+            await self.state(r)
+    async def handle(self,id,ws,msg):
+        if self.sockets.get(id) is not ws:return id
+        t=msg.get('t');r=self.locate(id)
+        async def err(code):await self.send(ws,{'t':'error','code':code})
+        if t=='room.list':
+            await self.send(ws,dict(t=t,rooms=[dict(id=r.id,name=r.name,mode=r.settings['mode'],map=r.settings['map'],players=len(r.members),botsEffective=sum(a['bot'] for a in r.match.actors.values()) if r.match else r.bot_count(),maxPlayers=r.settings['maxPlayers'],phase='playing' if r.match else 'lobby') for r in self.rooms.values()]));return id
+        if t=='resume':
+            token=msg.get('token');old=next((k for k,v in self.sessions.items() if isinstance(token,str) and token.isascii() and secrets.compare_digest(v,token)),None);rr=self.locate(old)
+            if r or not rr or (not rr.members[old]['connected'] and rr.members[old].get('until',0)<time.monotonic()):await err('RESUME_EXPIRED');return id
+            # A valid private token can replace a stale socket even before its timeout.
+            previous=self.sockets.get(old);was_connected=rr.members[old]['connected']
+            self.sockets.pop(id,None);id=old;self.sockets[id]=ws;rr.members[id]['connected']=True
+            if previous is not None and previous is not ws:asyncio.create_task(previous.close(code=4001,reason='Session resumed'))
+            if not rr.members.get(rr.host,{}).get('connected'):rr.host=id
+            if rr.match and id in rr.match.actors:
+                actor=rr.match.actors[id];actor['queue'].clear();actor['connected']=True
+                if not was_connected:actor['respawn']=.2
+
+            await self.send(ws,dict(t='session',id=id,token=self.sessions[id]));await self.state(rr);await self.chat_history(ws,rr)
+            if rr.match:await self.send(ws,dict(t='room.start',roomId=rr.id,settings=rr.match.settings,matchId=rr.match_id))
+            return id
+        if t in ('room.create','room.join'):
+            if r:await err('ALREADY_IN_ROOM');return id
+            if t=='room.create':
+                if len(self.rooms)>=16:await err('ROOM_LIMIT');return id
+                rid=secrets.token_hex(3);r=Room(rid,id,msg);self.rooms[rid]=r
+            else:
+                rid=msg.get('roomId');r=self.rooms.get(rid) if isinstance(rid,str) else None
+                if not r or r.match or len(r.members)>=r.settings['maxPlayers']:await err('ROOM_UNAVAILABLE');return id
+            kit=msg.get('kit');vest=msg.get('vest',0);kit,vest=(kit,vest) if valid_kit(kit,vest) else ([0,1],0);r.members[id]=dict(id=id,nick=name(msg.get('nick'),'Jogador'),team=r.team(msg.get('team')),kit=kit,vest=vest,connected=True);token=secrets.token_urlsafe(24);self.sessions[id]=token;await self.send(ws,dict(t='session',id=id,token=token));await self.state(r);await self.chat_history(ws,r);return id
+        if not r:await err('ROOM_REQUIRED');return id
+        if t=='room.leave':await self.leave(id);await self.send(ws,dict(t='room.left'));return id
+        if t=='room.close':
+            if r.host!=id:await err('HOST_ONLY');return id
+            self.rooms.pop(r.id,None);r.match=None
+            members=list(r.members);r.members.clear()
+            for k in members:self.sessions.pop(k,None)
+            await asyncio.gather(*(self.send(self.sockets[k],dict(t='room.left',reason='HOST_CLOSED',roomId=r.id)) for k in members if k in self.sockets))
+            return id
+        if t=='chat.send':
+            member=r.members[id];raw=msg.get('text');now=time.monotonic()
+            if not isinstance(raw,str):await err('CHAT_INVALID');return id
+            body=''.join(c if c.isprintable() else ' ' for c in raw).strip()
+            if not body or len(body)>240:await err('CHAT_INVALID');return id
+            recent=member.setdefault('chat_times',deque())
+            while recent and now-recent[0]>=5:recent.popleft()
+            if len(recent)>=4:await err('CHAT_RATE');return id
+            recent.append(now);r.chat_seq+=1
+            entry=dict(id=r.chat_seq,nick=member['nick'],sender=id,text=body,time=int(time.time()*1000))
+            r.chat.append(entry)
+            await asyncio.gather(*(self.send(self.sockets[k],dict(t='chat.message',roomId=r.id,message=entry)) for k in list(r.members) if k in self.sockets))
+        elif t=='room.configure':
+            if r.host!=id or r.match:await err('HOST_ONLY');return id
+            previous_mode=r.settings['mode'];incoming=msg.get('settings');s=settings({**r.settings,**(incoming if isinstance(incoming,dict) else {})})
+            if len(r.members)>s['maxPlayers']:await err('ROOM_FULL');return id
+            r.settings=s
+            if previous_mode!=s['mode']:
+                for i,m in enumerate(r.members.values()):m['team']=('blue' if i%2==0 else 'red') if s['mode']=='tdm' else None
+            await self.state(r)
+        elif t=='room.team':
+            if r.match:await err('MATCH_RUNNING');return id
+            r.members[id]['team']=r.team(msg.get('team'),id);await self.state(r)
+        elif t=='room.loadout':
+            kit=msg.get('kit');vest=msg.get('vest',0)
+            if not valid_kit(kit,vest):await err('INVALID_LOADOUT');return id
+            if r.match and (a:=r.match.actors.get(id)):
+                a['nextKit']=list(kit);a['nextVest']=vest
+            r.members[id]['kit']=list(kit);r.members[id]['vest']=vest;await self.state(r)
+        elif t=='room.start':
+            if r.host!=id or r.match:await err('HOST_ONLY');return id
+            if not r.can_start():await err('NEED_PARTICIPANTS');return id
+            await self.start(r)
+        elif t=='room.restart':
+            if r.host!=id:await err('HOST_ONLY');return id
+            if not r.match or not r.match.ended:await err('MATCH_RUNNING');return id
+            await self.start(r)
+        elif t=='room.stop':
+            if r.host!=id:await err('HOST_ONLY');return id
+            r.match=None;await self.state(r)
+        elif t=='input':
+            if not r.match or r.match.ended or msg.get('matchId')!=r.match_id:return id
+            a=r.match.actors.get(id)
+            if not a or not a['connected']:return id
+            seq=msg.get('seq');last=a['queue'][-1]['seq'] if a['queue'] else a['ack']
+            if type(seq) is not int or not last<seq<=last+10000:return id
+            if a['hp']<=0:a['ack']=seq;return id
+            cmd={k:msg.get(k) is True for k in ('forward','back','left','right','shift','sprint','crouch','jump','fire','press','reload','ads')};cmd.update(seq=seq,yaw=math.remainder(num(msg.get('yaw'),a['yaw']),math.tau),pitch=max(-1.48,min(1.48,num(msg.get('pitch'),a['pitch']))),auto=msg.get('auto') is not False,select=msg.get('select') if type(msg.get('select')) is int else None,cycle=msg.get('cycle') if type(msg.get('cycle')) is int else 0);a['queue'].append(cmd)
+        else:await err('UNSUPPORTED_MESSAGE')
+        return id
+    async def start(self,r):
+        members=list(r.members.values())
+        if not any(m['connected'] for m in members):return
+        if not r.can_start():
+            r.match=None;await self.state(r);return
+        s={**r.settings,'bots':r.bot_count()}
+        r.match=Match(s,members,prepare=3);r.match_id=secrets.token_hex(4);match=r.match
+        for m in members:
+            if not m['connected']:r.match.actors[m['id']].update(connected=False,hp=0)
+        await asyncio.gather(*(self.send(self.sockets[m['id']],dict(t='room.start',roomId=r.id,settings=s,matchId=r.match_id)) for m in members if m['id'] in self.sockets))
+        if r.match is match and r.id in self.rooms:await self.state(r)
+    async def loop(self):
+        interval=1/30;next_tick=time.monotonic()
+        while True:
+            next_tick+=interval;now=time.monotonic();jobs=[]
+            for r in list(self.rooms.values()):
+                for id,m in list(r.members.items()):
+                    if not m['connected'] and m.get('until',0)<now:await self.leave(id)
+                if r.id not in self.rooms or not r.match:continue
+                if not any(m['connected'] for m in r.members.values()):continue
+                match=r.match;match_id=r.match_id
+                for id in r.members:
+                    if id in match.actors and id in self.sockets:match.actors[id]['ping']=round(self.sockets[id].latency*1000)
+                match.step()
+                if match.ended and match.restart<=0:await self.start(r);continue
+                for id in list(r.members):
+                    if id in self.sockets and id in match.actors:jobs.append(self.send(self.sockets[id],{**match.snapshot(id),'matchId':match_id}))
+                match.events=[]
+            if jobs:await asyncio.gather(*jobs)
+            await asyncio.sleep(max(0,next_tick-time.monotonic()))
+            if time.monotonic()-next_tick>.15:next_tick=time.monotonic()

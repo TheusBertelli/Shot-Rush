@@ -1,0 +1,36 @@
+# Changelog
+
+## [1.0.0] — 2026-12-11
+
+Primeira versão estável numerada do Arena Afterglow, baseada na `0.5.21-hotfix.2`.
+
+### Release
+- Versão 1.0.0 na interface, API, diagnóstico, telemetria exportada e URLs de cache.
+- README e instalação atualizados, espaço para capturas, licença MIT e avisos de terceiros.
+- Higiene do repositório: caches, logs e importações locais de áudio ignorados; dependências locais necessárias e licenças aptas a versionamento.
+- Nenhuma mudança de mecânica, layout, balanceamento, mapas ou banco de áudio nesta passagem de release.
+
+### Recursos consolidados
+- Treino com alvos fixos/móveis, Solo FFA/TDM e LAN autoritativo com salas, chat, reconexão, loja e bots configuráveis.
+- Nove arenas, sete armas de fogo e faca, interface Ember Vector e minimapa.
+- Física tática compartilhada a 120 Hz, snapshots LAN a 30 Hz, penetração virtual por material e espessura.
+- Banco de 178 WAVs originais, passos por superfície, áudio espacial e música de menu persistente.
+
+## [0.5.21-hotfix.2] — LAN Stability
+- Bots configuráveis nos dois modos, capacidade efetiva no lobby, sincronização de configurações, reinício e fechamento de salas.
+- Veja [HOTFIX_0521_LAN](docs/HOTFIX_0521_LAN.md).
+
+## [0.5.21-hotfix.1] — Stability
+- Dropdowns idempotentes, enquadramento e chat/HUD corrigidos, recuperação de recuo compartilhada e novos passos secos.
+- Veja [HOTFIX_0521](docs/HOTFIX_0521.md).
+
+## [0.5.21] — Tactical Movement
+- Aceleração, fricção, counter-strafe, caminhada silenciosa, agachamento, salto, tagging e paridade física.
+- Veja [TACTICAL_MOVEMENT_0521](docs/TACTICAL_MOVEMENT_0521.md).
+
+## [0.5.17–0.5.20]
+- Nove arenas, mixagem revisada, precisão de mouse e wallbang.
+- Veja [NINE_ARENAS_0517](docs/NINE_ARENAS_0517.md), [CLEAN_MIX_0518](docs/CLEAN_MIX_0518.md), [PRECISION_INPUT_0519](docs/PRECISION_INPUT_0519.md) e [WALLBANG_0520](docs/WALLBANG_0520.md).
+
+## Versões anteriores
+- Desenvolvimento incremental do motor 3D, arsenal, bots Solo, multiplayer e polimento de interface/áudio. Registros históricos em `docs/`.
