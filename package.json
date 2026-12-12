@@ -1,6 +1,6 @@
 {
   "name": "arena-afterglow",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -32,7 +32,9 @@
       "desktop/connect.*",
       "package.json",
       "LICENSE",
-      "THIRD_PARTY_NOTICES.md"
+      "THIRD_PARTY_NOTICES.md",
+      "desktop/splash.*",
+      "desktop/assets/**"
     ],
     "extraResources": [
       {
@@ -76,7 +78,8 @@
           ]
         }
       ],
-      "signAndEditExecutable": false
+      "signExecutable": false,
+      "icon": "desktop/assets/icon.ico"
     },
     "nsis": {
       "oneClick": false,
@@ -84,7 +87,9 @@
       "allowElevation": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "artifactName": "Arena-Afterglow-${version}-${arch}-setup.${ext}"
+      "artifactName": "Arena-Afterglow-${version}-${arch}-setup.${ext}",
+      "installerIcon": "desktop/assets/icon.ico",
+      "uninstallerIcon": "desktop/assets/icon.ico"
     },
     "portable": {
       "artifactName": "Arena-Afterglow-${version}-${arch}-portable.${ext}"

@@ -1,6 +1,6 @@
 # Instalação — Arena Afterglow 1.0.0
 
-> Para a prévia desktop Electron no Windows x64, consulte [docs/DESKTOP.md](docs/DESKTOP.md). Este guia continua sendo o procedimento da versão de navegador.
+> Para a versão desktop 1.0.1 Electron no Windows x64, consulte [docs/DESKTOP.md](docs/DESKTOP.md). Este guia continua sendo o procedimento da versão de navegador.
 
 ## 1. Preparação
 

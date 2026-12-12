@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.1 — Desktop Experience
+
+- Ícone original em SVG, PNG e ICO multirresolução, identidade Windows e splash screen durante a inicialização.
+- Painel de conexão desktop com modo Solo, LAN local, anfitrião LAN e entrada por IPv4; acesso pelo menu e F10.
+- Janela com tema nativo escuro, preservando o layout do jogo e os controles Windows.
+- Integração de IPC limitada ao painel local e validação de remetente; recuperação de falhas de inicialização.
+- Mantido o motor 1.0.0 e protocolo LAN 1. Binários Windows 1.0.1 ainda precisam de compilação e validação.
+
+
 ## [1.0.0] — 2026-12-11
 
 Primeira versão estável numerada do Arena Afterglow, baseada na `0.5.21-hotfix.2`.

@@ -1,23 +1,23 @@
-# Arena Afterglow 1.0.0 — Desktop Preview (Electron)
+# Arena Afterglow 1.0.1 — Desktop Experience (Electron)
 
-Primeira etapa da distribuição desktop. A versão web 1.0.0 permanece funcional; o motor e o protocolo LAN não são modificados. A camada Electron está separada em `desktop/` e `server/desktop_entry.py`.
+Atualização exclusiva da camada desktop, com ícone original, splash screen e painel de conexão integrado. A versão web 1.0.0 permanece funcional; o motor e o protocolo LAN não são modificados. A camada Electron está separada em `desktop/` e `server/desktop_entry.py`.
 
 ## Desenvolvimento no Windows x64
 
 Requisitos de **compilação**: Windows 10/11 x64 compatível com Electron, Node.js 22.12+ e Python 3.10+; acesso autorizado aos registros npm, GitHub (downloads Electron e electron-builder) e python.org. Não desative TLS, firewall ou políticas corporativas. No primeiro preparo, os downloads podem ser consideráveis. Os WAVs e mapas já estão no projeto; não se baixa áudio em execução.
 
 1. Extraia o ZIP ou clone o repositório. Encerre o servidor web antigo (porta 3000).
-2. Execute `preparar_desktop.bat` (`npm install` + Three.js local). Caso já possua Three.js 0.160.1 e licença em `public/vendor/`, os arquivos são preservados.
-3. Execute `iniciar_desktop.bat` (`npm run desktop`). O Electron abre uma janela maximizada e inicia o servidor Python local automaticamente.
-4. Em desenvolvimento, `npm run desktop:lan` inicia diretamente no modo anfitrião. No aplicativo, pressione Alt para exibir o menu nativo **Jogo**.
+2. Execute `preparar_desktop.bat` (`npm install` + download explícito do Electron + Three.js local). Caso já possua Three.js 0.160.1 e licença em `public/vendor/`, os arquivos são preservados.
+3. Execute `iniciar_desktop.bat` (`npm run desktop`). A splash screen acompanha a inicialização real do servidor; a janela maximizada aparece após carregar o jogo.
+4. Em desenvolvimento, `npm run desktop:lan` inicia diretamente no modo anfitrião. No aplicativo, pressione F10 ou clique em **CONEXÃO LAN** no rodapé do menu. Alt continua disponível para o menu nativo **Jogo**.
 
 A execução dos scripts de navegador (`iniciar.bat`, `iniciar_lan.bat`) continua disponível. Não os execute ao mesmo tempo que o servidor desktop na porta 3000.
 
 ## Modos desktop
 
-- **Jogo → Solo / servidor local:** bind `127.0.0.1:3000`; não expõe a porta à rede. Multiplayer com bots locais também é possível.
-- **Jogo → Hospedar LAN:** bind `0.0.0.0:3000`; abre Multiplayer. Crie a sala pelo menu do jogo como antes. Copie o endereço LAN informado no jogo e envie aos amigos. Só utilize em redes privadas autorizadas.
-- **Jogo → Conectar a um anfitrião…:** informe o IPv4 privado do host (10/8, 172.16/12 ou 192.168/16) e opcionalmente a porta, por exemplo `192.168.1.10:3000`. Valida `/api/status` antes de trocar de servidor. O host deve ser conhecido e confiável; o protocolo LAN usa HTTP sem autenticação criptográfica do host. Também é possível participar pelo navegador usando o link do anfitrião. Não é descoberta automática entre computadores; a lista de salas pertence ao servidor selecionado.
+- **Solo / local:** bind `127.0.0.1:3000`; não expõe a porta à rede. Ao entrar em Multiplayer nesse modo, o painel de conexão abre. **LAN local:** abre o lobby e permite salas com bots sem expor a porta à rede.
+- **Hospedar LAN:** bind `0.0.0.0:3000`; abre Multiplayer. Crie a sala pelo menu do jogo como antes. Copie o endereço LAN informado no jogo e envie aos amigos. Só utilize em redes privadas autorizadas.
+- **Conectar a um anfitrião:** informe o IPv4 privado do host (10/8, 172.16/12 ou 192.168/16) e opcionalmente a porta, por exemplo `192.168.1.10:3000`. Valida `/api/status` antes de trocar de servidor. O host deve ser conhecido e confiável; o protocolo LAN usa HTTP sem autenticação criptográfica do host. Também é possível participar pelo navegador usando o link do anfitrião. Não é descoberta automática entre computadores; a lista de salas pertence ao servidor selecionado.
 - **F11:** alterna tela cheia. As teclas e configurações do jogo permanecem as mesmas.
 - Ao trocar de modo, o aplicativo solicita confirmação e encerra a sessão anterior, inclusive salas hospedadas. Fechar a janela encerra seu servidor filho; em caso de encerramento abrupto, a perda do pipe de entrada sinaliza ao Python para sair.
 
@@ -34,18 +34,18 @@ No Windows x64, após a preparação, execute `gerar_executaveis.bat` (ou `npm r
 
 Arquivos esperados na pasta `dist/`:
 
-- `Arena-Afterglow-1.0.0-x64-setup.exe` — instalador por usuário, sem solicitação intencional de elevação.
-- `Arena-Afterglow-1.0.0-x64-portable.exe` — executável sem instalação (extrai recursos temporários para execução).
+- `Arena-Afterglow-1.0.1-x64-setup.exe` — instalador por usuário, sem solicitação intencional de elevação.
+- `Arena-Afterglow-1.0.1-x64-portable.exe` — executável sem instalação (extrai recursos temporários para execução).
 
 Os executáveis finais devem funcionar sem Node.js, Python de sistema ou navegador externo e sem downloads durante o jogo, após validação em Windows. A versão portátil pode persistir configurações no perfil do usuário: não é promessa de armazenamento totalmente removível. Os binários serão **não assinados**; SmartScreen ou políticas corporativas podem bloqueá-los. Não contorne os controles; obtenha autorização ou assinatura apropriada. Acesso LAN depende da política de rede do host. Não há mecanismo de atualização automática nesta etapa.
 
 ### GitHub Actions (opcional)
 
-O workflow `.github/workflows/desktop-windows.yml` é manual: envie o código ao GitHub, abra Actions → Arena Afterglow - Windows desktop preview → Run workflow. Depois de um build bem-sucedido, baixe o artifact. Não publica Release nem faz deploy automaticamente. Como a instalação npm não pôde ser executada neste ambiente, `package-lock.json` ainda precisa ser gerado e commitado após a primeira instalação bem-sucedida; depois o workflow usa `npm ci`. Revise as permissões e dependências antes da publicação.
+O workflow `.github/workflows/desktop-windows.yml` é manual: envie o código ao GitHub, abra Actions → Arena Afterglow - Windows desktop → Run workflow. Depois de um build bem-sucedido, baixe o artifact. Não publica Release nem faz deploy automaticamente. Como a instalação npm não pôde ser executada neste ambiente, `package-lock.json` ainda precisa ser gerado e commitado após a primeira instalação bem-sucedida; depois o workflow usa `npm ci`. Revise as permissões e dependências antes da publicação.
 
 ## Segurança e diagnóstico
 
-Renderer principal com sandbox, isolamento de contexto, integração Node desativada, sem preload privilegiado, navegação e requisições limitadas à origem escolhida. Diálogo local de conexão possui uma API mínima e validação do remetente. Permissões limitadas às necessidades de jogo; nenhuma alteração de firewall, certificado ou sandbox do sistema. O serviço desktop usa somente o Python que iniciou, não se conecta silenciosamente a processos desconhecidos na porta 3000. O log está em `app.getPath('logs')/desktop.log` (no Windows normalmente no perfil de aplicação do usuário). Se houver erro de porta, feche a instância web anterior; se faltar Three.js, execute a preparação novamente.
+Renderer principal com sandbox, isolamento de contexto, integração Node desativada, com preload isolado que não expõe APIs ao conteúdo do jogo, navegação e requisições limitadas à origem escolhida. O preload insere apenas um botão que solicita abertura do painel mediante clique confiável. O diálogo local possui API mínima; apenas sua janela e frame principal com URL exata podem solicitar alteração de servidor. Permissões limitadas às necessidades de jogo; nenhuma alteração de firewall, certificado ou sandbox do sistema. O serviço desktop usa somente o Python que iniciou, não se conecta silenciosamente a processos desconhecidos na porta 3000. O log está em `app.getPath('logs')/desktop.log` (no Windows normalmente no perfil de aplicação do usuário). Se houver erro de porta, feche a instância web anterior; se faltar Three.js, execute a preparação novamente.
 
 ## Validação antes de disponibilizar a versão desktop
 
@@ -55,8 +55,19 @@ Renderer principal com sandbox, isolamento de contexto, integração Node desati
 - Confira que fechar a janela libera a porta 3000. Verifique persistência de configurações ao abrir novamente e ausência de servidores órfãos.
 - Compare FPS e frame time com a versão web no mesmo hardware. Electron não é uma garantia de ganho de desempenho.
 
-Validação da integração em Linux (Node.js 22.16.0 e Python 3.13.5): 419/419 testes JavaScript (415 existentes + 4 da camada desktop), 64/64 testes Python e 9/9 cenários DOM/CSS. Comparação byte a byte: todos os arquivos originais de `public/` e `server/` foram preservados. Os testes desktop utilizaram o servidor Python real, sem executar Electron.
+Validação histórica da integração 1.0.0 em Linux (Node.js 22.16.0 e Python 3.13.5): 419/419 testes JavaScript (415 existentes + 4 da camada desktop), 64/64 testes Python e 9/9 cenários DOM/CSS. Comparação byte a byte: todos os arquivos originais de `public/` e `server/` foram preservados. Os testes desktop utilizaram o servidor Python real, sem executar Electron.
 
-O ambiente de preparação Linux não tem Electron instalado e as tentativas npm falharam por DNS. A validação de UI Electron, instalador e executável portátil Windows ainda não ocorreu. Não se trata de uma release binária certificada.
+O ambiente de preparação Linux não tem Electron instalado e as tentativas npm falharam por DNS. O usuário confirmou que a compilação 1.0.0 funcionou no Windows; a nova versão 1.0.1 ainda precisa ser recompilada e validada em Electron real. Não se trata de uma release binária certificada.
 
 Referências: [Electron Security](https://www.electronjs.org/docs/latest/tutorial/security), [Electron v45.7.0](https://releases.electronjs.org/release/v45.7.0), [electron-builder](https://www.electron.build/docs/), [CPython 3.14.11](https://www.python.org/downloads/release/python-31411/).
+
+## Atualizar a partir da 1.0.0 desktop
+
+Encerre o jogo, aplique o patch na raiz do projeto, execute `preparar_desktop.bat` para atualizar o manifesto/lockfile local e `iniciar_desktop.bat`. Depois de validar, execute `gerar_executaveis.bat`. O número 1.0.1 é o da distribuição desktop; o motor, HUD e API continuam 1.0.0 / protocolo 1, para manter compatibilidade LAN. A edição de recursos do executável está habilitada para incorporar o ICO; assinatura de código continua desativada. A compilação nova precisa confirmar os ícones do setup, portátil e barra de tarefas.
+
+### Validação da 1.0.1
+
+- Node.js: 422/422 testes; Python/LAN: 64/64 testes; layout original: 9/9 cenários.
+- `tools/check-desktop-layout.py`: splash (480×320), painel (520×470), seleção de modos/IP, botão e guarda de clique confiável em DOM isolado; 6 cenários adicionais de sidebar nos tamanhos 1366×650, 1366×768 e 1920×1080. Requer Playwright/Chromium apenas para desenvolvimento.
+- Todos os arquivos originais `public/` e `server/` preservados byte a byte.
+- Não foi executado o Electron nem gerado um EXE 1.0.1 neste ambiente Linux. A verificação DOM usa Chromium isolado com IPC simulado; não certifica a ponte Electron, o fullscreen, o Pointer Lock, WebGL ou a LAN física.
