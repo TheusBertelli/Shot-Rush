@@ -1,0 +1,29 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createServer} from 'node:net';
+import {fileURLToPath} from 'node:url';
+import {GameServer,lanOrigin,allowsRequest,pythonCommand} from '../desktop/server-process.mjs';
+const root=fileURLToPath(new URL('../',import.meta.url));
+async function reserve(){const s=createServer();await new Promise((resolve,reject)=>{s.once('error',reject);s.listen(0,'127.0.0.1',resolve);});return {s,port:s.address().port};}
+const close=s=>new Promise(resolve=>s.close(resolve));
+test('desktop accepts private IPv4 and rejects public or ambiguous endpoints',()=>{
+ for(const [address,expected] of [['192.168.1.10','http://192.168.1.10:3000'],['10.0.0.5:4567','http://10.0.0.5:4567'],['172.31.2.3','http://172.31.2.3:3000']])assert.equal(lanOrigin(address),expected);
+ for(const address of ['8.8.8.8','172.32.0.1','localhost','127.0.0.1','192.168.01.2','192.168.1.1:65536','192.168.1.1:0','192.168.1.1/path','https://192.168.1.1','192.168.1.1@evil.com'])assert.throws(()=>lanOrigin(address));
+});
+test('desktop restricts network to selected origin and game WebSocket',()=>{
+ const origin='http://127.0.0.1:3000';for(const url of [origin+'/',origin+'/audio/a.wav','ws://127.0.0.1:3000/ws'])assert.equal(allowsRequest(url,origin),true);
+ for(const url of ['http://127.0.0.1:3001/','https://example.com','file:///secret','ws://127.0.0.1:3000/other','http://127.0.0.1:3000@evil.com/','http://user@127.0.0.1:3000/','data:text/html,x'])assert.equal(allowsRequest(url,origin),false);
+});
+test('desktop launches Python, serves player shell and WebSocket, releases port',async()=>{
+ const {s,port}=await reserve();await close(s);let crashes=0;const server=new GameServer({root,command:pythonCommand(false),port,onUnexpectedExit:()=>crashes++});
+ try{
+  const {origin,status}=await server.start({requireAssets:false});assert.equal(status.version,'1.0.0');assert.deepEqual(status.lanUrls,[]);assert.match(await (await fetch(origin)).text(),/player-shell\.js/);
+  const ws=new WebSocket(origin.replace('http:','ws:')+'/ws');try{const msg=await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('WS timeout')),3000);ws.addEventListener('open',()=>ws.send('{"t":"hello","v":1}'),{once:true});ws.addEventListener('message',e=>{clearTimeout(timer);resolve(JSON.parse(e.data));},{once:true});ws.addEventListener('error',()=>{clearTimeout(timer);reject(Error('WS error'));},{once:true});});assert.equal(msg.t,'welcome');}finally{ws.close();}
+  await server.stop();assert.equal(server.child,null);assert.equal(crashes,0);
+  const again=await server.start({lan:true,requireAssets:false});assert.equal(again.status.protocol,1);
+ }finally{await server.stop();}
+ const probe=createServer();await new Promise((resolve,reject)=>{probe.once('error',reject);probe.listen(port,'0.0.0.0',resolve);});await close(probe);
+});
+test('desktop refuses to attach to a process already occupying its port',async()=>{
+ const {s,port}=await reserve();const server=new GameServer({root,command:pythonCommand(false),port});try{await assert.rejects(server.start({requireAssets:false}));assert.equal(server.child,null);}finally{await server.stop();await close(s);}
+});

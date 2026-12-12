@@ -18,6 +18,10 @@ Arena Afterglow combina movimentação responsiva, combate de arena e uma estét
 - **Áudio 100% embutido:** 178 efeitos e músicas WAV sintetizados localmente, incluindo passos por superfície e áudio espacial. Nenhum download de áudio é necessário.
 - **Interface Ember Vector:** HUD, minimapa, placar, mira configurável, sensibilidade independente para ADS/luneta e ajustes gráficos.
 
+## Desktop (Electron) — prévia de desenvolvimento
+
+A versão de navegador continua disponível. A integração desktop para Windows x64 inicia o mesmo servidor automaticamente e prepara um instalador e um executável portátil com Python incluído. Para experimentar o código desktop: `preparar_desktop.bat` → `iniciar_desktop.bat`; para gerar os executáveis: `gerar_executaveis.bat`. A compilação exige Node.js, Python e acesso autorizado à internet, mas o objetivo é distribuir o pacote final sem essas dependências externas para jogar. Consulte [docs/DESKTOP.md](docs/DESKTOP.md) para modos LAN, GitHub Actions, restrições e validações ainda pendentes.
+
 ## Capturas de tela
 
 <!-- Após adicionar os PNGs, descomente as duas imagens abaixo. -->

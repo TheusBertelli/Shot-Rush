@@ -1,0 +1,31 @@
+name: Arena Afterglow - Windows desktop preview
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install desktop build dependencies
+        shell: pwsh
+        run: |
+          if (Test-Path package-lock.json) { npm ci --no-audit --no-fund } else { npm install --no-audit --no-fund }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: JavaScript and desktop backend tests
+        run: npm test
+      - name: Build and verify Windows x64 packages
+        run: npm run dist:win
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Arena-Afterglow-1.0.0-desktop-windows-x64
+          path: dist/*.exe
+          if-no-files-found: error

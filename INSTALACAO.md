@@ -1,5 +1,7 @@
 # Instalação — Arena Afterglow 1.0.0
 
+> Para a prévia desktop Electron no Windows x64, consulte [docs/DESKTOP.md](docs/DESKTOP.md). Este guia continua sendo o procedimento da versão de navegador.
+
 ## 1. Preparação
 
 Extraia o ZIP em uma pasta com acesso de leitura e escrita. O computador que hospeda o jogo precisa de Python 3.10+ e os jogadores precisam de um navegador desktop com WebGL, Web Audio e Pointer Lock. WebSockets 16.0 já está incluído. Não é necessário instalar pacotes via pip ou npm para jogar.

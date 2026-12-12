@@ -4,7 +4,90 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests/*.test.js"
+    "test": "node --test tests/*.test.js",
+    "prepare:desktop": "node desktop/prepare-assets.mjs",
+    "desktop": "npm run prepare:desktop && electron .",
+    "desktop:lan": "npm run prepare:desktop && electron . --lan",
+    "dist:win": "npm run prepare:desktop && node desktop/build.mjs"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "description": "FPS tático 3D offline e LAN",
+  "author": "Matheus Bert",
+  "main": "desktop/main.mjs",
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0",
+    "three": "0.160.1"
+  },
+  "build": {
+    "appId": "com.arenaafterglow.desktop",
+    "productName": "Arena Afterglow",
+    "directories": {
+      "output": "dist"
+    },
+    "asar": true,
+    "files": [
+      "desktop/*.mjs",
+      "desktop/*.cjs",
+      "desktop/connect.*",
+      "package.json",
+      "LICENSE",
+      "THIRD_PARTY_NOTICES.md"
+    ],
+    "extraResources": [
+      {
+        "from": "public",
+        "to": "game/public"
+      },
+      {
+        "from": "server",
+        "to": "game/server",
+        "filter": [
+          "**/*",
+          "!**/__pycache__/**",
+          "!**/*.pyc"
+        ]
+      },
+      {
+        "from": "desktop/runtime/python",
+        "to": "python"
+      },
+      {
+        "from": "LICENSE",
+        "to": "game/LICENSE"
+      },
+      {
+        "from": "THIRD_PARTY_NOTICES.md",
+        "to": "game/THIRD_PARTY_NOTICES.md"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "artifactName": "Arena-Afterglow-${version}-${arch}-setup.${ext}"
+    },
+    "portable": {
+      "artifactName": "Arena-Afterglow-${version}-${arch}-portable.${ext}"
+    }
+  }
 }

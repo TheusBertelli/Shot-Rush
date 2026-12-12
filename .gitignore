@@ -32,3 +32,7 @@ audio_inbox/*
 
 # Runtime assets must remain versioned: public/audio/, public/js/world/,
 # server/data/, public/vendor/ (Three.js + license), server/_vendor/.
+
+# Desktop build outputs (runtime is staged by tools/prepare-desktop.py)
+dist/
+desktop/runtime/
