@@ -14,3 +14,13 @@ try{
  const ws=new WebSocket(origin.replace('http:','ws:')+'/ws');try{await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('WS timeout')),3000);ws.addEventListener('open',()=>ws.send('{"t":"hello","v":1}'),{once:true});ws.addEventListener('message',e=>{clearTimeout(timer);try{if(JSON.parse(e.data).t!=='welcome')throw Error('Resposta WS inválida');resolve();}catch(error){reject(error);}},{once:true});ws.addEventListener('error',()=>{clearTimeout(timer);reject(Error('WS indisponível'));},{once:true});});}finally{ws.close();}
  console.log('Recursos empacotados, servidor integrado e WebSocket: OK');
 }finally{await server.stop();}
+
+// Exercise the Windows bind conflict using the packaged interpreter, not a mock.
+const occupied=createServer();await new Promise((resolve,reject)=>{occupied.once('error',reject);occupied.listen(0,'127.0.0.1',resolve);});
+const preferred=occupied.address().port;
+const spare=createServer();await new Promise((resolve,reject)=>{spare.once('error',reject);spare.listen(0,'127.0.0.1',resolve);});const alternate=spare.address().port;await new Promise(resolve=>spare.close(resolve));
+try{
+ const result=await server.startAvailable({lan:true,ports:[preferred,alternate]});
+ if(server.port!==alternate||!result.status.threeReady||!result.status.lanUrls.every(url=>new URL(url).port===String(alternate))||!occupied.listening)throw Error('Fallback LAN empacotado incorreto.');
+ console.log('Conflito de porta e fallback LAN com Python integrado: OK');
+}finally{try{await server.stop();}finally{await new Promise(resolve=>occupied.close(resolve));}}

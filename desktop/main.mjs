@@ -8,6 +8,7 @@ const here=dirname(fileURLToPath(import.meta.url));
 const icon=join(here,'assets','icon.png');
 const panelURL=pathToFileURL(join(here,'connect.html')).href;
 let splash;
+const lifetime=new AbortController();
 let window,connectWindow,server,origin=null,busy=false,quitting=false,allowQuit=false,currentMode=null;
 const root=app.isPackaged?join(process.resourcesPath,'game'):join(here,'..');
 const gameSession=()=>session.fromPartition('persist:afterglow');
@@ -50,7 +51,8 @@ async function switchMode(mode,remote){
     else{
       const command=pythonCommand(app.isPackaged,process.resourcesPath);
       server=new GameServer({root,command,log,onUnexpectedExit:code=>{if(!quitting){currentMode=null;origin=null;alert('Servidor encerrado',`Código ${code}. Abra Conexão LAN (F10) para reiniciar.`);openConnect();}}});
-      const result=await server.start({lan:mode==='lan'});origin=result.origin;
+      const result=await server.startAvailable({lan:mode==='lan',signal:lifetime.signal});origin=result.origin;
+      log(`Servidor ${mode} iniciado em ${origin}\n`);
     }
     if(quitting||!window)return false;
     await window.loadURL(origin+(mode==='local'?'/':'/lan.html'));currentMode=mode;
@@ -70,7 +72,9 @@ function installMenu(){Menu.setApplicationMenu(Menu.buildFromTemplate([
 if(!app.requestSingleInstanceLock())app.quit();else{
   app.on('second-instance',()=>{if(connectWindow){connectWindow.focus();return;}if(splash){splash.focus();return;}if(window){if(window.isMinimized())window.restore();window.focus();}});
   app.whenReady().then(async()=>{
-    if(process.platform==='win32')app.setAppUserModelId('com.arenaafterglow.desktop');nativeTheme.themeSource='dark';security();installMenu();newWindow();showSplash();
+    if(process.platform==='win32')app.setAppUserModelId('com.arenaafterglow.desktop');nativeTheme.themeSource='dark';
+    app.on('gpu-info-update',()=>{try{log(`GPU features: ${JSON.stringify(app.getGPUFeatureStatus())}\n`);}catch{}});
+    security();installMenu();newWindow();showSplash();
     ipcMain.on('desktop:open-panel',event=>{if(window&&event.sender===window.webContents&&event.senderFrame===window.webContents.mainFrame&&origin&&allowsRequest(event.senderFrame.url,origin))openConnect();});
     const valid=event=>isPanelSender(event,connectWindow?.webContents,panelURL);
     ipcMain.on('desktop:cancel',event=>{if(valid(event)&&!busy)connectWindow?.close();});
@@ -81,6 +85,6 @@ if(!app.requestSingleInstanceLock())app.quit();else{
     });
     const ok=await switchMode(process.argv.includes('--lan')?'lan':'local');if(!ok&&!quitting){revealGame();openConnect();}
   }).catch(e=>{alert('Falha de inicialização',e);app.quit();});
-  app.on('before-quit',event=>{if(allowQuit)return;event.preventDefault();if(quitting)return;quitting=true;Promise.resolve(server?.stop()).catch(e=>log(String(e))).finally(()=>{allowQuit=true;app.quit();});});
+  app.on('before-quit',event=>{if(allowQuit)return;event.preventDefault();if(quitting)return;quitting=true;lifetime.abort();Promise.resolve(server?.stop()).catch(e=>log(String(e))).finally(()=>{allowQuit=true;app.quit();});});
   app.on('window-all-closed',()=>app.quit());
 }

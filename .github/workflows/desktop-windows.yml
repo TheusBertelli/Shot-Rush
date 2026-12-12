@@ -26,6 +26,6 @@ jobs:
         run: npm run dist:win
       - uses: actions/upload-artifact@v4
         with:
-          name: Arena-Afterglow-1.1.0-desktop-windows-x64
+          name: Arena-Afterglow-1.1.1-desktop-windows-x64
           path: dist/*.exe
           if-no-files-found: error

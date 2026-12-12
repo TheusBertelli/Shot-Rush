@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.1 — Desktop LAN Hotfix
+
+- Corrige falha de bind na troca de servidor (`WinError 10048`): nova tentativa na porta 3000 e fallback 3001–3005 somente em caso de porta ocupada.
+- Corrige leitor de stdin do Python integrado para evitar falha fatal de finalização após erro de bind.
+- Mensagens curtas; logs locais preservados; cancelamento da tentativa ao fechar.
+- Verificação adicional do runtime Python empacotado e diagnóstico local de aceleração GPU.
+- Motor web 1.1.0, protocolo LAN 1, mapas e jogabilidade inalterados. Não há ganho de FPS comprovado nesta hotfix.
+
 ## 1.1.0 — Performance Update
 
 - Grade espacial de colisores estáticos em JavaScript e Python; mesmos testes de colisão fina e ordem de avaliação.

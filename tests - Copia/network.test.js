@@ -1,0 +1,17 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+import {predict,reconcile,interpolate,SnapshotBuffer} from '../public/js/network/sync.js';
+import {createPlayer,stepPlayer,FIXED_DT,RULES} from '../public/js/engine/physics.js';
+import {WEAPONS,KNIFE} from '../public/js/weapons/config.js';import {PARTS} from '../public/js/weapons/ballistics.js';
+const map=JSON.parse(fs.readFileSync(new URL('../public/js/world/arena.json',import.meta.url)));const start={...createPlayer(map.spawns[0]),weapon:0,gen:1,connected:true,hp:100};
+test('LAN configuration generated from exact JS rules and weapon definitions',()=>{const rules=JSON.parse(fs.readFileSync(new URL('../server/data/rules.json',import.meta.url)));assert.deepEqual(rules.physics,RULES);assert.deepEqual(rules.weapons,WEAPONS);assert.deepEqual(rules.parts,PARTS);});
+test('prediction repeats four physics steps and only one jump edge',()=>{const cmd={yaw:0,pitch:0,forward:true,jump:true};const p=predict({...start},cmd,map,0),q={...start,yaw:0,pitch:0};for(let i=0;i<4;i++)stepPlayer(q,{...cmd,jump:i===0,speedScale:WEAPONS[0].speed},map,FIXED_DT);assert.deepEqual(p,q);});
+test('reconciliation replays unacknowledged commands without mutating authoritative state',()=>{const original={...start},commands=Array.from({length:4},(_,i)=>({seq:i+1,yaw:0,pitch:0,right:true}));const p=reconcile(original,commands,map);assert.deepEqual(original,start);assert.notEqual(p.x,original.x);assert.deepEqual(p,commands.reduce((p,c)=>predict(p,c,map,0),{...start}));});
+test('interpolation takes the short yaw path and snaps on respawn',()=>{const a={...start,x:0,yaw:Math.PI-.05},b={...a,x:10,yaw:-Math.PI+.05};const m=interpolate(a,b,.5);assert.equal(m.x,5);assert.ok(Math.abs(Math.abs(m.yaw)-Math.PI)<.01);assert.equal(interpolate(a,{...b,gen:2},.5).x,10);});
+test('snapshot buffer uses a 75ms delay and clamps rather than extrapolating remotes',()=>{const b=new SnapshotBuffer();for(let i=0;i<5;i++)b.push({players:[{...start,id:'remote',x:i}]},i*33);assert.ok(Math.abs(b.sample(141)[0].x-2)<.01);assert.equal(b.sample(1000)[0].x,4);});
+
+test('reconciliation preserves fatigue, tagging, landing state and predicted weapon switches',()=>{
+ const m={blocks:[],ramps:[]},p={...createPlayer({x:0,y:0,z:0}),kit:[3,1],weapon:3,vest:2,tagLeft:.3,tagStrength:.4,landLeft:.2,landStrength:.8,jumpStamina:.6,crouchFatigue:.85};
+ const commands=[{seq:1,yaw:0,pitch:0,right:true,ads:true},{seq:2,yaw:0,pitch:0,right:true,select:1},{seq:3,yaw:0,pitch:0,left:true,crouch:true},{seq:4,yaw:0,pitch:0,forward:true,select:2,jump:true}];
+ const end=commands.reduce((q,c)=>predict(q,c,m,q.weapon),{...p});const auth=predict({...p},commands[0],m,p.weapon);assert.deepEqual(reconcile(auth,commands.slice(1),m),end);assert.equal(end.weapon,KNIFE);assert.ok(end.tagLeft<p.tagLeft);assert.ok(end.jumpStamina<p.jumpStamina);assert.ok(end.crouchFatigue>0);assert.equal(p.weapon,3);
+});
+test('remote bot interpolation preserves identity, team and score; new generations snap',()=>{const bot={...start,id:'bot-0',nick:'BOT 01',bot:true,team:'red',kills:2,x:0};const b=new SnapshotBuffer();b.push({players:[bot]},0);b.push({players:[{...bot,x:3,kills:3}]},33);const p=b.sample(91.5)[0];assert.equal(p.id,'bot-0');assert.equal(p.bot,true);assert.equal(p.team,'red');assert.equal(p.kills,3);assert.ok(p.x>0&&p.x<3);assert.equal(interpolate(bot,{...bot,gen:2,x:10},.5).x,10);});
