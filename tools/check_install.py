@@ -34,7 +34,7 @@ def check(root=ROOT):
     return results
 
 if __name__=='__main__':
-    print('ARENA AFTERGLOW 1.0.0 — DIAGNÓSTICO OFFLINE')
+    print('ARENA AFTERGLOW 1.1.0 — DIAGNÓSTICO OFFLINE')
     results=check()
     for r in results: print(f"[{'OK' if r['ok'] else 'FALTA' if r['required'] else 'OPCIONAL'}] {r['item']}: {r['detail']}")
     print('Instalação básica pronta.' if all(r['ok'] or not r['required'] for r in results) else 'Verifique os itens obrigatórios acima e INSTALACAO.md.')

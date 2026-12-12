@@ -3,6 +3,7 @@ import json, math, random, heapq
 from pathlib import Path
 from collections import deque
 from functools import lru_cache
+from .spatial import index_static_map, nearby
 DATA=Path(__file__).parent/'data'
 CONFIG=json.loads((DATA/'rules.json').read_text())
 W=CONFIG['weapons']; R=CONFIG['physics']; PARTS=CONFIG['parts']; PEN=CONFIG['penetration']; KNIFE=len(W)-1
@@ -35,13 +36,13 @@ def ramp_support(r,x,z):
     if x+radius<=r['x']-r['w']/2+eps or x-radius>=r['x']+r['w']/2-eps or z+radius<=r['z0']+eps or z-radius>=r['z1']-eps:return None
     return ramp(r,clamp(z+(radius if r['h1']>=r['h0'] else -radius),r['z0'],r['z1']))
 def surfaces(m,x,z):
-    return [0]+[b['y']+b['h'] for b in m['blocks'] if overlap(x,z,b)]+[h for r in m['ramps'] if (h:=ramp_support(r,x,z)) is not None]
+    return [0]+[b['y']+b['h'] for b in nearby(m,'blocks',x,z) if overlap(x,z,b)]+[h for r in nearby(m,'ramps',x,z) if (h:=ramp_support(r,x,z)) is not None]
 def floor(m,x,z,maxy):return max(h for h in surfaces(m,x,z) if h<=maxy+EPS)
 def inside_bounds(m,x,z):return abs(x)<=m.get('width',math.inf)/2-R['radius']+EPS and abs(z)<=m.get('depth',math.inf)/2-R['radius']+EPS
 def blocked(m,x,z,y,h):
     if not inside_bounds(m,x,z):return True
-    if any(overlap(x,z,b) and y<b['y']+b['h']-EPS and y+h>b['y']+EPS for b in m['blocks']):return True
-    return any(y<top-EPS and y+h>0 for r in m['ramps'] if (top:=ramp_support(r,x,z)) is not None)
+    if any(overlap(x,z,b) and y<b['y']+b['h']-EPS and y+h>b['y']+EPS for b in nearby(m,'blocks',x,z)):return True
+    return any(y<top-EPS and y+h>0 for r in nearby(m,'ramps',x,z) if (top:=ramp_support(r,x,z)) is not None)
 def recover(p,m):
     finite=all(math.isfinite(p[k]) for k in ('x','y','z','vx','vy','vz','height'))
     if finite and p['y']>=-EPS and inside_bounds(m,p['x'],p['z']) and not blocked(m,p['x'],p['z'],p['y'],p['height']):return
@@ -127,7 +128,7 @@ def move(p,a,m,speed):
                 p['landStrength']=clamp(-p['vy']/R['jump'],.15,1);p['landLeft']=R['landingTime'];gain=1-(1-R['landingMin'])*p['landStrength'];p['vx']*=gain;p['vz']*=gain
             p.update(vy=0,grounded=True,airTuck=0)
     else:
-        for b in m['blocks']:
+        for b in nearby(m,'blocks',p['x'],p['z']):
             if overlap(p['x'],p['z'],b) and old+p['height']<=b['y']+EPS and nxt+p['height']>=b['y']:nxt=min(nxt,b['y']-p['height']);p['vy']=0
     p['y']=max(0,nxt);recover(p,m)
 ROCKET_RADIUS=.0495
@@ -153,7 +154,7 @@ def world(id):
     for r in m['ramps']:
         sl=(r['h1']-r['h0'])/(r['z1']-r['z0']);m['solids'].append([([1,0,0],r['x']+r['w']/2),([-1,0,0],-r['x']+r['w']/2),([0,0,1],r['z1']),([0,0,-1],-r['z0']),([0,-1,0],0),([0,1,-sl],r['h0']-sl*r['z0'])])
     m['solidBounds']=[(b['x']-b['w']/2,b['x']+b['w']/2,b['y'],b['y']+b['h'],b['z']-b['d']/2,b['z']+b['d']/2) for b in m['blocks']]+[(r['x']-r['w']/2,r['x']+r['w']/2,0,max(r['h0'],r['h1']),r['z0'],r['z1']) for r in m['ramps']]
-    return m
+    return index_static_map(m)
 @lru_cache(maxsize=16)
 def navigation(id):return json.loads((DATA/(id+'.json')).read_text())
 def part_pose(p,height):
@@ -446,6 +447,10 @@ class Match:
         self.projectiles();top=max(self.scores.values()) if self.settings['mode']=='tdm' else max((a['kills'] for a in self.actors.values()),default=0)
         if top>=self.settings['limit'] or self.left<=0:
             self.ended=True;self.reason='META ATINGIDA' if top>=self.settings['limit'] else 'TEMPO ESGOTADO';self.winner=([t for t in self.scores if self.scores[t]==top] if self.settings['mode']=='tdm' else [a['id'] for a in self.actors.values() if (a['kills'],-a['deaths'])==max((p['kills'],-p['deaths']) for p in self.actors.values())]);self.emit('match.end',winner=self.winner)
-    def snapshot(self,id):
-        fields='id nick team color bot x y z vx vy vz yaw pitch height grounded coyote crouchFatigue crouchHeld airTuck jumpStamina landLeft landStrength tagLeft tagStrength moveMode moveMax hp armor armorMax vest quiet protect respawn kills deaths assists damageDone streak bestStreak shots hits weapon kit drawLeft reloadLeft recoil attackAge attackVariant bloom buffer held chain gen connected ping'.split();players=[{k:a[k] for k in fields} for a in self.actors.values()];a=self.actors.get(id)
-        return dict(t='snapshot',tick=self.tick,left=self.left,prepare=self.prepare,prepareSecond=max(0,math.ceil(self.prepare-1e-8)),players=players,ack=a['ack'] if a else 0,slots=a['slots'] if a else [],scores=self.scores,ended=self.ended,winner=self.winner,reason=getattr(self,'reason',''),restart=self.restart,events=self.events,rockets=[dict(id=q['id'],pos=q['pos'],direction=q['d']) for q in self.rockets])
+    def snapshot_shared(self):
+        fields='id nick team color bot x y z vx vy vz yaw pitch height grounded coyote crouchFatigue crouchHeld airTuck jumpStamina landLeft landStrength tagLeft tagStrength moveMode moveMax hp armor armorMax vest quiet protect respawn kills deaths assists damageDone streak bestStreak shots hits weapon kit drawLeft reloadLeft recoil attackAge attackVariant bloom buffer held chain gen connected ping'.split();players=[{k:a[k] for k in fields} for a in self.actors.values()]
+        return dict(t='snapshot',tick=self.tick,left=self.left,prepare=self.prepare,prepareSecond=max(0,math.ceil(self.prepare-1e-8)),players=players,scores=self.scores,ended=self.ended,winner=self.winner,reason=getattr(self,'reason',''),restart=self.restart,events=self.events,rockets=[dict(id=q['id'],pos=q['pos'],direction=q['d']) for q in self.rockets])
+
+    def snapshot(self,id,shared=None):
+        a=self.actors.get(id)
+        return {**(self.snapshot_shared() if shared is None else shared),'ack':a['ack'] if a else 0,'slots':a['slots'] if a else []}

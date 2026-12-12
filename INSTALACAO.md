@@ -1,6 +1,6 @@
-# Instalação — Arena Afterglow 1.0.0
+# Instalação — Arena Afterglow 1.1.0
 
-> Para a versão desktop 1.0.1 Electron no Windows x64, consulte [docs/DESKTOP.md](docs/DESKTOP.md). Este guia continua sendo o procedimento da versão de navegador.
+> Para a versão desktop 1.1.0 Electron no Windows x64, consulte [docs/DESKTOP.md](docs/DESKTOP.md). Este guia continua sendo o procedimento da versão de navegador.
 
 ## 1. Preparação
 
@@ -44,7 +44,7 @@ A rede precisa permitir comunicação entre os PCs e acesso TCP à porta 3000. S
 
 ## 4. Atualizar uma instalação existente
 
-Feche o servidor, faça backup e extraia o patch da 1.0.0 na raiz da instalação **0.5.21-hotfix.2**, substituindo os arquivos correspondentes. Preserve a biblioteca Three.js e sua licença, as fontes locais e os arquivos de áudio próprios. Execute o servidor e recarregue com `Ctrl + F5`. As preferências do navegador não são apagadas pelo patch.
+Feche o servidor, faça backup e extraia o patch da 1.1.0 na raiz da instalação **1.0.1 Desktop Experience**, substituindo os arquivos correspondentes. Preserve a biblioteca Three.js e sua licença, as fontes locais e os arquivos de áudio próprios. Execute o servidor e recarregue com `Ctrl + F5`. As preferências do navegador não são apagadas pelo patch.
 
 ## 5. Verificações
 

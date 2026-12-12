@@ -1,6 +1,6 @@
-# Arena Afterglow 1.0.1 — Desktop Experience (Electron)
+# Arena Afterglow 1.1.0 — Desktop Performance (Electron)
 
-Atualização exclusiva da camada desktop, com ícone original, splash screen e painel de conexão integrado. A versão web 1.0.0 permanece funcional; o motor e o protocolo LAN não são modificados. A camada Electron está separada em `desktop/` e `server/desktop_entry.py`.
+A camada desktop mantém o ícone, splash screen e painel LAN da 1.0.1. A atualização 1.1.0 otimiza o motor sem alterar as regras ou o protocolo LAN 1. A camada Electron está separada em `desktop/` e `server/desktop_entry.py`.
 
 ## Desenvolvimento no Windows x64
 
@@ -34,8 +34,8 @@ No Windows x64, após a preparação, execute `gerar_executaveis.bat` (ou `npm r
 
 Arquivos esperados na pasta `dist/`:
 
-- `Arena-Afterglow-1.0.1-x64-setup.exe` — instalador por usuário, sem solicitação intencional de elevação.
-- `Arena-Afterglow-1.0.1-x64-portable.exe` — executável sem instalação (extrai recursos temporários para execução).
+- `Arena-Afterglow-1.1.0-x64-setup.exe` — instalador por usuário, sem solicitação intencional de elevação.
+- `Arena-Afterglow-1.1.0-x64-portable.exe` — executável sem instalação (extrai recursos temporários para execução).
 
 Os executáveis finais devem funcionar sem Node.js, Python de sistema ou navegador externo e sem downloads durante o jogo, após validação em Windows. A versão portátil pode persistir configurações no perfil do usuário: não é promessa de armazenamento totalmente removível. Os binários serão **não assinados**; SmartScreen ou políticas corporativas podem bloqueá-los. Não contorne os controles; obtenha autorização ou assinatura apropriada. Acesso LAN depende da política de rede do host. Não há mecanismo de atualização automática nesta etapa.
 
@@ -57,13 +57,13 @@ Renderer principal com sandbox, isolamento de contexto, integração Node desati
 
 Validação histórica da integração 1.0.0 em Linux (Node.js 22.16.0 e Python 3.13.5): 419/419 testes JavaScript (415 existentes + 4 da camada desktop), 64/64 testes Python e 9/9 cenários DOM/CSS. Comparação byte a byte: todos os arquivos originais de `public/` e `server/` foram preservados. Os testes desktop utilizaram o servidor Python real, sem executar Electron.
 
-O ambiente de preparação Linux não tem Electron instalado e as tentativas npm falharam por DNS. O usuário confirmou que a compilação 1.0.0 funcionou no Windows; a nova versão 1.0.1 ainda precisa ser recompilada e validada em Electron real. Não se trata de uma release binária certificada.
+O ambiente de preparação Linux não tem Electron instalado e as tentativas npm falharam por DNS. O usuário confirmou que a compilação 1.0.0 funcionou no Windows; o usuário confirmou funcionamento aceitável da 1.0.1; a 1.1.0 precisa ser recompilada e validada em Electron real. Não se trata de uma release binária certificada.
 
 Referências: [Electron Security](https://www.electronjs.org/docs/latest/tutorial/security), [Electron v45.7.0](https://releases.electronjs.org/release/v45.7.0), [electron-builder](https://www.electron.build/docs/), [CPython 3.14.11](https://www.python.org/downloads/release/python-31411/).
 
-## Atualizar a partir da 1.0.0 desktop
+## Atualizar a partir da 1.0.1 desktop
 
-Encerre o jogo, aplique o patch na raiz do projeto, execute `preparar_desktop.bat` para atualizar o manifesto/lockfile local e `iniciar_desktop.bat`. Depois de validar, execute `gerar_executaveis.bat`. O número 1.0.1 é o da distribuição desktop; o motor, HUD e API continuam 1.0.0 / protocolo 1, para manter compatibilidade LAN. A edição de recursos do executável está habilitada para incorporar o ICO; assinatura de código continua desativada. A compilação nova precisa confirmar os ícones do setup, portátil e barra de tarefas.
+Encerre o jogo, aplique o patch na raiz do projeto, execute `preparar_desktop.bat` para atualizar o manifesto/lockfile local e `iniciar_desktop.bat`. Depois de validar, execute `gerar_executaveis.bat`. O número da distribuição e interface é 1.1.0. A API mantém `version: 1.0.0` como identificador de compatibilidade para clientes Electron anteriores, acrescentando `buildVersion: 1.1.0`; o protocolo continua 1. A edição de recursos do executável está habilitada para incorporar o ICO; assinatura de código continua desativada. A compilação nova precisa confirmar os ícones do setup, portátil e barra de tarefas.
 
 ### Validação da 1.0.1
 

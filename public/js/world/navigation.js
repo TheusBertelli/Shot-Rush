@@ -1,3 +1,4 @@
+import {nearbyBlocks,nearbyRamps} from './spatial-index.js';
 import {RULES,blocked,rampSupport} from '../engine/physics.js';
 const R=RULES.radius+.07;
 const overlap=(x,z,b)=>Math.abs(x-b.x)<b.w/2+R&&Math.abs(z-b.z)<b.d/2+R;
@@ -5,9 +6,9 @@ const overlap=(x,z,b)=>Math.abs(x-b.x)<b.w/2+R&&Math.abs(z-b.z)<b.d/2+R;
 export function navSurfaces(map,x,z){
  if(Math.abs(x)>map.width/2-.5-R||Math.abs(z)>map.depth/2-.5-R)return [];
  const heights=[0];
- for(const b of map.blocks)if(!b.overhead&&(b.walkable||b.y+b.h<=2.5)&&Math.abs(x-b.x)<=b.w/2&&Math.abs(z-b.z)<=b.d/2)heights.push(b.y+b.h);
- for(const r of map.ramps)if(Math.abs(x-r.x)<=r.w/2-R){const h=rampSupport(r,x,z);if(h!==null)heights.push(h);}
- return [...new Set(heights)].sort((a,b)=>a-b).filter(y=>!blocked(map,x,z,y,RULES.height)&&!map.blocks.some(b=>overlap(x,z,b)&&y<b.y+b.h-.015&&y+RULES.height>b.y+.015));
+ for(const b of nearbyBlocks(map,x,z))if(!b.overhead&&(b.walkable||b.y+b.h<=2.5)&&Math.abs(x-b.x)<=b.w/2&&Math.abs(z-b.z)<=b.d/2)heights.push(b.y+b.h);
+ for(const r of nearbyRamps(map,x,z))if(Math.abs(x-r.x)<=r.w/2-R){const h=rampSupport(r,x,z);if(h!==null)heights.push(h);}
+ return [...new Set(heights)].sort((a,b)=>a-b).filter(y=>!blocked(map,x,z,y,RULES.height)&&!nearbyBlocks(map,x,z).some(b=>overlap(x,z,b)&&y<b.y+b.h-.015&&y+RULES.height>b.y+.015));
 }
 export function navSurface(map,x,z,reference=Infinity){const hs=navSurfaces(map,x,z);if(!hs.length)return null;return Number.isFinite(reference)?hs.reduce((a,b)=>Math.abs(b-reference)<Math.abs(a-reference)?b:a):hs.at(-1);}
 export function traversable(map,a,b){const d=Math.hypot(b.x-a.x,b.z-a.z),n=Math.max(1,Math.ceil(d/.18));let prev=a.y;for(let i=1;i<=n;i++){const t=i/n,y=navSurface(map,a.x+(b.x-a.x)*t,a.z+(b.z-a.z)*t,prev);if(y===null||Math.abs(y-prev)>RULES.step+.001)return false;prev=y;}return Math.abs(prev-b.y)<.08;}

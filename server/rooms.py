@@ -170,8 +170,9 @@ class Hub:
                     if id in match.actors and id in self.sockets:match.actors[id]['ping']=round(self.sockets[id].latency*1000)
                 match.step()
                 if match.ended and match.restart<=0:await self.start(r);continue
+                shared=match.snapshot_shared()
                 for id in list(r.members):
-                    if id in self.sockets and id in match.actors:jobs.append(self.send(self.sockets[id],{**match.snapshot(id),'matchId':match_id}))
+                    if id in self.sockets and id in match.actors:jobs.append(self.send(self.sockets[id],{**match.snapshot(id,shared),'matchId':match_id}))
                 match.events=[]
             if jobs:await asyncio.gather(*jobs)
             await asyncio.sleep(max(0,next_tick-time.monotonic()))

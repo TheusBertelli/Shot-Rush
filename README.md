@@ -1,6 +1,6 @@
 # Arena Afterglow
 
-**Motor 1.0.0 · Desktop 1.0.1 · Licença MIT · Windows / navegador**
+**Build 1.1.0 · Protocolo LAN 1 · Licença MIT · Windows / navegador**
 
 **FPS tático 3D para navegador, em português, com partidas offline e multiplayer em rede local.**
 
@@ -18,9 +18,13 @@ Arena Afterglow combina movimentação responsiva, combate de arena e uma estét
 - **Áudio 100% embutido:** 178 efeitos e músicas WAV sintetizados localmente, incluindo passos por superfície e áudio espacial. Nenhum download de áudio é necessário.
 - **Interface Ember Vector:** HUD, minimapa, placar, mira configurável, sensibilidade independente para ADS/luneta e ajustes gráficos.
 
-## Desktop (Electron) — 1.0.1 Desktop Experience
+## Desktop (Electron) — 1.1.0 Performance Update
 
 A versão de navegador continua disponível. A versão desktop inclui ícone próprio, tela de inicialização e painel LAN (F10), preservando a compatibilidade de rede com o motor 1.0.0. A integração desktop para Windows x64 inicia o mesmo servidor automaticamente e prepara um instalador e um executável portátil com Python incluído. Para experimentar o código desktop: `preparar_desktop.bat` → `iniciar_desktop.bat`; para gerar os executáveis: `gerar_executaveis.bat`. A compilação exige Node.js, Python e acesso autorizado à internet, mas o objetivo é distribuir o pacote final sem essas dependências externas para jogar. Consulte [docs/DESKTOP.md](docs/DESKTOP.md) para modos LAN, GitHub Actions, restrições e validações ainda pendentes.
+
+## Desempenho — 1.1.0
+
+A atualização introduz uma grade espacial conservadora para colisões e navegação, cache LRU de mapas (até três), reutilização de dados comuns dos snapshots LAN, remoção de preparação redundante da câmera e telemetria ampliada. Não modifica física, regras, armas, mapas, IA ou qualidade gráfica. Consulte [docs/PERFORMANCE_110.md](docs/PERFORMANCE_110.md) para reproduzir as medições e conhecer as limitações.
 
 ## Capturas de tela
 

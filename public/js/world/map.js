@@ -1,8 +1,20 @@
+import {indexStaticMap} from './spatial-index.js';
 export const MAPS={foundry:'foundry',oasis:'oasis',metro:'metro',outpost:'outpost',courtyard:'courtyard','industrial-zone':'industrial-zone',maze:'maze',compound:'compound',resoforge:'resoforge'};
+// Bounded LRU of successful immutable map loads; share in-flight requests.
+const maps=new Map(), pending=new Map(), CACHE_LIMIT=3;
 export async function loadMap(id='foundry'){
-  const res=await fetch(`/js/world/${MAPS[id]||MAPS.foundry}.json`);
-  if(!res.ok) throw new Error('Não foi possível carregar o mapa.');
-  return res.json();
+  const key=Object.hasOwn(MAPS,id)?MAPS[id]:MAPS.foundry;
+  if(maps.has(key)){const map=maps.get(key);maps.delete(key);maps.set(key,map);return map;}
+  if(pending.has(key))return pending.get(key);
+  const job=(async()=>{
+    const res=await fetch(`/js/world/${key}.json`);
+    if(!res.ok)throw new Error('Não foi possível carregar o mapa.');
+    const map=indexStaticMap(await res.json());maps.set(key,map);
+    while(maps.size>CACHE_LIMIT)maps.delete(maps.keys().next().value);
+    return map;
+  })();
+  pending.set(key,job);
+  try{return await job;}finally{pending.delete(key);}
 }
 export function rampHeight(r,z){return r.h0+(r.h1-r.h0)*Math.max(0,Math.min(1,(z-r.z0)/(r.z1-r.z0)));}
 export function chooseSpawn(map,enemies=[]){

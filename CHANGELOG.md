@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0 — Performance Update
+
+- Grade espacial de colisores estáticos em JavaScript e Python; mesmos testes de colisão fina e ordem de avaliação.
+- Navegação acelerada e cache LRU limitado de mapas, com deduplicação de requisições simultâneas.
+- Uma preparação da câmera por frame ativo e reutilização dos dados públicos de snapshots LAN.
+- Relatório local de desempenho ampliado com P99, 1% low, tempo de CPU e contagem de recursos gráficos.
+- Protocolo LAN 1, física a 120 Hz, rede a 30 Hz e layout preservados.
+- Novos testes de equivalência e ferramentas de benchmark. Veja `docs/PERFORMANCE_110.md`.
+
+
 ## 1.0.1 — Desktop Experience
 
 - Ícone original em SVG, PNG e ICO multirresolução, identidade Windows e splash screen durante a inicialização.

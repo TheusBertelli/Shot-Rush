@@ -1,3 +1,4 @@
+import {nearbyBlocks,nearbyRamps} from '../world/spatial-index.js';
 import {rampHeight} from '../world/map.js';
 import {RULES} from './movement-rules.js';
 export {RULES};
@@ -15,16 +16,16 @@ export function rampSupport(r,x,z){
 }
 function surfaces(map,x,z){
  const list=[0];
- for(const b of map.blocks)if(overlaps(x,z,b))list.push(b.y+b.h);
- for(const r of map.ramps){const h=rampSupport(r,x,z);if(h!==null)list.push(h);}
+ for(const b of nearbyBlocks(map,x,z))if(overlaps(x,z,b))list.push(b.y+b.h);
+ for(const r of nearbyRamps(map,x,z)){const h=rampSupport(r,x,z);if(h!==null)list.push(h);}
  return list;
 }
 function floorUnder(map,x,z,maxY){return Math.max(0,...surfaces(map,x,z).filter(h=>h<=maxY+EPS));}
 function insideBounds(map,x,z){return (!Number.isFinite(map.width)||Math.abs(x)<=map.width/2-RULES.radius+EPS)&&(!Number.isFinite(map.depth)||Math.abs(z)<=map.depth/2-RULES.radius+EPS);}
 export function blocked(map,x,z,feet,height){
  if(!insideBounds(map,x,z))return true;
- for(const b of map.blocks){if(overlaps(x,z,b)&&feet<b.y+b.h-EPS&&feet+height>b.y+EPS)return true;}
- for(const r of map.ramps){const h=rampSupport(r,x,z);if(h!==null&&feet<h-EPS&&feet+height>0)return true;}
+ for(const b of nearbyBlocks(map,x,z)){if(overlaps(x,z,b)&&feet<b.y+b.h-EPS&&feet+height>b.y+EPS)return true;}
+ for(const r of nearbyRamps(map,x,z)){const h=rampSupport(r,x,z);if(h!==null&&feet<h-EPS&&feet+height>0)return true;}
  return false;
 }
 // Only invalid states are rescued; ordinary falls from platforms are untouched.
@@ -111,7 +112,7 @@ export function stepPlayer(p,input,map,dt=FIXED_DT){
    const floor=floorUnder(map,p.x,p.z,old+RULES.groundProbe);
    if(next<=floor+EPS){next=floor;if(!wasGrounded&&-p.vy>RULES.landingSoundMin){p.landStrength=clamp(-p.vy/RULES.jump,.15,1);p.landLeft=RULES.landingTime;const gain=1-(1-RULES.landingMin)*p.landStrength;p.vx*=gain;p.vz*=gain;}p.vy=0;p.grounded=true;p.airTuck=0;}
  }else{
-   for(const b of map.blocks){if(overlaps(p.x,p.z,b)&&old+p.height<=b.y+EPS&&next+p.height>=b.y){next=Math.min(next,b.y-p.height);p.vy=0;}}
+   for(const b of nearbyBlocks(map,p.x,p.z)){if(overlaps(p.x,p.z,b)&&old+p.height<=b.y+EPS&&next+p.height>=b.y){next=Math.min(next,b.y-p.height);p.vy=0;}}
  }
  p.y=Math.max(0,next);
  recover(p,map);
