@@ -3,9 +3,9 @@ import {RULES} from '../engine/movement-rules.js';
 // moves the knee forward; negative knee rotation folds the lower leg back.
 // Both segments retain their length and the boot stays level.
 export const LEG=.33, ANKLE=.065;
-export function legPose(crouch,phase,speed,sign){
+export function legPose(crouch,phase,speed,sign,out={}){
  const c=Math.max(0,Math.min(1,crouch)),gait=Math.min(1,Math.max(0,speed)/RULES.sprint),s=Math.sin(phase)*sign;
- const pelvisY=.75-.40*c+Math.abs(Math.sin(phase))*.009*gait;
+ const pelvisY=.737-.40*c+Math.abs(Math.sin(phase))*.018*gait;
  const pelvisZ=.12*c;
  const footZ=s*.19*gait*(1-.48*c);
  const lift=Math.max(0,Math.cos(phase)*sign)*.085*gait*(1-.55*c);
@@ -13,5 +13,5 @@ export function legPose(crouch,phase,speed,sign){
  const d=Math.min(LEG*2-.001,Math.max(.04,Math.hypot(down,forward)));
  const half=Math.acos(d/(2*LEG));
  const hip=Math.atan2(forward,down)+half,knee=-2*half;
- return {pelvisY,pelvisZ,hip,knee,ankle:-hip-knee,footZ,lift};
+ out.pelvisY=pelvisY;out.pelvisZ=pelvisZ;out.hip=hip;out.knee=knee;out.ankle=-hip-knee;out.footZ=footZ;out.lift=lift;return out;
 }

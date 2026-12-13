@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.3.3 — Weapon Design & Impacts (candidata experimental)
+
+- Precision: retorno da mão de apoio ao guarda-mão e manipulação final do mecanismo pela mão dominante, com arco lateral.
+- Comet: seção transversal menor, visor lateral e pose inferior.
+- Detalhes visuais adicionais em todos os modelos e curvas de recarga com continuidade de primeira derivada nas chaves; encaixe de carregadores no estágio de áudio de 68%.
+- Decals procedurais em atlas de 12 variantes com 48 instâncias e fade individual.
+- Laboratório 1.3.2/1.3.3 com estimativa de cobertura, complexidade e amostras de impacto.
+- Sem mudança de física, regras de combate, protocolo ou frame pacing. Validação visual real pendente.
+
+## 1.3.2 — Animation Refinement (candidata a validação visual)
+
+- IK analítico de dois segmentos nos braços de primeira e terceira pessoa e nas pernas em terceira pessoa; âncoras da câmera independentes da arma.
+- Transferência do componente de recarga para a hierarquia da mão na primeira pessoa; gestos de cartucho com contato integral.
+- Coreografias de recarga/inspeção mais contidas, estágios de ação e retorno, molas amortecidas para sway, bob, ADS e recuperação visual do disparo.
+- Paleta dedicada para manga, punho e luva. Passadas em função da velocidade local, inclinação e contrarrotação visual.
+- Laboratório comparativo 1.3.1/1.3.2 em duas perspectivas; referência anterior preservada apenas para o laboratório.
+- Testes geométricos e documentação. Validação WebGL e em partida real pendentes; não há benchmark de desempenho nem alteração das regras físicas, protocolo ou balanceamento.
+
 ## 1.3.1 — Animation Overhaul
 
 - Sequências de equipar, recarregar, disparar e inspecionar por classe, aplicadas aos modelos reais. Mãos seguem pontos de contato dos componentes móveis.

@@ -4,7 +4,9 @@ import {drawTime} from './arsenal.js';
 const clamp=t=>Math.max(0,Math.min(1,t));
 const ease=t=>t*t*(3-2*t);
 const zero=[0,0,0,0,0,0];
-function track(t,keys,out){let i=1;while(i<keys.length-1&&t>keys[i][0])i++;const [a,x]=keys[i-1],[b,y]=keys[i],f=ease(clamp((t-a)/(b-a)));for(let j=0;j<6;j++)out[j]=x[j]+(y[j]-x[j])*f;return out;}
+// Monotone Hermite tangents keep velocity continuous without overshooting contacts.
+function tangent(keys,i,j){if(i===0||i===keys.length-1||keys[i][2]===1)return 0;const a=keys[i-1],b=keys[i],c=keys[i+1],left=(b[1][j]-a[1][j])/(b[0]-a[0]),right=(c[1][j]-b[1][j])/(c[0]-b[0]);return left*right>0?2*left*right/(left+right):0;}
+function track(t,keys,out){let i=1;while(i<keys.length-1&&t>keys[i][0])i++;const a=keys[i-1],b=keys[i],span=b[0]-a[0],u=clamp((t-a[0])/span),u2=u*u,u3=u2*u;for(let j=0;j<6;j++)out[j]=(2*u3-3*u2+1)*a[1][j]+(u3-2*u2+u)*span*tangent(keys,i-1,j)+(-2*u3+3*u2)*b[1][j]+(u3-u2)*span*tangent(keys,i,j);return out;}
 const key=(t,...v)=>[t,v];
 const rest=[key(0,...zero),key(1,...zero)];
 const move=(pose,peak=.24,hold=.76)=>[key(0,...zero),key(peak,...pose),key(hold,...pose),key(1,...zero)];
@@ -13,17 +15,23 @@ const profiles={
  pistol:{root:[-.105,.205,-.16,.13,.22,-.82],mag:[-.025,-.145,.025,0,0,-.16],grip:[-.042,-.025,.018],timing:[.10,.20,.40,.53,.72,.80],inspect:[-.09,.11,-.10,.18,-.28,-.92],kick:[.038,.11],equip:[.07,-.16,.035,.65,.18,.35]},
  smg:{root:[-.12,.14,-.13,.14,.30,-.66],mag:[-.045,-.19,.055,0,.10,-.23],grip:[-.045,-.075,.035],timing:[.10,.22,.43,.56,.73,.82],inspect:[-.12,.12,-.15,.22,-.42,-.78],kick:[.025,.065],equip:[.06,-.20,.05,.55,.18,.22]},
  rifle:{root:[-.12,.14,-.15,.18,.36,-.78],mag:[-.045,-.19,.045,.32,.10,-.25],grip:[-.045,-.10,-.045],timing:[.12,.24,.45,.59,.76,.83],inspect:[-.13,.13,-.19,.20,-.50,-.85],kick:[.053,.13],equip:[.08,-.20,.065,.48,.23,.35]},
- sniper:{root:[-.11,.135,-.19,.09,.30,-.66],mag:[-.045,-.155,.03,0,.08,-.20],grip:[-.04,-.055,.025],timing:[.12,.23,.44,.57,.73,.80],inspect:[-.13,.14,-.23,.12,-.38,-.68],kick:[.080,.18],equip:[.09,-.21,.07,.46,.20,.25]},
+ sniper:{root:[-.11,.135,-.19,.09,.30,-.66],mag:[-.045,-.155,.03,0,.08,-.20],grip:[-.04,-.055,.025],timing:[.12,.23,.44,.55,.68,.80],inspect:[-.13,.14,-.23,.12,-.38,-.68],kick:[.080,.18],equip:[.09,-.21,.07,.46,.20,.25]},
  lmg:{root:[-.08,.17,-.22,.21,.22,-.58],mag:[-.065,-.20,.095,0,.16,-.25],grip:[-.11,-.04,.045],timing:[.16,.28,.48,.64,.78,.85],inspect:[-.08,.16,-.24,.25,-.36,-.57],kick:[.048,.10],equip:[.10,-.24,.08,.60,.15,.25]},
  shotgun:{root:[-.11,.13,-.18,.15,.25,-.69],mag:[-.04,-.115,.06,0,.15,-.10],grip:[-.03,-.018,.025],timing:[.10,.20,.40,.55,.73,.83],inspect:[-.12,.14,-.20,.18,-.45,-.77],kick:[.093,.21],equip:[.08,-.21,.06,.55,.22,.26]},
- launcher:{root:[-.07,.17,-.22,.28,.40,-.54],mag:[-.065,-.04,.25,.12,.25,-.12],grip:[-.06,-.04,.025],timing:[.12,.24,.46,.58,.76,.85],inspect:[-.06,.17,-.25,.22,-.50,-.58],kick:[.105,.20],equip:[.08,-.23,.09,.62,.25,.18]},
+ launcher:{root:[.035,.035,-.13,.12,.12,-.20],mag:[-.065,-.04,.25,.12,.25,-.12],grip:[-.06,-.04,.025],timing:[.12,.24,.46,.58,.76,.85],inspect:[-.035,.075,-.15,.12,-.28,-.51],kick:[.105,.20],equip:[.06,-.18,-.02,.30,.12,.10]},
  knife:{root:zero,mag:zero,grip:[0,0,0],timing:[.1,.2,.4,.55,.73,.83],inspect:[-.14,.15,-.12,-.22,.63,1.0],kick:[0,0],equip:[.10,-.20,.08,.75,-.40,.70]}
 };
 for(const p of Object.values(profiles)){
- const [reach,grasp,extract,exchange,seat,release]=p.timing;
- p.reloadTrack=move(p.root,grasp,release);
- p.magTrack=[key(0,...zero),key(grasp,...zero),key(extract,...p.mag),key(exchange,...p.mag),key(seat,...zero),key(1,...zero)];
- p.inspectTrack=[key(0,...zero),key(.25,...p.inspect),key(.58,...p.inspect),key(.80,...p.inspect.map(v=>v*.42)),key(1,...zero)];
+ const [reach,grasp,extract,exchange,,release]=p.timing;const seat=.68;
+ // Smaller rotation and clearer staging than 1.3.1. Track shape differs by mass.
+ const r=p.root.map((v,i)=>v*(i===5?.55:i<3?.65:.75));
+ p.reloadTrack=[key(0,...zero),key(reach,...r.map(v=>-v*.12)),key(grasp,...r),key(extract,...r.map((v,i)=>i===1?v-.025:v)),key(exchange,...r),key(seat,...r.map((v,i)=>i===1?v+.012:v)),key(release,...r.map(v=>v*.82)),key(1,...zero)];
+ p.reloadTrack[2][2]=1;p.reloadTrack[7][2]=1;
+ const extraction=p.mag.map((v,i)=>i===1?v*.75:i>=3?v*.65:v);
+ const exchangePose=extraction.slice();exchangePose[1]-=.10;exchangePose[2]+=.035;
+ // The hand has completed its approach before the prop leaves the receiver.
+ p.magTrack=[key(0,...zero),key(.28,...zero),key(extract,...extraction),key(exchange,...exchangePose),key(seat,...zero),key(1,...zero)];
+ const inspection=p.inspect.map((v,i)=>v*(i===2?.20:i===5?.70:.68));p.inspectTrack=[key(0,...zero),key(.25,...inspection),key(.58,...inspection),key(.80,...inspection.map(v=>v*.42)),key(1,...zero)];
  p.equipTrack=[key(0,...p.equip),key(.74,0,.018,-.016,-.065,0,0),key(1,...zero)];
  p.reach=reach;p.grasp=grasp;p.release=release;p.seat=seat;
 }
@@ -42,9 +50,9 @@ export function choreography(a,inspectLeft=0,aim=false,out=createChoreography())
  if(a.drawLeft>0){const t=clamp(1-a.drawLeft/drawTime(w));out.state='equip';out.progress=t;track(t,p.equipTrack,out.root);return out;}
  if(a.reloadLeft>0&&w.reload>0){const t=clamp(1-a.reloadLeft/w.reload);out.state='reload';out.progress=t;track(t,p.reloadTrack,out.root);
   if(kind==='shotgun'){// Three distinct cosmetic gestures; no change to ammo or actual reload timing.
-   const phase=(t-.19)/.19;if(phase>=0&&phase<3){const f=phase%1;const lift=envelope(f,0,.25,.56,.98);out.shell=lift>.015;for(let i=0;i<6;i++)out.mag[i]=p.mag[i]*lift;out.hand=envelope(f,0,.20,.70,1);}
+   const phase=(t-.19)/.19;if(phase>=0&&phase<3){const f=phase%1;const lift=envelope(f,.20,.38,.55,.80);out.shell=lift>.015;for(let i=0;i<6;i++)out.mag[i]=p.mag[i]*lift;out.hand=envelope(f,0,.20,.80,1);}
    out.actionHand=envelope(t,.76,.82,.91,.99);out.mechanism[2]=.16*out.actionHand;
-  }else{track(t,p.magTrack,out.mag);out.hand=envelope(t,p.reach,p.grasp,p.seat,p.release);if(kind!=='launcher'){out.actionHand=envelope(t,p.release,.90,.94,1);out.mechanism[2]=out.actionHand*(kind==='sniper'?.10:kind==='pistol'?.055:.065);out.mechanism[5]=kind==='sniper'?out.actionHand*.62:0;}}
+  }else{track(t,p.magTrack,out.mag);out.hand=envelope(t,p.reach,p.grasp,p.seat,p.release);if(kind!=='launcher'){if(kind==='sniper'||kind==='rifle'||kind==='lmg'){out.rightHand=envelope(t,.72,.81,.91,1);out.mechanism[2]=(kind==='sniper'?.10:.065)*envelope(t,.81,.85,.85,.88);out.mechanism[5]=kind==='sniper'?.40*envelope(t,.79,.83,.88,.93):0;}else{out.actionHand=envelope(t,p.release,.86,.92,1);out.mechanism[2]=(kind==='pistol'?.055:.065)*envelope(t,.86,.88,.88,.94);}}}
   return out;
  }
  const age=a.attackAge??Infinity;
@@ -59,4 +67,4 @@ export function choreography(a,inspectLeft=0,aim=false,out=createChoreography())
 }
 export function applyOffset(part,offset){part.position.copy(part.userData.home);part.rotation.copy(part.userData.angle);part.position.x+=offset[0];part.position.y+=offset[1];part.position.z+=offset[2];part.rotation.x+=offset[3];part.rotation.y+=offset[4];part.rotation.z+=offset[5];}
 // Transform an attachment point with the actual moving component's quaternion.
-export function attachedHand(hand,part,offset,weight,scratch){if(!hand||!part||weight<=0)return;scratch.set(...offset).applyQuaternion(part.quaternion).add(part.position);hand.position.lerp(scratch,weight);hand.rotation.x+=part.rotation.x*weight*.45;hand.rotation.y+=part.rotation.y*weight*.45;hand.rotation.z+=part.rotation.z*weight*.45;}
+export function attachedHand(hand,part,offset,weight,scratch){if(!hand||!part||weight<=0)return;scratch.set(offset[0],offset[1],offset[2]).applyQuaternion(part.quaternion).add(part.position);hand.position.lerp(scratch,weight);hand.rotation.x+=part.rotation.x*weight*.45;hand.rotation.y+=part.rotation.y*weight*.45;hand.rotation.z+=part.rotation.z*weight*.45;}
