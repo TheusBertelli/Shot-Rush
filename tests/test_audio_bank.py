@@ -20,7 +20,7 @@ class AudioBankTest(unittest.TestCase):
             self.assertLessEqual(peak,cap)
             self.assertAlmostEqual(peak,report[name]['peak'],places=10)
             self.assertEqual(report[name]['clippedSamples'],0)
-            if name=='ag-menu.wav':self.assertEqual(n,48*48000)
+            if name=='ag-menu.wav':self.assertEqual(n,32*48000)
         base='http://127.0.0.1:'+os.getenv('PORT','3000')+'/audio/'
         with urlopen(base+'manifest.json') as r:self.assertEqual(json.load(r),names);self.assertEqual(r.headers['Cache-Control'],'no-cache')
         for name in names:

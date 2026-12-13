@@ -11,6 +11,8 @@ const here=dirname(fileURLToPath(import.meta.url));
 const icon=join(here,'assets','icon.png');
 const framePrefsPath=join(app.getPath('userData'),'frame-policy.json');
 let framePrefs=framePolicy(null);try{framePrefs=storedFramePolicy(JSON.parse(readFileSync(framePrefsPath,'utf8')));}catch{}
+// The trusted local game can start its menu soundtrack without a gesture.
+app.commandLine.appendSwitch('autoplay-policy','no-user-gesture-required');
 for(const flag of frameSwitches(framePrefs))app.commandLine.appendSwitch(flag);
 const panelURL=pathToFileURL(join(here,'connect.html')).href;
 let splash,changingFramePolicy=false,discoveryScan=null;

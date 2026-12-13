@@ -5,6 +5,8 @@ import {loadSettings} from '../ui/settings.js';
 import {gameFrameURL,publicGameURL} from './session.js';
 const audio=new AudioManager();window.afterglowAudio=audio;audio.bindGestures(document);
 const prefs=loadSettings();audio.setVolume(prefs.volume);audio.setMusicVolume(prefs.musicVolume);audio.setMix(prefs.effectsVolume,prefs.uiVolume);
+// Start decoding before the first input; a blocked context is resumed by capture gestures.
+void audio.unlock();
 const frame=document.createElement('iframe');frame.title='Arena Afterglow';frame.allow='autoplay; fullscreen';frame.allowFullscreen=true;
 // Do not sandbox a trusted local game: Pointer Lock, full screen and storage must work.
 const sync=url=>{const next=publicGameURL(url,location.href);if(next&&next.href!==location.href)history.replaceState(history.state,'',next.href);};

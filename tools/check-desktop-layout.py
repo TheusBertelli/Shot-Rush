@@ -9,7 +9,7 @@ def page_html(name):
     html=re.sub(r'<meta http-equiv="Content-Security-Policy"[^>]*>', '',html)
     html=re.sub(r'<script src="[^\"]+"></script>', '',html)
     html=html.replace(f'<link rel="stylesheet" href="{name}.css">','<style>'+ (DESKTOP/f'{name}.css').read_text()+'</style>')
-    return html.replace('assets/icon.svg','data:image/svg+xml;base64,'+base64.b64encode((DESKTOP/'assets/icon.svg').read_bytes()).decode())
+    return html.replace('assets/icon.png','data:image/png;base64,'+base64.b64encode((DESKTOP/'assets/icon.png').read_bytes()).decode())
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
     page=browser.new_page(viewport={'width':480,'height':320});page.set_content(page_html('splash'));assert page.locator('h1').is_visible();assert page.locator('footer').bounding_box()['y']+page.locator('footer').bounding_box()['height']<=320

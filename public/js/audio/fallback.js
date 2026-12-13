@@ -1,6 +1,8 @@
 export class ProceduralAudio{
  constructor(){this.volume=.55;this.ctx=null;this.step=0;this.voices=0;this.listenerPos=null;this.samples=new Map();this.loadingSamples=false;} 
  sample(){return false;}
+ uiFallback(key,level){const cue=key.slice(3),f=({hover:420,click:460,select:520,tab:390,open:440,cancel:410,equip:330,remove:370,deny:180,chat:650,test:480})[cue]??440;const duration=cue==='hover'?.045:.10;this.tone(f,f*(cue==='cancel'||cue==='remove'?.78:1.06),duration,.055*level);if(['select','open','equip','chat','test','deny'].includes(cue))this.tone(f*(cue==='deny'?1:1.25),f*(cue==='deny'?.92:1.25),.085,.035*level,.045);}
+
  explosion(pos){if(this.sample('explosion',pos,.65))return;this.noiseBurst(.48,1150,.45,pos);this.tone(83,25,.45,.24,0,pos);this.noiseBurst(.09,4800,.22,pos);this.noiseBurst(.52,480,.12,pos,.08);}
  footstep(pos=null,quiet=false){if(this.sample('step',pos,quiet?.13:.27))return;this.noiseBurst(.075,700,quiet?.035:.09,pos);this.noiseBurst(.024,2300,quiet?.012:.035,pos);}
  impact(pos){if(!this.sample('impact',pos,.28))this.noiseBurst(.065,3300,.12,pos);}

@@ -1,3 +1,24 @@
+# 1.3.10 — Character Remodel & Icon
+
+- Operadores voxel-táticos com rosto texturizado, faixa, headset, colete e luvas sem dedos.
+- Geometria instanciada e textura de rosto compartilhada por elenco, com rig e hitboxes preservados.
+- Braços em primeira pessoa com manga ardósia, antebraço de pele e dedos visíveis.
+- Ícone oficial PNG/ICO, favicon web e painéis desktop; seletor de variantes no laboratório.
+- Protocolo LAN 1, áudio, armas, física e frame pacing preservados.
+
+# 1.3.9 — Menu Experience
+
+- Inicialização antecipada de áudio, sincronização no decode/resume, autoplay explícito no Electron e fades sem fontes duplicadas.
+- Nova música original 120 BPM, 32 s, 11 sons UI suaves, laboratório expandido e masterização PCM 48 kHz.
+- Atmosfera e microinterações Ember Vector, transições leves sem animação ambiental durante gameplay e movimento reduzido.
+- Preserva as 171 outras faixas, regras, rede, animações e frame pacing.
+
+# 1.3.8 — Tactical Kill Feedback
+
+- Corrige duplo impacto nas quatro amostras de concreto; ganho de passos reduzido e variação não repetitiva.
+- Cinco emblemas animados de sequência de abates com sons oficiais preservados, em Solo/Treino/LAN.
+- Mantém física, protocolo, balanço e duração real dos sons de kill.
+
 # 1.3.7 — Official Audio Integration
 
 - Dez WAVs autorais fornecidos passam ao banco oficial, sem reprocessamento; os outros 173 permanecem intactos.

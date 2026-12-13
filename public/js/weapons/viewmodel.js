@@ -16,10 +16,10 @@ function tube(g,r,len,x,y,z,mat='metal',end=r){const m=new THREE.Mesh(new THREE.
 // Dedicated fabric palette. Cloth uses low specular response and a subtle
 // matching fill, independent of the map environment and metal reflections.
 const fabric=(color,emissive)=>new THREE.MeshStandardMaterial({color,emissive,emissiveIntensity:.22,roughness:1,metalness:0,envMapIntensity:.05});
-materials.sleeve=fabric(0x354b45,0x354b45);materials.glove=fabric(0x222b31,0x222b31);materials.cuff=fabric(0x987346,0x987346);materials.palm=fabric(0x4c5550,0x4c5550);
+materials.sleeve=fabric(0x344451,0x344451);materials.skin=fabric(0xe0a573,0xe0a573);materials.glove=fabric(0x222b31,0x222b31);materials.cuff=fabric(0x987346,0x987346);materials.palm=fabric(0x4c5550,0x4c5550);
 function makeArm(g,h,sign){
  const sleeve=h.userData.sleeve; if(sleeve)h.remove(sleeve);
- const upper=box(g,.145,.46,.15,0,0,0,'sleeve'),lower=box(g,.115,.43,.12,0,0,0,'sleeve');
+ const upper=box(g,.145,.46,.15,0,0,0,'sleeve'),lower=box(g,.115,.43,.12,0,0,0,'skin');
  const cuff=box(g,.119,.065,.125,0,0,0,'cuff');
  return {h,upper,lower,cuff,shoulder:new THREE.Vector3(sign*.21,-.46,-.15),pole:new THREE.Vector3(sign*.85,-1,.2),start:new THREE.Vector3(),elbow:new THREE.Vector3(),end:new THREE.Vector3(),target:new THREE.Vector3(),localPole:new THREE.Vector3(),inv:new THREE.Quaternion(),reachError:0};
 }
@@ -46,12 +46,12 @@ function knifeModel(g){const tool=new THREE.Group();g.add(tool);
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(parts.flat(),3));geo.computeVertexNormals();geo.addGroup(0,parts[0].length/3,0);geo.addGroup(parts[0].length/3,parts[1].length/3,1);tool.add(new THREE.Mesh(geo,[bladeSteel,bladeEdge]));
  // Roll the knife toward the camera, so the broad face is visible rather than edge-on.
  tool.rotation.set(.70,.70,-.45);tool.position.set(-.015,.04,-.02);
- const hand=new THREE.Group();tool.add(hand);hand.position.set(.01,-.035,.035);hand.rotation.set(-.12,.10,-.15);box(hand,.095,.088,.103,.008,-.018,0,'glove');for(let i=0;i<4;i++)box(hand,.029,.023,.062,.047,-.047+i*.022,-.018,'glove');box(hand,.034,.047,.065,-.036,.016,-.018,'glove',-.27);box(hand,.11,.10,.048,.015,-.053,.075,'grip');hand.userData.sleeve=box(hand,.12,.115,.27,.055,-.10,.19,'sleeve',-.30);
+ const hand=new THREE.Group();tool.add(hand);hand.position.set(.01,-.035,.035);hand.rotation.set(-.12,.10,-.15);box(hand,.095,.088,.103,.008,-.018,0,'glove');for(let i=0;i<4;i++)box(hand,.029,.023,.062,.047,-.047+i*.022,-.018,'skin');box(hand,.034,.047,.065,-.036,.016,-.018,'skin',-.27);box(hand,.11,.10,.048,.015,-.053,.075,'grip');hand.userData.sleeve=box(hand,.12,.115,.27,.055,-.10,.19,'sleeve',-.30);
  compact(g);tool.userData.home=tool.position.clone();tool.userData.angle=tool.rotation.clone();return {g,flash:{visible:false},tool,knifeHand:hand,sockets:{grip:hand,foregrip:null,magazine:null,mechanism:null,muzzle:null}};}
 // Each model has an independent silhouette and moving subassemblies.
 function ring(g,outer,inner,z,y,mat='metal',length=.035){const sh=new THREE.Shape();sh.absarc(0,0,outer,0,Math.PI*2,false);const hole=new THREE.Path();hole.absarc(0,0,inner,0,Math.PI*2,true);sh.holes.push(hole);const geo=new THREE.ExtrudeGeometry(sh,{depth:length,bevelEnabled:false,curveSegments:16});const m=new THREE.Mesh(geo,materials[mat]);m.position.set(0,y,z-length/2);g.add(m);return m;}
 function sideProfile(g,points,width,mat='dark'){const sh=new THREE.Shape();points.forEach(([z,y],i)=>i?sh.lineTo(z,y):sh.moveTo(z,y));sh.closePath();const geo=new THREE.ExtrudeGeometry(sh,{depth:width,bevelEnabled:true,bevelThickness:.004,bevelSize:.004,bevelSegments:1,steps:1});geo.translate(0,0,-width/2);const m=new THREE.Mesh(geo,materials[mat]);m.rotation.y=-Math.PI/2;g.add(m);return m;}
-function hand(g,x,y,z,left=false){const h=new THREE.Group();if(!left)g.userData.rightHand=h;h.position.set(x,y,z);g.add(h);box(h,.080,.083,.105,0,0,0,'glove',-.16);for(let i=0;i<4;i++)box(h,.025,.019,.058,(left?-.043:.043),.023-i*.019,-.016,'glove',-.22);box(h,.032,.046,.070,left?.033:-.033,.020,-.010,'grip',-.35);box(h,.107,.108,.037,0,-.035,.075,'cuff',-.28);box(h,.064,.016,.065,0,.042,0,'palm');h.userData.sleeve=box(h,.11,.12,.30,left?-.06:.036,-.10,.19,'sleeve',-.35);return h;}
+function hand(g,x,y,z,left=false){const h=new THREE.Group();if(!left)g.userData.rightHand=h;h.position.set(x,y,z);g.add(h);box(h,.080,.083,.105,0,0,0,'glove',-.16);for(let i=0;i<4;i++)box(h,.025,.019,.058,(left?-.043:.043),.023-i*.019,-.016,'skin',-.22);box(h,.032,.046,.070,left?.033:-.033,.020,-.010,'skin',-.35);box(h,.107,.108,.037,0,-.035,.075,'cuff',-.28);box(h,.064,.016,.065,0,.042,0,'palm');h.userData.sleeve=box(h,.11,.12,.30,left?-.06:.036,-.10,.19,'sleeve',-.35);return h;}
 function model(w,legacy=false){const g=new THREE.Group();if(w.kind==='knife'){const m=knifeModel(g);if(!legacy){m.arms=[makeArm(g,m.knifeHand,1)];m.arms[0].tool=m.tool;}return m;}let slide=null,magazine=null,mechanism=null,support=null,muzzle=[0,.04,-.4];const group=()=>{const a=new THREE.Group();g.add(a);return a;};const accent=new THREE.MeshStandardMaterial({color:w.color,roughness:.45,metalness:.35});const badge=(x,y,z,h=.015,d=.12)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.003,h,d),accent);m.position.set(x,y,z);g.add(m);};
  if(w.kind==='pistol'){
   // Compact slide over a sculpted polymer frame; independent slide and magazine.

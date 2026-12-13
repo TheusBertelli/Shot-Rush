@@ -1,6 +1,6 @@
 # Arena Afterglow
 
-**Motor 1.3.7 · Desktop 1.3.7 · Protocolo LAN 1 · Licença MIT · Windows / navegador**
+**Motor 1.3.10 · Desktop 1.3.10 · Protocolo LAN 1 · Licença MIT · Windows / navegador**
 
 **FPS tático 3D para navegador, em português, com partidas offline e multiplayer em rede local.**
 
@@ -15,10 +15,10 @@ Arena Afterglow combina movimentação responsiva, combate de arena e uma estét
 - **7 armas + faca:** Pulse (SMG), Sidekick (pistola), Breach (escopeta), AK-47 (rifle), Precision (sniper), Atlas (metralhadora) e Comet (bazuca). Loja de oito créditos, duas armas de fogo e colete.
 - **Movimentação tática:** aceleração, fricção, counter-strafing, caminhada silenciosa, agachamento, controle aéreo, crouch-jump e tagging; física a 120 Hz.
 - **Wallbang:** penetração virtual de superfícies conforme material e espessura, com feedback visual e sonoro.
-- **Áudio 100% embutido:** 183 efeitos e músicas WAV locais, incluindo dez faixas autorais fornecidas para a 1.3.7, incluindo passos por superfície e áudio espacial. Nenhum download de áudio é necessário.
+- **Áudio 100% embutido:** 183 efeitos e músicas WAV locais, incluindo seis confirmações autorais intactas e quatro passos refinados na 1.3.8, incluindo passos por superfície e áudio espacial. Nenhum download de áudio é necessário.
 - **Interface Ember Vector:** HUD, minimapa, placar, mira configurável, sensibilidade independente para ADS/luneta e ajustes gráficos.
 
-## Desktop (Electron) — 1.3.7 Official Audio Integration
+## Desktop (Electron) — 1.3.10 Character Remodel & Icon
 
 A versão de navegador continua disponível. A versão desktop inclui ícone próprio, tela de inicialização e painel LAN (F10), preservando a compatibilidade de rede com o motor 1.0.0. A integração desktop para Windows x64 inicia o mesmo servidor automaticamente e prepara um instalador e um executável portátil com Python incluído. Para experimentar o código desktop: `preparar_desktop.bat` → `iniciar_desktop.bat`; para gerar os executáveis: `gerar_executaveis.bat`. A compilação exige Node.js, Python e acesso autorizado à internet, mas o objetivo é distribuir o pacote final sem essas dependências externas para jogar. Se a porta 3000 estiver ocupada, o desktop tenta portas 3001–3005 e anuncia a porta efetivamente aberta. Consulte [docs/DESKTOP.md](docs/DESKTOP.md) para modos LAN, GitHub Actions, restrições e validações ainda pendentes.
 
@@ -143,6 +143,14 @@ Nova apresentação de resultado e banco local de 183 WAVs; sequência de elimin
 ### 1.3.5 — Audio System Overhaul
 Banco PCM16 48 kHz mono/estéreo, HRTF, oclusão, barramento de feedback e laboratório em `/audio-preview.html`. Consulte `docs/AUDIO_SYSTEM_OVERHAUL_135.md`.
 
-## Banco oficial e pacotes opcionais (1.3.7)
+## Banco oficial e pacotes opcionais
 
 O banco oficial é selecionado por padrão e já inclui as dez faixas do autor (headshot, cinco kills e quatro passos de concreto). Não é necessário instalar um pacote separado. Use o [laboratório local](/audio-preview.html) para ativar um pacote opcional, se desejado. A preferência anterior foi reiniciada para evitar que um pacote antigo sobreponha as faixas oficiais. Veja [docs/OFFICIAL_AUDIO_137.md](docs/OFFICIAL_AUDIO_137.md).
+
+## Menu Experience — 1.3.9
+
+Música original em loop de 32 s (120 BPM), 11 efeitos táteis de interface e animações leves no menu. O Electron tenta iniciar a trilha automaticamente; navegadores com autoplay bloqueado aguardam o primeiro gesto em qualquer lugar da janela. Consulte [a documentação técnica](docs/MENU_EXPERIENCE_139.md) e teste em `/audio-preview.html`.
+
+## Character Remodel & Icon — 1.3.10
+
+Operador voxel-tático com rosto, faixa, headset, colete e luvas sem dedos; ícone oficial derivado da imagem do autor. O laboratório de animações oferece as variantes Ember Vector, Azul e Vermelho. Consulte [o relatório técnico](docs/CHARACTER_REMODEL_AND_ICON_1310.md).

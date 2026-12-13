@@ -21,7 +21,7 @@
       "files": 127,
       "peakMaxDbfs": -3.3553744464963424,
       "medianRmsDbfs": -19.050285829649873,
-      "minRmsDbfs": -25.660463051617302,
+      "minRmsDbfs": -29.908900744089138,
       "maxRmsDbfs": -13.366206864075789
     },
     "loop": {
@@ -33,17 +33,17 @@
     },
     "music": {
       "files": 1,
-      "peakMaxDbfs": -6.3810530104474985,
-      "medianRmsDbfs": -19.88115126230861,
-      "minRmsDbfs": -19.88115126230861,
-      "maxRmsDbfs": -19.88115126230861
+      "peakMaxDbfs": -6.588528836845434,
+      "medianRmsDbfs": -20.720854592797178,
+      "minRmsDbfs": -20.720854592797178,
+      "maxRmsDbfs": -20.720854592797178
     },
     "ui": {
       "files": 11,
-      "peakMaxDbfs": -3.3553744464963424,
-      "medianRmsDbfs": -17.155146095238752,
-      "minRmsDbfs": -18.298684933249053,
-      "maxRmsDbfs": -14.885043271079976
+      "peakMaxDbfs": -9.902601892048175,
+      "medianRmsDbfs": -21.146665882549193,
+      "minRmsDbfs": -23.991911392050177,
+      "maxRmsDbfs": -19.112426856201946
     }
   }
 }
