@@ -42,7 +42,7 @@ def local_addresses():
 
 def status():
     port = int(os.getenv('PORT', '3000'))
-    return {'version': VERSION, 'buildVersion': '1.1.3', 'protocol': PROTOCOL, 'phase': 5, 'mode': 'lan',
+    return {'version': VERSION, 'buildVersion': '1.1.4', 'protocol': PROTOCOL, 'phase': 5, 'mode': 'lan',
             'lanUrls': [f'http://{ip}:{port}' for ip in local_addresses()] if os.getenv('HOST', '127.0.0.1') == '0.0.0.0' else [],
             'threeReady': (PUBLIC / 'vendor' / 'three.module.js').is_file()}
 

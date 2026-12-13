@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.4 — Frame Stability hotfix
+
+- Agendamento com espera no modo Electron desbloqueado, teto temporário de 120 FPS e relatório do limite efetivo.
+- Interpolação visual da posição/altura do jogador Solo no modo desbloqueado, sem alterar mira, colisão ou regras.
+- Configurações gráficas, Bloom opcional e compatibilidade LAN preservados.
+- Recomenda-se VSync + 60 FPS para recuperação imediata, e 90 FPS no teste desbloqueado.
+
 ## 1.1.3 — Graphics Update
 
 - Controle VSync independente na aba Gráficos (Electron, reinício necessário), limite de FPS separado e registro dos switches aplicados.

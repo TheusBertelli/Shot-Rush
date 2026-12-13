@@ -1,6 +1,6 @@
-# Instalação — Arena Afterglow 1.1.3
+# Instalação — Arena Afterglow 1.1.4
 
-> Para a versão desktop 1.1.3 Electron no Windows x64, consulte [docs/DESKTOP.md](docs/DESKTOP.md). Este guia continua sendo o procedimento da versão de navegador.
+> Para a versão desktop 1.1.4 Electron no Windows x64, consulte [docs/DESKTOP.md](docs/DESKTOP.md). Este guia continua sendo o procedimento da versão de navegador.
 
 ## 1. Preparação
 
@@ -54,4 +54,4 @@ Feche o servidor, faça backup e extraia o patch da 1.1.0 na raiz da instalaçã
 
 ## Atualizar da 1.1.1 (correção de build)
 
-Aplique o patch 1.1.3 na raiz do projeto-fonte, preservando `public/vendor/` e as dependências locais. Encerre o aplicativo antes de compilar novamente. Consulte [docs/GRAPHICS_113.md](docs/GRAPHICS_113.md).
+Aplique o patch 1.1.4 na raiz do projeto-fonte, preservando `public/vendor/` e as dependências locais. Encerre o aplicativo antes de compilar novamente. Consulte [docs/FRAME_STABILITY_114.md](docs/FRAME_STABILITY_114.md).
