@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.3.1 — Animation Overhaul
+
+- Sequências de equipar, recarregar, disparar e inspecionar por classe, aplicadas aos modelos reais. Mãos seguem pontos de contato dos componentes móveis.
+- Coreografia de terceira pessoa compartilhada e passos visuais com maior amplitude, sem alterar hitboxes ou movimento físico.
+- Laboratório local lado a lado com o caminho visual anterior; controles de pausa, tempo e velocidade.
+- Preservados regras de combate, protocolo LAN 1, outbox, mapas, áudio, FPS e pós-processamento.
+
+## 1.3.0 — Gameplay Polish
+
+- Resposta visual de disparos por classe, com recuperação e flash próprios.
+- Curvas de manejo e recarga com gestos distintos, inclusive a escopeta; nenhum tempo de combate alterado.
+- Impactos por material e marcas alinhadas à superfície, reaproveitando os mesmos pools.
+- Menos alocações temporárias em animações e projéteis visuais; projeção da arma recalculada apenas quando a proporção muda.
+- Preservados a física, regras de armas, IA, arquitetura de transmissão, protocolo 1 e agendador de FPS.
+
 ## 1.2.1 — Network Stability
 
 - Transmissão WebSocket desacoplada do loop autoritativo, com fila limitada por conexão.

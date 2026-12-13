@@ -1,6 +1,6 @@
 # Arena Afterglow
 
-**Motor 1.1.5 · Desktop 1.2.1 · Protocolo LAN 1 · Licença MIT · Windows / navegador**
+**Motor 1.3.1 · Desktop 1.3.1 · Protocolo LAN 1 · Licença MIT · Windows / navegador**
 
 **FPS tático 3D para navegador, em português, com partidas offline e multiplayer em rede local.**
 
@@ -18,7 +18,7 @@ Arena Afterglow combina movimentação responsiva, combate de arena e uma estét
 - **Áudio 100% embutido:** 178 efeitos e músicas WAV sintetizados localmente, incluindo passos por superfície e áudio espacial. Nenhum download de áudio é necessário.
 - **Interface Ember Vector:** HUD, minimapa, placar, mira configurável, sensibilidade independente para ADS/luneta e ajustes gráficos.
 
-## Desktop (Electron) — 1.2.1 Network Stability
+## Desktop (Electron) — 1.3.1 Animation Overhaul
 
 A versão de navegador continua disponível. A versão desktop inclui ícone próprio, tela de inicialização e painel LAN (F10), preservando a compatibilidade de rede com o motor 1.0.0. A integração desktop para Windows x64 inicia o mesmo servidor automaticamente e prepara um instalador e um executável portátil com Python incluído. Para experimentar o código desktop: `preparar_desktop.bat` → `iniciar_desktop.bat`; para gerar os executáveis: `gerar_executaveis.bat`. A compilação exige Node.js, Python e acesso autorizado à internet, mas o objetivo é distribuir o pacote final sem essas dependências externas para jogar. Se a porta 3000 estiver ocupada, o desktop tenta portas 3001–3005 e anuncia a porta efetivamente aberta. Consulte [docs/DESKTOP.md](docs/DESKTOP.md) para modos LAN, GitHub Actions, restrições e validações ainda pendentes.
 
@@ -26,7 +26,9 @@ A versão de navegador continua disponível. A versão desktop inclui ícone pr�
 
 **Estabilidade LAN:** a 1.2.1 desacopla a transmissão dos snapshots da simulação de 30 Hz, com uma fila limitada por conexão e preservação dos eventos de combate pendentes. Consulte [docs/NETWORK_STABILITY_121.md](docs/NETWORK_STABILITY_121.md).
 
-## Desempenho — 1.1.5
+**Gameplay Polish:** apresentação de armas, recargas e impactos refinada, sem alterar dano, cadência, física ou protocolo. Veja [docs/GAMEPLAY_POLISH_130.md](docs/GAMEPLAY_POLISH_130.md).
+
+## Desempenho — agendador 1.1.5 preservado
 
 Em **Configurações → Gráficos**, o limite de FPS é independente de VSync. Desmarque VSync no Electron, confirme e reabra o executável para solicitar FPS desbloqueado; o driver/compositor ainda pode limitar a taxa. **Ajuste automático** recomenda gráficos a partir da GPU, memória e núcleos lógicos disponíveis, sem alterar controles ou áudio. O bloom opcional adiciona brilho a pixels intensos, com blur em um quarto da resolução. A janela do relatório permanece em HUD. No Electron desbloqueado, o teto temporário é 120 FPS, inclusive para Livre, 144, 165 e 240. Esta atualização restaura VSync ao migrar preferências antigas. Por enquanto, mantenha VSync ligado e limite de 60 FPS; a investigação do stuttering desbloqueado está suspensa e não faz parte da 1.2.1. Veja [docs/FRAME_PACING_115.md](docs/FRAME_PACING_115.md).
 
@@ -126,3 +128,7 @@ Defina `CHROMIUM_PATH` se usar um Chromium instalado no sistema. O validador iso
 Código original sob [MIT](LICENSE). Dependências redistribuídas mantêm suas próprias licenças: WebSockets (BSD-3-Clause, em `server/_vendor/WEBSOCKETS-LICENSE.txt`), Three.js (MIT, junto à biblioteca quando fornecida) e fontes opcionais (SIL OFL, junto aos respectivos arquivos quando fornecidos). Consulte [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 Veja o [CHANGELOG](CHANGELOG.md), o [guia de instalação](INSTALACAO.md), o [protocolo LAN](docs/PROTOCOL.md) e a [validação da release](docs/RELEASE_100.md). Documentos de fases anteriores são mantidos como histórico. Esta release não altera mecânicas, balanceamento ou layout da hotfix.2.
+
+### Laboratório de animações (1.3.1)
+
+Com o servidor local rodando, abra `http://127.0.0.1:3000/animation-preview.html` para comparar os modelos de primeira pessoa em duas versões, com pausa e câmera idêntica. Veja [Animation Overhaul](docs/ANIMATION_OVERHAUL_131.md).

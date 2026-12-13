@@ -1,4 +1,4 @@
-# Instalação — Arena Afterglow — Desktop 1.2.0 / Motor 1.1.5
+# Instalação — Arena Afterglow — Desktop 1.3.1 / Motor 1.3.1
 
 > Para a versão desktop 1.2.0 Electron no Windows x64, consulte [docs/DESKTOP.md](docs/DESKTOP.md). Este guia continua sendo o procedimento da versão de navegador.
 
@@ -59,3 +59,11 @@ Aplique o patch 1.1.5 na raiz do projeto-fonte, preservando `public/vendor/` e a
 ## Atualização desktop 1.2.0
 
 Aplique o patch sobre a 1.1.5 e execute `preparar_desktop.bat`, `iniciar_desktop.bat` e `gerar_executaveis.bat`. Consulte [LAN_DISCOVERY_120.md](docs/LAN_DISCOVERY_120.md) para testar a descoberta local de anfitriões. O motor web e as opções de FPS da 1.1.5 foram preservados.
+
+## Atualização 1.3.0
+
+Aplique o patch na raiz da 1.2.1, preservando `public/vendor/` e dependências locais, feche o aplicativo e execute `gerar_executaveis.bat`. Confira [Gameplay Polish](docs/GAMEPLAY_POLISH_130.md).
+
+## Atualização 1.3.1
+
+Aplique o patch sobre a 1.3.0 e gere os executáveis. Para comparar as animações com os modelos reais, execute `preparar_desktop.bat` (se necessário), `iniciar.bat` e abra `http://127.0.0.1:3000/animation-preview.html`. Consulte [Animation Overhaul](docs/ANIMATION_OVERHAUL_131.md).
