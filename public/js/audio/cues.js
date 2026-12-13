@@ -7,3 +7,6 @@ export function outcomeFor(winners,id){return !winners.includes(id)?'DERROTA':wi
 export function cuePriority(key){return key.startsWith('result-')?4:key.startsWith('count-')||key.startsWith('confirm-kill')?3:key.startsWith('confirm-')?2:0;}
 export function streakPitch(multi=1,streak=1){return 1+Math.min(.14,Math.max(0,multi-1)*.032+Math.max(0,streak-1)*.009);}
 export function uiCue(name){if(typeof document!=='undefined')document.dispatchEvent(new CustomEvent('afterglow:ui-sound',{detail:name}));}
+
+// Streak is supplied by confirmed local/server combat, never predicted.
+export function killCue(streak){return `confirm-kill-${Math.min(5,Math.max(1,Math.floor(Number(streak)||1)))}`;}

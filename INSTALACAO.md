@@ -1,4 +1,4 @@
-# Instalação — Arena Afterglow — Desktop 1.3.3 / Motor 1.3.3
+# Instalação — Arena Afterglow — Desktop 1.3.4 / Motor 1.3.4
 
 > Para a versão desktop 1.2.0 Electron no Windows x64, consulte [docs/DESKTOP.md](docs/DESKTOP.md). Este guia continua sendo o procedimento da versão de navegador.
 
@@ -75,3 +75,6 @@ Aplique o PATCH sobre a raiz da 1.3.1 (nenhum arquivo precisa ser excluído). Pr
 ## Atualização 1.3.3
 
 Aplique o PATCH sobre a 1.3.2 (nenhuma exclusão), ou extraia o ZIP completo. Prepare o Three.js local se necessário. Teste `animation-preview.html` antes de gerar os executáveis.
+
+## Atualização 1.3.4
+Aplique o PATCH sobre a 1.3.3; preserve as dependências preparadas. Os novos WAVs já vêm no ZIP e não precisam ser gerados no Windows.

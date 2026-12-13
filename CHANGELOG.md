@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.4 — Audio & Match Result (candidata a validação)
+
+- Apresentação Ember Vector de Vitória/Derrota/Empate com placares, animações CSS e avanço manual.
+- 20 passos, 2 confirmações, 5 estágios de eliminação e 3 stingers sintetizados; 183 WAVs locais.
+- Progressão a partir das confirmações existentes, com camada adicional de headshot, cooldown e fallback.
+- Sem mudanças de física, regras, armas ou protocolo LAN.
+
 ## 1.3.3 — Weapon Design & Impacts (candidata experimental)
 
 - Precision: retorno da mão de apoio ao guarda-mão e manipulação final do mecanismo pela mão dominante, com arco lateral.

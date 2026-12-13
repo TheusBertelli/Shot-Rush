@@ -16,7 +16,7 @@ export function motionAudio(state,p,dt,movement=null,before=null){
  state.distance=Math.min(state.distance,stride);return [];
 }
 export function voicePitch(id){let h=2166136261;for(const c of String(id??''))h=Math.imul(h^c.charCodeAt(0),16777619);return .90+(h>>>0)%201/1000;}
-export function sampleKey(name){return /^ag-[a-z0-9-]+\.wav$/.test(name)?name.slice(3,-4).replace(/-\d+$/,''):null;}
+export function sampleKey(name){return /^ag-[a-z0-9-]+\.wav$/.test(name)?(/^ag-confirm-kill-[1-5]\.wav$/.test(name)?name.slice(3,-4):name.slice(3,-4).replace(/-\d+$/,'')):null;}
 export function closestOnSegment(a,b,p){const d=b.map((v,i)=>v-a[i]),len=d.reduce((s,v)=>s+v*v,0);if(!len)return null;const t=Math.max(0,Math.min(1,d.reduce((s,v,i)=>s+v*(p[i]-a[i]),0)/len));return {t,point:a.map((v,i)=>v+t*d[i])};}
 
 // Shared Euclidean distance for source attenuation and moving loops.

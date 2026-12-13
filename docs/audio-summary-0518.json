@@ -1,5 +1,5 @@
 {
-  "files": 178,
+  "files": 183,
   "peakMaxDbfs": -3.097887731140924,
   "clippedSamples": 0,
   "groups": {
@@ -11,16 +11,16 @@
       "maxRmsDbfs": -21.004534755775836
     },
     "cue": {
-      "files": 11,
+      "files": 16,
       "peakMaxDbfs": -3.4783298703862267,
-      "medianRmsDbfs": -21.795563882735742,
-      "minRmsDbfs": -23.33500002460071,
+      "medianRmsDbfs": -20.792183486577322,
+      "minRmsDbfs": -24.412700521724346,
       "maxRmsDbfs": -17.077438299516338
     },
     "foley": {
       "files": 127,
       "peakMaxDbfs": -4.4364448638739695,
-      "medianRmsDbfs": -23.86475232330912,
+      "medianRmsDbfs": -23.768886383291658,
       "minRmsDbfs": -29.192027882600478,
       "maxRmsDbfs": -19.189449231132983
     },
