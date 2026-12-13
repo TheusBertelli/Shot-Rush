@@ -1,4 +1,4 @@
-# Instalação — Arena Afterglow — Desktop 1.3.4 / Motor 1.3.4
+# Instalação — Arena Afterglow — Desktop 1.3.7 / Motor 1.3.7
 
 > Para a versão desktop 1.2.0 Electron no Windows x64, consulte [docs/DESKTOP.md](docs/DESKTOP.md). Este guia continua sendo o procedimento da versão de navegador.
 

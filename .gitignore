@@ -25,7 +25,7 @@ Thumbs.db
 .idea/
 playwright-report/
 test-results/
-tests/
+
 # Unused local audio imports (keep instructions)
 audio_inbox/*
 !audio_inbox/LEIA-ME.txt
@@ -36,3 +36,6 @@ audio_inbox/*
 # Desktop build outputs (runtime is staged by tools/prepare-desktop.py)
 dist/
 desktop/runtime/
+
+# Personal sound packs: do not publish third-party audio.
+/public/audio/custom/

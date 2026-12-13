@@ -1,1 +1,1 @@
-Arena Afterglow v0.5.14 — banco de audio original, gerado por tools/generate_audio_assets.py (Python padrao). Todos os WAVs listados no manifest.json sao incluidos, sem downloads. Sons sintetizados, sem amostras de terceiros.
+Arena Afterglow v1.3.5 — 183 WAVs originais, PCM16 48 kHz. Mono para fontes espaciais; estéreo para HUD, UI, música e resultados. Produção offline em tools/generate_audio_135.py. Não contém amostras de terceiros. Relatório medido: docs/audio-mastering-135.json. Personalização opcional: importar_audio.html.

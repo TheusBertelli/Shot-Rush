@@ -39,3 +39,6 @@ Antes de atuar em um subsistema, leia o perfil correspondente em `.agents/`:
 - Física, servidor Python, LAN, portas ou Electron -> `.agents/physics-lan-guardian.md`
 - Bots, navegação ou futura v1.4.0 -> `.agents/ai-tactical-architect.md`
 - Testes, versionamento, documentação e entrega de ZIPs -> `.agents/qa-release-auditor.md`
+- Áudio, DSP, mixagem, importação ou laboratório sonoro -> `.agents/audio-director.md`
+
+- Pacotes de áudio personalizados são opcionais e separados do banco original; não os publicar sem licença de redistribuição.

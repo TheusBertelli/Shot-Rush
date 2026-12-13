@@ -1,0 +1,12 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {solveTwoBone,spring,springState} from '../public/js/weapons/visual-ik.js';
+import {Vector3} from './fixtures/animation-scene-double.mjs';
+import {WEAPONS} from '../public/js/weapons/config.js';
+import {choreography,createChoreography} from '../public/js/weapons/choreography.js';
+import {motionPose,corePose} from '../public/js/entities/character-pose.js';
+import {PARTS,partPose} from '../public/js/weapons/ballistics.js';
+const vec=(x,y,z)=>new Vector3(x,y,z);
+test('analytic solver preserves both segment lengths and pole direction including unreachable and degenerate targets',()=>{const start=vec(0,0,0),pole=vec(0,-1,0),joint=vec(0,0,0),end=vec(0,0,0);for(let i=0;i<=360;i++){const target=vec(Math.sin(i*.1)*1.2,Math.cos(i*.1)*.2,-.3);solveTwoBone(start,target,pole,.46,.43,joint,end);assert.ok(Math.abs(start.distanceTo(joint)-.46)<1e-8);assert.ok(Math.abs(joint.distanceTo(end)-.43)<1e-8);assert.ok([joint.x,joint.y,joint.z].every(Number.isFinite));}for(const target of [vec(0,0,0),vec(0,-1,0),vec(0,1,0)]){solveTwoBone(start,target,pole,.46,.43,joint,end);assert.ok(Math.abs(joint.distanceTo(end)-.43)<1e-8);}});
+test('critically damped spring is independent of subdivisions and does not overshoot a stationary target',()=>{const a=springState(),b=springState();spring(a,1,.1);for(let i=0;i<10;i++)spring(b,1,.01);assert.ok(Math.abs(a.value-b.value)<1e-12);assert.ok(Math.abs(a.velocity-b.velocity)<1e-12);for(let i=0;i<100;i++){const prev=b.value;spring(b,1,.01);assert.ok(b.value>=prev-1e-12&&b.value<=1+1e-12);}});
+test('shell gestures never expose a detached cartridge and all moving magazines have full contact',()=>{const p=createChoreography();for(const w of WEAPONS.filter(w=>w.reload))for(let i=0;i<=1000;i++){choreography({weapon:w,drawLeft:0,reloadLeft:w.reload*(1-i/1000),attackAge:Infinity},0,false,p);if(w.kind==='shotgun'?p.shell:Math.hypot(...p.mag)>1e-8)assert.ok(p.hand>=.99999,`${w.id} at ${i}`);}});
+test('body hitbox anchors remain equal to authoritative poses and local motion is smoothed',()=>{const state={},actor={hp:100,height:1.72,gen:1,yaw:0,vx:0,vz:0};motionPose(state,actor,1/60);actor.vx=4;let last=0;for(let i=0;i<60;i++){const p=motionPose(state,actor,1/60);assert.ok(p.side>=last-1e-9&&p.side<=4);last=p.side;}assert.ok(last>3.9);for(let i=0;i<=100;i++){const h=1.72-.6*i/100,p=corePose(h);for(const zone of ['head','torso'])assert.ok(Math.abs(p[zone+'Y']-partPose(PARTS.find(x=>x.zone===zone),h).y)<1e-9);}});

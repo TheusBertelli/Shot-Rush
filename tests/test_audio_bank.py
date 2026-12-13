@@ -14,29 +14,29 @@ class AudioBankTest(unittest.TestCase):
         self.assertTrue(all("ag-"+k+".wav" in names for k in required))
         for name in names:
             code,ch,sr,bits,n,pcm=wav_info((root/name).read_bytes())
-            self.assertEqual((code,ch,sr,bits),(1,2,44100,16));self.assertEqual(len(pcm),n*4)
+            self.assertEqual((code,ch,sr,bits),(1,2 if name.startswith(('ag-menu','ag-ui-','ag-confirm-','ag-count-','ag-result-')) else 1,48000,16));self.assertEqual(len(pcm),n*ch*2)
             cap=10**((-6 if name in ('ag-menu.wav','ag-rocket-loop.wav') else -3)/20)
             peak=max(abs(v)/32768 for (v,) in struct.iter_unpack('<h',pcm))
             self.assertLessEqual(peak,cap)
             self.assertAlmostEqual(peak,report[name]['peak'],places=10)
             self.assertEqual(report[name]['clippedSamples'],0)
-            if name=='ag-menu.wav':self.assertEqual(n,48*44100)
+            if name=='ag-menu.wav':self.assertEqual(n,48*48000)
         base='http://127.0.0.1:'+os.getenv('PORT','3000')+'/audio/'
         with urlopen(base+'manifest.json') as r:self.assertEqual(json.load(r),names);self.assertEqual(r.headers['Cache-Control'],'no-cache')
         for name in names:
             with urlopen(base+name) as r:self.assertEqual(r.headers['Content-Type'],'audio/wav');self.assertIn('max-age=',r.headers['Cache-Control']);self.assertEqual(r.read(),(root/name).read_bytes())
-    def test_short_dry_footsteps(self):
+    def test_natural_duration_footsteps(self):
         root=Path(__file__).resolve().parents[1]/'public/audio';steps=list(root.glob('ag-step-*.wav'))
         self.assertEqual(len(steps),20)
         for path in steps:
-            code,ch,sr,bits,n,pcm=wav_info(path.read_bytes());self.assertTrue(.12<=n/sr<=.20,path.name)
-            self.assertTrue(all(abs(l-r)<=2 for l,r in struct.iter_unpack('<hh',pcm)),path.name)
+            code,ch,sr,bits,n,pcm=wav_info(path.read_bytes());self.assertTrue(.18<=n/sr<=.28,path.name)
+            self.assertEqual(ch,1)
             self.assertLess(max(abs(v)/32768 for (v,) in struct.iter_unpack('<h',pcm)),.40)
     def test_loop_boundaries_and_varied_durations(self):
         root=Path(__file__).resolve().parents[1]/'public/audio'
         for name in ('ag-menu.wav','ag-rocket-loop.wav'):
-            _,_,_,_,_,pcm=wav_info((root/name).read_bytes())
-            first=struct.unpack_from('<hh',pcm);last=struct.unpack_from('<hh',pcm,len(pcm)-4)
+            _,ch,_,_,_,pcm=wav_info((root/name).read_bytes())
+            first=struct.unpack_from('<'+'h'*ch,pcm);last=struct.unpack_from('<'+'h'*ch,pcm,len(pcm)-ch*2)
             self.assertLess(max(abs(a-b)/32768 for a,b in zip(first,last)),.04)
         durations=[wav_info(p.read_bytes())[4] for p in root.glob('ag-*.wav')]
         self.assertGreater(len(set(durations)),140)

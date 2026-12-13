@@ -1,49 +1,49 @@
 {
   "files": 183,
-  "peakMaxDbfs": -3.097887731140924,
+  "peakMaxDbfs": -3.3553744464963424,
   "clippedSamples": 0,
   "groups": {
     "combat": {
       "files": 27,
-      "peakMaxDbfs": -3.097887731140924,
-      "medianRmsDbfs": -27.188637240509482,
-      "minRmsDbfs": -32.47726120951283,
-      "maxRmsDbfs": -21.004534755775836
+      "peakMaxDbfs": -3.3553744464963424,
+      "medianRmsDbfs": -26.7492022429148,
+      "minRmsDbfs": -30.221451834195513,
+      "maxRmsDbfs": -16.66012204730246
     },
     "cue": {
       "files": 16,
-      "peakMaxDbfs": -3.4783298703862267,
-      "medianRmsDbfs": -20.792183486577322,
-      "minRmsDbfs": -24.412700521724346,
-      "maxRmsDbfs": -17.077438299516338
+      "peakMaxDbfs": -3.3553744464963424,
+      "medianRmsDbfs": -19.364130740841816,
+      "minRmsDbfs": -23.327186716784745,
+      "maxRmsDbfs": -15.564769432029316
     },
     "foley": {
       "files": 127,
-      "peakMaxDbfs": -4.4364448638739695,
-      "medianRmsDbfs": -23.768886383291658,
-      "minRmsDbfs": -29.192027882600478,
-      "maxRmsDbfs": -19.189449231132983
+      "peakMaxDbfs": -3.3553744464963424,
+      "medianRmsDbfs": -19.050285829649873,
+      "minRmsDbfs": -25.660463051617302,
+      "maxRmsDbfs": -13.366206864075789
     },
     "loop": {
       "files": 1,
-      "peakMaxDbfs": -7.488787632347882,
-      "medianRmsDbfs": -18.416377584708254,
-      "minRmsDbfs": -18.416377584708254,
-      "maxRmsDbfs": -18.416377584708254
+      "peakMaxDbfs": -6.398200768207998,
+      "medianRmsDbfs": -14.811451524992012,
+      "minRmsDbfs": -14.811451524992012,
+      "maxRmsDbfs": -14.811451524992012
     },
     "music": {
       "files": 1,
-      "peakMaxDbfs": -6.375528689433151,
-      "medianRmsDbfs": -22.411295994957467,
-      "minRmsDbfs": -22.411295994957467,
-      "maxRmsDbfs": -22.411295994957467
+      "peakMaxDbfs": -6.3810530104474985,
+      "medianRmsDbfs": -19.88115126230861,
+      "minRmsDbfs": -19.88115126230861,
+      "maxRmsDbfs": -19.88115126230861
     },
     "ui": {
       "files": 11,
-      "peakMaxDbfs": -6.744428480478939,
-      "medianRmsDbfs": -22.45081972427595,
-      "minRmsDbfs": -25.89404592186007,
-      "maxRmsDbfs": -20.915140767087927
+      "peakMaxDbfs": -3.3553744464963424,
+      "medianRmsDbfs": -17.155146095238752,
+      "minRmsDbfs": -18.298684933249053,
+      "maxRmsDbfs": -14.885043271079976
     }
   }
 }

@@ -1,3 +1,20 @@
+# 1.3.7 — Official Audio Integration
+
+- Dez WAVs autorais fornecidos passam ao banco oficial, sem reprocessamento; os outros 173 permanecem intactos.
+- Perfil oficial padrão, preferências antigas não sobrepõem automaticamente as novas faixas; packs opcionais preservados.
+- Relatórios PCM e hashes atualizados; protocolo LAN 1 e mecânicas preservados.
+
+# 1.3.6 — Custom Audio Packs
+
+- Banco alternativo opcional por faixa, fallback original, seletor no laboratório e exclusão de áudio personalizado do build.
+- Sem alterações na simulação ou no protocolo.
+
+# 1.3.5 — Audio System Overhaul
+
+- Banco integral regenerado em PCM16 48 kHz, fontes espaciais mono e cues estéreo.
+- HRTF, oclusão por blocos estáticos, barramentos de movimento e feedback, laboratório auditivo.
+- Física, balanceamento, protocolo e apresentação de resultado preservados.
+
 # Changelog
 
 ## 1.3.4 — Audio & Match Result (candidata a validação)

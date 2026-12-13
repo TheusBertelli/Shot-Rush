@@ -1,5 +1,10 @@
 @echo off
 cd /d "%~dp0"
-echo O banco de audio Float32 ja vem incluido. Nenhum download necessario.
-echo Apenas para desenvolvedores: regenerar exige NumPy e SciPy. Consulte docs\SONIC_MASTER_0515.md.
+echo Validando arquivos personalizados em audio_inbox...
+python tools\replace_audio_135.py
+if errorlevel 1 goto end
+choice /M "Substituir as faixas selecionadas e guardar os originais"
+if errorlevel 2 goto end
+python tools\replace_audio_135.py --apply
+:end
 pause

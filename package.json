@@ -1,6 +1,6 @@
 {
   "name": "arena-afterglow",
-  "version": "1.3.4",
+  "version": "1.3.7",
   "private": true,
   "type": "module",
   "scripts": {
@@ -39,7 +39,8 @@
     "extraResources": [
       {
         "from": "public",
-        "to": "game/public"
+        "to": "game/public",
+        "filter": ["**/*", "!audio/custom/**"]
       },
       {
         "from": "server",

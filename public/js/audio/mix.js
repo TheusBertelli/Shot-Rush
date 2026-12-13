@@ -5,7 +5,7 @@ export function acousticProfile(distance,kind='world'){
  return {cutoff:Math.round(19000*Math.pow(1800/19000,t)),wet:send*(1+1.6*t)};
 }
 export function category(key){
- if(key==='menu')return 'music';if(/^(confirm-|ui-|count-|result-)/.test(key))return 'ui';
+ if(key==='menu')return 'music';if(/^confirm-/.test(key)||key==='armor-break')return 'feedback';if(/^(ui-|count-|result-)/.test(key))return 'ui';if(/^(step|land)-/.test(key))return 'movement';
  if(/^(shot|equip|reload|stage[123]|loaded|empty)-/.test(key)||key==='rocket-loop')return 'weapons';
  if(/^(hurt|death)$/.test(key))return 'vocals';return 'world';
 }
@@ -32,10 +32,12 @@ export function decodePcmWave(c,buffer){
  const v=new DataView(buffer),tag=o=>String.fromCharCode(...new Uint8Array(buffer,o,4));
  if(v.byteLength<44||tag(0)!=='RIFF'||tag(8)!=='WAVE'||v.getUint32(4,true)+8!==v.byteLength)throw Error('Invalid WAV');
  let fmt=null,data=null;for(let p=12;p+8<=v.byteLength;){const n=v.getUint32(p+4,true),o=p+8;if(o+n>v.byteLength)throw Error('Truncated WAV');if(tag(p)==='fmt '&&n>=16)fmt=o;if(tag(p)==='data')data=[o,n];p=o+n+(n&1);}
- if(fmt===null||!data||v.getUint16(fmt,true)!==1||v.getUint16(fmt+2,true)!==2||v.getUint32(fmt+4,true)!==44100||v.getUint16(fmt+12,true)!==4||v.getUint16(fmt+14,true)!==16||data[1]%4||!data[1]||data[1]>60*44100*4)throw Error('Unsupported PCM WAV');
- const b=c.createBuffer(2,data[1]/4,44100);for(let ch=0;ch<2;ch++){const out=b.getChannelData(ch);for(let i=0;i<out.length;i++)out[i]=v.getInt16(data[0]+i*4+ch*2,true)/32768;}return b;
+ if(fmt===null||!data||v.getUint16(fmt,true)!==1||v.getUint16(fmt+14,true)!==16)throw Error('Unsupported PCM WAV');
+ const channels=v.getUint16(fmt+2,true),sr=v.getUint32(fmt+4,true),align=channels*2;
+ if(![1,2].includes(channels)||sr<8000||sr>192000||v.getUint16(fmt+12,true)!==align||v.getUint32(fmt+8,true)!==sr*align||!data[1]||data[1]%align||data[1]>60*sr*align)throw Error('Unsupported PCM WAV');
+ const b=c.createBuffer(channels,data[1]/align,sr);for(let ch=0;ch<channels;ch++){const out=b.getChannelData(ch);for(let i=0;i<out.length;i++)out[i]=v.getInt16(data[0]+i*align+ch*2,true)/32768;}return b;
 }
 export async function decodeSample(c,bytes){try{return await c.decodeAudioData(bytes.slice(0));}catch{try{return decodePcmWave(c,bytes);}catch{return decodeFloatWave(c,bytes);}}}
-export const BUS_GAINS=Object.freeze({weapons:.66,world:.58,vocals:.65,ui:.78});
+export const BUS_GAINS=Object.freeze({weapons:.70,world:.62,vocals:.65,movement:.86,feedback:.84,ui:.78});
 export function polyphonyGain(voices){return Math.min(1,Math.sqrt(2.5/Math.max(2.5,voices)));}
 

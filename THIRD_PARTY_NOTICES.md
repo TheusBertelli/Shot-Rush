@@ -11,6 +11,6 @@ A licença MIT na raiz se aplica às partes originais do projeto sob titularidad
 | electron-builder 26.18.0 | MIT | Ferramenta de build, não necessária para execução. |
 | Rajdhani e Barlow | SIL Open Font License | Opcionais; WOFF2 não presentes no ZIP de origem. Redistribuir somente com os avisos OFL originais. |
 
-O banco `ag-*.wav` incluído é sintetizado pelo próprio projeto; não é extraído de outros jogos. As ferramentas de importação de áudio são opcionais. Arquivos adicionais de terceiros exigem verificação independente de licença e atribuição antes de publicação.
+O banco `ag-*.wav` incluído é sintetizado pelo projeto e inclui dez faixas autorais fornecidas para a 1.3.7, declaradas pelo autor como originais e redistribuíveis sob MIT (ver `docs/audio-author-tracks-137.json`). A autoria é registrada conforme declaração recebida, sem verificação independente. As ferramentas de importação de áudio são opcionais. Arquivos adicionais de terceiros exigem verificação independente de licença e atribuição antes de publicação.
 
 Referências: [WebSockets](https://github.com/python-websockets/websockets), [Three.js](https://github.com/mrdoob/three.js), [Fontsource](https://fontsource.org/).
