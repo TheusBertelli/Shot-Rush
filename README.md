@@ -1,10 +1,14 @@
 # Arena Afterglow
 
-**Motor 1.3.10 · Desktop 1.3.10 · Protocolo LAN 1 · Licença MIT · Windows / navegador**
+**Motor 1.3.11 · Desktop 1.3.11 · Protocolo LAN 1 · Licença MIT · Windows / navegador**
 
 **FPS tático 3D para navegador, em português, com partidas offline e multiplayer em rede local.**
 
 Arena Afterglow combina movimentação responsiva, combate de arena e uma estética industrial low-poly. Jogue sozinho, treine sua mira ou reúna amigos na mesma rede, sem contas, serviços externos ou servidor de internet. O projeto usa JavaScript modular, Three.js e um servidor Python autoritativo.
+
+## Atualização 1.3.11
+
+Bloom nos efeitos de combate, recarga por cartucho da M870, Helios L-1 e revisão do arsenal. [Relatório técnico e limitações](docs/BLOOM_ARSENAL_AND_LASER_1311.md).
 
 ## Recursos
 
@@ -12,13 +16,13 @@ Arena Afterglow combina movimentação responsiva, combate de arena e uma estét
 - **Solo:** mata-mata livre (FFA) e mata-mata em equipe (TDM 3v3) contra bots com quatro dificuldades.
 - **Multiplayer LAN:** salas, lobby, chat, equipamentos, reconexão e bots configuráveis em FFA (2–9 participantes) e TDM (até 3v3).
 - **9 arenas:** Foundry, Oasis, Metro, Outpost, Courtyard, Industrial Zone, Maze, Compound e Resoforge.
-- **7 armas + faca:** Pulse (SMG), Sidekick (pistola), Breach (escopeta), AK-47 (rifle), Precision (sniper), Atlas (metralhadora) e Comet (bazuca). Loja de oito créditos, duas armas de fogo e colete.
+- **8 armas + faca:** MP5, USP-45, M870, AK-47, AWP, M249, RPG-7 e Helios L-1 (rifle energético fictício). Loja de oito créditos, duas armas de fogo e colete.
 - **Movimentação tática:** aceleração, fricção, counter-strafing, caminhada silenciosa, agachamento, controle aéreo, crouch-jump e tagging; física a 120 Hz.
 - **Wallbang:** penetração virtual de superfícies conforme material e espessura, com feedback visual e sonoro.
-- **Áudio 100% embutido:** 183 efeitos e músicas WAV locais, incluindo seis confirmações autorais intactas e quatro passos refinados na 1.3.8, incluindo passos por superfície e áudio espacial. Nenhum download de áudio é necessário.
+- **Áudio 100% embutido:** 193 efeitos e músicas WAV locais, incluindo seis confirmações autorais intactas e quatro passos refinados na 1.3.8, incluindo passos por superfície e áudio espacial. Nenhum download de áudio é necessário.
 - **Interface Ember Vector:** HUD, minimapa, placar, mira configurável, sensibilidade independente para ADS/luneta e ajustes gráficos.
 
-## Desktop (Electron) — 1.3.10 Character Remodel & Icon
+## Desktop (Electron) — 1.3.11 Character Remodel & Icon
 
 A versão de navegador continua disponível. A versão desktop inclui ícone próprio, tela de inicialização e painel LAN (F10), preservando a compatibilidade de rede com o motor 1.0.0. A integração desktop para Windows x64 inicia o mesmo servidor automaticamente e prepara um instalador e um executável portátil com Python incluído. Para experimentar o código desktop: `preparar_desktop.bat` → `iniciar_desktop.bat`; para gerar os executáveis: `gerar_executaveis.bat`. A compilação exige Node.js, Python e acesso autorizado à internet, mas o objetivo é distribuir o pacote final sem essas dependências externas para jogar. Se a porta 3000 estiver ocupada, o desktop tenta portas 3001–3005 e anuncia a porta efetivamente aberta. Consulte [docs/DESKTOP.md](docs/DESKTOP.md) para modos LAN, GitHub Actions, restrições e validações ainda pendentes.
 
@@ -151,6 +155,6 @@ O banco oficial é selecionado por padrão e já inclui as dez faixas do autor (
 
 Música original em loop de 32 s (120 BPM), 11 efeitos táteis de interface e animações leves no menu. O Electron tenta iniciar a trilha automaticamente; navegadores com autoplay bloqueado aguardam o primeiro gesto em qualquer lugar da janela. Consulte [a documentação técnica](docs/MENU_EXPERIENCE_139.md) e teste em `/audio-preview.html`.
 
-## Character Remodel & Icon — 1.3.10
+## Character Remodel & Icon — 1.3.11
 
 Operador voxel-tático com rosto, faixa, headset, colete e luvas sem dedos; ícone oficial derivado da imagem do autor. O laboratório de animações oferece as variantes Ember Vector, Azul e Vermelho. Consulte [o relatório técnico](docs/CHARACTER_REMODEL_AND_ICON_1310.md).

@@ -1,3 +1,11 @@
+# 1.3.11 — Bloom, Laser & Arsenal
+
+- Sockets visuais de cano revisados; tracers usam a pose atual ou fallback de altura.
+- Bloom existente recebe núcleos de flash, contornos, explosão e feixe energético; decals refinados.
+- M870 com recarga por cartucho, interrupção e previsão/autoridade LAN.
+- Nomes de exibição atualizados; Helios L-1 acrescentada sem renumerar a faca ou armas anteriores.
+- Dez novos WAVs locais originais. Consulte `docs/BLOOM_ARSENAL_AND_LASER_1311.md` para testes e limites.
+
 # 1.3.10 — Character Remodel & Icon
 
 - Operadores voxel-táticos com rosto texturizado, faixa, headset, colete e luvas sem dedos.

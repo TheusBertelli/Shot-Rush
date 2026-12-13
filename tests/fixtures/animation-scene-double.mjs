@@ -14,12 +14,12 @@ export const PlaneGeometry=Geometry,BoxGeometry=Geometry,CylinderGeometry=Geomet
 export class Float32BufferAttribute{constructor(array,itemSize){Object.assign(this,{array,itemSize});}}
 export class Shape{constructor(){this.holes=[];}moveTo(){}lineTo(){}closePath(){}absarc(){}}export class Path extends Shape{}
 export class Mesh extends Object3D{constructor(geometry,material){super();Object.assign(this,{geometry,material,isMesh:true});}}
-export class MeshStandardMaterial{constructor(p){Object.assign(this,p);}}export const MeshBasicMaterial=MeshStandardMaterial;
+export class MeshStandardMaterial{constructor(p){Object.assign(this,p);}}export class MeshBasicMaterial extends MeshStandardMaterial{constructor(p){super(p);if(typeof p?.color==='number')this.color=new Color().set(p.color);}}
 export class DirectionalLight extends Object3D{}export class HemisphereLight extends Object3D{}
 export const DoubleSide=2,AdditiveBlending=2;
 
 export class Matrix4{constructor(){this.elements=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];}copy(m){this.elements=m.elements.slice();return this;}}
-export class Color{set(x){this.value=x;return this;}}
+export class Color{set(x){this.value=x;this.intensity=1;return this;}setHex(x){return this.set(x);}multiplyScalar(x){this.intensity*=x;return this;}}
 export class InstancedMesh extends Mesh{constructor(g,m,capacity){super(g,m);this.capacity=capacity;this.instanceMatrix={setUsage(){}};this.instanceColor={};this.count=0;}setMatrixAt(i){if(i>=this.capacity)throw Error('InstancedMesh capacity');}setColorAt(i){if(i>=this.capacity)throw Error('InstancedMesh capacity');}}
 export class CanvasTexture{constructor(canvas){this.canvas=canvas;}}export class SpriteMaterial extends MeshStandardMaterial{}export class Sprite extends Object3D{}
 export const DynamicDrawUsage=35048,BackSide=1,SRGBColorSpace='srgb';

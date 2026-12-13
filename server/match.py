@@ -6,7 +6,7 @@ from functools import lru_cache
 from .spatial import index_static_map, nearby
 DATA=Path(__file__).parent/'data'
 CONFIG=json.loads((DATA/'rules.json').read_text())
-W=CONFIG['weapons']; R=CONFIG['physics']; PARTS=CONFIG['parts']; PEN=CONFIG['penetration']; KNIFE=len(W)-1
+W=CONFIG['weapons']; R=CONFIG['physics']; PARTS=CONFIG['parts']; PEN=CONFIG['penetration']; KNIFE=next(i for i,w in enumerate(W) if w['kind']=='knife')
 DT=1/R['fixedHz']; TICK=1/R['netHz']; EPS=R['collisionEpsilon']
 MAPS={k:k for k in ('foundry','oasis','metro','outpost','courtyard','industrial-zone','maze','compound','resoforge')}
 LEGACY_MAPS={'legacy-foundry':'arena','switchyard':'switchyard','cistern':'cistern'}
@@ -14,7 +14,7 @@ KITS=[[0,1],[5,1],[2,0],[3,0],[4,1],[5,0],[1,2],[3,1],[6,1],[6,0],[4]]
 DIFF={'easy':(.70,.13,.78,.32),'medium':(.43,.075,.90,.46),'hard':(.26,.045,1,.60),'insane':(.15,.026,1.1,.76)}
 def clamp(x,a,b):return max(a,min(b,x))
 def approach(x,y,n):return min(y,x+n) if x<y else max(y,x-n)
-def valid_kit(k,vest=0):return isinstance(k,list) and 1<=len(k)<=2 and all(type(i) is int and 0<=i<KNIFE for i in k) and len(set(k))==len(k) and type(vest) is int and vest in (0,1,2) and sum(W[i]['cost'] for i in k)+vest<=8
+def valid_kit(k,vest=0):return isinstance(k,list) and 1<=len(k)<=2 and all(type(i) is int and 0<=i<len(W) and i!=KNIFE for i in k) and len(set(k))==len(k) and type(vest) is int and vest in (0,1,2) and sum(W[i]['cost'] for i in k)+vest<=8
 def equip_armor(a,vest):
     a.update(vest=vest,armorMax=25*vest,armor=25*vest,quiet=0)
 def regenerate(a,dt):
@@ -259,7 +259,7 @@ class Match:
             if alternatives:
                 n=max(alternatives,key=clearance);s={**s,'x':n['x'],'y':n['y'],'z':n['z']}
         a['spawnHistory']=[s,*history][:3]
-        a.update(x=s['x'],y=s['y'],z=s['z'],yaw=s.get('yaw',0),pitch=0,vx=0,vy=0,vz=0,height=R['height'],grounded=True,coyote=R['coyote'],hp=100,protect=2,respawn=0,weapon=a['kit'][0],slots=[dict(ammo=w['mag'],reserve=w['reserve'],cooldown=0) for w in W],drawLeft=draw(a['kit'][0]),reloadLeft=0,recoil=0,attackAge=10,attackVariant=0,bloom=0,buffer=0,held=0,chain=0,contrib={},gen=a['gen']+1,think=0,path=[],reaction=0,target=None,brain='PATROL',lastKnown=None,memory=0,coverLeft=0,coverCooldown=0,step=0,audioFall=0,stepCooldown=0,stepMode=None)
+        a.update(x=s['x'],y=s['y'],z=s['z'],yaw=s.get('yaw',0),pitch=0,vx=0,vy=0,vz=0,height=R['height'],grounded=True,coyote=R['coyote'],hp=100,protect=2,respawn=0,weapon=a['kit'][0],slots=[dict(ammo=w['mag'],reserve=w['reserve'],cooldown=0) for w in W],drawLeft=draw(a['kit'][0]),reloadLeft=0,reloadTotal=0,recoil=0,attackAge=10,attackVariant=0,bloom=0,buffer=0,held=0,chain=0,contrib={},gen=a['gen']+1,think=0,path=[],reaction=0,target=None,brain='PATROL',lastKnown=None,memory=0,coverLeft=0,coverCooldown=0,step=0,audioFall=0,stepCooldown=0,stepMode=None)
         a.update(movement_state());a['queue'].clear()
     def emit(self,kind,**data):self.eventid+=1;self.events.append(dict(type=kind,eventId=self.eventid,**data))
     def hurt(self,a,b,n,w,selfhit=False,wallbang=False):
@@ -297,14 +297,26 @@ class Match:
         if cmd.get('cycle') in (-1,1):
             eq=a['kit']+[KNIFE];self.select(a,eq[(eq.index(a['weapon'])+cmd['cycle'])%len(eq)])
         i=a['weapon'];w=W[i];s=a['slots'][i];a['chain']=a['chain'] if cmd.get('fire') else 0;a['held']=a['held']+dt if cmd.get('fire') and not a['reloadLeft'] and not a['drawLeft'] else max(0,a['held']-dt*3)
-        if a['reloadLeft']>0:
+        if a['reloadLeft']>0 and w.get('reloadPerShell'):
+            before=a['reloadLeft'];end=w['reloadEnd'];per=w['reloadPerShell']
+            if before>end+1e-8 and s['ammo']>0 and (cmd.get('press') or cmd.get('fire')) and not cmd.get('reload'):
+                a['reloadLeft']=end;a['buffer']=end+.11;self.emit('reload-stage',actor=a['id'],weapon=w['id'],stage=3)
+            else:
+                a['reloadLeft']=max(0,before-dt)
+                if before>a['reloadTotal']-w['reloadStart']+1e-8 and a['reloadLeft']<=a['reloadTotal']-w['reloadStart']+1e-8:self.emit('reload-stage',actor=a['id'],weapon=w['id'],stage=1)
+                missing=min(w['mag']-s['ammo'],s['reserve']);threshold=end+(missing-1)*per
+                if missing>0 and before>threshold+1e-8 and a['reloadLeft']<=threshold+1e-8 and before>end+1e-8:
+                    s['ammo']+=1;s['reserve']-=1;self.emit('reload-stage',actor=a['id'],weapon=w['id'],stage=2)
+                    if min(w['mag']-s['ammo'],s['reserve'])==0:self.emit('reload-stage',actor=a['id'],weapon=w['id'],stage=3)
+                if not a['reloadLeft']:self.emit('loaded',actor=a['id'],weapon=w['id'])
+        elif a['reloadLeft']>0:
             before=a['reloadLeft'];a['reloadLeft']=max(0,before-dt)
             for stage,at in enumerate((.28,.68,.88),1):
                 if before>w['reload']*(1-at)>=a['reloadLeft']:self.emit('reload-stage',actor=a['id'],weapon=w['id'],stage=stage)
             if not a['reloadLeft']:
                 n=min(w['mag']-s['ammo'],s['reserve']);s['ammo']+=n;s['reserve']-=n;self.emit('loaded',actor=a['id'],weapon=w['id'])
         if (cmd.get('reload') or a['auto'] and not s['ammo'] and s['cooldown']<=0) and not a['reloadLeft'] and not a['drawLeft'] and s['reserve'] and s['ammo']<w['mag']:
-            a['reloadLeft']=w['reload'];a['buffer']=0;self.emit('reload',actor=a['id'],weapon=w['id'])
+            a['reloadLeft']=a['reloadTotal']=w['reloadStart']+min(w['mag']-s['ammo'],s['reserve'])*w['reloadPerShell']+w['reloadEnd'] if w.get('reloadPerShell') else w['reload'];a['buffer']=0;self.emit('reload',actor=a['id'],weapon=w['id'])
         if not w['auto'] and cmd.get('press') and 0<s['cooldown']<=.10 and not a['reloadLeft'] and not a['drawLeft']:a['buffer']=.11
         if a['reloadLeft'] or a['drawLeft'] or s['cooldown']>1e-8 or not (cmd.get('fire') or cmd.get('press') if w['auto'] else cmd.get('press') or a['buffer']>0):return
         a['buffer']=0
@@ -448,7 +460,7 @@ class Match:
         if top>=self.settings['limit'] or self.left<=0:
             self.ended=True;self.reason='META ATINGIDA' if top>=self.settings['limit'] else 'TEMPO ESGOTADO';self.winner=([t for t in self.scores if self.scores[t]==top] if self.settings['mode']=='tdm' else [a['id'] for a in self.actors.values() if (a['kills'],-a['deaths'])==max((p['kills'],-p['deaths']) for p in self.actors.values())]);self.emit('match.end',winner=self.winner)
     def snapshot_shared(self):
-        fields='id nick team color bot x y z vx vy vz yaw pitch height grounded coyote crouchFatigue crouchHeld airTuck jumpStamina landLeft landStrength tagLeft tagStrength moveMode moveMax hp armor armorMax vest quiet protect respawn kills deaths assists damageDone streak bestStreak shots hits weapon kit drawLeft reloadLeft recoil attackAge attackVariant bloom buffer held chain gen connected ping'.split();players=[{k:a[k] for k in fields} for a in self.actors.values()]
+        fields='id nick team color bot x y z vx vy vz yaw pitch height grounded coyote crouchFatigue crouchHeld airTuck jumpStamina landLeft landStrength tagLeft tagStrength moveMode moveMax hp armor armorMax vest quiet protect respawn kills deaths assists damageDone streak bestStreak shots hits weapon kit drawLeft reloadLeft reloadTotal recoil attackAge attackVariant bloom buffer held chain gen connected ping'.split();players=[{k:a[k] for k in fields} for a in self.actors.values()]
         return dict(t='snapshot',tick=self.tick,left=self.left,prepare=self.prepare,prepareSecond=max(0,math.ceil(self.prepare-1e-8)),players=players,scores=self.scores,ended=self.ended,winner=self.winner,reason=getattr(self,'reason',''),restart=self.restart,events=self.events,rockets=[dict(id=q['id'],pos=q['pos'],direction=q['d']) for q in self.rockets])
 
     def snapshot(self,id,shared=None):

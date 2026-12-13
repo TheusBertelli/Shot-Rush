@@ -1,3 +1,4 @@
+import {advanceShellReload,reloadDuration} from './shell-reload.js';
 import {aimAngles,weaponKick,recoverAim,resetAim} from './camera-recoil.js';
 import {applyTag} from '../engine/physics.js';
 import {WEAPONS,dispersion,movementPenalty,KNIFE,DEFAULT_LOADOUT,validLoadout,KNIFE_KEY} from './config.js';
@@ -10,7 +11,7 @@ export class Arsenal{
  setLoadout(ids){if(!validLoadout(ids))return false;this.loadout=[...ids];if(!this.equipped.includes(this.index))this.select(this.loadout[0]);return true;}
  get equipped(){return [...this.loadout,KNIFE];}get weapon(){return WEAPONS[this.index];}get slot(){return this.slots[this.index];}
  select(index){if(!this.equipped.includes(index)||index===this.index)return;this.index=index;this.reloadLeft=0;this.reloadStage=0;this.drawLeft=drawTime(this.weapon);this.bloom=0;this.chain=0;this.held=0;this.recoil=0;this.attackAge=Infinity;this.buffer=0;this.onEvent({type:'equip',weapon:this.weapon});}
- reload(){if(this.reloadLeft||this.drawLeft||this.slot.ammo===this.weapon.mag||!this.slot.reserve||!this.weapon.mag)return false;this.reloadLeft=this.weapon.reload;this.reloadStage=0;this.buffer=0;this.onEvent({type:'reload',weapon:this.weapon});return true;}
+ reload(){if(this.reloadLeft||this.drawLeft||this.slot.ammo===this.weapon.mag||!this.slot.reserve||!this.weapon.mag)return false;this.reloadLeft=this.reloadTotal=reloadDuration(this.weapon,this.slot);this.reloadStage=0;this.buffer=0;this.onEvent({type:'reload',weapon:this.weapon});return true;}
  hurt(target,damage,weapon=this.weapon,self=false,wallbang=false){
   if(target.hp<=0||target.protect>0||damage<=0||(!self&&this.owner?.team&&this.owner.team===target.team))return false;
   const before=target.hp,shield=target.armor??0;absorb(target,Math.max(1,Math.round(damage*(self?1:(this.damageScale??1)))));if(this.owner)this.owner.quiet=0;
@@ -29,7 +30,7 @@ export class Arsenal{
  advanceProjectiles(dt){for(let i=this.projectiles.length-1;i>=0;i--){const q=this.projectiles[i],step=Math.min(q.remaining,dt*q.weapon.projectileSpeed),hit=cast(this.map,this.targets.filter(t=>t!==this.owner),q.pos,q.direction,step,ROCKET_RADIUS);q.remaining-=step;if(hit.world||hit.target||q.remaining<=1e-6){this.impact(q,hit);this.projectiles.splice(i,1);}else{this.onEvent({type:'flight',projectileId:q.id,weapon:q.weapon,origin:q.pos,direction:q.direction,hit});q.pos=hit.point;}}}
  tick(dt,action,p,origin){this.advanceProjectiles(dt);if(this.owner?.hp<=0)return;for(const slot of this.slots)slot.cooldown=Math.max(slot===this.slot&&this.weapon.kind==='lmg'&&action.fire?-dt:0,slot.cooldown-dt);this.drawLeft=Math.max(0,this.drawLeft-dt);this.attackAge+=dt;this.killAge+=dt;this.buffer=Math.max(0,this.buffer-dt);this.bloom=Math.max(0,this.bloom-dt*.05);this.recoil*=Math.exp(-dt*15);recoverAim(this,dt);if(!action.fire){this.chain=0;this.held=Math.max(0,this.held-dt*3);}else if(!this.reloadLeft&&!this.drawLeft)this.held+=dt;
   if(action.select!=null)this.select(action.select===KNIFE_KEY-1||action.select===3?KNIFE:this.loadout[action.select]);if(action.cycle){const eq=this.equipped;this.select(eq[(eq.indexOf(this.index)+action.cycle+eq.length)%eq.length]);}
-  if(this.reloadLeft){this.reloadLeft=Math.max(0,this.reloadLeft-dt);const progress=1-this.reloadLeft/this.weapon.reload;for(const [i,at] of [.28,.68,.88].entries())if(progress>=at&&this.reloadStage<=i){this.reloadStage=i+1;this.onEvent({type:'reload-stage',stage:i+1,weapon:this.weapon});}if(!this.reloadLeft){const n=Math.min(this.weapon.mag-this.slot.ammo,this.slot.reserve);this.slot.ammo+=n;this.slot.reserve-=n;this.onEvent({type:'loaded',weapon:this.weapon});}}
+  if(this.reloadLeft&&this.weapon.reloadPerShell){advanceShellReload(this,this.weapon,this.slot,dt,action,stage=>this.onEvent({type:stage?'reload-stage':'loaded',stage,weapon:this.weapon}));}else if(this.reloadLeft){this.reloadLeft=Math.max(0,this.reloadLeft-dt);const progress=1-this.reloadLeft/this.weapon.reload;for(const [i,at] of [.28,.68,.88].entries())if(progress>=at&&this.reloadStage<=i){this.reloadStage=i+1;this.onEvent({type:'reload-stage',stage:i+1,weapon:this.weapon});}if(!this.reloadLeft){const n=Math.min(this.weapon.mag-this.slot.ammo,this.slot.reserve);this.slot.ammo+=n;this.slot.reserve-=n;this.onEvent({type:'loaded',weapon:this.weapon});}}
   if(action.reload)this.reload();const w=this.weapon,s=this.slot,knife=w.kind==='knife';
   if(!knife&&this.autoReload&&!s.ammo&&s.reserve&&s.cooldown<=1e-8)this.reload();
   // Short click buffer prevents a semi-auto click just before readiness being lost.

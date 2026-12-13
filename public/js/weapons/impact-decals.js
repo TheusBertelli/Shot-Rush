@@ -1,9 +1,9 @@
 // Cosmetic only: deterministic 128px damage tiles, packed once in a shared atlas.
-export const DECAL_TYPES=Object.freeze(['stone','metal','wood','sand','snow','target']);
-export const TILE=128,ATLAS_COLUMNS=4,ATLAS_ROWS=3;
-const palettes={stone:[151,144,131],metal:[155,165,169],wood:[178,127,77],sand:[183,154,106],snow:[221,227,232],target:[205,193,165]};
+export const DECAL_TYPES=Object.freeze(['stone','metal','wood','sand','snow','target','laser']);
+export const TILE=128,ATLAS_COLUMNS=4,ATLAS_ROWS=4;
+const palettes={stone:[151,144,131],metal:[155,165,169],wood:[178,127,77],sand:[183,154,106],snow:[221,227,232],target:[205,193,165],laser:[118,104,89]};
 const clamp=v=>Math.max(0,Math.min(1,v));
-export function decalType(material){switch(material){case 'crate':case 'crateLow':case 'crateTall':case 'wood':return 'wood';case 'metal':case 'steel':case 'deck':case 'orange':case 'lampWarm':case 'lampCyan':return 'metal';case 'sand':case 'green':return 'sand';case 'snow':case 'ice':return 'snow';case 'target':return 'target';default:return 'stone';}}
+export function decalType(material){switch(material){case 'crate':case 'crateLow':case 'crateTall':case 'wood':return 'wood';case 'metal':case 'steel':case 'deck':case 'orange':case 'lampWarm':case 'lampCyan':return 'metal';case 'sand':case 'green':return 'sand';case 'snow':case 'ice':return 'snow';case 'target':return 'target';case 'laser':return 'laser';default:return 'stone';}}
 export function decalIndex(material,variant){return DECAL_TYPES.indexOf(decalType(material))*2+(variant&1);}
 export function decalDiameter(kind){switch(kind){case 'pistol':case 'smg':return .075;case 'sniper':return .125;case 'shotgun':return .065;default:return .10;}}
 export function decalPixels(type,variant=0){
@@ -18,8 +18,8 @@ export function decalPixels(type,variant=0){
   let alpha=0,shade=0;
   if(depth<1){alpha=soft?.78:1;shade=soft?.39+.25*depth:.075+.15*depth+.07*Math.max(0,Math.sin(a))*depth;}
   else if(depth<1.38){alpha=clamp((1.38-depth)*4)*(.88+noise*.17);shade=.73+.30*Math.cos(a+.8)+noise*.23;if(soft)shade=.68+.14*Math.cos(a+.8)+noise*.3;}
-  else if(r<.68){alpha=clamp((.68-r)*1.3)*(soft?.85:.38)*(noise+.6);shade=soft?.72:.50;}
-  for(const [angle,length,bend] of cracks){const d=Math.atan2(Math.sin(a-angle-bend*Math.sin(r*22)),Math.cos(a-angle-bend*Math.sin(r*22)));if(r>edge*.95&&r<length&&Math.abs(d)*r<.012*(1-r/length)+.004){alpha=Math.max(alpha,.84*(1-r/length)+.15);shade=type==='metal'?.85:.27;}}
+  else if(r<.68){alpha=clamp((.68-r)*1.3)*(soft?.85:.22)*(noise+.6);shade=soft?.72:.50;}
+  for(const [angle,length,bend] of cracks){const d=Math.atan2(Math.sin(a-angle-bend*Math.sin(r*22)),Math.cos(a-angle-bend*Math.sin(r*22)));if(r>edge*.95&&r<length&&Math.abs(d)*r<.012*(1-r/length)+.004){alpha=Math.max(alpha,.58*(1-r/length)+.10);shade=type==='metal'?.85:.27;}}
   const at=(y*TILE+x)*4;for(let k=0;k<3;k++)data[at+k]=base[k]*Math.max(0,shade+noise*.08);data[at+3]=255*clamp(alpha)*clamp((.97-Math.hypot(px,py))*18);
  }
  return data;
@@ -29,5 +29,5 @@ export function impactAtlas(THREE){if(!atlasCanvas){const canvas=document.create
 // One pooled draw call. Each instance carries its atlas tile and independent fade.
 export function makeDecalBatch(THREE,capacity){const geometry=new THREE.PlaneGeometry(1,1),tiles=new THREE.InstancedBufferAttribute(new Float32Array(capacity*3),3);tiles.setUsage(THREE.DynamicDrawUsage);geometry.setAttribute('decalTile',tiles);
  const material=new THREE.MeshBasicMaterial({map:impactAtlas(THREE),transparent:true,depthWrite:false,alphaTest:.015,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,toneMapped:false});
- material.onBeforeCompile=shader=>{shader.vertexShader='attribute vec3 decalTile; varying float decalFade;\n'+shader.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvMapUv=(vMapUv+decalTile.xy)/vec2(4.0,3.0); decalFade=decalTile.z;');shader.fragmentShader='varying float decalFade;\n'+shader.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.a *= decalFade;');};
+ material.onBeforeCompile=shader=>{shader.vertexShader='attribute vec3 decalTile; varying float decalFade;\n'+shader.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvMapUv=(vMapUv+decalTile.xy)/vec2(4.0,4.0); decalFade=decalTile.z;');shader.fragmentShader='varying float decalFade;\n'+shader.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.a *= decalFade;');};
  material.customProgramCacheKey=()=> 'afterglow-decal-atlas-133';const batch=new THREE.InstancedMesh(geometry,material,capacity);return {batch,tiles};}

@@ -49,7 +49,13 @@ export function choreography(a,inspectLeft=0,aim=false,out=createChoreography())
  const w=a.weapon,p=profiles[w.kind]??profiles.rifle,kind=w.kind;out.root.fill(0);out.mag.fill(0);out.mechanism.fill(0);out.grip=p.grip;out.hand=out.actionHand=out.rightHand=out.knifeTool=0;out.shell=false;out.state='idle';out.progress=0;
  if(a.drawLeft>0){const t=clamp(1-a.drawLeft/drawTime(w));out.state='equip';out.progress=t;track(t,p.equipTrack,out.root);return out;}
  if(a.reloadLeft>0&&w.reload>0){const t=clamp(1-a.reloadLeft/w.reload);out.state='reload';out.progress=t;track(t,p.reloadTrack,out.root);
-  if(kind==='shotgun'){// Three distinct cosmetic gestures; no change to ammo or actual reload timing.
+  if(kind==='shotgun'&&a.reloadTotal&&w.reloadPerShell){
+   const elapsed=a.reloadTotal-a.reloadLeft, end=w.reloadEnd, per=w.reloadPerShell;
+   const setup=range(elapsed,0,w.reloadStart),settle=range(a.reloadLeft,0,end);
+   for(let i=0;i<6;i++)out.root[i]=p.root[i]*.55*setup*settle;
+   if(elapsed>=w.reloadStart&&a.reloadLeft>end+1e-7){const f=1-((a.reloadLeft-end)%per)/per, lift=envelope(f,.18,.34,.62,.82);out.shell=lift>.015;for(let i=0;i<6;i++)out.mag[i]=p.mag[i]*lift;out.hand=envelope(f,0,.18,.82,1);}
+   if(a.reloadLeft<=end){const f=1-a.reloadLeft/end;out.actionHand=envelope(f,0,.16,.65,1);out.mechanism[2]=.16*out.actionHand;}
+  }else if(kind==='shotgun'){// Historical preview without an authoritative total.
    const phase=(t-.19)/.19;if(phase>=0&&phase<3){const f=phase%1;const lift=envelope(f,.20,.38,.55,.80);out.shell=lift>.015;for(let i=0;i<6;i++)out.mag[i]=p.mag[i]*lift;out.hand=envelope(f,0,.20,.80,1);}
    out.actionHand=envelope(t,.76,.82,.91,.99);out.mechanism[2]=.16*out.actionHand;
   }else{track(t,p.magTrack,out.mag);out.hand=envelope(t,p.reach,p.grasp,p.seat,p.release);if(kind!=='launcher'){if(kind==='sniper'||kind==='rifle'||kind==='lmg'){out.rightHand=envelope(t,.72,.81,.91,1);out.mechanism[2]=(kind==='sniper'?.10:.065)*envelope(t,.81,.85,.85,.88);out.mechanism[5]=kind==='sniper'?.40*envelope(t,.79,.83,.88,.93):0;}else{out.actionHand=envelope(t,p.release,.86,.92,1);out.mechanism[2]=(kind==='pistol'?.055:.065)*envelope(t,.86,.88,.88,.94);}}}

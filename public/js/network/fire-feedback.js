@@ -1,4 +1,5 @@
 // Local prediction of presentation only. No raycasts, damage, hit markers, or network authority.
+import {advanceShellReload,reloadDuration} from '../weapons/shell-reload.js';
 import {WEAPONS,KNIFE} from '../weapons/config.js';
 import {drawTime} from '../weapons/arsenal.js';
 import {cadence} from '../weapons/survival.js';
@@ -13,8 +14,8 @@ export class FireFeedback {
   a.drawLeft=Math.max(0,a.drawLeft-dt);a.attackAge+=dt;a.recoil*=Math.exp(-15*dt);a.bloom=Math.max(0,a.bloom-.05*dt);a.buffer=Math.max(0,a.buffer-dt);
   const eq=[...a.kit,KNIFE];let next=c.select!=null?(c.select>=2?KNIFE:a.kit[c.select]):a.weapon;if(c.cycle)next=eq[(eq.indexOf(next)+c.cycle+eq.length)%eq.length];if(eq.includes(next)&&next!==a.weapon)Object.assign(a,{weapon:next,drawLeft:drawTime(WEAPONS[next]),reloadLeft:0,bloom:0,buffer:0,held:0,chain:0,attackAge:10});
   const i=a.weapon,w=WEAPONS[i],s=a.slots[i];if(!c.fire)a.chain=0;a.held=c.fire&&!a.reloadLeft&&!a.drawLeft?a.held+dt:Math.max(0,a.held-dt*3);
-  if(a.reloadLeft>0){a.reloadLeft=Math.max(0,a.reloadLeft-dt);if(!a.reloadLeft){const n=Math.min(w.mag-s.ammo,s.reserve);s.ammo+=n;s.reserve-=n;}}
-  if((c.reload||c.auto!==false&&!s.ammo&&s.cooldown<=0)&&!a.reloadLeft&&!a.drawLeft&&s.reserve&&s.ammo<w.mag){a.reloadLeft=w.reload;a.buffer=0;}
+  if(a.reloadLeft>0&&w.reloadPerShell){advanceShellReload(a,w,s,dt,c);}else if(a.reloadLeft>0){a.reloadLeft=Math.max(0,a.reloadLeft-dt);if(!a.reloadLeft){const n=Math.min(w.mag-s.ammo,s.reserve);s.ammo+=n;s.reserve-=n;}}
+  if((c.reload||c.auto!==false&&!s.ammo&&s.cooldown<=0)&&!a.reloadLeft&&!a.drawLeft&&s.reserve&&s.ammo<w.mag){a.reloadLeft=a.reloadTotal=reloadDuration(w,s);a.buffer=0;}
   if(!w.auto&&c.press&&s.cooldown>0&&s.cooldown<=.10&&!a.reloadLeft&&!a.drawLeft)a.buffer=.11;
   if(a.reloadLeft||a.drawLeft||s.cooldown>1e-8||!(w.auto?(c.fire||c.press):(c.press||a.buffer>0)))continue;
   a.buffer=0;if(i!==KNIFE&&!s.ammo){s.cooldown=.24;continue;}if(i!==KNIFE)s.ammo--;
