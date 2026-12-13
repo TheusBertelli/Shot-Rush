@@ -35,9 +35,9 @@ test('desktop refuses to attach to a process already occupying its port',async()
 
 import {isPanelSender,shouldChooseLan} from '../desktop/desktop-policy.mjs';
 import {readFileSync} from 'node:fs';
-test('desktop LAN chooser intercepts only local game navigation to LAN',()=>{
+test('desktop LAN navigation never triggers server chooser',()=>{
  const origin='http://127.0.0.1:3000';
- assert.equal(shouldChooseLan('local',origin+'/lan.html?frame=1',origin),true);
+ assert.equal(shouldChooseLan('local',origin+'/lan.html?frame=1',origin),false);
  for(const mode of ['lan','remote',null])assert.equal(shouldChooseLan(mode,origin+'/lan.html',origin),false);
  for(const url of [origin+'/?view=solo',origin+'/js/lan.html','http://192.168.1.4:3000/lan.html','bad'])assert.equal(shouldChooseLan('local',url,origin),false);
 });
@@ -49,13 +49,13 @@ test('desktop IPC rejects untrusted window, subframe and non-panel URL',()=>{
  assert.equal(isPanelSender({sender:wc,senderFrame:frame},wc,'file:///wrong'),false);
  assert.equal(isPanelSender({},null,url),false);
 });
-test('desktop package has 1.3.11 identity and preserves engine protocol compatibility',()=>{
+test('desktop package has 1.3.13 identity and preserves engine protocol compatibility',()=>{
  const pkg=JSON.parse(readFileSync(new URL('../package.json',import.meta.url)));
- assert.equal(pkg.version,'1.3.11');assert.equal(pkg.build.win.signExecutable,false);assert.notEqual(pkg.build.win.signAndEditExecutable,false);
+ assert.equal(pkg.version,'1.3.13');assert.equal(pkg.build.win.signExecutable,false);assert.notEqual(pkg.build.win.signAndEditExecutable,false);
  assert.equal(pkg.build.win.icon,'desktop/assets/icon.ico');
  const ico=readFileSync(new URL('../desktop/assets/icon.ico',import.meta.url));assert.equal(ico.readUInt16LE(2),1);assert.ok(ico.readUInt16LE(4)>=6);
  assert.ok(pkg.build.files.includes('desktop/splash.*'));assert.ok(pkg.build.files.includes('desktop/assets/**'));
- const preload=readFileSync(new URL('../desktop/game-preload.cjs',import.meta.url),'utf8');assert.doesNotMatch(preload,/exposeInMainWorld/);assert.match(preload,/e\.isTrusted/);
+ const preload=readFileSync(new URL('../desktop/game-preload.cjs',import.meta.url),'utf8');assert.match(preload,/exposeInMainWorld\('afterglowDesktopFullscreen'/);assert.match(preload,/e\.isTrusted/);
 });
 
 import {PortInUseError} from '../desktop/server-process.mjs';

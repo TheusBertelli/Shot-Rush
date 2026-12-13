@@ -17,8 +17,6 @@
 }
 @keyframes ember-scan{0%,100%{opacity:0;transform:translateX(-8%)}45%{opacity:.8;transform:translateX(8%)}70%{opacity:0;transform:translateX(12%)}}
 .ev-shell .ev-sidebar nav > *{position:relative;transition:transform 160ms cubic-bezier(.22,1,.36,1)}
-.ev-shell .ev-sidebar nav > *::after{content:"";position:absolute;left:0;top:20%;bottom:20%;width:3px;background:#ffc28f;transform:scaleY(.1);opacity:0;transition:transform 190ms,opacity 190ms;pointer-events:none}
-.ev-shell .ev-sidebar nav > [aria-current=page]::after{opacity:1;transform:scaleY(1)}
 .ev-shell button:not(:disabled),.ev-shell .game-select:not([aria-disabled=true]){transition:transform 160ms cubic-bezier(.22,1,.36,1)}
 @media(hover:hover){.ev-shell button:not(:disabled):hover,.ev-shell .ev-sidebar nav > a:hover{transform:translateY(-1px)}}
 .ev-shell button:not(:disabled):active,.ev-shell .ev-sidebar nav > a:active{transform:scale(.985)}

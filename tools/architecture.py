@@ -34,5 +34,5 @@ def architecture(m):
 if __name__=='__main__':
     root=Path(__file__).resolve().parents[1]/'public/js/world'
     for p in sorted(root.glob('*.json')):
-        m=json.loads(p.read_text())
+        m=json.loads(p.read_text(encoding='utf-8'))
         if 'tdmSpawns' in m:architecture(m);print(p.stem,'OK')

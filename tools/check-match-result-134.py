@@ -3,11 +3,11 @@ import os,re
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1]/'public'
-module=(ROOT/'js/ui/match-result.js').read_text()
+module=(ROOT/'js/ui/match-result.js').read_text(encoding='utf-8')
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH','/usr/bin/chromium'),headless=True,args=['--no-sandbox','--disable-dev-shm-usage']);count=0
     for name in ('index','lan'):
-        raw=(ROOT/f'{name}.html').read_text();raw=re.sub(r'<script\b[^>]*>[\s\S]*?</script>','',raw);raw=re.sub(r'<link[^>]*href="(/css/[^"?]+)(?:\?[^" ]+)?"[^>]*>',lambda m:'<style>'+(ROOT/m[1][1:]).read_text()+'</style>',raw)
+        raw=(ROOT/f'{name}.html').read_text(encoding='utf-8');raw=re.sub(r'<script\b[^>]*>[\s\S]*?</script>','',raw);raw=re.sub(r'<link[^>]*href="(/css/[^"?]+)(?:\?[^" ]+)?"[^>]*>',lambda m:'<style>'+(ROOT/m[1][1:]).read_text(encoding='utf-8')+'</style>',raw)
         for width,height in ((390,844),(1366,768)):
             page=b.new_page(viewport={'width':width,'height':height});page.set_content(raw);page.evaluate('async code=>{window.result=await import("data:text/javascript;charset=utf-8,"+encodeURIComponent(code))}',module)
             for outcome in ('VITÓRIA','DERROTA','EMPATE'):

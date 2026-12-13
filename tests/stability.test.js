@@ -14,7 +14,7 @@ test('Ctrl allows movement while non-movement browser shortcuts remain blocked',
 test('held Ctrl + WASD keeps crouch and movement, in either order, until release',()=>{
  const oldDoc=globalThis.document,oldWin=globalThis.window;
  const doc=new EventTarget(),win=new EventTarget(),canvas=new EventTarget();
- globalThis.document=doc;globalThis.window=win;doc.pointerLockElement=canvas;
+ globalThis.document=doc;globalThis.window=win;win.parent=win;win.document=doc;doc.documentElement={dataset:{}};doc.pointerLockElement=canvas;
  const input=new Input(canvas,()=>{});
  function key(type,code,ctrlKey=false,repeat=false){const e=new Event(type,{cancelable:true});Object.assign(e,{code,ctrlKey,repeat});doc.dispatchEvent(e);return e;}
  try{

@@ -77,9 +77,9 @@ def write(name,x,cap,group,loop=False):
     return dict(seconds=len(v)/SR,peak=peak,peakDbfs=db(peak),rms=rms,rmsDbfs=db(rms),truePeakEstimateDbfs=db(np.max(abs(signal.resample_poly(v,4,1,axis=0)))),clippedSamples=int(np.count_nonzero(abs(q.astype(int))>=32767)),dcOffset=float(v.mean()),stereoCorrelation=float(np.corrcoef(v.T)[0,1]),group=group,sampleRate=SR,bits=16,channels=2,bytes=p.stat().st_size,sha256=hashlib.sha256(p.read_bytes()).hexdigest(),source='Original procedural composition/DSP 1.3.9')
 
 if __name__=='__main__':
-    report=json.loads((ROOT/'docs/audio-mastering-138.json').read_text())
+    report=json.loads((ROOT/'docs/audio-mastering-138.json').read_text(encoding='utf-8'))
     report['ag-menu.wav']=write('ag-menu.wav',music(),.47,'music',True)
     for name in DUR:report['ag-ui-'+name+'.wav']=write('ag-ui-'+name+'.wav',ui(name),.20 if name=='hover' else .32,'ui')
-    for name in ['audio-mastering-139.json','audio-mastering-0518.json']:(ROOT/'docs'/name).write_text(json.dumps(report,indent=2)+'\n')
+    for name in ['audio-mastering-139.json','audio-mastering-0518.json']:(ROOT/'docs'/name).write_text(json.dumps(report,indent=2)+'\n', encoding='utf-8')
     for name,v in report.items():
         if name=='ag-menu.wav' or name.startswith('ag-ui-'):print(name,v['seconds'],round(v['peakDbfs'],2),round(v['rmsDbfs'],2))

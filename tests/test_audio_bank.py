@@ -6,8 +6,8 @@ from server.match import Match, W, cast, boxplanes
 from server.rooms import settings
 class AudioBankTest(unittest.TestCase):
     def test_all_wavs_and_http_mime_cache(self):
-        root=Path(__file__).resolve().parents[1]/'public/audio';names=json.loads((root/'manifest.json').read_text())
-        report=json.loads((root.parents[1]/'docs/audio-mastering-0518.json').read_text())
+        root=Path(__file__).resolve().parents[1]/'public/audio';names=json.loads((root/'manifest.json').read_text(encoding='utf-8'))
+        report=json.loads((root.parents[1]/'docs/audio-mastering-0518.json').read_text(encoding='utf-8'))
         self.assertEqual(set(report),set(names))
         self.assertGreaterEqual(len(names),178)
         required=["count-three","count-two","count-one","count-go","result-win","result-loss","result-tie","confirm-kill-head"]+["ui-"+k for k in ("hover","click","tab","open","select","cancel","equip","remove","deny","chat","test")]

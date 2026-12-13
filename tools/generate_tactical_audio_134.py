@@ -66,11 +66,11 @@ def master(name,x,peak,group):
     return dict(seconds=round(len(q)/SR,5),peak=pk,peakDbfs=20*math.log10(pk),rms=rms,rmsDbfs=20*math.log10(rms),clippedSamples=int(np.count_nonzero(abs(q)>=32767/32768)),stereoCorrelation=1.,group=group,sampleRate=SR,bits=16,channels=2,dcOffset=float(q.mean()))
 
 def main():
-    report=ROOT/'docs/audio-mastering-0518.json';stats=json.loads(report.read_text());manifest=json.loads((AUDIO/'manifest.json').read_text());new={}
+    report=ROOT/'docs/audio-mastering-0518.json';stats=json.loads(report.read_text(encoding='utf-8'));manifest=json.loads((AUDIO/'manifest.json').read_text(encoding='utf-8'));new={}
     for mat in ('stone','metal','wood','sand','snow'):
         for v in range(1,5):new[f'ag-step-{mat}-{v}.wav']=master(f'ag-step-{mat}-{v}.wav',step(mat,v),.36,'foley')
     for k in ('body','head'):new[f'ag-confirm-{k}.wav']=master(f'ag-confirm-{k}.wav',hit(k=='head'),.46 if k=='head' else .39,'cue')
     for j in range(1,6):new[f'ag-confirm-kill-{j}.wav']=master(f'ag-confirm-kill-{j}.wav',kill(j),.56 if j<5 else .63,'cue')
     for k in ('win','loss','tie'):new[f'ag-result-{k}.wav']=master(f'ag-result-{k}.wav',result(k),.63,'cue')
-    stats.update(new);report.write_text(json.dumps(stats,indent=2)+'\n');(report.parent/'audio-summary-0518.json').write_text(json.dumps(summarize(stats),indent=2)+'\n');(AUDIO/'manifest.json').write_text(json.dumps(sorted(set(manifest)|set(new)),indent=2)+'\n');print(f'{len(new)} synthesized; {len(stats)} total')
+    stats.update(new);report.write_text(json.dumps(stats,indent=2)+'\n', encoding='utf-8');(report.parent/'audio-summary-0518.json').write_text(json.dumps(summarize(stats),indent=2)+'\n', encoding='utf-8');(AUDIO/'manifest.json').write_text(json.dumps(sorted(set(manifest)|set(new)),indent=2)+'\n', encoding='utf-8');print(f'{len(new)} synthesized; {len(stats)} total')
 if __name__=='__main__':main()

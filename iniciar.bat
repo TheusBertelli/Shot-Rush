@@ -1,10 +1,10 @@
 @echo off
+setlocal
 cd /d "%~dp0"
+chcp 65001 >nul
 set "HOST=127.0.0.1"
-where py >nul 2>&1
-if not errorlevel 1 (
-  py -3 -m server.app
-) else (
-  python -m server.app
-)
+call tools\run-python.bat -B -m server.app
+set "RESULT=%ERRORLEVEL%"
+if not "%RESULT%"=="0" echo Falha na operacao. Consulte a mensagem acima e INSTALACAO.md.
 pause
+exit /b %RESULT%

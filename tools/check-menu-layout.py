@@ -5,7 +5,7 @@ Run with CHROMIUM_PATH=/path/to/chromium python tools/check-menu-layout.py.
 import pathlib,re,json,os
 from playwright.sync_api import sync_playwright
 ROOT=pathlib.Path(__file__).resolve().parents[1]/'public'
-def source(path):return (ROOT/path).read_text()
+def source(path):return (ROOT/path).read_text(encoding='utf-8')
 def html(page,route):
  s=source(page+'.html');s=re.sub(r'<script\b[^>]*>[\s\S]*?</script>','',s);s=re.sub(r'<link[^>]*href="(/css/[^"?]+)(?:\?[^" ]+)?"[^>]*>',lambda m:'<style>'+source(m[1][1:])+'</style>',s);s=re.sub(r'<link[^>]*rel="prefetch"[^>]*>','',s);s=re.sub(r'data-menu-view="[^" ]+"',f'data-menu-view="{route}"',s,count=1);return s
 def module(page,name,code):
@@ -16,7 +16,7 @@ MENU="const insideGameHost=()=>false, publicGameURL=()=>null, navigateGame=()=>{
 SETTINGS=source('js/ui/hardware-graphics.js')+'\n'+source('js/entities/mouse-look.js')+'\n'+no_imports(source('js/ui/settings.js'))
 LAN=source('js/network/lan.js');CONFIG=LAN[LAN.index('const configFields='):LAN.index("config($('room-config'));")]
 PREVIEW=no_imports(source('js/ui/arena-preview.js'))
-MAPS={p.stem:json.loads(p.read_text()) for p in (ROOT/'js/world').glob('*.json') if p.stem in ('foundry','oasis','metro','outpost','courtyard','industrial-zone','maze','compound','resoforge')}
+MAPS={p.stem:json.loads(p.read_text(encoding='utf-8')) for p in (ROOT/'js/world').glob('*.json') if p.stem in ('foundry','oasis','metro','outpost','courtyard','industrial-zone','maze','compound','resoforge')}
 STUB='''(()=>{history.replaceState=()=>{};for(const [nav,id] of [['settings-open','settings'],['controls-open','controls'],['shop-open','shop'],['lan-settings','settings'],['lan-controls','controls'],['lan-arsenal','shop']]){const el=document.getElementById(nav);if(el)el.onclick=()=>document.getElementById(id).hidden=false;}for(const b of document.querySelectorAll('[data-close],#shop-cancel,#shop-confirm'))b.onclick=()=>b.closest('.overlay').hidden=true;})();'''
 def controls(page):
  # All sources, including those on currently hidden subpages, have one owner.
@@ -35,7 +35,7 @@ with sync_playwright() as p:
  browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),headless=True,args=['--no-sandbox','--disable-dev-shm-usage']);count=0
  for w,h in [(390,844),(1366,768),(1920,1080)]:
   for doc,view in [('index','solo'),('index','home'),('lan','lan')]:
-   page=browser.new_page(viewport={'width':w,'height':h});errs=[];page.on('pageerror',lambda e:errs.append(str(e)));page.set_content(html(doc,view));page.add_script_tag(content=STUB)
+   page=browser.new_page(viewport={'width':w,'height':h});errs=[];page.on('pageerror',lambda e:errs.append(str(e)));page.set_content(html(doc,view));page.add_script_tag(content=STUB);assert page.locator('#nav-solo' if view=='solo' else '.ev-sidebar [aria-current=page]').first.evaluate("e=>{const s=getComputedStyle(e),p=getComputedStyle(e,'::after');return parseFloat(s.borderLeftWidth)>0&&s.borderLeftColor!=='rgba(0, 0, 0, 0)'&&(p.content==='none'||p.content==='normal'||p.opacity==='0')}")
    # Deliberately import distinct URLs to reproduce the original double-module bug.
    module(page,'native',NATIVE);module(page,'native2',NATIVE+'\n// second module URL');page.evaluate('()=>{native.enhanceControls();native2.enhanceControls();}');controls(page)
    module(page,'settingsUI',SETTINGS);page.evaluate('()=>settingsUI.bindSettings({...settingsUI.defaults},()=>{})')

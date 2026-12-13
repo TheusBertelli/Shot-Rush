@@ -1,3 +1,26 @@
+# 1.3.13 — revisão de auditoria pré-1.4.0
+
+- UTF-8 explícito no servidor e ferramentas; scripts Windows validam Python e preservam código de saída.
+- Evita instalar Electron a cada inicialização, verifica recursos locais e amplia verificação de pacote.
+- Corrige duplicação da barra de navegação e completa a interface de fullscreen.
+- Nome do artefato CI dinâmico, testes Python antes do build, documentação atualizada.
+- Preserva regras de combate, protocolo 1, frame pacing e 193 WAVs.
+
+# 1.3.13 — Helios, Bloom & Menu Audio (validação pendente)
+
+- Remodelagem compartilhada da Helios e coreografia própria de célula/impulso energético.
+- Bloom sem MSAA HDR adicional, suavização espacial opcional e blur em 1/6 de resolução.
+- Onze efeitos UI derivados do clique fornecido pelo autor; telemetria com versão correta.
+
+# 1.3.12 — UX, Fullscreen & Audio Fix (validação pendente)
+
+- Central LAN no servidor atual sem abrir automaticamente a seleção de servidor; shell e música persistentes. O documento interno da view ainda é substituído.
+- Fullscreen da raiz do shell no navegador e fullscreen nativo via IPC restrito no Electron.
+- Confirmações de troca de servidor/VSync e erros em modais HTML; fallback nativo apenas quando não há janela do jogo.
+- Seis WAVs de metal refinados, com limiar auditivo de queda e cooldown de aterrissagem em JS/Python, sem mudar a física.
+- Os 11 WAVs de UI permanecem intactos porque o novo sample de clique não foi anexado.
+- Consulte `docs/UX_FULLSCREEN_AUDIO_FIX_1312.md` para resultados e limitações.
+
 # 1.3.11 — Bloom, Laser & Arsenal
 
 - Sockets visuais de cano revisados; tracers usam a pose atual ou fallback de altura.

@@ -24,9 +24,9 @@ def generate_steps():
 
 if __name__=='__main__' and '--steps-only' in __import__('sys').argv:
     report=ROOT.parents[1]/'docs'/'audio-mastering-0518.json'
-    previous=json.loads(report.read_text());generate_steps();previous.update(stats)
-    report.write_text(json.dumps(previous,indent=2)+'\n')
-    (report.parent/'audio-summary-0518.json').write_text(json.dumps(summarize(previous),indent=2)+'\n')
+    previous=json.loads(report.read_text(encoding='utf-8'));generate_steps();previous.update(stats)
+    report.write_text(json.dumps(previous,indent=2)+'\n', encoding='utf-8')
+    (report.parent/'audio-summary-0518.json').write_text(json.dumps(summarize(previous),indent=2)+'\n', encoding='utf-8')
     print(f'{len(assets)} dry footsteps regenerated');raise SystemExit(0)
 def mechanical(dst,r,at,kind,force=1,pan=0):
     f,d,hi,contacts={'pistol':([950,1770,3650,6100],.026,8500,3),'smg':([680,1450,2860,5400],.033,7200,4),'rifle':([460,1120,2450,4210],.054,6500,4),'shotgun':([270,710,1530,3090],.082,4800,5),'sniper':([350,970,2140,4920],.071,7300,4),'lmg':([230,580,1370,2920],.095,5200,7),'launcher':([165,430,910,2080],.11,3300,4),'knife':([1320,2480,4910,8100],.043,9800,3)}[kind]
@@ -150,6 +150,6 @@ for bar in range(16):
         q=time(.72);f=440*2**((chord[2+j%3]+12-69)/12);wrap(modes(q,[f,f*2.01,f*3.02],[.24,.12,.06],r)*env(q,.004,.3)*.045,start+(j+.5)*beat,(-1)**j*.6)
 save(name,x,.48,1.05,.20,.8,loop=True)
 cues(save)
-(ROOT/'manifest.json').write_text(json.dumps(sorted(assets),indent=2)+'\n',encoding='utf-8');(ROOT.parents[1]/'docs'/'audio-mastering-0518.json').write_text(json.dumps(stats,indent=2)+'\n')
-(ROOT.parents[1]/'docs'/'audio-summary-0518.json').write_text(json.dumps(summarize(stats),indent=2)+'\n')
+(ROOT/'manifest.json').write_text(json.dumps(sorted(assets),indent=2)+'\n',encoding='utf-8');(ROOT.parents[1]/'docs'/'audio-mastering-0518.json').write_text(json.dumps(stats,indent=2)+'\n', encoding='utf-8')
+(ROOT.parents[1]/'docs'/'audio-summary-0518.json').write_text(json.dumps(summarize(stats),indent=2)+'\n', encoding='utf-8')
 print(f'{len(assets)} WAVs; {sum((ROOT/n).stat().st_size for n in assets)/1024/1024:.2f} MiB PCM16 stereo 44.1 kHz')

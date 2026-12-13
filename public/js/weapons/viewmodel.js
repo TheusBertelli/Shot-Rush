@@ -4,6 +4,7 @@ import {animationPose,smoothHandling,damp,shotPresentation,strafeRoll} from './a
 import {choreography,createChoreography,applyOffset,attachedHand} from './choreography.js';
 import {solveTwoBone,spring,springState} from './visual-ik.js';
 import {projectedMuzzle} from './tracer-origin.js';
+import {WORLD_WEAPONS} from './world-model.js';
 import {bevelBox} from '../engine/forms.js';
 const FORWARD=new THREE.Vector3(0,0,1),UP=new THREE.Vector3(0,1,0),PISTOL_HANDLE=[0,.045,-.07],RIFLE_HANDLE=[.065,.04,-.09],OTHER_HANDLE=[.01,.025,.015],BOLT_GRIP=[.035,-.025,.015];
 const ZERO_OFFSET=Object.freeze([0,0,0,0,0,0]),EMPTY_POSE=Object.freeze({reload:0,draw:0,mag:0,chamber:0,cycle:0,slash:0,lift:0,knifeRoll:0,shell:0});
@@ -67,14 +68,20 @@ function model(w,legacy=false){const g=new THREE.Group();if(w.kind==='knife'){co
   sideProfile(g,[[.025,-.045],[-.055,-.045],[-.022,-.19],[.057,-.17]],.067,'grip');magazine=group();magazine.position.set(0,-.09,-.19);box(magazine,.061,.17,.075,0,-.059,0,'metal',-.12);box(magazine,.073,.018,.087,0,-.145,.016,'dark');
   for(let i=0;i<7;i++){box(g,.096,.012,.022,0,.091,-.07-i*.045,'metal');for(const x of [-.047,.047])box(g,.006,.025,.018,x,.001,-.23-i*.026,'grip');}tube(g,.021,.12,0,.024,-.46,'metal');ring(g,.027,.016,-.52,.024,'dark',.035);box(g,.045,.036,.028,0,.103,-.33,'dark');box(g,.012,.022,.018,0,.124,-.33,'accent');badge(.046,.02,-.13);badge(-.046,.02,-.13);if(!legacy){mechanism=group();mechanism.position.set(-.051,.055,-.24);box(mechanism,.028,.022,.055,-.012,0,0,'metal');}hand(g,.016,-.12,.012);support=hand(g,-.049,-.065,-.30,true);muzzle=[0,.024,-.5375];
  }else if(w.id==='laser'){
-  const energy=new THREE.MeshBasicMaterial({color:0x62eeff});energy.color.multiplyScalar(2.0);
-  const strip=(parent,x,y,z,ww,hh,dd)=>{const mesh=new THREE.Mesh(new THREE.BoxGeometry(ww,hh,dd),energy);mesh.position.set(x,y,z);parent.add(mesh);};
-  box(g,.102,.115,.32,0,.015,-.12,'dark');box(g,.10,.08,.24,0,-.01,-.38,'metal');box(g,.07,.09,.18,0,-.015,.18,'grip');box(g,.068,.14,.075,0,-.09,.02,'grip',-.18);
-  tube(g,.027,.18,0,.045,-.58,'metal');ring(g,.034,.024,-.68,.045,'dark',.025);
-  for(const x of [-.052,.052]){strip(g,x,.035,-.29,.008,.018,.30);for(let i=0;i<4;i++)box(g,.015,.062,.018,x,-.004,-.32-i*.042,'metal');}
-  box(g,.075,.018,.26,0,.084,-.13,'metal');box(g,.04,.045,.04,0,.11,-.45,'dark');
-  magazine=group();magazine.position.set(0,-.045,-.15);box(magazine,.075,.145,.095,0,-.07,0,'dark');strip(magazine,0,-.07,0,.078,.09,.06);mechanism=group();mechanism.position.set(.059,.05,-.12);box(mechanism,.035,.028,.05,0,0,0,'metal');
-  support=hand(g,-.035,-.05,-.36,true);hand(g,.015,-.10,.015);muzzle=[0,.045,-.692];
+  const spec=WORLD_WEAPONS.laser,energy=new THREE.MeshBasicMaterial({color:0x62eeff});energy.color.multiplyScalar(2.0);g.userData.laserEnergy=energy;
+  // Shared silhouette in both perspectives. Cell and regulator remain separate animated assemblies.
+  magazine=group();magazine.position.set(0,-.115,-.15);mechanism=group();mechanism.position.set(0,.045,-.51);
+  for(const d of spec.parts){const parent=d.move==='mag'?magazine:d.move==='slide'?mechanism:g;const x=d.x-parent.position.x,y=d.y-parent.position.y,z=d.z-parent.position.z;
+   if(d.finish==='energy'){const mesh=new THREE.Mesh(new THREE.BoxGeometry(d.w,d.h,d.d),energy);mesh.position.set(x,y,z);parent.add(mesh);}
+   else if(d.finish==='round'){if(d.z===-.68)ring(parent,d.w/2,.018,z,y,'steelEdge',d.d);else tube(parent,d.w/2,d.d,x,y,z,'metal');}
+   else if(d.z===-.12&&d.y===.012)sideProfile(parent,[[.04,-.033],[-.24,-.04],[-.28,-.01],[-.28,.053],[.015,.063],[.04,.033]],d.w,'dark');
+   else box(parent,d.w,d.h,d.d,x,y,z,d.finish==='metal'?'steelEdge':d.c===0x20282f?'grip':'dark',d.rx);
+  }
+  // Additional first-person detail: stepped stock, rail teeth and engraved-style index marks.
+  for(let i=0;i<8;i++)box(g,.083,.009,.012,0,.093,-.025-i*.031,'dark');
+  for(const x of [-.061,.061])for(let i=0;i<3;i++)box(g,.006,.035,.012,x,-.006,-.342-i*.035,'metal');
+  for(const x of [-.044,.044])for(let i=0;i<3;i++)box(magazine,.005,.010,.024,x,.012-i*.021,.027,'steelEdge');
+  support=hand(g,-.042,-.055,spec.support,true);hand(g,.015,-.10,.015);muzzle=spec.tip;
  }else if(w.kind==='rifle'){
   // Original stylized wood-and-steel rifle skin, separate animated magazine and mechanism.
   sideProfile(g,[[.055,-.035],[-.282,-.035],[-.304,.025],[-.268,.079],[.04,.079],[.065,.047]],.091,'blued');
@@ -172,6 +179,7 @@ export class ViewModel{
      if(m.support)m.support.position.z+=motion.mechanism[2]*(1-motion.hand);
     }else if(mech){const offset=a.weapon.kind==='pistol'?PISTOL_HANDLE:a.weapon.kind==='rifle'?RIFLE_HANDLE:OTHER_HANDLE;attachedHand(m.support,mech,offset,motion.actionHand,this.handTarget);attachedHand(m.right,mech,a.weapon.kind==='rifle'?RIFLE_HANDLE:BOLT_GRIP,motion.rightHand,this.handTarget);if(motion.rightHand>0){const arc=4*motion.rightHand*(1-motion.rightHand);m.right.position.x+=.060*arc;m.right.position.y-=.028*arc;}}
     if(m.arms)for(const arm of m.arms)updateArm(arm,g,this.armVector);
+    if(g.userData.laserEnergy)g.userData.laserEnergy.color.setHex(0x62eeff).multiplyScalar(1.6+1.4*this.visualKick);
    }
    flash.visible=this.flash>0&&!knife&&!a.drawLeft; if(!knife&&flash.visible){const f=Math.max(.42,this.flash/Math.max(.001,this.flashDuration));flash.scale.set(f,f,.6+.4*f);}
   }

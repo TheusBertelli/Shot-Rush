@@ -17,5 +17,5 @@ def summarize(stats):
 
 if __name__=='__main__':
     root=Path(__file__).resolve().parents[1]/'docs'
-    stats=json.loads((root/'audio-mastering-0518.json').read_text())
-    (root/'audio-summary-0518.json').write_text(json.dumps(summarize(stats),indent=2)+'\n')
+    stats=json.loads((root/'audio-mastering-0518.json').read_text(encoding='utf-8'))
+    (root/'audio-summary-0518.json').write_text(json.dumps(summarize(stats),indent=2)+'\n', encoding='utf-8')

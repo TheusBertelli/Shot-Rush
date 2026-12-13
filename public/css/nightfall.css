@@ -25,7 +25,8 @@ html[data-menu-view=solo] #menu .solo-heading-route h1 span{color:var(--accent)}
 html[data-menu-view=solo] #menu .solo-heading-route p{margin:0;color:var(--muted)}
 html[data-menu-view=solo] #menu .solo-config{margin:0}
 @media(min-width:1000px){html[data-menu-view=solo] #menu .menu-content{grid-template-columns:minmax(0,1fr) minmax(0,.8fr)}}
-html[data-menu-view=solo]:not([data-menu-ready]) #nav-home:not(:hover){background:none;color:var(--muted);border-left-color:transparent}
+html[data-menu-view=solo]:not([data-menu-ready]) #nav-home{border-left-color:transparent}
+html[data-menu-view=solo]:not([data-menu-ready]) #nav-home:not(:hover){background:none;color:var(--muted)}
 html[data-menu-view=solo]:not([data-menu-ready]) #nav-solo{background:linear-gradient(90deg,#ff795626,#ff795607);color:var(--accent);border-left-color:var(--accent)}
 
 .initial-map-frame{position:relative;isolation:isolate;min-width:0}

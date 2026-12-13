@@ -1,14 +1,14 @@
 {
-  "files": 183,
+  "files": 193,
   "peakMaxDbfs": -3.3553744464963424,
   "clippedSamples": 0,
   "groups": {
     "combat": {
-      "files": 27,
+      "files": 37,
       "peakMaxDbfs": -3.3553744464963424,
-      "medianRmsDbfs": -26.7492022429148,
+      "medianRmsDbfs": -25.2419404276486,
       "minRmsDbfs": -30.221451834195513,
-      "maxRmsDbfs": -16.66012204730246
+      "maxRmsDbfs": -16.61429817158513
     },
     "cue": {
       "files": 16,
@@ -20,8 +20,8 @@
     "foley": {
       "files": 127,
       "peakMaxDbfs": -3.3553744464963424,
-      "medianRmsDbfs": -19.050285829649873,
-      "minRmsDbfs": -29.908900744089138,
+      "medianRmsDbfs": -19.150110806790874,
+      "minRmsDbfs": -30.354490116542188,
       "maxRmsDbfs": -13.366206864075789
     },
     "loop": {
@@ -40,10 +40,10 @@
     },
     "ui": {
       "files": 11,
-      "peakMaxDbfs": -9.902601892048175,
-      "medianRmsDbfs": -21.146665882549193,
-      "minRmsDbfs": -23.991911392050177,
-      "maxRmsDbfs": -19.112426856201946
+      "peakMaxDbfs": -9.916704385366014,
+      "medianRmsDbfs": -31.893581465861025,
+      "minRmsDbfs": -35.65359928090431,
+      "maxRmsDbfs": -31.444464639325282
     }
   }
 }

@@ -20,12 +20,34 @@ jobs:
         run: |
           if (Test-Path package-lock.json) { npm ci --no-audit --no-fund } else { npm install --no-audit --no-fund }
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prepare local Three.js
+        run: npm run prepare:desktop
+      - name: Read package version
+        id: meta
+        shell: pwsh
+        run: '"version=$((Get-Content package.json -Raw | ConvertFrom-Json).version)" >> $env:GITHUB_OUTPUT'
       - name: JavaScript and desktop backend tests
         run: npm test
+      - name: Python integration tests
+        shell: pwsh
+        run: |
+          $env:PYTHONUTF8 = '1'
+          $env:PORT = '31987'
+          $env:HOST = '127.0.0.1'
+          $server = Start-Process python -ArgumentList '-B','-m','server.app' -PassThru
+          try {
+            $ready = $false
+            for ($i=0; $i -lt 40; $i++) {
+              try { $null = Invoke-RestMethod "http://127.0.0.1:$env:PORT/api/status"; $ready = $true; break } catch { Start-Sleep -Milliseconds 250 }
+            }
+            if (-not $ready) { throw 'Servidor de testes indisponível' }
+            python -B -m unittest discover -s tests -v
+            if ($LASTEXITCODE -ne 0) { throw 'Falha nos testes Python' }
+          } finally { if (-not $server.HasExited) { Stop-Process -Id $server.Id } }
       - name: Build and verify Windows x64 packages
         run: npm run dist:win
       - uses: actions/upload-artifact@v4
         with:
-          name: Arena-Afterglow-1.3.1-desktop-windows-x64
+          name: Arena-Afterglow-${{ steps.meta.outputs.version }}-desktop-windows-x64
           path: dist/*.exe
           if-no-files-found: error

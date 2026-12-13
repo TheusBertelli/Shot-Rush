@@ -3,7 +3,7 @@ import os,re
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1]/'public'
-source=lambda path:(ROOT/path).read_text()
+source=lambda path:(ROOT/path).read_text(encoding='utf-8')
 js=source('js/audio/cues.js')+'\n'+re.sub(r'^import .*?;\s*','',source('js/ui/hit-feedback.js'),flags=re.M)
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])

@@ -76,7 +76,7 @@ class Arena:
    for _ in range(8):
     x,z=max(half,key=lambda p:min([math.hypot(p[0]-q[0],p[1]-q[1]) for q in chosen] or [100])-0.04*abs(p[1]));chosen.append((x,z));half.remove((x,z));sp.append(dict(x=x,y=0,z=z,yaw=math.atan2(x,z),team='blue' if sign<0 else 'red'))
   self.m.update(spawns=sp,tdmSpawns=base,waypoints=[dict(id=f'w{i}',x=x,y=0,z=z) for i,(x,z) in enumerate(candidates[::max(1,len(candidates)//32)])],trainingTargets=[dict(id=f'T-{i+1:02}',x=s['x'],y=0,z=s['z']) for i,s in enumerate(sp[::2])])
-  (ROOT/(self.m['id']+'.json')).write_text(json.dumps(architecture(self.m),indent=2)+'\n')
+  (ROOT/(self.m['id']+'.json')).write_text(json.dumps(architecture(self.m),indent=2)+'\n', encoding='utf-8')
 
 # 01: high cross-shaped mezzanine, ground routes beneath it, two ramp approaches.
 a=Arena('foundry','FOUNDRY / 01',54,66,'industrial',['Galpão industrial','Dois níveis','Passarelas cruzadas'],'metal');a.base('metal')

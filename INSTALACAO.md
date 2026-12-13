@@ -1,6 +1,6 @@
-# Instalação — Arena Afterglow — Desktop 1.3.11 / Motor 1.3.11
+# Instalação — Arena Afterglow — Desktop 1.3.13 / Motor 1.3.13
 
-> Para a versão desktop 1.2.0 Electron no Windows x64, consulte [docs/DESKTOP.md](docs/DESKTOP.md). Este guia continua sendo o procedimento da versão de navegador.
+> Para a versão desktop 1.3.13 Electron no Windows x64, consulte [docs/DESKTOP.md](docs/DESKTOP.md). Este guia continua sendo o procedimento da versão de navegador.
 
 ## 1. Preparação
 
@@ -21,7 +21,7 @@ A biblioteca deve ser incluída com a licença no pacote portátil totalmente of
 
 ### Áudio
 
-O banco original de 178 WAVs e seu manifesto já estão em `public/audio/`. Não execute ferramentas de importação ou síntese para jogar. Os utilitários de áudio são opcionais e destinados ao desenvolvimento.
+O banco original de 193 WAVs e seu manifesto já estão em `public/audio/`. Não execute ferramentas de importação ou síntese para jogar. Os utilitários de áudio são opcionais e destinados ao desenvolvimento.
 
 ## 2. Executar
 
@@ -44,37 +44,12 @@ A rede precisa permitir comunicação entre os PCs e acesso TCP à porta 3000. S
 
 ## 4. Atualizar uma instalação existente
 
-Feche o servidor, faça backup e extraia o patch da 1.1.0 na raiz da instalação **1.0.1 Desktop Experience**, substituindo os arquivos correspondentes. Preserve a biblioteca Three.js e sua licença, as fontes locais e os arquivos de áudio próprios. Execute o servidor e recarregue com `Ctrl + F5`. As preferências do navegador não são apagadas pelo patch.
+Feche o servidor e o Electron, faça backup e aplique o PATCH de auditoria sobre a 1.3.12 ou a 1.3.13 Helios, mantendo `public/vendor/`, dependências locais e configurações. Nenhuma exclusão manual é necessária. O ZIP completo é uma alternativa para instalação nova. Não aplique o patch diretamente sobre um EXE instalado.
 
-## 5. Verificações
+- Navegador: `diagnostico.bat` → `instalar.bat` se faltar Three.js → `iniciar.bat` (ou `iniciar_lan.bat` em rede autorizada).
+- Electron: `preparar_desktop.bat` → `iniciar_desktop.bat` → `gerar_executaveis.bat` depois dos testes.
+- Os scripts selecionam Python 3.10+ e ativam UTF-8; arquivos de texto são lidos com codificação explícita. Se houver erro `charmap`, confira se aplicou todos os arquivos do patch. Alternativa manual: `python -X utf8 -m server.app`.
+- O Electron não baixa novamente o executável se ele já estiver presente. A primeira preparação e o build podem exigir downloads autorizados.
+- Execute os validadores e confira os resultados. A ausência de Three.js local é uma pendência de preparação, não erro de Python.
 
-- `diagnostico.bat` deve indicar Three.js, WebSockets, nove mapas e arquivos essenciais presentes.
-- Se o diagnóstico mostrar Three.js ausente, conclua a etapa de preparação antes de iniciar uma partida 3D.
-- Para testes de desenvolvimento, veja o [README](README.md). A validação automatizada não substitui testes de renderização, áudio e rede física.
-
-## Atualizar da 1.1.1 (correção de build)
-
-Aplique o patch 1.1.5 na raiz do projeto-fonte, preservando `public/vendor/` e as dependências locais. Encerre o aplicativo antes de compilar novamente. Consulte [docs/FRAME_PACING_115.md](docs/FRAME_PACING_115.md).
-
-## Atualização desktop 1.2.0
-
-Aplique o patch sobre a 1.1.5 e execute `preparar_desktop.bat`, `iniciar_desktop.bat` e `gerar_executaveis.bat`. Consulte [LAN_DISCOVERY_120.md](docs/LAN_DISCOVERY_120.md) para testar a descoberta local de anfitriões. O motor web e as opções de FPS da 1.1.5 foram preservados.
-
-## Atualização 1.3.0
-
-Aplique o patch na raiz da 1.2.1, preservando `public/vendor/` e dependências locais, feche o aplicativo e execute `gerar_executaveis.bat`. Confira [Gameplay Polish](docs/GAMEPLAY_POLISH_130.md).
-
-## Atualização 1.3.1
-
-Aplique o patch sobre a 1.3.0 e gere os executáveis. Para comparar as animações com os modelos reais, execute `preparar_desktop.bat` (se necessário), `iniciar.bat` e abra `http://127.0.0.1:3000/animation-preview.html`. Consulte [Animation Overhaul](docs/ANIMATION_OVERHAUL_131.md).
-
-## Atualização 1.3.2
-
-Aplique o PATCH sobre a raiz da 1.3.1 (nenhum arquivo precisa ser excluído). Preserve `public/vendor/`, runtimes e dependências preparados. Feche o desktop antes de substituir os arquivos. Execute `iniciar.bat` e acesse `http://127.0.0.1:3000/animation-preview.html` para validar as animações. Depois de aprovar, execute `gerar_executaveis.bat`. Consulte [Animation Refinement](docs/ANIMATION_REFINEMENT_132.md).
-
-## Atualização 1.3.3
-
-Aplique o PATCH sobre a 1.3.2 (nenhuma exclusão), ou extraia o ZIP completo. Prepare o Three.js local se necessário. Teste `animation-preview.html` antes de gerar os executáveis.
-
-## Atualização 1.3.4
-Aplique o PATCH sobre a 1.3.3; preserve as dependências preparadas. Os novos WAVs já vêm no ZIP e não precisam ser gerados no Windows.
+Consulte [Desktop](docs/DESKTOP.md) e [Auditoria pré-1.4.0](docs/PRE_140_AUDIT_AND_ELECTRON_1313.md). Os relatórios históricos permanecem em `docs/` e não descrevem necessariamente o procedimento atual.

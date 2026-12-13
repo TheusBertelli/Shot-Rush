@@ -7,7 +7,7 @@ from wav_info import wav_info
 ROOT=Path(__file__).resolve().parents[1];BANK=ROOT/'public/audio';INBOX=ROOT/'audio_inbox';BACKUP=INBOX/'originals'
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--apply',action='store_true');args=parser.parse_args()
-    INBOX.mkdir(exist_ok=True);names=set(json.loads((BANK/'manifest.json').read_text()));selected=[]
+    INBOX.mkdir(exist_ok=True);names=set(json.loads((BANK/'manifest.json').read_text(encoding='utf-8')));selected=[]
     for f in sorted(INBOX.glob('*.wav')):
         if f.name not in names:raise SystemExit(f'Nome não consta no manifesto: {f.name}')
         code,ch,sr,bits,n,_=wav_info(f.read_bytes());expected=2 if f.name.startswith(('ag-menu','ag-ui-','ag-confirm-','ag-count-','ag-result-')) else 1

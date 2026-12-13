@@ -5,7 +5,7 @@ const localRecoil={recoilPitch:0,recoilYaw:0};
 import {landingDip,RULES} from '../engine/physics.js';
 import {mouseAngles,canAim} from '../entities/mouse-look.js';
 import {outcomeFor} from '../audio/cues.js';
-import {gameConfirm,gameDialog,enhanceControls} from '../ui/native-controls.js?v=1.3.11';
+import {gameConfirm,gameDialog,enhanceControls} from '../ui/native-controls.js?v=1.3.13';
 import {presentConfirmation,clearHitFeedback} from '../ui/hit-feedback.js';
 import {appendKillFeedWeapon,equipmentSlots,topScore} from '../ui/score-hud.js';
 import {RoomChat} from '../ui/room-chat.js';
@@ -104,7 +104,7 @@ function connect(){
  sock.onerror=()=>sock.close();
 }
 setInterval(()=>{if(connected){if(performance.now()-lastPacket>9000){ws.close();return;}pingAt=performance.now();send('ping',{n:++pingNo});if(!room&&!waitingResume)send('room.list');}},2000);
-window.addEventListener('online',()=>{if(!connected&&(!ws||ws.readyState===WebSocket.CLOSED)){retryAt=0;connect();}});connect();fetch('/api/status').then(r=>r.json()).then(s=>{const box=$('lan-links');for(const url of s.lanUrls.length?s.lanUrls:[location.origin]){const row=text('div','','lan-link'),a=text('a',url+'/lan.html');a.href=url+'/lan.html';if(new URL(a.href).origin!==location.origin)a.target='_top';const b=text('button','COPIAR','secondary');b.onclick=async()=>{try{if(navigator.clipboard)await navigator.clipboard.writeText(a.href);else{const t=document.createElement('textarea');t.value=a.href;document.body.append(t);t.select();if(!document.execCommand('copy'))throw Error();t.remove();}b.textContent='COPIADO';}catch{b.textContent='COPIE O LINK';}};row.append(a,b);box.append(row);}}).catch(()=>{});
+window.addEventListener('online',()=>{if(!connected&&(!ws||ws.readyState===WebSocket.CLOSED)){retryAt=0;connect();}});connect();fetch('/api/status').then(r=>r.json()).then(s=>{const box=$('lan-links');if(!s.lanUrls.length&&location.hostname==='127.0.0.1'){box.append(text('div','Servidor local: para jogar em outros computadores, use CONEXÃO LAN · F10 → HOSPEDAR LAN.','lan-link'));}for(const url of s.lanUrls.length?s.lanUrls:[location.origin]){const row=text('div','','lan-link'),a=text('a',url+'/lan.html');a.href=url+'/lan.html';if(new URL(a.href).origin!==location.origin)a.target='_top';const b=text('button','COPIAR','secondary');b.onclick=async()=>{try{if(navigator.clipboard)await navigator.clipboard.writeText(a.href);else{const t=document.createElement('textarea');t.value=a.href;document.body.append(t);t.select();if(!document.execCommand('copy'))throw Error();t.remove();}b.textContent='COPIADO';}catch{b.textContent='COPIE O LINK';}};row.append(a,b);box.append(row);}}).catch(()=>{});
 document.addEventListener('arena-render-error',e=>{stopGame();show('lan-error',true);$('error-text').textContent=e.detail;});
 
 document.addEventListener('keydown',e=>{if(!chat.active&&!e.repeat&&e.code==='KeyF'&&input.locked&&viewmodel)viewmodel.inspect();});

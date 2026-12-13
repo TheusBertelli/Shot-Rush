@@ -23,7 +23,7 @@ class SimTest(unittest.TestCase):
     def test_finish_and_restart_clock(self):
         m=self.match();m.left=.01;m.step();self.assertTrue(m.ended);self.assertEqual(set(m.winner),{'a','b'});m.step();self.assertLess(m.restart,12)
     def test_physics_matches_javascript_reference_all_maps(self):
-        for case in json.loads((Path(__file__).parent/'physics-lan-fixture.json').read_text()):
+        for case in json.loads((Path(__file__).parent/'physics-lan-fixture.json').read_text(encoding='utf-8')):
             p=dict(case['start']);m=world(case['mapId']);checkpoints={c['index']:c for c in case['checkpoints']}
             for i,cmd in enumerate(case['actions']):
                 p['yaw']=cmd['yaw']
@@ -59,7 +59,7 @@ class SimTest(unittest.TestCase):
         self.assertTrue(all(b-a>=6 for a,b in zip(steps,steps[1:])))
         self.assertTrue(all(i-lands[0]>=5 for i in steps if i>lands[0]))
     def test_real_network_ticks_match_client_prediction_with_switches_and_tags(self):
-        f=json.loads((Path(__file__).parent/'movement-network-fixture.json').read_text());m=Match(settings(dict(mode='ffa',map=f['map'],bots=0,limit=100)),[dict(id='a',nick='A',kit=f['start']['kit'],vest=f['start']['vest'])]);a=m.actors['a'];a.update(f['start'])
+        f=json.loads((Path(__file__).parent/'movement-network-fixture.json').read_text(encoding='utf-8'));m=Match(settings(dict(mode='ffa',map=f['map'],bots=0,limit=100)),[dict(id='a',nick='A',kit=f['start']['kit'],vest=f['start']['vest'])]);a=m.actors['a'];a.update(f['start'])
         for cmd,expected in zip(f['actions'],f['states']):
             if 'tagWeapon' in cmd:apply_tag(a,W[cmd['tagWeapon']])
             a['queue'].append(cmd);m.step();snap=m.snapshot('a');self.assertEqual(snap['ack'],cmd['seq']);p=snap['players'][0]

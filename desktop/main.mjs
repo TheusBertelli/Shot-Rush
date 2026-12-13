@@ -5,7 +5,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {appendFileSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {GameServer,pythonCommand,lanOrigin,checkServer,allowsRequest} from './server-process.mjs';
 import {framePolicy,storedFramePolicy,serializeFramePolicy,frameSwitches,summarizeDesktopMetrics} from './frame-policy.mjs';
-import {isPanelSender,shouldChooseLan} from './desktop-policy.mjs';
+import {isPanelSender} from './desktop-policy.mjs';
 import {discoverHosts,localIPv4} from './discovery.mjs';
 const here=dirname(fileURLToPath(import.meta.url));
 const icon=join(here,'assets','icon.png');
@@ -21,7 +21,24 @@ let window,connectWindow,server,origin=null,busy=false,quitting=false,allowQuit=
 const root=app.isPackaged?join(process.resourcesPath,'game'):join(here,'..');
 const gameSession=()=>session.fromPartition('persist:afterglow');
 const log=text=>{try{mkdirSync(app.getPath('logs'),{recursive:true});appendFileSync(join(app.getPath('logs'),'desktop.log'),`${new Date().toISOString()} ${text}`);}catch{}};
-const alert=(title,e)=>dialog.showErrorBox(title,String(e?.message||e));
+let modalId=0;
+// Only the main frame of the selected window can settle a pending dialog.
+function desktopModal(target,options){
+ if(!target||target.isDestroyed()||target.webContents.isDestroyed())return Promise.resolve(false);
+ const wc=target.webContents,id=++modalId;
+ return new Promise(resolve=>{
+  let settled=false;const finish=ok=>{if(settled)return;settled=true;ipcMain.removeListener('desktop:modal-answer',answer);target.removeListener('closed',cancel);wc.removeListener('render-process-gone',cancel);wc.removeListener('did-start-navigation',navigation);resolve(ok);};
+  const cancel=()=>finish(false),navigation=(_event,_url,inPlace,isMainFrame)=>{if(isMainFrame&&!inPlace)cancel();};
+  const answer=(event,reply,ok)=>{if(event.sender===wc&&event.senderFrame===wc.mainFrame&&reply===id&&typeof ok==='boolean')finish(ok);};
+  ipcMain.on('desktop:modal-answer',answer);target.once('closed',cancel);wc.once('render-process-gone',cancel);wc.on('did-start-navigation',navigation);
+  try{wc.send('desktop:modal',{id,...options});}catch{cancel();}
+ });
+}
+function alert(title,e){const message=String(e?.message||e);log(`${title}: ${message}`);if(!window||window.isDestroyed()){dialog.showErrorBox(title,message);return;}
+ const target=connectWindow||window;
+ if(!currentMode&&!connectWindow){openConnect(true);if(connectWindow){const w=connectWindow;w.webContents.once('did-finish-load',()=>void desktopModal(w,{title,message,kind:'error',confirmText:'OK'}));return;}}
+ void desktopModal(target,{title,message,kind:'error',confirmText:'OK'});
+}
 function security(){
   const s=gameSession();
   s.webRequest.onBeforeRequest((details,cb)=>cb({cancel:!origin||!allowsRequest(details.url,origin)}));
@@ -38,15 +55,15 @@ function revealGame(){if(splash&&!splash.isDestroyed())splash.destroy();if(windo
 function newWindow(){
   window=new BrowserWindow({title:'Arena Afterglow',width:1366,height:768,minWidth:800,minHeight:600,show:false,autoHideMenuBar:true,backgroundColor:'#1b1816',icon,webPreferences:{preload:join(here,'game-preload.cjs'),partition:'persist:afterglow',nodeIntegration:false,contextIsolation:true,sandbox:true,webSecurity:true,allowRunningInsecureContent:false,devTools:!app.isPackaged}});
   window.webContents.setWindowOpenHandler(()=>({action:'deny'}));
-  window.webContents.on('will-frame-navigate',(event,details)=>{const target=details?.url||event.url; if(!origin||!allowsRequest(target,origin)){event.preventDefault();return;}if(shouldChooseLan(currentMode,target,origin)){event.preventDefault();openConnect();}});
+  window.webContents.on('will-frame-navigate',(event,details)=>{const target=details?.url||event.url; if(!origin||!allowsRequest(target,origin)){event.preventDefault();return;}});
   window.webContents.on('will-redirect',(event,url)=>{if(!origin||!allowsRequest(event.url||url,origin))event.preventDefault();});
-  window.webContents.on('render-process-gone',(_,details)=>{if(!quitting)alert('Renderização interrompida',`Motivo: ${details.reason}. Reinicie o aplicativo.`);});
+  window.webContents.on('render-process-gone',(_,details)=>{if(!quitting){currentMode=null;alert('Renderização interrompida',`Motivo: ${details.reason}. Reinicie o aplicativo.`);}});
+  const syncFullscreen=()=>window?.webContents.send('desktop:fullscreen-state',window.isFullScreen());window.on('enter-full-screen',syncFullscreen);window.on('leave-full-screen',syncFullscreen);window.webContents.on('did-finish-load',syncFullscreen);
   window.on('closed',()=>{window=null;app.quit();});
 }
 async function confirmSwitch(){
   if(!currentMode)return true;
-  const result=await dialog.showMessageBox(connectWindow||window,{type:'warning',buttons:['Cancelar','Continuar'],defaultId:0,cancelId:0,title:'Trocar modo',message:'Trocar de servidor encerra sua sessão atual e qualquer sala hospedada. Continuar?'});
-  return result.response===1;
+  return desktopModal(connectWindow||window,{kind:'confirm',title:'Trocar modo',message:'Trocar de servidor encerra sua sessão atual e qualquer sala hospedada. Continuar?',confirmText:'CONTINUAR'});
 }
 async function switchMode(mode,remote){
   if(busy||quitting)return false;busy=true;
@@ -69,16 +86,16 @@ async function switchMode(mode,remote){
   }catch(e){log(`${e.stack||e}\n`);if(!currentMode){try{await server?.stop();server=null;}catch(stopError){log(String(stopError));}origin=null;}if(!quitting){revealGame();alert('Não foi possível iniciar o jogo',e);}return false;}
   finally{busy=false;}
 }
-function openConnect(){
-  if(busy||!window)return;if(connectWindow){connectWindow.focus();return;}
+function openConnect(recovery=false){
+  if((busy&&recovery!==true)||!window||quitting)return;if(connectWindow){connectWindow.focus();return;}
   connectWindow=new BrowserWindow({parent:window,modal:true,width:520,height:570,useContentSize:true,resizable:false,show:false,title:'Arena Afterglow — Conexão LAN',icon,backgroundColor:'#1b1816',autoHideMenuBar:true,webPreferences:{preload:join(here,'connect-preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true}});
   connectWindow.setMenu(null);connectWindow.webContents.setWindowOpenHandler(()=>({action:'deny'}));connectWindow.webContents.on('will-navigate',e=>e.preventDefault());connectWindow.webContents.on('will-redirect',e=>e.preventDefault());connectWindow.once('ready-to-show',()=>connectWindow?.show());connectWindow.on('close',e=>{if(busy&&!quitting)e.preventDefault();});connectWindow.on('closed',()=>{discoveryScan?.abort();connectWindow=null;});connectWindow.loadFile(join(here,'connect.html')).catch(e=>{log(String(e));connectWindow?.destroy();});
 }
 async function changeFramePolicy(unlocked){
   if(busy||quitting||changingFramePolicy||unlocked===framePrefs.unlocked){installMenu();return false;}
   changingFramePolicy=true;try{
-  const result=await dialog.showMessageBox(window,{type:'warning',title:'Modo de apresentação',message:unlocked?'Desbloquear FPS (experimental)? Pode aumentar consumo, temperatura e tearing.':'Restaurar sincronização padrão?',detail:'O aplicativo será fechado e a sessão LAN atual será encerrada. Abra o executável novamente para aplicar a preferência. O limite de FPS continua configurável em Configurações → Gráficos.',buttons:['Cancelar','Salvar e fechar'],defaultId:0,cancelId:0});
-  if(result.response!==1||quitting||busy){installMenu();return false;}
+  const accepted=await desktopModal(window,{kind:'confirm',title:'Modo de apresentação',message:unlocked?'Desbloquear FPS (experimental)? Pode aumentar consumo, temperatura e tearing.':'Restaurar sincronização padrão?',detail:'O aplicativo será fechado e a sessão LAN atual será encerrada. Abra o executável novamente para aplicar a preferência. O limite de FPS continua configurável em Configurações → Gráficos.',confirmText:'SALVAR E FECHAR'});
+  if(!accepted||quitting||busy){installMenu();return false;}
   try{mkdirSync(app.getPath('userData'),{recursive:true});writeFileSync(framePrefsPath,JSON.stringify(serializeFramePolicy({unlocked})));app.quit();return true;}catch(e){alert('Não foi possível salvar a preferência',e);installMenu();return false;}
   }finally{changingFramePolicy=false;}
 }
@@ -99,6 +116,8 @@ if(!app.requestSingleInstanceLock())app.quit();else{
       try{const display=screen.getDisplayMatching(window.getBounds());return {desktopVersion:app.getVersion(),unlockedRequested:framePrefs.unlocked,frameSwitches:frameSwitches(framePrefs).filter(flag=>app.commandLine.hasSwitch(flag)),hardware:{ramGiB:totalmem()/2**30,logicalCores:availableParallelism()},displayHz:Number.isFinite(display.displayFrequency)?display.displayFrequency:null,gpuFeatures:app.getGPUFeatureStatus(),memory:summarizeDesktopMetrics(app.getAppMetrics()),measuredAt:new Date().toISOString()};}catch{return null;}
     });
     const validGameSender=event=>!!window&&event.sender===window.webContents&&event.senderFrame===window.webContents.mainFrame&&!!origin&&allowsRequest(event.senderFrame.url,origin);
+    ipcMain.handle('desktop:fullscreen', (event,enabled)=>{if(!validGameSender(event)||(typeof enabled!=='boolean'&&enabled!=='toggle'))return false;window.setFullScreen(enabled==='toggle'?!window.isFullScreen():enabled);return true;});
+    ipcMain.on('desktop:modal-cue',(event,cue)=>{if(!['open','hover','click','cancel'].includes(cue))return;if(validGameSender(event)||isPanelSender(event,connectWindow?.webContents,panelURL))window?.webContents.send('desktop:modal-cue',cue);});
     ipcMain.handle('desktop:frame-status',event=>validGameSender(event)?{unlockedRequested:framePrefs.unlocked,displayHz:screen.getDisplayMatching(window.getBounds()).displayFrequency??null,frameSwitches:frameSwitches(framePrefs).filter(flag=>app.commandLine.hasSwitch(flag))}:null);
     ipcMain.handle('desktop:set-vsync',async(event,enabled)=>{
       if(typeof enabled!=='boolean'||!validGameSender(event))return false;

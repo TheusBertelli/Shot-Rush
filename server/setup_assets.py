@@ -3,6 +3,7 @@ from pathlib import Path
 from urllib.request import urlopen, Request
 import tarfile
 import io
+import sys
 ROOT = Path(__file__).resolve().parents[1]
 VENDOR = ROOT / 'public' / 'vendor'
 VERSION = '0.160.1'
@@ -11,7 +12,7 @@ def install():
     VENDOR.mkdir(exist_ok=True)
     target = VENDOR / 'three.module.js'
     license_file = VENDOR / 'THREE-LICENSE.txt'
-    if target.exists() and target.stat().st_size > 400000 and license_file.exists():
+    if target.is_file() and target.stat().st_size > 400000 and license_file.is_file() and license_file.stat().st_size > 100 and b'WebGLRenderer' in target.read_bytes():
         print('Three.js local: OK')
         return
     url = f'https://registry.npmjs.org/three/-/three-{VERSION}.tgz'
@@ -30,4 +31,8 @@ def install():
     print('Three.js instalado. O jogo não utiliza CDN em runtime.')
 
 if __name__ == '__main__':
-    install()
+    try:
+        install()
+    except (OSError, RuntimeError, tarfile.TarError, KeyError) as exc:
+        print(f'Falha ao preparar Three.js: {exc}. Consulte INSTALACAO.md para copiar os arquivos oficiais localmente; mantenha TLS habilitado.', file=sys.stderr)
+        sys.exit(1)

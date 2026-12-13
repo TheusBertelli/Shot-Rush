@@ -22,7 +22,7 @@ class NineArenasIntegration(unittest.TestCase):
         root=Path(__file__).resolve().parents[1]/'public/js/world'
         for name in MAPS:
             with self.subTest(map=name):
-                source=json.loads((root/(name+'.json')).read_text());architecture(source)
+                source=json.loads((root/(name+'.json')).read_text(encoding='utf-8'));architecture(source)
                 with urlopen('http://127.0.0.1:'+os.getenv('PORT','3000')+'/js/world/'+name+'.json') as r:self.assertEqual(json.load(r),source)
                 m=world(name);self.assertEqual(m['blocks'],source['blocks']);self.assertEqual(m['ramps'],source['ramps']);self.assertEqual(len(m['solids']),len(source['blocks'])+len(source['ramps']))
                 nav=navigation(name);self.assertGreater(len(nav['walkable']),1000)

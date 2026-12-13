@@ -7,7 +7,7 @@ def add(p):
  p=p.resolve();name='ag/'+str(p.relative_to(root));
  if name in imports:return name
  imports[name]=''
- text=p.read_text()
+ text=p.read_text(encoding='utf-8')
  def sub(m):return m[1]+add(p.parent/m[2])+m[3]
  text=re.sub(r"(\bfrom\s+['\"])(\.[^'\"]+)(['\"])",sub,text)
  imports[name]='data:text/javascript;base64,'+base64.b64encode(text.encode()).decode();return name

@@ -11,7 +11,7 @@ def solids(m):
     return m
 class Wallbang(unittest.TestCase):
     def test_js_parity_fixture(self):
-        for c in json.loads((ROOT/'wallbang-fixture.json').read_text()):
+        for c in json.loads((ROOT/'wallbang-fixture.json').read_text(encoding='utf-8')):
             with self.subTest(c=c['name']):
                 w=next(w for w in W if w['id']==c['weapon']);h=cast_shot(solids(c['map']),[c['target']],c['origin'],c['dir'],w)
                 self.assertEqual(bool(h['target']),c['hit']);self.assertEqual(len(h.get('penetrations',[])),c['count']);self.assertAlmostEqual(h.get('penetrationFactor',1),c['factor'],places=8);self.assertAlmostEqual(h['distance'],c['distance'],places=8);self.assertEqual(shot_damage(w,h) if h['target'] else 0,c['damage'])

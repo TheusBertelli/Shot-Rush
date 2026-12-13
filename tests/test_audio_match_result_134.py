@@ -17,7 +17,7 @@ class AudioMatchResult134(unittest.TestCase):
             self.assertEqual((shot['confirmedKind'],shot['headKill'],shot['streak']),('kill',True,i))
         b.update(hp=100,armor=0,protect=0);a.update(hp=1,armor=0,protect=0);m.hurt(b,a,100,W[1]);self.assertEqual(a['streak'],0)
     def test_pcm_mastering_metadata_and_legacy(self):
-        root=Path(__file__).resolve().parents[1]/'public/audio';names=json.loads((root/'manifest.json').read_text());self.assertGreaterEqual(len(names),183)
+        root=Path(__file__).resolve().parents[1]/'public/audio';names=json.loads((root/'manifest.json').read_text(encoding='utf-8'));self.assertGreaterEqual(len(names),183)
         expected=[n for n in names if n.startswith('ag-step-')]+[f'ag-confirm-{k}.wav' for k in ['body','head','kill-1','kill-2','kill-3','kill-4','kill-5']]+[f'ag-result-{k}.wav' for k in ['win','loss','tie']]
         self.assertEqual(len(expected),30)
         for name in expected:

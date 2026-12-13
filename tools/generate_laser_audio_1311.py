@@ -14,7 +14,7 @@ for action,duration in [('shot-1',1.08),('shot-2',1.13),('shot-3',1.18),('reload
             q=time(duration*.7);add(x,(modes(q,[320,890,1780],[.035,.022,.012],r)*.42+noise(r,len(q),350,5700)*.35)*env(q,.002,.035),i*duration*.34)
         if action!='empty':add(x,chirp(t,430 if action=='stage1' else 220,240 if action=='stage1' else 550,.06)*env(t,.015,.075)*.13,.035)
     report[name]=master135(ROOT/'public/audio'/name,x,'combat',.14,.36,False)
-manifest=ROOT/'public/audio/manifest.json';manifest.write_text(json.dumps(sorted(set(json.loads(manifest.read_text()))|set(report)),indent=2)+'\n')
+manifest=ROOT/'public/audio/manifest.json';manifest.write_text(json.dumps(sorted(set(json.loads(manifest.read_text(encoding='utf-8')))|set(report)),indent=2)+'\n', encoding='utf-8')
 for name in ['audio-mastering-139.json','audio-mastering-0518.json']:
-    p=ROOT/'docs'/name;data=json.loads(p.read_text());data.update(report);p.write_text(json.dumps(data,indent=2)+'\n')
-(ROOT/'docs/audio-laser-1311.json').write_text(json.dumps(report,indent=2)+'\n')
+    p=ROOT/'docs'/name;data=json.loads(p.read_text(encoding='utf-8'));data.update(report);p.write_text(json.dumps(data,indent=2)+'\n', encoding='utf-8')
+(ROOT/'docs/audio-laser-1311.json').write_text(json.dumps(report,indent=2)+'\n', encoding='utf-8')

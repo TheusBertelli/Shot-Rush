@@ -24,9 +24,9 @@ def refine(source, target):
 
 if __name__=='__main__':
     ap=argparse.ArgumentParser();ap.add_argument('source',type=Path);ap.add_argument('--root',type=Path,default=Path(__file__).resolve().parents[1]);a=ap.parse_args()
-    report=json.loads((a.root/'docs/audio-mastering-137.json').read_text())
+    report=json.loads((a.root/'docs/audio-mastering-137.json').read_text(encoding='utf-8'))
     for i in range(1,5):
         name=f'ag-step-stone-{i}.wav'; report[name]=refine(a.source/name,a.root/'public/audio'/name)
         print(name,report[name]['lateEarlyRmsBefore'],report[name]['lateEarlyRmsAfter'])
     for name in ['audio-mastering-138.json','audio-mastering-0518.json']:
-        (a.root/'docs'/name).write_text(json.dumps(report,indent=2)+'\n')
+        (a.root/'docs'/name).write_text(json.dumps(report,indent=2)+'\n', encoding='utf-8')

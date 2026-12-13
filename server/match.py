@@ -5,7 +5,7 @@ from collections import deque
 from functools import lru_cache
 from .spatial import index_static_map, nearby
 DATA=Path(__file__).parent/'data'
-CONFIG=json.loads((DATA/'rules.json').read_text())
+CONFIG=json.loads((DATA/'rules.json').read_text(encoding='utf-8'))
 W=CONFIG['weapons']; R=CONFIG['physics']; PARTS=CONFIG['parts']; PEN=CONFIG['penetration']; KNIFE=next(i for i,w in enumerate(W) if w['kind']=='knife')
 DT=1/R['fixedHz']; TICK=1/R['netHz']; EPS=R['collisionEpsilon']
 MAPS={k:k for k in ('foundry','oasis','metro','outpost','courtyard','industrial-zone','maze','compound','resoforge')}
@@ -150,13 +150,13 @@ def clip(o,d,planes,limit,radius=0,span=False):
 def boxplanes(x,y,z,w,h,d):return [([1,0,0],x+w/2),([-1,0,0],-x+w/2),([0,1,0],y+h/2),([0,-1,0],-y+h/2),([0,0,1],z+d/2),([0,0,-1],-z+d/2)]
 @lru_cache(maxsize=16)
 def world(id):
-    m=json.loads((DATA.parent.parent/'public/js/world'/ ((MAPS.get(id) or LEGACY_MAPS[id])+'.json')).read_text());m['solids']=[boxplanes(b['x'],b['y']+b['h']/2,b['z'],b['w'],b['h'],b['d']) for b in m['blocks']]
+    m=json.loads((DATA.parent.parent/'public/js/world'/ ((MAPS.get(id) or LEGACY_MAPS[id])+'.json')).read_text(encoding='utf-8'));m['solids']=[boxplanes(b['x'],b['y']+b['h']/2,b['z'],b['w'],b['h'],b['d']) for b in m['blocks']]
     for r in m['ramps']:
         sl=(r['h1']-r['h0'])/(r['z1']-r['z0']);m['solids'].append([([1,0,0],r['x']+r['w']/2),([-1,0,0],-r['x']+r['w']/2),([0,0,1],r['z1']),([0,0,-1],-r['z0']),([0,-1,0],0),([0,1,-sl],r['h0']-sl*r['z0'])])
     m['solidBounds']=[(b['x']-b['w']/2,b['x']+b['w']/2,b['y'],b['y']+b['h'],b['z']-b['d']/2,b['z']+b['d']/2) for b in m['blocks']]+[(r['x']-r['w']/2,r['x']+r['w']/2,0,max(r['h0'],r['h1']),r['z0'],r['z1']) for r in m['ramps']]
     return index_static_map(m)
 @lru_cache(maxsize=16)
-def navigation(id):return json.loads((DATA/(id+'.json')).read_text())
+def navigation(id):return json.loads((DATA/(id+'.json')).read_text(encoding='utf-8'))
 def part_pose(p,height):
     c=clamp((R['height']-height)/(R['height']-R['crouchHeight']),0,1);scale=1-(R['height']-R['crouchHeight'])/R['height']*c
     if p['zone']=='head':return p['y']-(R['height']-R['crouchHeight'])*c,p['h']
@@ -259,7 +259,7 @@ class Match:
             if alternatives:
                 n=max(alternatives,key=clearance);s={**s,'x':n['x'],'y':n['y'],'z':n['z']}
         a['spawnHistory']=[s,*history][:3]
-        a.update(x=s['x'],y=s['y'],z=s['z'],yaw=s.get('yaw',0),pitch=0,vx=0,vy=0,vz=0,height=R['height'],grounded=True,coyote=R['coyote'],hp=100,protect=2,respawn=0,weapon=a['kit'][0],slots=[dict(ammo=w['mag'],reserve=w['reserve'],cooldown=0) for w in W],drawLeft=draw(a['kit'][0]),reloadLeft=0,reloadTotal=0,recoil=0,attackAge=10,attackVariant=0,bloom=0,buffer=0,held=0,chain=0,contrib={},gen=a['gen']+1,think=0,path=[],reaction=0,target=None,brain='PATROL',lastKnown=None,memory=0,coverLeft=0,coverCooldown=0,step=0,audioFall=0,stepCooldown=0,stepMode=None)
+        a.update(x=s['x'],y=s['y'],z=s['z'],yaw=s.get('yaw',0),pitch=0,vx=0,vy=0,vz=0,height=R['height'],grounded=True,coyote=R['coyote'],hp=100,protect=2,respawn=0,weapon=a['kit'][0],slots=[dict(ammo=w['mag'],reserve=w['reserve'],cooldown=0) for w in W],drawLeft=draw(a['kit'][0]),reloadLeft=0,reloadTotal=0,recoil=0,attackAge=10,attackVariant=0,bloom=0,buffer=0,held=0,chain=0,contrib={},gen=a['gen']+1,think=0,path=[],reaction=0,target=None,brain='PATROL',lastKnown=None,memory=0,coverLeft=0,coverCooldown=0,step=0,audioFall=0,audioLandCooldown=0,stepCooldown=0,stepMode=None)
         a.update(movement_state());a['queue'].clear()
     def emit(self,kind,**data):self.eventid+=1;self.events.append(dict(type=kind,eventId=self.eventid,**data))
     def hurt(self,a,b,n,w,selfhit=False,wallbang=False):
@@ -441,13 +441,14 @@ class Match:
                 if a['hp']<=0:break
                 was_grounded=a['grounded'];vy=a['vy'];x,z=a['x'],a['z']
                 move(a,cmd if k==0 else {**cmd,'jump':False},self.map,mobility(W[a['weapon']],cmd.get('ads',False),a['vest'])*scale)
-                a['stepCooldown']=max(0,a.get('stepCooldown',0)-DT)
+                a['stepCooldown']=max(0,a.get('stepCooldown',0)-DT);a['audioLandCooldown']=max(0,a.get('audioLandCooldown',0)-DT)
                 speed=math.hypot(a['vx'],a['vz']);distance=math.hypot(a['x']-x,a['z']-z);mode='crouch' if a['moveMode']=='crouch' or cmd.get('crouch') else 'run';stride=R['crouchStride'] if mode=='crouch' else R['runStride']
                 if not a['grounded']:
                     a['audioFall']=max(a.get('audioFall',0),-a['vy']);a['step']=0
                 elif not was_grounded:
                     strength=max(a.get('audioFall',0),-vy);a['audioFall']=0;a['step']=0;a['stepCooldown']=max(a['stepCooldown'],.18)
-                    if strength>R['landingSoundMin']:self.emit('land',actor=a['id'],origin=[a['x'],a['y'],a['z']],strength=clamp(strength/R['landingSoundFull'],.15,1))
+                    if strength>=max(2.6,R['landingSoundMin']) and a['audioLandCooldown']<=0:
+                        a['audioLandCooldown']=.30;self.emit('land',actor=a['id'],origin=[a['x'],a['y'],a['z']],strength=clamp(strength/R['landingSoundFull'],.15,1))
                 elif is_walking(cmd) or speed<R['stepMinSpeed'] or not distance or distance>max(.25,speed*DT*2+.04):
                     a['step']=0;a['stepMode']=mode
                 else:
