@@ -14,6 +14,7 @@ from websockets.exceptions import ConnectionClosed
 from websockets.datastructures import Headers
 from websockets.http11 import Response
 from .rooms import Hub
+from .discovery import start_discovery
 hub = Hub()
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = ROOT / 'public'
@@ -42,7 +43,7 @@ def local_addresses():
 
 def status():
     port = int(os.getenv('PORT', '3000'))
-    return {'version': VERSION, 'buildVersion': '1.1.4', 'protocol': PROTOCOL, 'phase': 5, 'mode': 'lan',
+    return {'version': VERSION, 'buildVersion': '1.2.0', 'protocol': PROTOCOL, 'phase': 5, 'mode': 'lan',
             'lanUrls': [f'http://{ip}:{port}' for ip in local_addresses()] if os.getenv('HOST', '127.0.0.1') == '0.0.0.0' else [],
             'threeReady': (PUBLIC / 'vendor' / 'three.module.js').is_file()}
 
@@ -148,7 +149,17 @@ async def main(*, listen_socket=None):
         if host == '0.0.0.0':
             for ip in local_addresses():
                 print(f'LAN:   http://{ip}:{port}', flush=True)
-        await hub.loop()
+        discovery = None
+        try:
+            if host == '0.0.0.0':
+                try:
+                    discovery = await start_discovery(port)
+                except OSError as exc:
+                    print(f'Descoberta LAN indisponível (conexão manual continua ativa): {exc}', flush=True)
+            await hub.loop()
+        finally:
+            if discovery is not None:
+                discovery.close()
 
 if __name__ == '__main__':
     try:

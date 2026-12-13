@@ -1,4 +1,4 @@
-# Arena Afterglow 1.1.4 — Frame Stability (Electron)
+# Arena Afterglow 1.2.0 — Multiplayer Experience (Electron)
 
 A camada desktop mantém o ícone, splash screen e painel LAN da 1.0.1. A atualização 1.1.0 otimiza o motor sem alterar as regras ou o protocolo LAN 1. A camada Electron está separada em `desktop/` e `server/desktop_entry.py`.
 
@@ -17,7 +17,7 @@ A execução dos scripts de navegador (`iniciar.bat`, `iniciar_lan.bat`) continu
 
 - **Solo / local:** bind `127.0.0.1` (porta 3000 preferida); não expõe a porta à rede. Ao entrar em Multiplayer nesse modo, o painel de conexão abre. **LAN local:** abre o lobby e permite salas com bots sem expor a porta à rede.
 - **Hospedar LAN:** bind `0.0.0.0` (porta 3000 preferida); abre Multiplayer. Crie a sala pelo menu do jogo como antes. Copie o endereço LAN informado no jogo e envie aos amigos. Só utilize em redes privadas autorizadas.
-- **Conectar a um anfitrião:** informe o IPv4 privado do host (10/8, 172.16/12 ou 192.168/16) e opcionalmente a porta, por exemplo `192.168.1.10:3000`. Valida `/api/status` antes de trocar de servidor. O host deve ser conhecido e confiável; o protocolo LAN usa HTTP sem autenticação criptográfica do host. Também é possível participar pelo navegador usando o link do anfitrião. Não é descoberta automática entre computadores; a lista de salas pertence ao servidor selecionado.
+- **Conectar a um anfitrião:** informe o IPv4 privado do host (10/8, 172.16/12 ou 192.168/16) e opcionalmente a porta, por exemplo `192.168.1.10:3000`. Valida `/api/status` antes de trocar de servidor. O host deve ser conhecido e confiável; o protocolo LAN usa HTTP sem autenticação criptográfica do host. Também é possível participar pelo navegador usando o link do anfitrião. O painel também pode buscar anfitriões 1.2.0 na rede local sob demanda. A lista de salas continua pertencendo ao servidor selecionado.
 - **F11:** alterna tela cheia. As teclas e configurações do jogo permanecem as mesmas.
 - Ao trocar de modo, o aplicativo solicita confirmação e encerra a sessão anterior, inclusive salas hospedadas. Fechar a janela encerra seu servidor filho; em caso de encerramento abrupto, a perda do pipe de entrada sinaliza ao Python para sair.
 
@@ -34,8 +34,8 @@ No Windows x64, após a preparação, execute `gerar_executaveis.bat` (ou `npm r
 
 Arquivos esperados na pasta `dist/`:
 
-- `Arena-Afterglow-1.1.4-x64-setup.exe` — instalador por usuário, sem solicitação intencional de elevação.
-- `Arena-Afterglow-1.1.4-x64-portable.exe` — executável sem instalação (extrai recursos temporários para execução).
+- `Arena-Afterglow-1.2.0-x64-setup.exe` — instalador por usuário, sem solicitação intencional de elevação.
+- `Arena-Afterglow-1.2.0-x64-portable.exe` — executável sem instalação (extrai recursos temporários para execução).
 
 Os executáveis finais devem funcionar sem Node.js, Python de sistema ou navegador externo e sem downloads durante o jogo, após validação em Windows. A versão portátil pode persistir configurações no perfil do usuário: não é promessa de armazenamento totalmente removível. Os binários serão **não assinados**; SmartScreen ou políticas corporativas podem bloqueá-los. Não contorne os controles; obtenha autorização ou assinatura apropriada. Acesso LAN depende da política de rede do host. Não há mecanismo de atualização automática nesta etapa.
 
@@ -93,3 +93,11 @@ Em Configurações → Gráficos, desmarque VSync, confirme e reabra o aplicativ
 ## Atualização 1.1.4
 
 O modo desbloqueado continua experimental. O loop aguarda o próximo intervalo com timer + rAF, e o limite efetivo fica em até 120 FPS. Use 90 FPS para o primeiro teste e VSync + 60 FPS para recuperar a apresentação sincronizada. Veja [FRAME_STABILITY_114.md](FRAME_STABILITY_114.md).
+
+## Atualização 1.1.5
+
+Por segurança, a preferência de desbloqueio das versões anteriores é migrada para VSync ligado. A opção experimental continua disponível com novo opt-in e reinicialização. O agendamento ativo utiliza apenas rAF sincronizado ou apenas timer monotônico no modo experimental; não combina os dois. O limite de 120 FPS permanece. Compare primeiro 60 FPS com VSync, depois 60 FPS sem VSync e só então 90 FPS. Veja [FRAME_PACING_115.md](FRAME_PACING_115.md).
+
+## Atualização 1.2.0
+
+A descoberta LAN usa uma consulta UDP sob demanda na porta 3006 e apresenta os IPs e portas TCP anunciados pelos anfitriões. Não troca de servidor sem confirmação. A conexão manual continua disponível. O motor web permanece 1.1.5 e a política de apresentação não foi alterada. Consulte [LAN_DISCOVERY_120.md](LAN_DISCOVERY_120.md).

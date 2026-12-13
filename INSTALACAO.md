@@ -1,6 +1,6 @@
-# Instalação — Arena Afterglow 1.1.4
+# Instalação — Arena Afterglow — Desktop 1.2.0 / Motor 1.1.5
 
-> Para a versão desktop 1.1.4 Electron no Windows x64, consulte [docs/DESKTOP.md](docs/DESKTOP.md). Este guia continua sendo o procedimento da versão de navegador.
+> Para a versão desktop 1.2.0 Electron no Windows x64, consulte [docs/DESKTOP.md](docs/DESKTOP.md). Este guia continua sendo o procedimento da versão de navegador.
 
 ## 1. Preparação
 
@@ -54,4 +54,8 @@ Feche o servidor, faça backup e extraia o patch da 1.1.0 na raiz da instalaçã
 
 ## Atualizar da 1.1.1 (correção de build)
 
-Aplique o patch 1.1.4 na raiz do projeto-fonte, preservando `public/vendor/` e as dependências locais. Encerre o aplicativo antes de compilar novamente. Consulte [docs/FRAME_STABILITY_114.md](docs/FRAME_STABILITY_114.md).
+Aplique o patch 1.1.5 na raiz do projeto-fonte, preservando `public/vendor/` e as dependências locais. Encerre o aplicativo antes de compilar novamente. Consulte [docs/FRAME_PACING_115.md](docs/FRAME_PACING_115.md).
+
+## Atualização desktop 1.2.0
+
+Aplique o patch sobre a 1.1.5 e execute `preparar_desktop.bat`, `iniciar_desktop.bat` e `gerar_executaveis.bat`. Consulte [LAN_DISCOVERY_120.md](docs/LAN_DISCOVERY_120.md) para testar a descoberta local de anfitriões. O motor web e as opções de FPS da 1.1.5 foram preservados.

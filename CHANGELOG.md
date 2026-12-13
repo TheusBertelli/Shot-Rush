@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.2.0 — Multiplayer Experience (etapa de descoberta LAN)
+
+- Painel F10 com busca de anfitriões na rede IPv4 privada, seleção de IP e porta efetiva.
+- Respondedor UDP opcional na porta 3006, apenas em hospedagem LAN; conexão manual preservada.
+- Validação do servidor antes de trocar a sessão, rejeição do próprio endereço e busca cancelável.
+- Nenhuma mudança no motor web 1.1.5, frame pacing, física, gráficos ou protocolo LAN 1.
+- Diagnóstico do stuttering desbloqueado adiado.
+
+## 1.1.5 — Frame Pacing hotfix
+
+- Um único agendador ativo por modo, sem timer + rAF no caminho experimental, e sem rajadas de compensação após um frame atrasado.
+- No Electron sincronizado, evita dupla limitação quando o limite selecionado corresponde ou excede a frequência informada do monitor.
+- Migração conservadora da preferência VSync antiga; desbloqueio requer novo opt-in.
+- Relatório inclui histograma dos intervalos e variação entre frames consecutivos; não mede a apresentação física do monitor.
+- Sem mudanças de mecânicas, mapas, balanceamento, pipeline gráfico ou protocolo LAN.
+
 ## 1.1.4 — Frame Stability hotfix
 
 - Agendamento com espera no modo Electron desbloqueado, teto temporário de 120 FPS e relatório do limite efetivo.

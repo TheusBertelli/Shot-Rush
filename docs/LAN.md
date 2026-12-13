@@ -27,3 +27,7 @@ O host escolhe bots em FFA e TDM. Humanos têm prioridade nas vagas e o lobby mo
 - Abrir B e Esc em um cliente e observar que a partida continua no outro. Verificar aplicação de equipamento no respawn.
 - Fechar/reabrir temporariamente uma conexão e verificar retorno à mesma sala. Encerrar a partida pelo host e testar o retorno ao lobby.
 - Verificar ping/FPS. Se o acesso de outro computador falhar, confirme que todos usam o mesmo host e uma rede permitida; não desative certificados/firewall ou altere políticas corporativas.
+
+## Descoberta de anfitriões no desktop 1.2.0
+
+Em F10 → BUSCAR, o aplicativo lista servidores que responderem à descoberta UDP 3006 em interfaces IPv4 privadas. Selecione um anfitrião e, após confirmação e validação HTTP do servidor, entre em uma sala. O servidor Python responde somente quando iniciado em modo de hospedagem LAN; a porta UDP é opcional e a conexão manual por IP/porta continua funcional se estiver indisponível. Não há descoberta automática de versões antigas, redes públicas ou garantia de travessia de VPN/VLAN. Veja [LAN_DISCOVERY_120.md](LAN_DISCOVERY_120.md).

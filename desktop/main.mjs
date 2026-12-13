@@ -4,15 +4,16 @@ import {dirname,join} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {appendFileSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {GameServer,pythonCommand,lanOrigin,checkServer,allowsRequest} from './server-process.mjs';
-import {framePolicy,frameSwitches,summarizeDesktopMetrics} from './frame-policy.mjs';
+import {framePolicy,storedFramePolicy,serializeFramePolicy,frameSwitches,summarizeDesktopMetrics} from './frame-policy.mjs';
 import {isPanelSender,shouldChooseLan} from './desktop-policy.mjs';
+import {discoverHosts,localIPv4} from './discovery.mjs';
 const here=dirname(fileURLToPath(import.meta.url));
 const icon=join(here,'assets','icon.png');
 const framePrefsPath=join(app.getPath('userData'),'frame-policy.json');
-let framePrefs=framePolicy(null);try{framePrefs=framePolicy(JSON.parse(readFileSync(framePrefsPath,'utf8')));}catch{}
+let framePrefs=framePolicy(null);try{framePrefs=storedFramePolicy(JSON.parse(readFileSync(framePrefsPath,'utf8')));}catch{}
 for(const flag of frameSwitches(framePrefs))app.commandLine.appendSwitch(flag);
 const panelURL=pathToFileURL(join(here,'connect.html')).href;
-let splash,changingFramePolicy=false;
+let splash,changingFramePolicy=false,discoveryScan=null;
 const lifetime=new AbortController();
 let window,connectWindow,server,origin=null,busy=false,quitting=false,allowQuit=false,currentMode=null;
 const root=app.isPackaged?join(process.resourcesPath,'game'):join(here,'..');
@@ -48,6 +49,7 @@ async function confirmSwitch(){
 async function switchMode(mode,remote){
   if(busy||quitting)return false;busy=true;
   try{
+    if(mode==='remote'&&server&&localIPv4().has(new URL(remote).hostname)&&Number(new URL(remote).port||80)===server.port)throw Error('Este endereço pertence ao seu próprio servidor. Use LAN local ou Hospedar LAN.');
     if(!await confirmSwitch()||quitting)return false;
     // Validate a remote host before discarding an existing local session.
     if(mode==='remote')await checkServer(remote);
@@ -67,15 +69,15 @@ async function switchMode(mode,remote){
 }
 function openConnect(){
   if(busy||!window)return;if(connectWindow){connectWindow.focus();return;}
-  connectWindow=new BrowserWindow({parent:window,modal:true,width:520,height:470,useContentSize:true,resizable:false,show:false,title:'Arena Afterglow — Conexão LAN',icon,backgroundColor:'#1b1816',autoHideMenuBar:true,webPreferences:{preload:join(here,'connect-preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true}});
-  connectWindow.setMenu(null);connectWindow.webContents.setWindowOpenHandler(()=>({action:'deny'}));connectWindow.webContents.on('will-navigate',e=>e.preventDefault());connectWindow.webContents.on('will-redirect',e=>e.preventDefault());connectWindow.once('ready-to-show',()=>connectWindow?.show());connectWindow.on('close',e=>{if(busy&&!quitting)e.preventDefault();});connectWindow.on('closed',()=>connectWindow=null);connectWindow.loadFile(join(here,'connect.html')).catch(e=>{log(String(e));connectWindow?.destroy();});
+  connectWindow=new BrowserWindow({parent:window,modal:true,width:520,height:570,useContentSize:true,resizable:false,show:false,title:'Arena Afterglow — Conexão LAN',icon,backgroundColor:'#1b1816',autoHideMenuBar:true,webPreferences:{preload:join(here,'connect-preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true}});
+  connectWindow.setMenu(null);connectWindow.webContents.setWindowOpenHandler(()=>({action:'deny'}));connectWindow.webContents.on('will-navigate',e=>e.preventDefault());connectWindow.webContents.on('will-redirect',e=>e.preventDefault());connectWindow.once('ready-to-show',()=>connectWindow?.show());connectWindow.on('close',e=>{if(busy&&!quitting)e.preventDefault();});connectWindow.on('closed',()=>{discoveryScan?.abort();connectWindow=null;});connectWindow.loadFile(join(here,'connect.html')).catch(e=>{log(String(e));connectWindow?.destroy();});
 }
 async function changeFramePolicy(unlocked){
   if(busy||quitting||changingFramePolicy||unlocked===framePrefs.unlocked){installMenu();return false;}
   changingFramePolicy=true;try{
   const result=await dialog.showMessageBox(window,{type:'warning',title:'Modo de apresentação',message:unlocked?'Desbloquear FPS (experimental)? Pode aumentar consumo, temperatura e tearing.':'Restaurar sincronização padrão?',detail:'O aplicativo será fechado e a sessão LAN atual será encerrada. Abra o executável novamente para aplicar a preferência. O limite de FPS continua configurável em Configurações → Gráficos.',buttons:['Cancelar','Salvar e fechar'],defaultId:0,cancelId:0});
   if(result.response!==1||quitting||busy){installMenu();return false;}
-  try{mkdirSync(app.getPath('userData'),{recursive:true});writeFileSync(framePrefsPath,JSON.stringify(framePolicy({unlocked})));app.quit();return true;}catch(e){alert('Não foi possível salvar a preferência',e);installMenu();return false;}
+  try{mkdirSync(app.getPath('userData'),{recursive:true});writeFileSync(framePrefsPath,JSON.stringify(serializeFramePolicy({unlocked})));app.quit();return true;}catch(e){alert('Não foi possível salvar a preferência',e);installMenu();return false;}
   }finally{changingFramePolicy=false;}
 }
 function installMenu(){Menu.setApplicationMenu(Menu.buildFromTemplate([
@@ -95,13 +97,20 @@ if(!app.requestSingleInstanceLock())app.quit();else{
       try{const display=screen.getDisplayMatching(window.getBounds());return {desktopVersion:app.getVersion(),unlockedRequested:framePrefs.unlocked,frameSwitches:frameSwitches(framePrefs).filter(flag=>app.commandLine.hasSwitch(flag)),hardware:{ramGiB:totalmem()/2**30,logicalCores:availableParallelism()},displayHz:Number.isFinite(display.displayFrequency)?display.displayFrequency:null,gpuFeatures:app.getGPUFeatureStatus(),memory:summarizeDesktopMetrics(app.getAppMetrics()),measuredAt:new Date().toISOString()};}catch{return null;}
     });
     const validGameSender=event=>!!window&&event.sender===window.webContents&&event.senderFrame===window.webContents.mainFrame&&!!origin&&allowsRequest(event.senderFrame.url,origin);
-    ipcMain.handle('desktop:frame-status',event=>validGameSender(event)?{unlockedRequested:framePrefs.unlocked,frameSwitches:frameSwitches(framePrefs).filter(flag=>app.commandLine.hasSwitch(flag))}:null);
+    ipcMain.handle('desktop:frame-status',event=>validGameSender(event)?{unlockedRequested:framePrefs.unlocked,displayHz:screen.getDisplayMatching(window.getBounds()).displayFrequency??null,frameSwitches:frameSwitches(framePrefs).filter(flag=>app.commandLine.hasSwitch(flag))}:null);
     ipcMain.handle('desktop:set-vsync',async(event,enabled)=>{
       if(typeof enabled!=='boolean'||!validGameSender(event))return false;
       return changeFramePolicy(!enabled);
     });
     ipcMain.on('desktop:open-panel',event=>{if(window&&event.sender===window.webContents&&event.senderFrame===window.webContents.mainFrame&&origin&&allowsRequest(event.senderFrame.url,origin))openConnect();});
     const valid=event=>isPanelSender(event,connectWindow?.webContents,panelURL);
+    ipcMain.handle('desktop:discover',async event=>{
+      if(!valid(event)||busy||quitting||discoveryScan)return {ok:false,error:'Busca indisponível.'};
+      const scan=new AbortController();discoveryScan=scan;
+      try{return {ok:true,hosts:await discoverHosts({signal:scan.signal})};}
+      catch(e){log(`Descoberta LAN: ${e.message}`);return {ok:false,error:'Busca indisponível. Você ainda pode conectar pelo IP.'};}
+      finally{if(discoveryScan===scan)discoveryScan=null;}
+    });
     ipcMain.on('desktop:cancel',event=>{if(valid(event)&&!busy)connectWindow?.close();});
     ipcMain.handle('desktop:choose',async(event,mode,value)=>{
       if(!valid(event))return {ok:false,error:'Origem inválida.'};
@@ -110,6 +119,6 @@ if(!app.requestSingleInstanceLock())app.quit();else{
     });
     const ok=await switchMode(process.argv.includes('--lan')?'lan':'local');if(!ok&&!quitting){revealGame();openConnect();}
   }).catch(e=>{alert('Falha de inicialização',e);app.quit();});
-  app.on('before-quit',event=>{if(allowQuit)return;event.preventDefault();if(quitting)return;quitting=true;lifetime.abort();Promise.resolve(server?.stop()).catch(e=>log(String(e))).finally(()=>{allowQuit=true;app.quit();});});
+  app.on('before-quit',event=>{if(allowQuit)return;event.preventDefault();if(quitting)return;quitting=true;discoveryScan?.abort();lifetime.abort();Promise.resolve(server?.stop()).catch(e=>log(String(e))).finally(()=>{allowQuit=true;app.quit();});});
   app.on('window-all-closed',()=>app.quit());
 }
