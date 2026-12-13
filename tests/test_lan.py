@@ -106,7 +106,8 @@ class RestartTest(unittest.IsolatedAsyncioTestCase):
             r=hub.locate('a');await hub.handle('a',ws,dict(t='room.start'));first=r.match_id;old=r.match
             old.actors['a']['kills']=3;old.actors['a']['hp']=1;old.ended=True
             await hub.handle('a',ws,dict(t='room.restart'));self.assertNotEqual(r.match_id,first);self.assertEqual(r.settings['bots'],3);self.assertEqual(sum(a['bot'] for a in r.match.actors.values()),3);self.assertEqual(r.match.actors['a']['kills'],0);self.assertEqual(r.match.actors['a']['hp'],100);self.assertEqual(r.match.prepare,3)
-            await hub.handle('a',ws,dict(t='room.close'));self.assertIsNone(hub.locate('a'));self.assertEqual(ws.messages[-1]['reason'],'HOST_CLOSED')
+            await hub.handle('a',ws,dict(t='room.close'));self.assertIsNone(hub.locate('a'));await asyncio.wait_for(hub.outboxes[ws].idle.wait(),1);self.assertEqual(ws.messages[-1]['reason'],'HOST_CLOSED')
+        hub.retire(ws)
 
 class NetworkTest(unittest.IsolatedAsyncioTestCase):
     async def get(self,ws,t,pred=lambda m:True):

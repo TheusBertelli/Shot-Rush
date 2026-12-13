@@ -33,8 +33,14 @@ Endpoint `/ws` no mesmo host/porta HTTP. JSON UTF-8. O servidor fornece `welcome
 
 `settings` aceita `mode` (ffa/tdm), `map` (foundry/oasis/metro/outpost/courtyard/industrial-zone/maze/compound/resoforge), `maxPlayers` (2–9 FFA, 6 TDM), `bots` (0–8 FFA ou 0–5 TDM, limitado à capacidade menos uma vaga humana; o total efetivo é limitado às vagas livres incluindo reservas de reconexão), `difficulty`, `limit` (5–100), `seconds` (60–1200). As mensagens de movimento não aceitam coordenadas, vida ou dano do cliente: campos extras são descartados. Entradas válidas são consumidas a no máximo uma por tick, com fila limitada a oito; sem entradas o servidor simula comandos neutros. `ack` confirma o último comando processado. Ângulos são finitos, pitch limitado e yaw normalizado.
 
-O servidor usa quatro subpassos físicos de 1/120 s por tick de 30 Hz. Snapshots completos a 30 Hz contêm poses, armas, vida, respawn, estatísticas e eventos discretos. O cliente usa previsão local, reconciliação com replay de comandos pendentes, prévia de subpassos locais e interpolação remota de 75 ms. Eventos de tiros são confirmados pelo servidor; não existe rewind de hitboxes ou compensação histórica de latência nesta versão.
+O servidor usa quatro subpassos físicos de 1/120 s por tick de 30 Hz. Snapshots completos são produzidos a 30 Hz e contêm poses, armas, vida, respawn, estatísticas e eventos discretos. O cliente usa previsão local, reconciliação com replay de comandos pendentes, prévia de subpassos locais e interpolação remota de 75 ms. Eventos de tiros são confirmados pelo servidor; não existe rewind de hitboxes ou compensação histórica de latência nesta versão.
 
 O mapa é lido do mesmo JSON servido ao navegador; parâmetros e grafos de navegação do servidor são gerados com `node tools/generate-lan-data.mjs` durante o desenvolvimento, sem Node.js em execução. Os bots LAN têm uma implementação Python própria de patrulha, investigação, combate e cobertura; não são réplicas exatas da IA Solo.
 
 O modo LAN usa HTTP/WS local sem TLS. Não use senhas, não exponha à Internet e só use rede autorizada. Tokens são temporários e mantidos em memória no servidor; reiniciar o processo encerra todas as salas.
+
+### Entrega de snapshots desde 1.2.1
+
+A simulação não aguarda operações de envio. Cada conexão tem um escritor FIFO. Se dois snapshots consecutivos do mesmo match estiverem pendentes, somente o estado mais recente é enviado, incluindo os eventos discretos de ambos na ordem original de `eventId`. Um snapshot já em envio não é substituído. Mensagens de controle, chat e transições de partida são barreiras de ordem. Não há alteração do formato JSON nem do protocolo 1.
+
+A fila pendente é limitada a 64 mensagens, 512 KiB serializados e 256 eventos por snapshot. Envio bloqueado por 300 ms ou estouro de fila provoca encerramento 1013; o cliente pode usar o fluxo `resume` existente. A reconexão restaura estado atual, não reenvia eventos de combate perdidos durante a desconexão. A entrega efetiva pode ficar abaixo de 30 Hz quando houver congestionamento. Não há garantia de reduzir a latência física da rede ou dados já acumulados no TCP.

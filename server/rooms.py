@@ -2,6 +2,7 @@
 import asyncio, json, secrets, time, math
 from collections import deque
 from .match import Match, MAPS, DIFF, valid_kit, num
+from .outbox import Outbox
 
 def settings(data):
     if not isinstance(data,dict):data={}
@@ -29,13 +30,22 @@ class Room:
         return requested if isinstance(requested,str) and requested in n and n[requested]<3 else min(n,key=n.get)
 RECONNECT_SECONDS=120
 class Hub:
-    def __init__(self):self.rooms={};self.sessions={};self.sockets={}
+    def __init__(self):
+        self.rooms={};self.sessions={};self.sockets={};self.outboxes={}
+        self.network_stats=dict(coalescedSnapshots=0,slowDisconnects=0,queuePeakBytes=0,ticks=0,lateTicks=0,maxTickWorkMs=0)
     async def send(self,ws,msg):
-        try:await asyncio.wait_for(ws.send(json.dumps(msg,separators=(',',':'),allow_nan=False)),.3)
-        except Exception:
-            try:await asyncio.wait_for(ws.close(code=1011),.15)
-            except Exception:pass
-    async def state(self,r):await asyncio.gather(*(self.send(self.sockets[id],r.state()) for id in list(r.members) if id in self.sockets))
+        # This coroutine deliberately has no network await. The writer owns I/O.
+        box=self.outboxes.get(ws)
+        if box is None:
+            box=self.outboxes[ws]=Outbox(ws,self.network_stats)
+        box.enqueue(msg)
+    def retire(self,ws):
+        box=self.outboxes.pop(ws,None)
+        if box is not None:box.stop()
+    async def state(self,r):
+        msg=r.state()
+        for id in list(r.members):
+            if id in self.sockets:await self.send(self.sockets[id],msg)
     async def chat_history(self,ws,r):await self.send(ws,dict(t="chat.history",roomId=r.id,messages=list(r.chat)))
     def locate(self,id):return next((r for r in self.rooms.values() if id in r.members),None)
     async def leave(self,id):
@@ -48,6 +58,7 @@ class Hub:
         if r.host==id:r.host=next((m['id'] for m in r.members.values() if m['connected']),next(iter(r.members)))
         await self.state(r)
     async def disconnect(self,id,ws):
+        self.retire(ws)
         if self.sockets.get(id) is not ws:return
         self.sockets.pop(id,None);r=self.locate(id)
         if r:
@@ -68,7 +79,8 @@ class Hub:
             # A valid private token can replace a stale socket even before its timeout.
             previous=self.sockets.get(old);was_connected=rr.members[old]['connected']
             self.sockets.pop(id,None);id=old;self.sockets[id]=ws;rr.members[id]['connected']=True
-            if previous is not None and previous is not ws:asyncio.create_task(previous.close(code=4001,reason='Session resumed'))
+            if previous is not None and previous is not ws:
+                self.retire(previous);asyncio.create_task(previous.close(code=4001,reason='Session resumed'))
             if not rr.members.get(rr.host,{}).get('connected'):rr.host=id
             if rr.match and id in rr.match.actors:
                 actor=rr.match.actors[id];actor['queue'].clear();actor['connected']=True
@@ -93,7 +105,8 @@ class Hub:
             self.rooms.pop(r.id,None);r.match=None
             members=list(r.members);r.members.clear()
             for k in members:self.sessions.pop(k,None)
-            await asyncio.gather(*(self.send(self.sockets[k],dict(t='room.left',reason='HOST_CLOSED',roomId=r.id)) for k in members if k in self.sockets))
+            for k in members:
+                if k in self.sockets:await self.send(self.sockets[k],dict(t='room.left',reason='HOST_CLOSED',roomId=r.id))
             return id
         if t=='chat.send':
             member=r.members[id];raw=msg.get('text');now=time.monotonic()
@@ -106,7 +119,8 @@ class Hub:
             recent.append(now);r.chat_seq+=1
             entry=dict(id=r.chat_seq,nick=member['nick'],sender=id,text=body,time=int(time.time()*1000))
             r.chat.append(entry)
-            await asyncio.gather(*(self.send(self.sockets[k],dict(t='chat.message',roomId=r.id,message=entry)) for k in list(r.members) if k in self.sockets))
+            for k in list(r.members):
+                if k in self.sockets:await self.send(self.sockets[k],dict(t='chat.message',roomId=r.id,message=entry))
         elif t=='room.configure':
             if r.host!=id or r.match:await err('HOST_ONLY');return id
             previous_mode=r.settings['mode'];incoming=msg.get('settings');s=settings({**r.settings,**(incoming if isinstance(incoming,dict) else {})})
@@ -154,12 +168,13 @@ class Hub:
         r.match=Match(s,members,prepare=3);r.match_id=secrets.token_hex(4);match=r.match
         for m in members:
             if not m['connected']:r.match.actors[m['id']].update(connected=False,hp=0)
-        await asyncio.gather(*(self.send(self.sockets[m['id']],dict(t='room.start',roomId=r.id,settings=s,matchId=r.match_id)) for m in members if m['id'] in self.sockets))
+        for m in members:
+            if m['id'] in self.sockets:await self.send(self.sockets[m['id']],dict(t='room.start',roomId=r.id,settings=s,matchId=r.match_id))
         if r.match is match and r.id in self.rooms:await self.state(r)
     async def loop(self):
         interval=1/30;next_tick=time.monotonic()
         while True:
-            next_tick+=interval;now=time.monotonic();jobs=[]
+            next_tick+=interval;now=time.monotonic()
             for r in list(self.rooms.values()):
                 for id,m in list(r.members.items()):
                     if not m['connected'] and m.get('until',0)<now:await self.leave(id)
@@ -172,8 +187,11 @@ class Hub:
                 if match.ended and match.restart<=0:await self.start(r);continue
                 shared=match.snapshot_shared()
                 for id in list(r.members):
-                    if id in self.sockets and id in match.actors:jobs.append(self.send(self.sockets[id],{**match.snapshot(id,shared),'matchId':match_id}))
+                    if id in self.sockets and id in match.actors:await self.send(self.sockets[id],{**match.snapshot(id,shared),'matchId':match_id})
                 match.events=[]
-            if jobs:await asyncio.gather(*jobs)
-            await asyncio.sleep(max(0,next_tick-time.monotonic()))
+            end=time.monotonic();stats=self.network_stats
+            stats['ticks']+=1
+            stats['lateTicks']+=int(end>next_tick)
+            stats['maxTickWorkMs']=max(stats['maxTickWorkMs'],round((end-now)*1000,3))
+            await asyncio.sleep(max(0,next_tick-end))
             if time.monotonic()-next_tick>.15:next_tick=time.monotonic()

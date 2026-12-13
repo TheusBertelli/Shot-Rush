@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.1 — Network Stability
+
+- Transmissão WebSocket desacoplada do loop autoritativo, com fila limitada por conexão.
+- Coalescência de snapshots pendentes do mesmo match, sem descartar seus eventos discretos enquanto a conexão estiver saudável. Mensagens de controle preservam ordem FIFO.
+- Desconexão de clientes congestionados com código 1013 e reconexão existente, sem acumular filas ilimitadas.
+- Métricas agregadas de transmissão e simulação em `/api/status`.
+- Motor web 1.1.5, protocolo 1, física, layout, gráficos e FPS preservados.
+
 ## 1.2.0 — Multiplayer Experience (etapa de descoberta LAN)
 
 - Painel F10 com busca de anfitriões na rede IPv4 privada, seleção de IP e porta efetiva.

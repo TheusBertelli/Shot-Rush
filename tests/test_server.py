@@ -15,6 +15,8 @@ class ServerTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(status['protocol'],1)
         self.assertEqual(status['phase'],5)
         self.assertEqual(status['version'],'1.0.0')
+        self.assertEqual(status['buildVersion'],'1.2.1')
+        self.assertIn('coalescedSnapshots',status['network'])
         with urlopen(BASE + '/api/map') as response:
             self.assertEqual(json.load(response)['id'],'foundry')
         with urlopen(BASE + '/') as response:

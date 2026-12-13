@@ -1,4 +1,4 @@
-# Arena Afterglow 1.2.0 — Multiplayer Experience (Electron)
+# Arena Afterglow 1.2.1 — Network Stability (Electron)
 
 A camada desktop mantém o ícone, splash screen e painel LAN da 1.0.1. A atualização 1.1.0 otimiza o motor sem alterar as regras ou o protocolo LAN 1. A camada Electron está separada em `desktop/` e `server/desktop_entry.py`.
 
@@ -34,8 +34,8 @@ No Windows x64, após a preparação, execute `gerar_executaveis.bat` (ou `npm r
 
 Arquivos esperados na pasta `dist/`:
 
-- `Arena-Afterglow-1.2.0-x64-setup.exe` — instalador por usuário, sem solicitação intencional de elevação.
-- `Arena-Afterglow-1.2.0-x64-portable.exe` — executável sem instalação (extrai recursos temporários para execução).
+- `Arena-Afterglow-1.2.1-x64-setup.exe` — instalador por usuário, sem solicitação intencional de elevação.
+- `Arena-Afterglow-1.2.1-x64-portable.exe` — executável sem instalação (extrai recursos temporários para execução).
 
 Os executáveis finais devem funcionar sem Node.js, Python de sistema ou navegador externo e sem downloads durante o jogo, após validação em Windows. A versão portátil pode persistir configurações no perfil do usuário: não é promessa de armazenamento totalmente removível. Os binários serão **não assinados**; SmartScreen ou políticas corporativas podem bloqueá-los. Não contorne os controles; obtenha autorização ou assinatura apropriada. Acesso LAN depende da política de rede do host. Não há mecanismo de atualização automática nesta etapa.
 
@@ -101,3 +101,7 @@ Por segurança, a preferência de desbloqueio das versões anteriores é migrada
 ## Atualização 1.2.0
 
 A descoberta LAN usa uma consulta UDP sob demanda na porta 3006 e apresenta os IPs e portas TCP anunciados pelos anfitriões. Não troca de servidor sem confirmação. A conexão manual continua disponível. O motor web permanece 1.1.5 e a política de apresentação não foi alterada. Consulte [LAN_DISCOVERY_120.md](LAN_DISCOVERY_120.md).
+
+## Atualização 1.2.1
+
+O servidor LAN passa a ter um transmissor independente por WebSocket, sem esperar o envio de snapshots no loop de simulação. O protocolo 1 e o motor web 1.1.5 permanecem. Veja [NETWORK_STABILITY_121.md](NETWORK_STABILITY_121.md).

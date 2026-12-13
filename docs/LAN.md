@@ -31,3 +31,7 @@ O host escolhe bots em FFA e TDM. Humanos têm prioridade nas vagas e o lobby mo
 ## Descoberta de anfitriões no desktop 1.2.0
 
 Em F10 → BUSCAR, o aplicativo lista servidores que responderem à descoberta UDP 3006 em interfaces IPv4 privadas. Selecione um anfitrião e, após confirmação e validação HTTP do servidor, entre em uma sala. O servidor Python responde somente quando iniciado em modo de hospedagem LAN; a porta UDP é opcional e a conexão manual por IP/porta continua funcional se estiver indisponível. Não há descoberta automática de versões antigas, redes públicas ou garantia de travessia de VPN/VLAN. Veja [LAN_DISCOVERY_120.md](LAN_DISCOVERY_120.md).
+
+## Estabilidade de rede — 1.2.1
+
+Clientes lentos não bloqueiam mais o envio aos demais ou a simulação das salas. O servidor mantém filas limitadas, combina snapshots pendentes e encerra conexões que excedam os limites. A reserva de reconexão de 120 segundos permanece. Consulte [NETWORK_STABILITY_121.md](NETWORK_STABILITY_121.md) para métricas e testes.

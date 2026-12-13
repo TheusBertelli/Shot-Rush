@@ -43,9 +43,10 @@ def local_addresses():
 
 def status():
     port = int(os.getenv('PORT', '3000'))
-    return {'version': VERSION, 'buildVersion': '1.2.0', 'protocol': PROTOCOL, 'phase': 5, 'mode': 'lan',
+    return {'version': VERSION, 'buildVersion': '1.2.1', 'protocol': PROTOCOL, 'phase': 5, 'mode': 'lan',
             'lanUrls': [f'http://{ip}:{port}' for ip in local_addresses()] if os.getenv('HOST', '127.0.0.1') == '0.0.0.0' else [],
-            'threeReady': (PUBLIC / 'vendor' / 'three.module.js').is_file()}
+            'threeReady': (PUBLIC / 'vendor' / 'three.module.js').is_file(),
+            'network': dict(hub.network_stats, activeWriters=len(hub.outboxes))}
 
 def map_data():
     return json.loads((PUBLIC / 'js' / 'world' / 'foundry.json').read_text(encoding='utf8'))
@@ -58,6 +59,8 @@ async def websocket(ws):
     try:
         while True:
             raw = await ws.recv()
+            if greeted and hub.sockets.get(session) is not ws:
+                return
             if not isinstance(raw, str):
                 await ws.close(code=1003)
                 return
@@ -75,10 +78,10 @@ async def websocket(ws):
             try:
                 msg = json.loads(raw)
             except ValueError:
-                await send_json(ws, {'t':'error','code':'BAD_JSON'})
+                await (hub.send if greeted else send_json)(ws, {'t':'error','code':'BAD_JSON'})
                 continue
             if not isinstance(msg, dict):
-                await send_json(ws, {'t':'error','code':'BAD_MESSAGE'})
+                await (hub.send if greeted else send_json)(ws, {'t':'error','code':'BAD_MESSAGE'})
                 continue
             if msg.get('t') == 'hello' and not greeted:
                 if msg.get('v') != PROTOCOL:
@@ -87,11 +90,11 @@ async def websocket(ws):
                     return
                 greeted = True
                 hub.sockets[session] = ws
-                await send_json(ws, {'t':'welcome','v':PROTOCOL,'id':session,'phase':5,'tickRate':30})
+                await hub.send(ws, {'t':'welcome','v':PROTOCOL,'id':session,'phase':5,'tickRate':30})
             elif not greeted:
                 await send_json(ws, {'t':'error','code':'HELLO_REQUIRED'})
             elif msg.get('t') == 'ping' and isinstance(msg.get('n'), int):
-                await send_json(ws, {'t':'pong','n':msg['n'],'serverTime':int(time.time()*1000)})
+                await hub.send(ws, {'t':'pong','n':msg['n'],'serverTime':int(time.time()*1000)})
             else:
                 session = await hub.handle(session, ws, msg)
     except ConnectionClosed:
