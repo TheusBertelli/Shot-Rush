@@ -37,6 +37,14 @@ export function cast(map,targets,o,d,range,radius=0){let distance=range,target=n
  for(const a of targets){if(a.hp<=0)continue;const scale=a.scaleY??1,c=Math.cos(a.yaw??0),s=Math.sin(a.yaw??0),ox=o[0]-a.x,oz=o[2]-a.z,localO=[c*ox-s*oz,o[1]-a.y,s*ox+c*oz],localD=[c*d[0]-s*d[2],d[1],s*d[0]+c*d[2]];for(const p of PARTS){const {y,h}=partPose(p,a.height??scale*1.72),x=p.x,z=p.z;const t=rayBox(localO,localD,[x-p.w/2-radius,y-h/2-radius,z-p.d/2-radius],[x+p.w/2+radius,y+h/2+radius,z+p.d/2+radius],distance);if(t<distance||(!world&&!target&&t===distance)){distance=t;target=a;part=p;world=false;normal=null;}}}
  return {distance,target,part,world,normal,...(world&&material?{material}:{}),point:o.map((v,i)=>v+d[i]*distance-(world&&normal?normal[i]*radius:0))};
 }
+// AI visibility requires a boolean only. Use the exact existing solid tests,
+// but stop at the first obstruction rather than computing the nearest impact.
+// Does not replace cast/castShot or any gameplay collision/damage calculation.
+export function worldOccluded(map,o,d,range){
+ for(const b of map.blocks)if(boxSurface(o,d,b,range,0))return true;
+ for(const r of map.ramps)if(rayRamp(o,d,r,range,0))return true;
+ return d[1]<-1e-10&&Math.max(0,-o[1]/d[1])<=range+1e-8;
+}
 // Sample each visible segment, including feet: a ground impact must not be
 // measured exclusively to the torso. Cover blocks every obstructed sample.
 export function splashDamage(map,hit,target,weapon){

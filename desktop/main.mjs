@@ -55,6 +55,7 @@ function revealGame(){if(splash&&!splash.isDestroyed())splash.destroy();if(windo
 function newWindow(){
   window=new BrowserWindow({title:'Arena Afterglow',width:1366,height:768,minWidth:800,minHeight:600,show:false,autoHideMenuBar:true,backgroundColor:'#1b1816',icon,webPreferences:{preload:join(here,'game-preload.cjs'),partition:'persist:afterglow',nodeIntegration:false,contextIsolation:true,sandbox:true,webSecurity:true,allowRunningInsecureContent:false,devTools:!app.isPackaged}});
   window.webContents.setWindowOpenHandler(()=>({action:'deny'}));
+  window.webContents.on('before-input-event',(event,input)=>{if(input.key==='F11'&&!input.control&&!input.alt&&!input.meta){event.preventDefault();if(input.type==='keyDown'&&!input.isAutoRepeat)window.setFullScreen(!window.isFullScreen());}});
   window.webContents.on('will-frame-navigate',(event,details)=>{const target=details?.url||event.url; if(!origin||!allowsRequest(target,origin)){event.preventDefault();return;}});
   window.webContents.on('will-redirect',(event,url)=>{if(!origin||!allowsRequest(event.url||url,origin))event.preventDefault();});
   window.webContents.on('render-process-gone',(_,details)=>{if(!quitting){currentMode=null;alert('Renderização interrompida',`Motivo: ${details.reason}. Reinicie o aplicativo.`);}});

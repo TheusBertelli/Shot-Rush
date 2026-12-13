@@ -1,6 +1,6 @@
-# Arena Afterglow 1.3.13 — Desktop e instalação
+# Arena Afterglow 1.3.14 — Desktop e instalação
 
-Motor e desktop 1.3.13; protocolo LAN 1. A API `/api/status` mantém `version: 1.0.0` como identificação de compatibilidade e `buildVersion: 1.3.13` como versão real.
+Motor e desktop 1.3.14; protocolo LAN 1. A API `/api/status` mantém `version: 1.0.0` como identificação de compatibilidade e `buildVersion: 1.3.14` como versão real.
 
 ## Preparação no Windows x64
 
@@ -20,8 +20,8 @@ F11 alterna fullscreen nativo do Electron. O shell persistente mantém áudio e 
 ## Distribuição
 
 Arquivos esperados após build bem-sucedido:
-- `dist/Arena-Afterglow-1.3.13-x64-setup.exe`
-- `dist/Arena-Afterglow-1.3.13-x64-portable.exe`
+- `dist/Arena-Afterglow-1.3.14-x64-setup.exe`
+- `dist/Arena-Afterglow-1.3.14-x64-portable.exe`
 
 A verificação pós-build inspeciona os recursos de `game/public`, 193 WAVs, runtime Python, ícones no `app.asar`, inicialização HTTP/WebSocket e fallback de porta ocupada. Os diretórios históricos do laboratório de animações continuam empacotados porque são usados na comparação visual. Pacotes de áudio personalizados ficam excluídos. O instalador é por usuário, não assinado; políticas corporativas podem impedir sua execução. Não contorne essas políticas.
 

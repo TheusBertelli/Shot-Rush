@@ -5,7 +5,7 @@ function bindVsync(doc){
  const input=doc?.getElementById('desktop-vsync'),status=doc?.getElementById('vsync-status');if(!input||!status)return;
  const available=typeof diagnostics?.unlockedRequested==='boolean';
  input.disabled=!available||changingVsync;input.checked=available?!diagnostics.unlockedRequested:true;
- status.textContent=available?(diagnostics.unlockedRequested?'VSync desligado: experimental, até 120 FPS. Use 60 para comparar; volte ao VSync se houver stuttering.':'VSync ligado (recomendado). Desmarcar exige reiniciar e pode causar stuttering.'):'VSync: controlado pelo navegador/sistema.';
+ status.textContent=available?(diagnostics.unlockedRequested?'VSync desligado (experimental). Se houver travadas, ligue novamente.':'VSync ligado (recomendado). Alterar reinicia o jogo.'):'VSync controlado pelo navegador.';
  if(vsyncBound.has(input))return;vsyncBound.add(input);
  input.addEventListener('click',async e=>{const enabled=input.checked;e.preventDefault();if(!e.isTrusted||changingVsync||typeof diagnostics?.unlockedRequested!=='boolean')return;changingVsync=true;input.disabled=true;try{await ipcRenderer.invoke('desktop:set-vsync',enabled);}catch{}finally{changingVsync=false;bindVsync(doc);}});
 }
@@ -17,7 +17,7 @@ function addControl(doc){
   if(!footer||footer.dataset.desktopControl==='true')return;
   const button=doc.createElement('button');button.type='button';button.className='version';
   button.dataset.desktopControl='true';button.textContent='CONEXÃO LAN · F10';
-  button.title='Desktop 1.3.13 — escolher servidor';
+  button.title='Desktop 1.3.14 — escolher servidor';
   button.style.cssText='background:transparent;border:1px solid #76594b;border-radius:3px;color:#ffad84;padding:7px 5px;cursor:pointer;text-align:center;white-space:normal;';
   button.addEventListener('click',e=>{if(e.isTrusted)ipcRenderer.send('desktop:open-panel');});
   footer.replaceWith(button);

@@ -27,3 +27,8 @@
 .ev-shell #menu-section{width:100%;align-self:stretch}.ev-shell .inline-menu .settings-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ev-shell .inline-menu .settings-grid>*{min-width:0}.ev-shell .inline-menu .settings-grid input:not([type=checkbox]):not([type=color]),.ev-shell .inline-menu .settings-grid select{max-width:100%;min-width:0}.ev-shell .inline-menu .settings-grid .check{overflow-wrap:anywhere}.ev-shell .inline-menu .settings-actions{flex-wrap:wrap}.ev-shell .inline-menu .buy-body>*{min-width:0}.ev-shell .inline-menu .shop-list{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:850px){.ev-shell .inline-menu .settings-grid{grid-template-columns:minmax(0,1fr)}.ev-shell .inline-menu .shop-list{grid-template-columns:minmax(0,1fr)}}
 .ev-shell #menu-section .inline-menu .panel.wide{width:100%;min-width:0;max-width:100%;box-sizing:border-box}.ev-shell #menu-section .inline-menu .panel,.ev-shell #menu-section .inline-menu .buy-window{min-width:0;max-width:100%}
+
+/* Countdown is presentation only. Interactive panels own the foreground. */
+#match-phase:is([data-kind="ready"],[data-kind="prepare"],[data-kind="go"]){z-index:4;}
+body:has(:is(#pause,#settings,#controls,#shop):not([hidden])) #match-phase:is([data-kind="ready"],[data-kind="prepare"],[data-kind="go"]){display:none!important;}
+:is(#pause,#settings,#controls,#shop).overlay:not(.inline-menu){z-index:21;backdrop-filter:none;-webkit-backdrop-filter:none;}

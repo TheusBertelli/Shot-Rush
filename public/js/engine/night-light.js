@@ -15,3 +15,10 @@ export const DAY_PROFILES=Object.freeze({
  forge:{sky:0xd5deed,ground:0xb09d83,hemi:1.48,ambient:.14,sun:0xffdbb1,power:2.40,position:[25,30,23],exposure:1.03},
 });
 export function arenaFixtures(map){if(map.theme==='neon')return nightFixtures(map);return map.blocks.filter(b=>b.material.startsWith('lamp')).map(b=>({x:b.x,y:b.y-.32,z:b.z,color:b.material==='lampCyan'?0xb2e4f3:0xffd9b4,power:18,range:11}));}
+
+export function localLightLimit(detail){return detail==='low'?2:detail==='medium'?4:6;}
+// Partial nearest selection, stable ties by source order. Scratch allocated on map change.
+export function nearestFixtures(fixtures,x,z,indices,distances,count){
+ for(let i=0;i<count;i++){indices[i]=-1;distances[i]=Infinity;}
+ for(let j=0;j<fixtures.length;j++){const f=fixtures[j],d=(f.x-x)**2+(f.z-z)**2;for(let i=0;i<count;i++){if(d>=distances[i])continue;for(let k=count-1;k>i;k--){indices[k]=indices[k-1];distances[k]=distances[k-1];}indices[i]=j;distances[i]=d;break;}}
+}

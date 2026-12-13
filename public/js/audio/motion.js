@@ -4,10 +4,10 @@ export function motionAudio(state,p,dt,movement=null,before=null){
  const speed=Math.hypot(p.vx||0,p.vz||0),mode=p.moveMode==='crouch'||movement?.crouch?'crouch':'run',silent=movement?isWalking(movement):p.moveMode==='walk';
  const previous=before??state.position,position=[p.x,p.z],valid=position.every(Number.isFinite);state.position=valid?position:null;
  const distance=valid&&previous?Math.hypot(position[0]-previous[0],position[1]-previous[1]):0;
- state.cooldown=Math.max(0,(state.cooldown||0)-dt);
+ state.cooldown=Math.max(0,(state.cooldown||0)-dt);state.landCooldown=Math.max(0,(state.landCooldown||0)-dt);
  if(!p.grounded){state.fall=Math.max(state.fall||0,-(p.vy||0));state.grounded=false;state.distance=0;return [];}
  const landed=state.grounded===false;state.grounded=true;
- if(landed){const fall=state.fall||0;state.fall=0;state.distance=0;state.cooldown=Math.max(state.cooldown,.18);return fall>RULES.landingSoundMin?[{type:'land',strength:Math.min(1,Math.max(.15,fall/RULES.landingSoundFull))}]:[];}
+ if(landed){const fall=state.fall||0;state.fall=0;state.distance=0;state.cooldown=Math.max(state.cooldown,.18);if(fall<Math.max(2.6,RULES.landingSoundMin)||state.landCooldown>0)return [];state.landCooldown=.30;return [{type:'land',strength:Math.min(1,Math.max(.15,fall/RULES.landingSoundFull))}];}
  state.fall=0;
  // A discontinuity, collision without displacement, or a silent/idle period cannot bank steps.
  if(silent||speed<RULES.stepMinSpeed||distance>Math.max(.25,speed*dt*2+.04)||!distance||state.mode!==mode){state.distance=0;state.mode=mode;if(silent||speed<RULES.stepMinSpeed||!distance||distance>Math.max(.25,speed*dt*2+.04))return [];}

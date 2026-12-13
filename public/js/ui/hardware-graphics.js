@@ -8,7 +8,7 @@ export function recommendGraphics({renderer='',ramGiB,logicalCores,webgl=true}={
  const base={quality:'custom',adaptiveResolution:true,bloom:false};
  if(software||limited||!gpu)return {label:'Perfil leve',settings:{...base,renderScale:70,shadows:'off',surfaceDetail:'low',particles:'low',antialias:false}};
  if(discrete&&!limited)return {label:'Perfil equilibrado — GPU dedicada',settings:{...base,renderScale:100,shadows:'medium',surfaceDetail:'high',particles:'medium',antialias:true}};
- return {label:integrated?'Perfil leve — GPU integrada':'Perfil conservador',settings:{...base,renderScale:100,shadows:'low',surfaceDetail:'medium',particles:'low',antialias:false}};
+ return {label:integrated?'Perfil leve — GPU integrada':'Perfil conservador',settings:{...base,renderScale:100,shadows:'low',surfaceDetail:'low',particles:'low',antialias:false}};
 }
 export function detectHardware(){
  let desktop={};try{desktop=JSON.parse(document.documentElement.dataset.agDesktopDiagnostics||'{}')?.hardware||{};}catch{}

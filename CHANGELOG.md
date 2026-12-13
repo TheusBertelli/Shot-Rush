@@ -1,3 +1,9 @@
+## 1.3.14 — Performance & UX Hotfix
+
+- Resolução adaptativa guiada por pressão de frametime, orçamento de luzes locais, descarte visual por câmera e menos trabalho nos loops.
+- Checagem booleana de visibilidade com saída antecipada, decisões de bots escalonadas e reutilização de estruturas de telemetria.
+- Tela cheia em Gráficos/F11, contagem sob a pausa e revisão dos textos.
+
 # 1.3.13 — revisão de auditoria pré-1.4.0
 
 - UTF-8 explícito no servidor e ferramentas; scripts Windows validam Python e preservam código de saída.

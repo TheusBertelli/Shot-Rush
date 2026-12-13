@@ -1,6 +1,6 @@
-# Instalação — Arena Afterglow — Desktop 1.3.13 / Motor 1.3.13
+# Instalação — Arena Afterglow — Desktop 1.3.14 / Motor 1.3.14
 
-> Para a versão desktop 1.3.13 Electron no Windows x64, consulte [docs/DESKTOP.md](docs/DESKTOP.md). Este guia continua sendo o procedimento da versão de navegador.
+> Para a versão desktop 1.3.14 Electron no Windows x64, consulte [docs/DESKTOP.md](docs/DESKTOP.md). Este guia continua sendo o procedimento da versão de navegador.
 
 ## 1. Preparação
 
@@ -44,7 +44,7 @@ A rede precisa permitir comunicação entre os PCs e acesso TCP à porta 3000. S
 
 ## 4. Atualizar uma instalação existente
 
-Feche o servidor e o Electron, faça backup e aplique o PATCH de auditoria sobre a 1.3.12 ou a 1.3.13 Helios, mantendo `public/vendor/`, dependências locais e configurações. Nenhuma exclusão manual é necessária. O ZIP completo é uma alternativa para instalação nova. Não aplique o patch diretamente sobre um EXE instalado.
+Feche o servidor e o Electron, faça backup e aplique o PATCH de auditoria sobre a 1.3.12 ou a 1.3.14 Helios, mantendo `public/vendor/`, dependências locais e configurações. Nenhuma exclusão manual é necessária. O ZIP completo é uma alternativa para instalação nova. Não aplique o patch diretamente sobre um EXE instalado.
 
 - Navegador: `diagnostico.bat` → `instalar.bat` se faltar Three.js → `iniciar.bat` (ou `iniciar_lan.bat` em rede autorizada).
 - Electron: `preparar_desktop.bat` → `iniciar_desktop.bat` → `gerar_executaveis.bat` depois dos testes.

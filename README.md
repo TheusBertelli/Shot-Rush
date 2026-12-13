@@ -1,19 +1,18 @@
 # Arena Afterglow
 
-**Motor 1.3.13 · Desktop 1.3.13 · Protocolo LAN 1 · Licença MIT · Windows / navegador**
+**Motor 1.3.14 · Desktop 1.3.14 · Protocolo LAN 1 · Licença MIT · Windows / navegador**
 
 **FPS tático 3D para navegador, em português, com partidas offline e multiplayer em rede local.**
 
 Arena Afterglow combina movimentação responsiva, combate de arena e uma estética industrial low-poly. Jogue sozinho, treine sua mira ou reúna amigos na mesma rede, sem contas, serviços externos ou servidor de internet. O projeto usa JavaScript modular, Three.js e um servidor Python autoritativo.
 
-## Atualização 1.3.13 — revisão de auditoria
+## Atualização 1.3.14 — Performance & UX Hotfix
 
-Correção de leitura UTF-8 no Windows, indicador lateral único, fullscreen enter/exit/toggle, scripts de instalação e validação de pacote reforçados. A versão continua 1.3.13 conforme especificação; a revisão preserva as melhorias Helios/Bloom/áudio. Consulte [auditoria pré-1.4.0](docs/PRE_140_AUDIT_AND_ELECTRON_1313.md).
+- Resolução adaptativa sensível ao frametime, com recuperação lenta e redução de supersampling antes de reduzir abaixo da resolução nativa.
+- Iluminação local por nível de detalhe, descarte visual de operadores fora da câmera, consultas de visibilidade mais leves e avaliações táticas escalonadas (física continua em 120 Hz).
+- Tela cheia em Gráficos e atalho F11, correção da contagem sobre a pausa e textos da interface mais naturais.
+- Preserva a revisão UTF-8/Electron, Helios, Bloom sem MSAA HDR adicional e 193 WAVs oficiais. [Relatório e validação](docs/PERFORMANCE_HOTFIX_1314.md).
 
-
-Helios L-1 remodelada em ambas as perspectivas, coreografia energética dedicada, Bloom HDR sem MSAA adicional e blur a 1/6 de resolução. Os onze sons de interface foram derivados do MP3 fornecido pelo autor. [Relatório técnico e limitações](docs/HELIOS_BLOOM_MENU_1313.md).
-
-A atualização 1.3.11 (Bloom, Laser & Arsenal) permanece incluída: [relatório](docs/BLOOM_ARSENAL_AND_LASER_1311.md).
 
 ## Recursos
 
@@ -27,7 +26,7 @@ A atualização 1.3.11 (Bloom, Laser & Arsenal) permanece incluída: [relatório
 - **Áudio 100% embutido:** 193 efeitos e músicas WAV locais, incluindo seis confirmações autorais intactas e quatro passos refinados na 1.3.8, incluindo passos por superfície e áudio espacial. Nenhum download de áudio é necessário.
 - **Interface Ember Vector:** HUD, minimapa, placar, mira configurável, sensibilidade independente para ADS/luneta e ajustes gráficos.
 
-## Desktop (Electron) — 1.3.13 Helios, Bloom & Menu Audio
+## Desktop (Electron) — 1.3.14
 
 A versão de navegador continua disponível. A versão desktop inclui ícone próprio, tela de inicialização e painel LAN (F10), preservando a compatibilidade de rede com o motor 1.0.0. A integração desktop para Windows x64 inicia o mesmo servidor automaticamente e prepara um instalador e um executável portátil com Python incluído. Para experimentar o código desktop: `preparar_desktop.bat` → `iniciar_desktop.bat`; para gerar os executáveis: `gerar_executaveis.bat`. A compilação exige Node.js, Python e acesso autorizado à internet, mas o objetivo é distribuir o pacote final sem essas dependências externas para jogar. Se a porta 3000 estiver ocupada, o desktop tenta portas 3001–3005 e anuncia a porta efetivamente aberta. Consulte [docs/DESKTOP.md](docs/DESKTOP.md) para modos LAN, GitHub Actions, restrições e validações ainda pendentes.
 
