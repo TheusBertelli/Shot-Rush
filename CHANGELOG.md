@@ -1,3 +1,8 @@
+# 1.5.3-hotfix.2 — True 3D Environment & Prop Rebuild (piloto)
+
+- Modelos volumétricos em Foundry e Metro; seis famílias, materiais próprios, laboratório de inspeção.
+- Demais arenas preservadas até aprovação artística. Protocolo LAN 1, física e balanceamento intactos.
+
 ## 1.5.3 — Ember Tactical: Arena Overhaul
 
 - Nove kits arquitetônicos em faces expostas, acabamentos de caixas/luminárias e silhuetas externas.

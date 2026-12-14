@@ -1,0 +1,266 @@
+{
+  "type": "Real Three.js geometry and Canvas CPU integration, not WebGL or measured draw calls",
+  "rows": [
+    {
+      "map": "foundry",
+      "before": {
+        "triangles": 5686,
+        "artTriangles": 2000,
+        "artMeshes": 10,
+        "propMeshes": 0,
+        "meshes": 24,
+        "geometries": 22,
+        "materials": 14,
+        "textures": 12,
+        "instances": 4,
+        "decorations": 10,
+        "visibleDecorations": 10
+      },
+      "after": {
+        "triangles": 23938,
+        "artTriangles": 21142,
+        "artMeshes": 8,
+        "propMeshes": 3,
+        "meshes": 19,
+        "geometries": 17,
+        "materials": 14,
+        "textures": 10,
+        "instances": 4,
+        "decorations": 6,
+        "visibleDecorations": 6
+      }
+    },
+    {
+      "map": "metro",
+      "before": {
+        "triangles": 4672,
+        "artTriangles": 1596,
+        "artMeshes": 10,
+        "propMeshes": 0,
+        "meshes": 32,
+        "geometries": 25,
+        "materials": 18,
+        "textures": 11,
+        "instances": 4,
+        "decorations": 10,
+        "visibleDecorations": 10
+      },
+      "after": {
+        "triangles": 12432,
+        "artTriangles": 10270,
+        "artMeshes": 8,
+        "propMeshes": 3,
+        "meshes": 27,
+        "geometries": 20,
+        "materials": 18,
+        "textures": 12,
+        "instances": 4,
+        "decorations": 6,
+        "visibleDecorations": 6
+      }
+    },
+    {
+      "map": "oasis",
+      "before": {
+        "triangles": 5754,
+        "artTriangles": 1760,
+        "artMeshes": 9,
+        "propMeshes": 0,
+        "meshes": 21,
+        "geometries": 19,
+        "materials": 12,
+        "textures": 9,
+        "instances": 4,
+        "decorations": 10,
+        "visibleDecorations": 10
+      },
+      "after": {
+        "triangles": 5754,
+        "artTriangles": 1760,
+        "artMeshes": 9,
+        "propMeshes": 0,
+        "meshes": 21,
+        "geometries": 19,
+        "materials": 12,
+        "textures": 9,
+        "instances": 4,
+        "decorations": 10,
+        "visibleDecorations": 10
+      }
+    },
+    {
+      "map": "outpost",
+      "before": {
+        "triangles": 6184,
+        "artTriangles": 2036,
+        "artMeshes": 10,
+        "propMeshes": 0,
+        "meshes": 27,
+        "geometries": 25,
+        "materials": 17,
+        "textures": 15,
+        "instances": 4,
+        "decorations": 10,
+        "visibleDecorations": 10
+      },
+      "after": {
+        "triangles": 6184,
+        "artTriangles": 2036,
+        "artMeshes": 10,
+        "propMeshes": 0,
+        "meshes": 27,
+        "geometries": 25,
+        "materials": 17,
+        "textures": 15,
+        "instances": 4,
+        "decorations": 10,
+        "visibleDecorations": 10
+      }
+    },
+    {
+      "map": "courtyard",
+      "before": {
+        "triangles": 5112,
+        "artTriangles": 1484,
+        "artMeshes": 10,
+        "propMeshes": 0,
+        "meshes": 22,
+        "geometries": 20,
+        "materials": 12,
+        "textures": 6,
+        "instances": 4,
+        "decorations": 10,
+        "visibleDecorations": 10
+      },
+      "after": {
+        "triangles": 5112,
+        "artTriangles": 1484,
+        "artMeshes": 10,
+        "propMeshes": 0,
+        "meshes": 22,
+        "geometries": 20,
+        "materials": 12,
+        "textures": 6,
+        "instances": 4,
+        "decorations": 10,
+        "visibleDecorations": 10
+      }
+    },
+    {
+      "map": "industrial-zone",
+      "before": {
+        "triangles": 6422,
+        "artTriangles": 2156,
+        "artMeshes": 10,
+        "propMeshes": 0,
+        "meshes": 30,
+        "geometries": 28,
+        "materials": 20,
+        "textures": 19,
+        "instances": 4,
+        "decorations": 10,
+        "visibleDecorations": 10
+      },
+      "after": {
+        "triangles": 6422,
+        "artTriangles": 2156,
+        "artMeshes": 10,
+        "propMeshes": 0,
+        "meshes": 30,
+        "geometries": 28,
+        "materials": 20,
+        "textures": 19,
+        "instances": 4,
+        "decorations": 10,
+        "visibleDecorations": 10
+      }
+    },
+    {
+      "map": "maze",
+      "before": {
+        "triangles": 4486,
+        "artTriangles": 1668,
+        "artMeshes": 10,
+        "propMeshes": 0,
+        "meshes": 26,
+        "geometries": 24,
+        "materials": 16,
+        "textures": 12,
+        "instances": 4,
+        "decorations": 10,
+        "visibleDecorations": 10
+      },
+      "after": {
+        "triangles": 4486,
+        "artTriangles": 1668,
+        "artMeshes": 10,
+        "propMeshes": 0,
+        "meshes": 26,
+        "geometries": 24,
+        "materials": 16,
+        "textures": 12,
+        "instances": 4,
+        "decorations": 10,
+        "visibleDecorations": 10
+      }
+    },
+    {
+      "map": "compound",
+      "before": {
+        "triangles": 5362,
+        "artTriangles": 1864,
+        "artMeshes": 10,
+        "propMeshes": 0,
+        "meshes": 30,
+        "geometries": 28,
+        "materials": 20,
+        "textures": 19,
+        "instances": 4,
+        "decorations": 10,
+        "visibleDecorations": 10
+      },
+      "after": {
+        "triangles": 5362,
+        "artTriangles": 1864,
+        "artMeshes": 10,
+        "propMeshes": 0,
+        "meshes": 30,
+        "geometries": 28,
+        "materials": 20,
+        "textures": 19,
+        "instances": 4,
+        "decorations": 10,
+        "visibleDecorations": 10
+      }
+    },
+    {
+      "map": "resoforge",
+      "before": {
+        "triangles": 5360,
+        "artTriangles": 2216,
+        "artMeshes": 10,
+        "propMeshes": 0,
+        "meshes": 26,
+        "geometries": 24,
+        "materials": 16,
+        "textures": 12,
+        "instances": 4,
+        "decorations": 10,
+        "visibleDecorations": 10
+      },
+      "after": {
+        "triangles": 5360,
+        "artTriangles": 2216,
+        "artMeshes": 10,
+        "propMeshes": 0,
+        "meshes": 26,
+        "geometries": 24,
+        "materials": 16,
+        "textures": 12,
+        "instances": 4,
+        "decorations": 10,
+        "visibleDecorations": 10
+      }
+    }
+  ]
+}

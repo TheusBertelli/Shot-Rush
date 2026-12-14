@@ -7,6 +7,7 @@ export const surfaceProfiles=Object.freeze({
  ultra:Object.freeze({aniso:12,bump:1,textureSize:1024,reliefSize:512,roughnessSize:512})
 });
 const definitions={
+ propWood:['#e1d9cb','#a99b86','#f4eee2',.91,0,'propWood'], propMetal:['#d9dcd9','#969c9a','#f0f1ed',.79,.16,'propMetal'], propStone:['#deddd5','#a5a49c','#f0eee4',.94,0,'propStone'],
  plaster:['#b7b5a9','#807e73','#ded9ca',.94,0,'plaster'], redbrick:['#a16c59','#64463d','#c29177',.93,0,'brick'],
  red:['#995b50','#563a35','#c28672',.78,.12,'paint'], blue:['#4c728d','#2f4659','#89a3b5',.78,.12,'paint'],
  concrete:['#92928a','#646a67','#b3b2a5',.92,0,'concrete'], metal:['#59696e','#343f44','#93a2a2',.73,.28,'metal'],
@@ -17,7 +18,7 @@ const definitions={
  green:['#75816a','#53604e','#98a18a',.87,.03,'paint'], snow:['#d8e3e7','#a9bec9','#f0f5f6',.97,0,'snow'],
  sand:['#c7b28c','#a58e68','#e0cda5',.98,0,'sand'], asphalt:['#414b52','#30383e','#69747a',.96,0,'asphalt']
 };
-export const surfaceKinds=Object.freeze([...Object.keys(definitions),'crateLow','crateTall']);
+export const surfaceKinds=Object.freeze([...Object.keys(definitions).filter(k=>!k.startsWith('prop')),'crateLow','crateTall']);
 export function surfaceDefinition(kind){const row=definitions[kind==='crateLow'||kind==='crateTall'?'crate':kind]??definitions.concrete;return {base:row[0],dark:row[1],light:row[2],roughness:row[3],metalness:row[4],pattern:row[5]};}
 export function surfaceSpec(kind,p=surfaceProfiles.medium){
  const d=surfaceDefinition(kind),aspect=kind==='crateTall'?1.85/1.5:kind==='crateLow'?1.2/1.25:1;

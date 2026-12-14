@@ -9,7 +9,7 @@ function rgb(hex){return [parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16
 function field(rng,n){const a=new Float32Array(n*n);for(let i=0;i<a.length;i++)a[i]=rng()-.5;return (u,v)=>{const x=u*n,y=v*n,i=Math.floor(x),j=Math.floor(y),a0=x-i,b0=y-j,t=a0*a0*(3-2*a0),s=b0*b0*(3-2*b0),x0=(i+n)%n,x1=(i+1+n)%n,y0=(j+n)%n,y1=(j+1+n)%n;return (a[y0*n+x0]*(1-t)+a[y0*n+x1]*t)*(1-s)+(a[y1*n+x0]*(1-t)+a[y1*n+x1]*t)*s;};}
 function grain(spec,kind,mode){
  const c=canvas(128,128),ctx=c.getContext('2d'),im=ctx.createImageData(128,128),rng=random(seedFor(kind)),coarse=field(rng,4),fine=field(rng,16),micro=field(rng,64),base=mode==='color'?rgb(spec.base):[128,128,128];
- for(let y=0;y<128;y++)for(let x=0;x<128;x++){const u=(x+.5)/128,v=(y+.5)/128,i=(y*128+x)*4,wood=['wood','crate'].includes(spec.pattern),n=coarse(u,v)*17+fine(u,v)*8+micro(u,v)*5+(wood?Math.sin(TAU*(v*24+.18*Math.sin(TAU*u*2)))*2:0);for(let k=0;k<3;k++)im.data[i+k]=base[k]+n*(mode==='color'?1:.45);im.data[i+3]=255;}ctx.putImageData(im,0,0);return c;
+ for(let y=0;y<128;y++)for(let x=0;x<128;x++){const u=(x+.5)/128,v=(y+.5)/128,i=(y*128+x)*4,wood=['wood','crate','propWood'].includes(spec.pattern),n=coarse(u,v)*17+fine(u,v)*8+micro(u,v)*5+(wood?Math.sin(TAU*(v*24+.18*Math.sin(TAU*u*2)))*2:0);for(let k=0;k<3;k++)im.data[i+k]=base[k]+n*(mode==='color'?1:.45);im.data[i+3]=255;}ctx.putImageData(im,0,0);return c;
 }
 function paint(kind,spec,w,h,mode){
  const c=canvas(w,h),ctx=c.getContext('2d'),H=512*spec.aspect,relief=mode!=='color',rng=random(seedFor(kind)^0x53ae73);ctx.setTransform(w/512,0,0,h/H,0,0);ctx.imageSmoothingEnabled=true;ctx.drawImage(grain(spec,kind,mode),0,0,512,H);
@@ -19,7 +19,11 @@ function paint(kind,spec,w,h,mode){
  const seam=(x,y,X,Y,width=3)=>{line(x,y,X,Y,width+2,'rgba(15,20,23,.12)','#777777');line(x,y,X,Y,width,'rgba(15,20,23,.36)','#636363');if(x===X)line(x+width/2+1,y,X+width/2+1,Y,1,'rgba(240,233,215,.19)','#949494');else line(x,y+width/2+1,X,Y+width/2+1,1,'rgba(240,233,215,.19)','#949494');};
  const bolt=(x,y)=>{disk(x,y,4.8,spec.dark,'#707070');disk(x-.6,y-.7,3,spec.light,'#a0a0a0');line(x-1.9,y,x+1.9,y,1.1,spec.dark,'#7b7b7b');};
  const pattern=spec.pattern;
- if(pattern==='metal'||pattern==='paint'){
+ if(pattern==='propWood'){
+  for(let i=0;i<160;i++){const x=rng()*512,y=rng()*512;line(x,y,Math.min(512,x+25+rng()*110),y+Math.sin(x*.03)*1.6,.5+rng()*.7,'rgba(83,61,42,.12)');}
+ }else if(pattern==='propMetal'||pattern==='propStone'){
+  for(let i=0;i<100;i++){const x=rng()*512,y=rng()*512;disk(x,y,.4+rng()*1.1,'rgba(30,35,36,.07)');}
+ }else if(pattern==='metal'||pattern==='paint'){
   const step=pattern==='metal'?128:256;for(let y=0;y<=512;y+=256)seam(0,y,512,y,5);for(let x=0;x<=512;x+=step){seam(x,0,x,512,4);for(let y=0;y<512;y+=256)if(x<512)for(const xx of [x+15,x+step-15])for(const yy of [y+16,y+240])bolt(xx,yy);}
   // Wear concentrated at joints, with a few scratches in the panels.
   for(let i=0;i<80;i++){const x=rng()*512,y=rng()*512;line(x,y,Math.min(512,x+5+rng()*22),Math.min(512,y+1+rng()*2),.8,i%3?'rgba(223,232,230,.13)':'rgba(25,30,33,.14)');}

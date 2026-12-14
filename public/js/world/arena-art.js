@@ -162,7 +162,7 @@ export function planBackdrop(map){
  return result;
 }
 const linear=x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4;};
-export function artBatches(map){
+export function artBatches(map,{surfaceKits=true}={}){
  const batches=new Map();
  function emit(points,color,tier,kind){
   const x=points.reduce((s,p)=>s+p[0],0)/4,z=points.reduce((s,p)=>s+p[2],0)/4;
@@ -170,7 +170,7 @@ export function artBatches(map){
   let b=batches.get(key);if(!b){b={key,tier,kind,position:[],color:[]};batches.set(key,b);} 
   const rgb=[linear(color>>16&255),linear(color>>8&255),linear(color&255)];
   for(const i of [0,1,2,0,2,3]){b.position.push(...points[i]);b.color.push(...rgb);} }
- for(const p of planArenaArt(map))emit(p.points,p.color,p.tier,p.kind);
+ for(const p of surfaceKits?planArenaArt(map):[])emit(p.points,p.color,p.tier,p.kind);
  for(const p of planRampArt(map))emit(p.points,p.color,p.tier,p.kind);
  const backdrop=planBackdrop(map),byId=new Map(backdrop.map(b=>[b.id,b]));
  for(const f of exposedFaces(backdrop))emit(faceVertices(f),byId.get(f.id).color,-1,'backdrop');
