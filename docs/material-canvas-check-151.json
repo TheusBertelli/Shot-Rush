@@ -1,0 +1,31 @@
+{
+  "type": "Canvas 2D real; generation times are exploratory, not GPU measurements",
+  "rows": [
+    {
+      "quality": "low",
+      "generated": 20,
+      "estimatedBytes": 7058786,
+      "canvasGenerationMs": 130.20000000018626
+    },
+    {
+      "quality": "medium",
+      "generated": 25,
+      "estimatedBytes": 30048267,
+      "canvasGenerationMs": 299.6000000005588
+    },
+    {
+      "quality": "high",
+      "generated": 47,
+      "estimatedBytes": 140462767,
+      "canvasGenerationMs": 293.0999999977648
+    },
+    {
+      "quality": "ultra",
+      "generated": 47,
+      "estimatedBytes": 150948527,
+      "canvasGenerationMs": 483.0000000009313
+    }
+  ],
+  "determinism": true,
+  "layout": true
+}

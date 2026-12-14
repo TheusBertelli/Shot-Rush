@@ -1,6 +1,6 @@
-# Instalação — Arena Afterglow — Desktop 1.5.0 / Motor 1.5.0
+# Instalação — Arena Afterglow — Desktop 1.5.2-hotfix.1 / Motor 1.5.2-hotfix.1
 
-> Para a versão desktop 1.5.0 Electron no Windows x64, consulte [docs/DESKTOP.md](docs/DESKTOP.md). Este guia continua sendo o procedimento da versão de navegador.
+> Para a versão desktop 1.5.2-hotfix.1 Electron no Windows x64, consulte [docs/DESKTOP.md](docs/DESKTOP.md). Este guia continua sendo o procedimento da versão de navegador.
 
 ## 1. Preparação
 
@@ -44,7 +44,7 @@ A rede precisa permitir comunicação entre os PCs e acesso TCP à porta 3000. S
 
 ## 4. Atualizar uma instalação existente
 
-Feche o servidor e o Electron, faça backup e aplique o PATCH da 1.5.0 somente sobre a 1.4.5 AI Optimization & Stability, mantendo `public/vendor/`, dependências locais e configurações. Nenhuma exclusão manual é necessária. O ZIP completo é uma alternativa para instalação nova. Não aplique o patch diretamente sobre um EXE instalado.
+Feche o servidor e o Electron, faça backup e aplique o PATCH da 1.5.2-hotfix.1 somente sobre a 1.5.2 Lighting & Atmosphere, mantendo `public/vendor/`, dependências locais e configurações. Nenhuma exclusão manual é necessária. O ZIP completo é uma alternativa para instalação nova. Não aplique o patch diretamente sobre um EXE instalado.
 
 - Navegador: `diagnostico.bat` → `instalar.bat` se faltar Three.js → `iniciar.bat` (ou `iniciar_lan.bat` em rede autorizada).
 - Electron: `preparar_desktop.bat` → `iniciar_desktop.bat` → `gerar_executaveis.bat` depois dos testes.

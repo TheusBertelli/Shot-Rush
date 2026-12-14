@@ -1,0 +1,417 @@
+{
+  "type": "Static geometry hashes with Three/Canvas double and theoretical RGBA8+mip surface storage; not resident VRAM",
+  "rows": [
+    {
+      "map": "foundry",
+      "before": {
+        "materials": 12,
+        "surfaces": 5,
+        "geometries": 12,
+        "disposed": 0,
+        "vertices": 9282,
+        "kinds": [
+          "floor",
+          "deck",
+          "metal",
+          "crate",
+          "crateLow"
+        ],
+        "hash": "a8b0a6418a37385996c43b1be1188ffe41cab648c4a049608ea1df7a3281ccfc",
+        "worldMeshes": 14
+      },
+      "after": {
+        "materials": 12,
+        "surfaces": 5,
+        "geometries": 12,
+        "disposed": 0,
+        "vertices": 9282,
+        "kinds": [
+          "floor",
+          "deck",
+          "metal",
+          "crate",
+          "crateLow"
+        ],
+        "hash": "a8b0a6418a37385996c43b1be1188ffe41cab648c4a049608ea1df7a3281ccfc",
+        "worldMeshes": 14
+      },
+      "previousBytes": 13871788,
+      "bytes": {
+        "low": 1733976,
+        "medium": 8320343,
+        "high": 35722582,
+        "ultra": 38868310
+      }
+    },
+    {
+      "map": "metro",
+      "before": {
+        "materials": 16,
+        "surfaces": 6,
+        "geometries": 15,
+        "disposed": 0,
+        "vertices": 7392,
+        "kinds": [
+          "deck",
+          "metal",
+          "asphalt",
+          "stone",
+          "brick",
+          "concrete"
+        ],
+        "hash": "bc12d2b164f59a29c2d1ae9db4a694583df43e8ad24f5581c81e4ac9d023e7e2",
+        "worldMeshes": 22
+      },
+      "after": {
+        "materials": 16,
+        "surfaces": 6,
+        "geometries": 15,
+        "disposed": 0,
+        "vertices": 7392,
+        "kinds": [
+          "deck",
+          "metal",
+          "asphalt",
+          "stone",
+          "brick",
+          "concrete"
+        ],
+        "hash": "bc12d2b164f59a29c2d1ae9db4a694583df43e8ad24f5581c81e4ac9d023e7e2",
+        "worldMeshes": 22
+      },
+      "previousBytes": 16777218,
+      "bytes": {
+        "low": 2097156,
+        "medium": 9087662,
+        "high": 41943041,
+        "ultra": 46137345
+      }
+    },
+    {
+      "map": "oasis",
+      "before": {
+        "materials": 10,
+        "surfaces": 4,
+        "geometries": 10,
+        "disposed": 0,
+        "vertices": 10236,
+        "kinds": [
+          "sand",
+          "sandstone",
+          "crate",
+          "crateTall"
+        ],
+        "hash": "b697a52e706528a5efe9efcf60c1b814e315ade2a88482fe2716a1c92f092fe0",
+        "worldMeshes": 12
+      },
+      "after": {
+        "materials": 10,
+        "surfaces": 4,
+        "geometries": 10,
+        "disposed": 0,
+        "vertices": 10236,
+        "kinds": [
+          "sand",
+          "sandstone",
+          "crate",
+          "crateTall"
+        ],
+        "hash": "b697a52e706528a5efe9efcf60c1b814e315ade2a88482fe2716a1c92f092fe0",
+        "worldMeshes": 12
+      },
+      "previousBytes": 11834711,
+      "bytes": {
+        "low": 1480024,
+        "medium": 6698327,
+        "high": 28543660,
+        "ultra": 29592236
+      }
+    },
+    {
+      "map": "outpost",
+      "before": {
+        "materials": 15,
+        "surfaces": 8,
+        "geometries": 15,
+        "disposed": 0,
+        "vertices": 10674,
+        "kinds": [
+          "floor",
+          "deck",
+          "metal",
+          "snow",
+          "orange",
+          "crate",
+          "concrete",
+          "crateLow"
+        ],
+        "hash": "57e56804c1d4d1e0a225ea540ad8b41ecd7440ae9d835d1c6f99ad26393735b4",
+        "worldMeshes": 17
+      },
+      "after": {
+        "materials": 15,
+        "surfaces": 8,
+        "geometries": 15,
+        "disposed": 0,
+        "vertices": 10674,
+        "kinds": [
+          "floor",
+          "deck",
+          "metal",
+          "snow",
+          "orange",
+          "crate",
+          "concrete",
+          "crateLow"
+        ],
+        "hash": "57e56804c1d4d1e0a225ea540ad8b41ecd7440ae9d835d1c6f99ad26393735b4",
+        "worldMeshes": 17
+      },
+      "previousBytes": 22260397,
+      "bytes": {
+        "low": 2782554,
+        "medium": 12514649,
+        "high": 55995052,
+        "ultra": 61237932
+      }
+    },
+    {
+      "map": "courtyard",
+      "before": {
+        "materials": 10,
+        "surfaces": 3,
+        "geometries": 10,
+        "disposed": 0,
+        "vertices": 9156,
+        "kinds": [
+          "stone",
+          "wood",
+          "green"
+        ],
+        "hash": "0cd5b0b2c1d934287bf20158947b8ede9273ad76be8140cad7aa2c0e9bbaceed",
+        "worldMeshes": 12
+      },
+      "after": {
+        "materials": 10,
+        "surfaces": 3,
+        "geometries": 10,
+        "disposed": 0,
+        "vertices": 9156,
+        "kinds": [
+          "stone",
+          "wood",
+          "green"
+        ],
+        "hash": "0cd5b0b2c1d934287bf20158947b8ede9273ad76be8140cad7aa2c0e9bbaceed",
+        "worldMeshes": 12
+      },
+      "previousBytes": 8388609,
+      "bytes": {
+        "low": 1048578,
+        "medium": 4194306,
+        "high": 21670571,
+        "ultra": 23767723
+      }
+    },
+    {
+      "map": "industrial-zone",
+      "before": {
+        "materials": 18,
+        "surfaces": 11,
+        "geometries": 18,
+        "disposed": 0,
+        "vertices": 10998,
+        "kinds": [
+          "floor",
+          "deck",
+          "metal",
+          "concrete",
+          "plaster",
+          "wood",
+          "stone",
+          "green",
+          "crate",
+          "crateLow",
+          "crateTall"
+        ],
+        "hash": "6a7d9d1c09329d95cafeac3af2bce9d134d0feef75d84072e50b3e6ed85e7faa",
+        "worldMeshes": 20
+      },
+      "after": {
+        "materials": 18,
+        "surfaces": 11,
+        "geometries": 18,
+        "disposed": 0,
+        "vertices": 10998,
+        "kinds": [
+          "floor",
+          "deck",
+          "metal",
+          "concrete",
+          "plaster",
+          "wood",
+          "stone",
+          "green",
+          "crate",
+          "crateLow",
+          "crateTall"
+        ],
+        "hash": "6a7d9d1c09329d95cafeac3af2bce9d134d0feef75d84072e50b3e6ed85e7faa",
+        "worldMeshes": 20
+      },
+      "previousBytes": 31298905,
+      "bytes": {
+        "low": 3913052,
+        "medium": 17465349,
+        "high": 80344407,
+        "ultra": 86635863
+      }
+    },
+    {
+      "map": "maze",
+      "before": {
+        "materials": 14,
+        "surfaces": 7,
+        "geometries": 14,
+        "disposed": 0,
+        "vertices": 6606,
+        "kinds": [
+          "floor",
+          "concrete",
+          "blue",
+          "red",
+          "redbrick",
+          "crate",
+          "crateLow"
+        ],
+        "hash": "7d602dc8d998d679b96962f7fe3c1b6fb1f9f2908830df0997d74eca3d9ec61b",
+        "worldMeshes": 16
+      },
+      "after": {
+        "materials": 14,
+        "surfaces": 7,
+        "geometries": 14,
+        "disposed": 0,
+        "vertices": 6606,
+        "kinds": [
+          "floor",
+          "concrete",
+          "blue",
+          "red",
+          "redbrick",
+          "crate",
+          "crateLow"
+        ],
+        "hash": "7d602dc8d998d679b96962f7fe3c1b6fb1f9f2908830df0997d74eca3d9ec61b",
+        "worldMeshes": 16
+      },
+      "previousBytes": 19464194,
+      "bytes": {
+        "low": 2433028,
+        "medium": 10417497,
+        "high": 50053121,
+        "ultra": 54247425
+      }
+    },
+    {
+      "map": "compound",
+      "before": {
+        "materials": 18,
+        "surfaces": 11,
+        "geometries": 18,
+        "disposed": 0,
+        "vertices": 8790,
+        "kinds": [
+          "floor",
+          "deck",
+          "metal",
+          "blue",
+          "red",
+          "stone",
+          "redbrick",
+          "concrete",
+          "crate",
+          "crateLow",
+          "crateTall"
+        ],
+        "hash": "640b57a0da345736c939de81cc1fba3cd00208504360d71600764161d5806a15",
+        "worldMeshes": 20
+      },
+      "after": {
+        "materials": 18,
+        "surfaces": 11,
+        "geometries": 18,
+        "disposed": 0,
+        "vertices": 8790,
+        "kinds": [
+          "floor",
+          "deck",
+          "metal",
+          "blue",
+          "red",
+          "stone",
+          "redbrick",
+          "concrete",
+          "crate",
+          "crateLow",
+          "crateTall"
+        ],
+        "hash": "640b57a0da345736c939de81cc1fba3cd00208504360d71600764161d5806a15",
+        "worldMeshes": 20
+      },
+      "previousBytes": 31298905,
+      "bytes": {
+        "low": 3913052,
+        "medium": 17465349,
+        "high": 80693932,
+        "ultra": 88033964
+      }
+    },
+    {
+      "map": "resoforge",
+      "before": {
+        "materials": 14,
+        "surfaces": 7,
+        "geometries": 14,
+        "disposed": 0,
+        "vertices": 7656,
+        "kinds": [
+          "asphalt",
+          "orange",
+          "concrete",
+          "blue",
+          "red",
+          "crate",
+          "crateLow"
+        ],
+        "hash": "ff65fa02cc523231aaf814273bdcfc184342590a773193423eeaa89e3ed7366f",
+        "worldMeshes": 16
+      },
+      "after": {
+        "materials": 14,
+        "surfaces": 7,
+        "geometries": 14,
+        "disposed": 0,
+        "vertices": 7656,
+        "kinds": [
+          "asphalt",
+          "orange",
+          "concrete",
+          "blue",
+          "red",
+          "crate",
+          "crateLow"
+        ],
+        "hash": "ff65fa02cc523231aaf814273bdcfc184342590a773193423eeaa89e3ed7366f",
+        "worldMeshes": 16
+      },
+      "previousBytes": 19464194,
+      "bytes": {
+        "low": 2433028,
+        "medium": 10417497,
+        "high": 48655020,
+        "ultra": 52849324
+      }
+    }
+  ]
+}

@@ -1,3 +1,21 @@
+## 1.5.2-hotfix.1 — Render Distance & Light Stability
+
+- Controles independentes para distância das decorações e orçamento de luzes locais.
+- Pool adaptativo com histerese e transições de intensidade; modo fixo mantém todas as luminárias.
+- Telemetria e laboratório registram as duas opções.
+
+## 1.5.2 — Lighting & Atmosphere
+
+- Céus e cores de preenchimento próprios por arena; brilho do céu alinhado à luz direcional.
+- Neblina além da diagonal jogável; sombreamento estático por vértices e correção de sombras em blocos elevados.
+- Diagnóstico de atmosfera no laboratório, sem passes adicionais.
+
+## 1.5.1 — Material & Texture System
+
+- 20 superfícies procedurais Ember Tactical, com resolução real por perfil, desgaste controlado, relevo e rugosidade seletivos.
+- Troca de qualidade com descarte de texturas, biblioteca Canvas 2D e estimativas de armazenamento no laboratório gráfico.
+- UVs, geometrias estáticas, física, IA, áudio e protocolo preservados. Veja `docs/MATERIAL_TEXTURE_SYSTEM_151.md`.
+
 ## 1.5.0 — Graphics Engine Overhaul
 
 - Inventário de recursos por arena, descarte explícito, criação de materiais sob demanda, LOD restrito à decoração e laboratório gráfico.
