@@ -1,14 +1,17 @@
 # Arena Afterglow
 
-**Motor 1.5.2-hotfix.1 · Desktop 1.5.2-hotfix.1 · Protocolo LAN 1 · Licença MIT · Windows / navegador**
+**Motor 1.5.3 · Desktop 1.5.3 · Protocolo LAN 1 · Licença MIT · Windows / navegador**
 
 **FPS tático 3D para navegador, em português, com partidas offline e multiplayer em rede local.**
 
 Arena Afterglow combina movimentação responsiva, combate de arena e uma estética industrial low-poly. Jogue sozinho, treine sua mira ou reúna amigos na mesma rede, sem contas, serviços externos ou servidor de internet. O projeto usa JavaScript modular, Three.js e um servidor Python autoritativo.
 
-## Atualização 1.5.2-hotfix.1 — Render Distance & Light Stability
+## Atualização 1.5.3 — Ember Tactical: Arena Overhaul
 
-- Distância das decorações e iluminação local independentes da textura; luzes adaptativas com transição gradual, histerese e opção fixa. Veja `docs/RENDER_DISTANCE_HOTFIX_152.md`.
+- Nove arenas com kits arquitetônicos específicos, acabamentos de caixas e luminárias e volumes de fundo fora da área jogável.
+- Detalhes agrupados por região e nível de detalhe, utilizando o controle de distância existente.
+- Geometria física, iluminação local, regras e protocolo preservados. Validação visual WebGL e desempenho no Windows pendentes.
+- Consulte [relatório técnico](docs/ARENA_OVERHAUL_153.md).
 
 ## Atualização 1.5.2 — Lighting & Atmosphere
 
@@ -86,7 +89,7 @@ Arena Afterglow combina movimentação responsiva, combate de arena e uma estét
 - **Áudio 100% embutido:** 193 efeitos e músicas WAV locais, incluindo seis confirmações autorais intactas e quatro passos refinados na 1.3.8, incluindo passos por superfície e áudio espacial. Nenhum download de áudio é necessário.
 - **Interface Ember Vector:** HUD, minimapa, placar, mira configurável, sensibilidade independente para ADS/luneta e ajustes gráficos.
 
-## Desktop (Electron) — 1.5.2-hotfix.1
+## Desktop (Electron) — 1.5.3
 
 A versão de navegador continua disponível. A versão desktop inclui ícone próprio, tela de inicialização e painel LAN (F10), preservando a compatibilidade de rede com o motor 1.0.0. A integração desktop para Windows x64 inicia o mesmo servidor automaticamente e prepara um instalador e um executável portátil com Python incluído. Para experimentar o código desktop: `preparar_desktop.bat` → `iniciar_desktop.bat`; para gerar os executáveis: `gerar_executaveis.bat`. A compilação exige Node.js, Python e acesso autorizado à internet, mas o objetivo é distribuir o pacote final sem essas dependências externas para jogar. Se a porta 3000 estiver ocupada, o desktop tenta portas 3001–3005 e anuncia a porta efetivamente aberta. Consulte [docs/DESKTOP.md](docs/DESKTOP.md) para modos LAN, GitHub Actions, restrições e validações ainda pendentes.
 

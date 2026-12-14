@@ -1,3 +1,9 @@
+## 1.5.3 — Ember Tactical: Arena Overhaul
+
+- Nove kits arquitetônicos em faces expostas, acabamentos de caixas/luminárias e silhuetas externas.
+- LOD de decoração por região e tier, sem alterar o controle de distância ou as fontes de luz.
+- Miniaturas táticas atualizadas e métricas dos lotes Ember no laboratório. Física intacta; validação WebGL/Windows pendente.
+
 ## 1.5.2-hotfix.1 — Render Distance & Light Stability
 
 - Controles independentes para distância das decorações e orçamento de luzes locais.

@@ -1,0 +1,302 @@
+{
+  "type": "Static geometry/UV/color hashes and art batch counts with Three/Canvas double; no GPU timing",
+  "rows": [
+    {
+      "map": "foundry",
+      "before": {
+        "materials": 12,
+        "surfaces": 5,
+        "geometries": 12,
+        "disposed": 0,
+        "vertices": 9282,
+        "hash": "eefb1d8ab57731650624dcf91073295ddc4542f6f57b7c1e127b955240861fbe",
+        "colorHash": "4073e332a9719c5ca8e681e2068100c4a804eba093b15c42954b49a82ef10553",
+        "shadeMin": 0.5303999781608582,
+        "artMeshes": 0,
+        "artTriangles": 0,
+        "worldMeshes": 14
+      },
+      "after": {
+        "materials": 14,
+        "surfaces": 5,
+        "geometries": 22,
+        "disposed": 0,
+        "vertices": 9282,
+        "hash": "eefb1d8ab57731650624dcf91073295ddc4542f6f57b7c1e127b955240861fbe",
+        "colorHash": "4073e332a9719c5ca8e681e2068100c4a804eba093b15c42954b49a82ef10553",
+        "shadeMin": 0.5303999781608582,
+        "artMeshes": 10,
+        "artTriangles": 1912,
+        "worldMeshes": 24
+      },
+      "fogNear": 87.79035143884188,
+      "fogFar": 123.79035143884188,
+      "contactPropsBefore": 20,
+      "contactPropsAfter": 20
+    },
+    {
+      "map": "metro",
+      "before": {
+        "materials": 16,
+        "surfaces": 6,
+        "geometries": 15,
+        "disposed": 0,
+        "vertices": 7392,
+        "hash": "184c6a7ebd5f199e92e2615c565f8650df395ac99aa8319b89ae6978837d5ae6",
+        "colorHash": "590886d468cb01895569d0bc5b163b9cd6dd9a7bbe8fc50781b635bbbaab93ed",
+        "shadeMin": 0.5303999781608582,
+        "artMeshes": 0,
+        "artTriangles": 0,
+        "worldMeshes": 22
+      },
+      "after": {
+        "materials": 18,
+        "surfaces": 6,
+        "geometries": 25,
+        "disposed": 0,
+        "vertices": 7392,
+        "hash": "184c6a7ebd5f199e92e2615c565f8650df395ac99aa8319b89ae6978837d5ae6",
+        "colorHash": "590886d468cb01895569d0bc5b163b9cd6dd9a7bbe8fc50781b635bbbaab93ed",
+        "shadeMin": 0.5303999781608582,
+        "artMeshes": 10,
+        "artTriangles": 1576,
+        "worldMeshes": 32
+      },
+      "fogNear": 69.54234523615537,
+      "fogFar": 105.54234523615537,
+      "contactPropsBefore": 24,
+      "contactPropsAfter": 24
+    },
+    {
+      "map": "oasis",
+      "before": {
+        "materials": 10,
+        "surfaces": 4,
+        "geometries": 10,
+        "disposed": 0,
+        "vertices": 10236,
+        "hash": "50bce76acebe7d0039827f0aad796396bf57108949f9d6f589f3edfc8f6332cb",
+        "colorHash": "3960d0644be1ee65aeb8bf0c7473e5b72683a4b87f72eaf40853719f6b228d2d",
+        "shadeMin": 0.5303999781608582,
+        "artMeshes": 0,
+        "artTriangles": 0,
+        "worldMeshes": 12
+      },
+      "after": {
+        "materials": 12,
+        "surfaces": 4,
+        "geometries": 17,
+        "disposed": 0,
+        "vertices": 10236,
+        "hash": "50bce76acebe7d0039827f0aad796396bf57108949f9d6f589f3edfc8f6332cb",
+        "colorHash": "3960d0644be1ee65aeb8bf0c7473e5b72683a4b87f72eaf40853719f6b228d2d",
+        "shadeMin": 0.5303999781608582,
+        "artMeshes": 7,
+        "artTriangles": 1328,
+        "worldMeshes": 19
+      },
+      "fogNear": 91.89976863151541,
+      "fogFar": 127.89976863151541,
+      "contactPropsBefore": 19,
+      "contactPropsAfter": 15
+    },
+    {
+      "map": "outpost",
+      "before": {
+        "materials": 15,
+        "surfaces": 8,
+        "geometries": 15,
+        "disposed": 0,
+        "vertices": 10674,
+        "hash": "72235cf571216efc03f932b2fe9ee8c1b569be2f856ccbf6ca85783e8b7fa771",
+        "colorHash": "b863bdd083e3b69d204f6663951bc7dcc6439ff897ef1f81d8b69b1836be90ce",
+        "shadeMin": 0.5303999781608582,
+        "artMeshes": 0,
+        "artTriangles": 0,
+        "worldMeshes": 17
+      },
+      "after": {
+        "materials": 17,
+        "surfaces": 8,
+        "geometries": 25,
+        "disposed": 0,
+        "vertices": 10674,
+        "hash": "72235cf571216efc03f932b2fe9ee8c1b569be2f856ccbf6ca85783e8b7fa771",
+        "colorHash": "b863bdd083e3b69d204f6663951bc7dcc6439ff897ef1f81d8b69b1836be90ce",
+        "shadeMin": 0.5303999781608582,
+        "artMeshes": 10,
+        "artTriangles": 1820,
+        "worldMeshes": 27
+      },
+      "fogNear": 91.43874999126497,
+      "fogFar": 127.43874999126497,
+      "contactPropsBefore": 19,
+      "contactPropsAfter": 19
+    },
+    {
+      "map": "courtyard",
+      "before": {
+        "materials": 10,
+        "surfaces": 3,
+        "geometries": 10,
+        "disposed": 0,
+        "vertices": 9156,
+        "hash": "13eb90fa62d7eb69942f3f145defe52f9bf611ffe34d7169be7e7d8eaf8da835",
+        "colorHash": "9461042fea37c2bf06438783e3626fc5cfe8b174cefda0dc77ee2ffe2a10ba33",
+        "shadeMin": 0.5303999781608582,
+        "artMeshes": 0,
+        "artTriangles": 0,
+        "worldMeshes": 12
+      },
+      "after": {
+        "materials": 12,
+        "surfaces": 3,
+        "geometries": 20,
+        "disposed": 0,
+        "vertices": 9156,
+        "hash": "13eb90fa62d7eb69942f3f145defe52f9bf611ffe34d7169be7e7d8eaf8da835",
+        "colorHash": "9461042fea37c2bf06438783e3626fc5cfe8b174cefda0dc77ee2ffe2a10ba33",
+        "shadeMin": 0.5303999781608582,
+        "artMeshes": 10,
+        "artTriangles": 1848,
+        "worldMeshes": 22
+      },
+      "fogNear": 81.53595664854984,
+      "fogFar": 117.53595664854984,
+      "contactPropsBefore": 12,
+      "contactPropsAfter": 12
+    },
+    {
+      "map": "industrial-zone",
+      "before": {
+        "materials": 18,
+        "surfaces": 11,
+        "geometries": 18,
+        "disposed": 0,
+        "vertices": 10998,
+        "hash": "8eb803bd1dd7fdfbdd924f10d2e089e24fdccc97ea1a8ef0e6b0c0f8c505e93d",
+        "colorHash": "7f5eef05a909c4ac5bef10108c6bbeac224bfa9b9576af26568bd8e1d5ccea02",
+        "shadeMin": 0.5303999781608582,
+        "artMeshes": 0,
+        "artTriangles": 0,
+        "worldMeshes": 20
+      },
+      "after": {
+        "materials": 20,
+        "surfaces": 11,
+        "geometries": 28,
+        "disposed": 0,
+        "vertices": 10998,
+        "hash": "8eb803bd1dd7fdfbdd924f10d2e089e24fdccc97ea1a8ef0e6b0c0f8c505e93d",
+        "colorHash": "7f5eef05a909c4ac5bef10108c6bbeac224bfa9b9576af26568bd8e1d5ccea02",
+        "shadeMin": 0.5303999781608582,
+        "artMeshes": 10,
+        "artTriangles": 2088,
+        "worldMeshes": 30
+      },
+      "fogNear": 82.90715913934935,
+      "fogFar": 118.90715913934935,
+      "contactPropsBefore": 24,
+      "contactPropsAfter": 24
+    },
+    {
+      "map": "maze",
+      "before": {
+        "materials": 14,
+        "surfaces": 7,
+        "geometries": 14,
+        "disposed": 0,
+        "vertices": 6606,
+        "hash": "cce9a775d04c4d7881b42867565068f23e7a4fefe6ee50659cefc3453dbcaf70",
+        "colorHash": "805554c23737b3d514c0d343a474fdab39e344a20bbfe12bd111718170797135",
+        "shadeMin": 0.5303999781608582,
+        "artMeshes": 0,
+        "artTriangles": 0,
+        "worldMeshes": 16
+      },
+      "after": {
+        "materials": 16,
+        "surfaces": 7,
+        "geometries": 24,
+        "disposed": 0,
+        "vertices": 6606,
+        "hash": "cce9a775d04c4d7881b42867565068f23e7a4fefe6ee50659cefc3453dbcaf70",
+        "colorHash": "805554c23737b3d514c0d343a474fdab39e344a20bbfe12bd111718170797135",
+        "shadeMin": 0.5303999781608582,
+        "artMeshes": 10,
+        "artTriangles": 1440,
+        "worldMeshes": 26
+      },
+      "fogNear": 66.01537627789124,
+      "fogFar": 102.01537627789124,
+      "contactPropsBefore": 32,
+      "contactPropsAfter": 32
+    },
+    {
+      "map": "compound",
+      "before": {
+        "materials": 18,
+        "surfaces": 11,
+        "geometries": 18,
+        "disposed": 0,
+        "vertices": 8790,
+        "hash": "7314ec74d82f833ad80f0dfbab4e647aac6231c109e14298948c49e429adb188",
+        "colorHash": "08e418a982f23e89220a2ad585fdef469dc672f91de495688620e191bb959d5a",
+        "shadeMin": 0.5303999781608582,
+        "artMeshes": 0,
+        "artTriangles": 0,
+        "worldMeshes": 20
+      },
+      "after": {
+        "materials": 20,
+        "surfaces": 11,
+        "geometries": 28,
+        "disposed": 0,
+        "vertices": 8790,
+        "hash": "7314ec74d82f833ad80f0dfbab4e647aac6231c109e14298948c49e429adb188",
+        "colorHash": "08e418a982f23e89220a2ad585fdef469dc672f91de495688620e191bb959d5a",
+        "shadeMin": 0.5303999781608582,
+        "artMeshes": 10,
+        "artTriangles": 1336,
+        "worldMeshes": 30
+      },
+      "fogNear": 84.35270730218892,
+      "fogFar": 120.35270730218892,
+      "contactPropsBefore": 8,
+      "contactPropsAfter": 8
+    },
+    {
+      "map": "resoforge",
+      "before": {
+        "materials": 14,
+        "surfaces": 7,
+        "geometries": 14,
+        "disposed": 0,
+        "vertices": 7656,
+        "hash": "2b18b9fdc7aba8f50c44a9f0760504e2708c4cd19c54ff83c9d6129108b5a7f9",
+        "colorHash": "251024e24a404a72054d3fbb4077b180f13b12ce35254a395362c0ee6e968952",
+        "shadeMin": 0.5303999781608582,
+        "artMeshes": 0,
+        "artTriangles": 0,
+        "worldMeshes": 16
+      },
+      "after": {
+        "materials": 16,
+        "surfaces": 7,
+        "geometries": 24,
+        "disposed": 0,
+        "vertices": 7656,
+        "hash": "2b18b9fdc7aba8f50c44a9f0760504e2708c4cd19c54ff83c9d6129108b5a7f9",
+        "colorHash": "251024e24a404a72054d3fbb4077b180f13b12ce35254a395362c0ee6e968952",
+        "shadeMin": 0.5303999781608582,
+        "artMeshes": 10,
+        "artTriangles": 1368,
+        "worldMeshes": 26
+      },
+      "fogNear": 82.73393586342735,
+      "fogFar": 118.73393586342735,
+      "contactPropsBefore": 20,
+      "contactPropsAfter": 20
+    }
+  ]
+}

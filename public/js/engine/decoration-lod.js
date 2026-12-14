@@ -5,7 +5,7 @@ export function updateDecorationLOD(items,x,z,detail){
  const limit=LIMITS[detail]??LIMITS.medium;
  for(const item of items){
   const dx=item.position.x-x,dz=item.position.z-z;
-  const threshold=limit*(item.visible?1:.85);
+  const threshold=limit*(item.userData?.lodFactor??1)*(item.visible?1:.85)+(item.userData?.lodRadius??0);
   item.visible=dx*dx+dz*dz<=threshold*threshold;
  }
 }
