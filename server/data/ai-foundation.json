@@ -23,25 +23,73 @@
       "vision": 28,
       "fov": 2.3,
       "memory": 3.5,
-      "hearing": 0.78
+      "hearing": 0.78,
+      "reaction": 0.85,
+      "error": 0.22,
+      "pause": 0.95,
+      "head": 0.005,
+      "yawRate": 2.6,
+      "pitchRate": 2.2,
+      "settle": 0.24,
+      "burstScale": 0.65,
+      "riskAwareness": 0.65,
+      "adaptation": 0.12,
+      "speed": 1,
+      "damage": 1
     },
     "medium": {
       "vision": 36,
       "fov": 2.5,
       "memory": 5,
-      "hearing": 1
+      "hearing": 1,
+      "reaction": 0.48,
+      "error": 0.115,
+      "pause": 0.62,
+      "head": 0.035,
+      "yawRate": 3.8,
+      "pitchRate": 3.2,
+      "settle": 0.17,
+      "burstScale": 0.85,
+      "riskAwareness": 0.85,
+      "adaptation": 0.3,
+      "speed": 1,
+      "damage": 1
     },
     "hard": {
       "vision": 44,
       "fov": 2.7,
       "memory": 6.5,
-      "hearing": 1.12
+      "hearing": 1.12,
+      "reaction": 0.3,
+      "error": 0.065,
+      "pause": 0.4,
+      "head": 0.09,
+      "yawRate": 4.7,
+      "pitchRate": 3.8,
+      "settle": 0.12,
+      "burstScale": 1,
+      "riskAwareness": 1,
+      "adaptation": 0.65,
+      "speed": 1,
+      "damage": 1
     },
     "insane": {
       "vision": 52,
       "fov": 2.9,
       "memory": 8,
-      "hearing": 1.22
+      "hearing": 1.22,
+      "reaction": 0.19,
+      "error": 0.038,
+      "pause": 0.28,
+      "head": 0.15,
+      "yawRate": 5.2,
+      "pitchRate": 4.2,
+      "settle": 0.1,
+      "burstScale": 1.12,
+      "riskAwareness": 1.15,
+      "adaptation": 1,
+      "speed": 1,
+      "damage": 1
     }
   },
   "navigation": {
@@ -68,5 +116,162 @@
     "maxExpansions": 6000,
     "shortcutSeconds": 0.18,
     "shortcutMax": 3.2
+  },
+  "combat": {
+    "aimYawRate": 5.2,
+    "aimPitchRate": 4.2,
+    "settleSeconds": 0.1,
+    "radioSeconds": 0.65,
+    "radioMemory": 2.4,
+    "radioGrid": 3,
+    "radioRange": 24,
+    "roleNames": [
+      "aggressive",
+      "support",
+      "flanker",
+      "marksman",
+      "defensive",
+      "adaptive"
+    ],
+    "roles": {
+      "aggressive": {
+        "distance": 0.83,
+        "burst": 1.15,
+        "pause": 0.85,
+        "offset": 0,
+        "attackBias": 5,
+        "coverHealth": 0.3,
+        "coverBias": -3
+      },
+      "support": {
+        "distance": 1.05,
+        "burst": 1.05,
+        "pause": 1,
+        "offset": -3,
+        "attackBias": 0,
+        "coverHealth": 0.43,
+        "coverBias": 4
+      },
+      "flanker": {
+        "distance": 0.95,
+        "burst": 0.9,
+        "pause": 1,
+        "offset": 5,
+        "attackBias": 2,
+        "coverHealth": 0.38,
+        "coverBias": 1
+      },
+      "marksman": {
+        "distance": 1.25,
+        "burst": 0.78,
+        "pause": 1.15,
+        "offset": 0,
+        "attackBias": -1,
+        "coverHealth": 0.43,
+        "coverBias": 3
+      },
+      "defensive": {
+        "distance": 1.12,
+        "burst": 0.85,
+        "pause": 1.2,
+        "offset": -4,
+        "attackBias": -5,
+        "coverHealth": 0.55,
+        "coverBias": 7
+      },
+      "adaptive": {
+        "distance": 1,
+        "burst": 1,
+        "pause": 1,
+        "offset": 0,
+        "attackBias": 0,
+        "coverHealth": 0.38,
+        "coverBias": 0
+      }
+    },
+    "weapons": {
+      "pistol": [
+        9,
+        2,
+        0.18,
+        0.22,
+        0.085,
+        false
+      ],
+      "smg": [
+        7,
+        5,
+        0.36,
+        0.22,
+        0.13,
+        false
+      ],
+      "rifle": [
+        13,
+        4,
+        0.3,
+        0.29,
+        0.065,
+        true
+      ],
+      "lmg": [
+        15,
+        7,
+        0.55,
+        0.32,
+        0.08,
+        true
+      ],
+      "sniper": [
+        24,
+        1,
+        0.14,
+        0.4,
+        0.035,
+        true
+      ],
+      "shotgun": [
+        4,
+        1,
+        0.17,
+        0.28,
+        0.15,
+        false
+      ],
+      "launcher": [
+        15,
+        1,
+        0.18,
+        0.4,
+        0.11,
+        true
+      ],
+      "knife": [
+        1.15,
+        1,
+        0.17,
+        0.15,
+        0.23,
+        false
+      ],
+      "laser": [
+        22,
+        2,
+        0.28,
+        0.28,
+        0.045,
+        true
+      ]
+    }
+  },
+  "adaptation": {
+    "minSamples": 6,
+    "interval": 0.5,
+    "alpha": 0.22,
+    "close": 6,
+    "far": 22,
+    "decaySeconds": 18,
+    "maxDistanceShift": 0.18,
+    "maxCoverBias": 8
   }
 }

@@ -1,0 +1,54 @@
+{
+  "scenario": "Metro / FFA / 8 bots / 2400 fixed ticks / 4 alternating measured trials; no WebGL; behavior differs",
+  "node": "v22.16.0",
+  "trials": [
+    [
+      {
+        "ms": 408.42877599999974,
+        "shots": 267,
+        "kills": 4
+      },
+      {
+        "ms": 333.6708329999997,
+        "shots": 235,
+        "kills": 6
+      },
+      {
+        "ms": 393.80518699999993,
+        "shots": 154,
+        "kills": 4
+      },
+      {
+        "ms": 293.9044109999995,
+        "shots": 306,
+        "kills": 6
+      }
+    ],
+    [
+      {
+        "ms": 333.87835500000006,
+        "shots": 264,
+        "kills": 8
+      },
+      {
+        "ms": 421.1144979999999,
+        "shots": 225,
+        "kills": 5
+      },
+      {
+        "ms": 287.3299420000003,
+        "shots": 167,
+        "kills": 6
+      },
+      {
+        "ms": 367.24314100000083,
+        "shots": 215,
+        "kills": 7
+      }
+    ]
+  ],
+  "medianMs": [
+    363.7380099999998,
+    350.56074800000044
+  ]
+}

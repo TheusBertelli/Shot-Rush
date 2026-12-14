@@ -17,7 +17,7 @@ function addControl(doc){
   if(!footer||footer.dataset.desktopControl==='true')return;
   const button=doc.createElement('button');button.type='button';button.className='version';
   button.dataset.desktopControl='true';button.textContent='CONEXÃO LAN · F10';
-  button.title='Desktop 1.4.1 — escolher servidor';
+  button.title='Desktop 1.4.5 — escolher servidor';
   button.style.cssText='background:transparent;border:1px solid #76594b;border-radius:3px;color:#ffad84;padding:7px 5px;cursor:pointer;text-align:center;white-space:normal;';
   button.addEventListener('click',e=>{if(e.isTrusted)ipcRenderer.send('desktop:open-panel');});
   footer.replaceWith(button);

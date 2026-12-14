@@ -1,0 +1,116 @@
+{
+  "batches": [
+    {
+      "scenario": "Metro / FFA / 8 bots / 2400 fixed ticks / 4 alternating measured trials; no WebGL; behavior differs",
+      "node": "v22.16.0",
+      "trials": [
+        [
+          {
+            "ms": 479.3002699999997,
+            "shots": 285,
+            "kills": 6
+          },
+          {
+            "ms": 478.293318,
+            "shots": 186,
+            "kills": 5
+          },
+          {
+            "ms": 366.8563549999999,
+            "shots": 279,
+            "kills": 5
+          },
+          {
+            "ms": 348.4439769999999,
+            "shots": 127,
+            "kills": 7
+          }
+        ],
+        [
+          {
+            "ms": 492.7929469999999,
+            "shots": 267,
+            "kills": 4
+          },
+          {
+            "ms": 435.74129200000016,
+            "shots": 235,
+            "kills": 6
+          },
+          {
+            "ms": 571.6870760000002,
+            "shots": 154,
+            "kills": 4
+          },
+          {
+            "ms": 307.73942499999976,
+            "shots": 306,
+            "kills": 6
+          }
+        ]
+      ],
+      "medianMs": [
+        422.57483649999995,
+        464.26711950000004
+      ]
+    },
+    {
+      "scenario": "Metro / FFA / 8 bots / 2400 fixed ticks / 4 alternating measured trials; no WebGL; behavior differs",
+      "node": "v22.16.0",
+      "trials": [
+        [
+          {
+            "ms": 402.2212090000003,
+            "shots": 285,
+            "kills": 6
+          },
+          {
+            "ms": 340.61141000000043,
+            "shots": 186,
+            "kills": 5
+          },
+          {
+            "ms": 305.0595859999994,
+            "shots": 279,
+            "kills": 5
+          },
+          {
+            "ms": 325.25721799999974,
+            "shots": 127,
+            "kills": 7
+          }
+        ],
+        [
+          {
+            "ms": 393.164119,
+            "shots": 267,
+            "kills": 4
+          },
+          {
+            "ms": 285.20033900000044,
+            "shots": 235,
+            "kills": 6
+          },
+          {
+            "ms": 299.61583599999994,
+            "shots": 154,
+            "kills": 4
+          },
+          {
+            "ms": 290.27718300000015,
+            "shots": 306,
+            "kills": 6
+          }
+        ]
+      ],
+      "medianMs": [
+        332.9343140000001,
+        294.94650950000005
+      ]
+    }
+  ],
+  "aggregateMedianMs": [
+    357.6501659999999,
+    350.4517719999999
+  ]
+}

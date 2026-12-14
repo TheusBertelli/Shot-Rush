@@ -5,6 +5,8 @@ from collections import deque
 from functools import lru_cache
 from .spatial import index_static_map, nearby
 from .ai_foundation import AI, confidence, in_view, hearing_range, sound_position, choose_action
+from .ai_adaptation import new_adaptation, observe_encounter, adaptation_bias
+from .ai_combat import role_for, ideal_distance, profile as combat_profile, aim_step, new_combat, reset_combat, update_combat, record_shot, shot_pitch, accept_radio
 from .tactical_navigation import TacticalNavigation, reached, track_progress
 DATA=Path(__file__).parent/'data'
 CONFIG=json.loads((DATA/'rules.json').read_text(encoding='utf-8'))
@@ -12,8 +14,8 @@ W=CONFIG['weapons']; R=CONFIG['physics']; PARTS=CONFIG['parts']; PEN=CONFIG['pen
 DT=1/R['fixedHz']; TICK=1/R['netHz']; EPS=R['collisionEpsilon']
 MAPS={k:k for k in ('foundry','oasis','metro','outpost','courtyard','industrial-zone','maze','compound','resoforge')}
 LEGACY_MAPS={'legacy-foundry':'arena','switchyard':'switchyard','cistern':'cistern'}
-KITS=[[0,1],[5,1],[2,0],[3,0],[4,1],[5,0],[1,2],[3,1],[6,1],[6,0],[4]]
-DIFF={'easy':(.70,.13,.78,.32),'medium':(.43,.075,.90,.46),'hard':(.26,.045,1,.60),'insane':(.15,.026,1.1,.76)}
+KITS=[[0,1],[5,1],[2,0],[3,0],[4,1],[5,0],[1,2],[3,1],[6,1],[6,0],[4],[8,0]]
+DIFF={name:tuple(p[k] for k in ('reaction','error','speed','damage')) for name,p in AI['difficulty'].items()}
 def clamp(x,a,b):return max(a,min(b,x))
 def approach(x,y,n):return min(y,x+n) if x<y else max(y,x-n)
 def valid_kit(k,vest=0):return isinstance(k,list) and 1<=len(k)<=2 and all(type(i) is int and 0<=i<len(W) and i!=KNIFE for i in k) and len(set(k))==len(k) and type(vest) is int and vest in (0,1,2) and sum(W[i]['cost'] for i in k)+vest<=8
@@ -251,6 +253,21 @@ def shot_damage(w,h):
 def visible(m,o,p):
     d=[p[i]-o[i] for i in range(3)];l=math.hypot(*d)
     return l<.001 or not cast(m,[],o,[v/l for v in d],max(0,l-.002))['world']
+def ai_visible(m,o,p):
+    """AI-only boolean query; same convex tests, no impact/material construction."""
+    dx,dy,dz=p[0]-o[0],p[1]-o[1],p[2]-o[2];length=math.hypot(dx,dy,dz)
+    if length<.001:return True
+    d=(dx/length,dy/length,dz/length);limit=max(0,length-.002)
+    if d[1]<-1e-10 and max(0,-o[1]/d[1])<=limit:return False
+    ex,ey,ez=o[0]+d[0]*limit,o[1]+d[1]*limit,o[2]+d[2]*limit
+    x,X=min(o[0],ex),max(o[0],ex);y,Y=min(o[1],ey),max(o[1],ey);z,Z=min(o[2],ez),max(o[2],ez)
+    bounds=m.get('solidBounds');eps=1e-7
+    for j,planes in enumerate(m['solids']):
+        if bounds:
+            l,h,b,t,f,k=bounds[j]
+            if Y<b-eps or y>t+eps or X<l-eps or x>h+eps or Z<f-eps or z>k+eps:continue
+        if clip(o,d,planes,limit):return False
+    return True
 def splash(m,hit,a,w):
     if hit['target'] is a:return w['damage']
     n=hit['normal'] or [0,0,0];o=[hit['point'][i]+n[i]*.025 for i in range(3)];best=0;scale=a['height']/R['height'];c,s=math.cos(a['yaw']),math.sin(a['yaw']);dx,dz=o[0]-a['x'],o[2]-a['z'];local=[c*dx-s*dz,o[1]-a['y'],s*dx+c*dz]
@@ -295,7 +312,7 @@ class Match:
         a['spawnHistory']=[s,*history][:3]
         a.update(x=s['x'],y=s['y'],z=s['z'],yaw=s.get('yaw',0),pitch=0,vx=0,vy=0,vz=0,height=R['height'],grounded=True,coyote=R['coyote'],hp=100,protect=2,respawn=0,weapon=a['kit'][0],slots=[dict(ammo=w['mag'],reserve=w['reserve'],cooldown=0) for w in W],drawLeft=draw(a['kit'][0]),reloadLeft=0,reloadTotal=0,recoil=0,attackAge=10,attackVariant=0,bloom=0,buffer=0,held=0,chain=0,contrib={},gen=a['gen']+1,think=0,path=[],reaction=0,target=None,brain='PATROL',lastKnown=None,memory=0,coverLeft=0,coverCooldown=0,step=0,audioFall=0,audioLandCooldown=0,stepCooldown=0,stepMode=None)
         a.update(movement_state());a['queue'].clear()
-        if a['bot']:a.update(scan=a['color']%3*TICK,think=a['color']*.023,observed=None,observedGen=None,pendingTarget=None,pendingGen=None,memoryTotal=0,stimulus=None,arrived=False,heldState=0,planWait=0,threats=0,aiGoal=None,seen=False,navProgress=dict(id=-1,elapsed=0,best=math.inf),navAvoid=None,navAvoidLeft=0,navRecoveries=0,navExpansions=0,navCover=None,navRecent=[],navShortcut=0,navDestination=None,navMoveWait=0,navMoveOK=True)
+        if a['bot']:a.update(role=role_for(a['color']),adaptation=new_adaptation(),adaptWait=0,adaptDistance=1,adaptCover=0,combatState=new_combat(),radioWait=0,radioGoal=None,radioReceived=0,aimHead=False,weaponThink=0,scan=a['color']%3*TICK,think=a['color']*.023,observed=None,observedGen=None,pendingTarget=None,pendingGen=None,memoryTotal=0,stimulus=None,arrived=False,heldState=0,planWait=0,threats=0,aiGoal=None,seen=False,navProgress=dict(id=-1,elapsed=0,best=math.inf),navAvoid=None,navAvoidLeft=0,navRecoveries=0,navExpansions=0,navCover=None,navRecent=[],navShortcut=0,navDestination=None,navMoveWait=0,navMoveOK=True)
     def emit(self,kind,**data):
         self.eventid+=1;self.events.append(dict(type=kind,eventId=self.eventid,**data))
         if kind in ('shot','launch','step','land','reload','impact'):
@@ -308,19 +325,21 @@ class Match:
             if kind=='shot' and data.get('weapon')==W[KNIFE]['id']:kind='melee'
             self.hear(kind,data.get('origin',eye(source)),source,data.get('strength',1))
     def hear(self,kind,origin,source,strength=1):
-        profile=AI['difficulty'][self.settings['difficulty']]
+        profile=AI['difficulty'][self.settings['difficulty']];reach=hearing_range(kind,profile,False,strength)
+        if reach<=0:return
+        blocked_reach=reach*AI['occludedHearing']
         for b in self.actors.values():
             if not b['bot'] or b is source or b['team'] and b['team']==source['team'] or b['hp']<=0 or b['seen']:continue
             d=math.dist([b['x'],b['y']+1.2,b['z']],origin)
-            if d>=hearing_range(kind,profile,False,strength):continue
-            if d>=hearing_range(kind,profile,not visible(self.map,eye(b),origin),strength):continue
+            if d>=reach:continue
+            if d>=blocked_reach and not ai_visible(self.map,eye(b),origin):continue
             duration=profile['memory']*.72
             if b['memory']>duration and b['stimulus']=='vision':continue
             b.update(lastKnown=sound_position([origin[0],origin[1] if kind=='explosion' else source['y'],origin[2]]),memory=duration,memoryTotal=duration,stimulus=kind,arrived=False)
 
     def hurt(self,a,b,n,w,selfhit=False,wallbang=False):
         if b['hp']<=0 or b['protect']>0 or n<=0 or (not selfhit and a['team'] and a['team']==b['team']):return 0
-        old=b['hp']+b['armor'];damage=max(1,math.floor(n*(DIFF[self.settings['difficulty']][3] if a['bot'] and not selfhit else 1)+.5));shield=min(b['armor'],damage);b['armor']-=shield;
+        old=b['hp']+b['armor'];damage=max(1,math.floor(n+.5));shield=min(b['armor'],damage);b['armor']-=shield;
         if shield>0 and b['armor']==0:self.emit('armor.break',actor=a['id'],target=b['id'],weapon=w['id'])
         b['hp']=max(0,b['hp']-(damage-shield));b['quiet']=0;a['quiet']=0
         if b['hp']>0 and a is not b:apply_tag(b,w)
@@ -377,20 +396,28 @@ class Match:
         if a['reloadLeft'] or a['drawLeft'] or s['cooldown']>1e-8 or not (cmd.get('fire') or cmd.get('press') if w['auto'] else cmd.get('press') or a['buffer']>0):return
         a['buffer']=0
         if i!=KNIFE and not s['ammo']:s['cooldown']=.24;self.emit('empty',actor=a['id'],weapon=w['id']);return
+        shot_yaw=a['yaw'];shot_pitch_angle=a['pitch']
+        if a['bot'] and 'aiYaw' in cmd:
+            shot_yaw+=cmd['aiYaw'];shot_pitch_angle=clamp(shot_pitch_angle+cmd['aiPitch'],-1.48,1.48)
+            if a['team']:
+                friends=[p for p in self.actors.values() if p is not a and p['team']==a['team'] and p['hp']>0 and p['connected']]
+                if cast(self.map,friends,eye(a),direction(shot_yaw,shot_pitch_angle),min(w['range'],cmd['aiDistance']+1))['target']:return
+                if w.get('blast') and a['observed'] and any(dist(p,a['observed'])<w['blast'] for p in friends):return
+            record_shot(a['combatState'],w,a['role'],cmd['aiPause'])
         if i!=KNIFE:s['ammo']-=1
-        a['shots']+=1;a['chain']+=1;s['cooldown']=(min(0,s['cooldown']) if w['kind']=='lmg' else 0)+interval(w,a['held'],cmd.get('ads',False));a.update(protect=0,attackAge=0,attackVariant=1-a['attackVariant'],recoil=min(1,a['recoil']+.6));ads=cmd.get('ads',False);spread=dispersion(w,a,ads,a['bloom'])*steady(w,a['held']);a['bloom']=0 if w['kind']=='lmg' else min(.065,a['bloom']+w['kick']*.26);o=eye(a);d=direction(a['yaw'],a['pitch'],0 if w['kind']=='shotgun' else movement_penalty(w,a,ads) if w.get('blast') else spread);targets=[p for p in self.actors.values() if p is not a]
+        a['shots']+=1;a['chain']+=1;s['cooldown']=(min(0,s['cooldown']) if w['kind']=='lmg' else 0)+interval(w,a['held'],cmd.get('ads',False));a.update(protect=0,attackAge=0,attackVariant=1-a['attackVariant'],recoil=min(1,a['recoil']+.6));ads=cmd.get('ads',False);spread=dispersion(w,a,ads,a['bloom'])*steady(w,a['held']);a['bloom']=0 if w['kind']=='lmg' else min(.065,a['bloom']+w['kick']*.26);o=eye(a);d=direction(shot_yaw,shot_pitch_angle,0 if w['kind']=='shotgun' else movement_penalty(w,a,ads) if w.get('blast') else spread);targets=[p for p in self.actors.values() if p is not a]
         if w.get('blast'):
             rid=f'{a["id"]}-{self.eventid+1}';self.rockets.append(dict(id=rid,actor=a,pos=o,d=d,remaining=w['range'],weapon=w));self.emit('launch',actor=a['id'],inputSeq=a['ack'],actorGen=a['gen'],weapon=w['id'],origin=o,direction=d,projectileId=rid);return
         total=0;h=cast_shot(self.map,targets,o,d,w);rep=h
         if i==KNIFE and not h['target']:
             for offset in (-.14,.14,-.26,.26):
-                candidate=cast(self.map,targets,o,direction(a['yaw']+offset,a['pitch']),w['range'])
+                candidate=cast(self.map,targets,o,direction(shot_yaw+offset,shot_pitch_angle),w['range'])
                 if candidate['target'] and (not h['target'] or candidate['distance']<h['distance']):h=candidate
             rep=h
         rays=[(d,h)]
         if w['kind']=='shotgun':
             for k in range(8):
-                ang=k*math.pi/4;r=spread*(.78 if k%2 else 1);v=direction(a['yaw']+math.cos(ang)*r,a['pitch']+math.sin(ang)*r);rays.append((v,cast_shot(self.map,targets,o,v,w)))
+                ang=k*math.pi/4;r=spread*(.78 if k%2 else 1);v=direction(shot_yaw+math.cos(ang)*r,shot_pitch_angle+math.sin(ang)*r);rays.append((v,cast_shot(self.map,targets,o,v,w)))
         groups={}
         for _,h in rays:
             if h['target']:
@@ -431,7 +458,7 @@ class Match:
         if b is None:return False
         a['aiGoal']={k:b[k] for k in ('x','y','z')};a['path']=self.path(a,b,threat);a['navDestination']=a['path'][-1] if a['path'] else None;a['navExpansions']=self.tactical.expansions;a['planWait']=AI['pathRetrySeconds'];return bool(a['path'])
     def cover(self,a,t):
-        result=self.tactical.cover(a,t,self.traffic(a),lambda n,t:not visible(self.map,[n['x'],n['y']+1.45,n['z']],eye(t)),a['brain']=='RETREAT',a['navAvoid'] if a['navAvoidLeft']>0 else None)
+        result=self.tactical.cover(a,t,self.traffic(a),lambda n,t:not ai_visible(self.map,[n['x'],n['y']+1.45,n['z']],eye(t)),a['brain']=='RETREAT',a['navAvoid'] if a['navAvoidLeft']>0 else None)
         a['navCover']=result[1] if result else None
         if result:self.plan(a,result[0],t)
         else:a.update(path=[],aiGoal=None,navDestination=None,planWait=AI['pathRetrySeconds'])
@@ -446,33 +473,59 @@ class Match:
         a.update(navAvoid=n,navAvoidLeft=4,navRecoveries=a['navRecoveries']+1,path=[],aiGoal=None,navDestination=None,planWait=0,think=0)
     def ai(self,a):
         reaction,error,speed,_=DIFF[self.settings['difficulty']];profile=AI['difficulty'][self.settings['difficulty']]
-        a['think']-=TICK;a['scan']-=TICK;a['reaction']-=TICK;a['memory']=max(0,a['memory']-TICK);a['coverCooldown']-=TICK;a['heldState']+=TICK;a['planWait']=max(0,a['planWait']-TICK);a['navAvoidLeft']=max(0,a['navAvoidLeft']-TICK);a['navMoveWait']=max(0,a['navMoveWait']-TICK)
-        if a['memory']<=0 and a['observed'] is None:a.update(lastKnown=None,stimulus=None,arrived=False)
+        a['adaptWait']=max(0,a['adaptWait']-TICK);a['radioWait']=max(0,a['radioWait']-TICK);a['weaponThink']=max(0,a['weaponThink']-TICK);a['think']-=TICK;a['scan']-=TICK;a['reaction']-=TICK;a['memory']=max(0,a['memory']-TICK);a['coverCooldown']-=TICK;a['heldState']+=TICK;a['planWait']=max(0,a['planWait']-TICK);a['navAvoidLeft']=max(0,a['navAvoidLeft']-TICK);a['navMoveWait']=max(0,a['navMoveWait']-TICK)
+        live=self.actors.get(a['target'])
+        if a['target'] is not None and (live is None or live['hp']<=0 or live['protect']>0 or not live['connected'] or live['gen']!=a['observedGen']):
+            a.update(target=None,observed=None,observedGen=None,pendingTarget=None,pendingGen=None,seen=False,scan=0,think=0);reset_combat(a['combatState'])
+        if a['memory']<=0:a.update(lastKnown=None,stimulus=None,arrived=False)
         o=eye(a)
-        def see(b):return b is not None and b is not a and b['hp']>0 and b['protect']<=0 and b['connected'] and (not a['team'] or a['team']!=b['team']) and dist(a,b)<profile['vision'] and in_view(a['yaw'],b['x']-a['x'],b['z']-a['z'],profile['fov']) and visible(self.map,o,[b['x'],b['y']+b['height']*.65,b['z']])
+        def see(b):return b is not None and b is not a and b['hp']>0 and b['protect']<=0 and b['connected'] and (not a['team'] or a['team']!=b['team']) and dist(a,b)<profile['vision'] and in_view(a['yaw'],b['x']-a['x'],b['z']-a['z'],profile['fov']) and ai_visible(self.map,o,[b['x'],b['y']+b['height']*.66,b['z']])
         if a['scan']<=0 and self.aiScans>0:
-            self.aiScans-=1;a['scan']=AI['scanSeconds'];ranked=sorted((b for b in self.actors.values() if b is not a and b['hp']>0 and b['protect']<=0 and b['connected'] and (not a['team'] or a['team']!=b['team']) and dist(a,b)<profile['vision']),key=lambda b:dist(a,b)-(4 if b['id']==a['target'] else 0));t=None;a['threats']=0
-            for b in ranked:
-                if see(b):
+            self.aiScans-=1;a['scan']=AI['scanSeconds'];ranked=[];t=None;a['threats']=0
+            fx,fz=-math.sin(a['yaw']),-math.cos(a['yaw']);cone=math.cos(profile['fov']/2)
+            for b in self.actors.values():
+                if b is a or b['hp']<=0 or b['protect']>0 or not b['connected'] or a['team'] and a['team']==b['team']:continue
+                dx,dz=b['x']-a['x'],b['z']-a['z'];d=math.hypot(dx,dz)
+                if d>=profile['vision'] or fx*dx+fz*dz<d*cone:continue
+                allies=sum(ally is not a and ally['bot'] and ally['team']==a['team'] and ally['hp']>0 and ally['target']==b['id'] for ally in self.actors.values()) if a['team'] else 0
+                ranked.append((d-(4 if b['id']==a['target'] else 0)+2.2*allies,b))
+            ranked.sort(key=lambda item:item[0])
+            for _,b in ranked:
+                if ai_visible(self.map,o,[b['x'],b['y']+b['height']*.66,b['z']]):
                     a['threats']+=1
                     if t is None:t=b
                     if a['threats']>=AI['maxKnownThreats']:break
             if t and t['id']!=a['target']:
                 if a['pendingTarget']!=t['id'] or a['pendingGen']!=t['gen']:a.update(pendingTarget=t['id'],pendingGen=t['gen']);t=None
+                else:a.update(pendingTarget=None,pendingGen=None)
             else:a.update(pendingTarget=None,pendingGen=None)
             if (t['id'] if t else None)!=a['target']:
-                a['reaction']=reaction*random.uniform(.85,1.15);a['target']=t['id'] if t else None;a['think']=0
+                a['reaction']=reaction*random.uniform(.85,1.15);a['target']=t['id'] if t else None;a['think']=0;reset_combat(a['combatState']);a['aimHead']=random.random()<profile['head']
             if t:
+                if a['adaptWait']<=0:
+                    observe_encounter(a['adaptation'],dist(a,t),a['threats']);a['adaptWait']=AI['adaptation']['interval']
                 a['observed']={k:t[k] for k in ('x','y','z','height')};a['observedGen']=t['gen'];a['lastKnown']=a['observed'];a['memory']=a['memoryTotal']=profile['memory'];a['stimulus']='vision';a['arrived']=False
-            else:a['observed']=None
+                if a['team'] and a['radioWait']<=0:
+                    a['radioWait']=AI['combat']['radioSeconds']
+                    for ally in self.actors.values():
+                        if ally['bot'] and accept_radio(ally,a['observed'],a):ally['radioReceived']+=1;ally['think']=0
+            else:a.update(observed=None,observedGen=None)
         live=self.actors.get(a['target']);t=a['observed'];sight=t is not None and live is not None and live['hp']>0 and live['gen']==a['observedGen'] and live['protect']<=0 and live['connected'];a['seen']=sight
+        if not sight:a['adaptation']['confidence']=max(0,a['adaptation']['confidence']-TICK/AI['adaptation']['decaySeconds'])
         if a['think']<=0 and self.aiPlans>0:
             self.aiPlans-=1;a['think']=AI['decisionSeconds']+a['color']*.006;old=a['brain']
-            if sight:
-                d=dist(a,t);options=[i for i in a['kit'] if a['slots'][i]['ammo'] or a['slots'][i]['reserve']];ideal={'smg':7,'pistol':9,'sniper':24,'lmg':15,'launcher':15,'shotgun':4,'rifle':13};eligible=[i for i in options if not W[i].get('blast') or d>5];best=min(eligible,key=lambda i:abs(d-ideal[W[i]['kind']]),default=KNIFE)
-                if not a['reloadLeft'] and not a['drawLeft']:self.select(a,best)
+            if sight and a['weaponThink']<=0 and not a['reloadLeft'] and not a['drawLeft']:
+                d=dist(a,t);a['weaponThink']=random.uniform(.65,1)
+                def weapon_score(i):
+                    w=W[i];slot=a['slots'][i]
+                    if i==KNIFE:return 5 if d<1.8 else -12
+                    if not slot['ammo'] and not slot['reserve']:return -100
+                    if d>w['range'] or w.get('blast') and d<5:return -90
+                    return 8-abs(d-ideal_distance(w,a['role']))/(2 if w['kind']=='shotgun' else 5)+(1 if slot['ammo'] else -3)+(1.2 if i==a['weapon'] else 0)
+                self.select(a,max(a['kit']+[KNIFE],key=weapon_score))
             w=W[a['weapon']];slot=a['slots'][a['weapon']];knife=w['kind']=='knife'
-            state=dict(hp=a['hp'],armor=a['armor'],ammo=1 if knife else slot['ammo']/max(1,w['mag']),reserve=slot['reserve'],usable=knife or slot['ammo']>0,reloading=a['reloadLeft']>0,visible=sight,threats=a['threats'],memory=confidence(a['memory'],a['memoryTotal']),arrived=a['arrived'],retreatReady=a['coverCooldown']<=0)
+            a['adaptDistance'],a['adaptCover']=adaptation_bias(a['adaptation'],profile)
+            state=dict(role=a['role'],riskAwareness=profile['riskAwareness'],adaptCover=a['adaptCover'],hp=a['hp'],armor=a['armor'],ammo=1 if knife else slot['ammo']/max(1,w['mag']),reserve=slot['reserve'],usable=knife or slot['ammo']>0,reloading=a['reloadLeft']>0,visible=sight,threats=a['threats'],memory=confidence(a['memory'],a['memoryTotal']),arrived=a['arrived'],retreatReady=a['coverCooldown']<=0)
             a['brain']=choose_action(state,old,a['heldState']);brain=a['brain']
             if brain!=old:
                 a.update(heldState=0,path=[],aiGoal=None,navDestination=None,navCover=None,planWait=0);a['navProgress']['id']=-1
@@ -481,8 +534,9 @@ class Match:
                     if not a['navDestination'] or not reached(a,a['navDestination']) or a['navCover'] is not True:self.cover(a,t)
                     if brain=='RETREAT':a['coverCooldown']=3
             elif brain=='INVESTIGATE' and a['lastKnown']:
-                if not a['path'] and a['navDestination'] and reached(a,a['navDestination']) and a['aiGoal'] and dist(a['aiGoal'],a['lastKnown'])<=1.5:a['arrived']=True
-                elif a['planWait']<=0 and (not a['path'] or not a['aiGoal'] or dist(a['aiGoal'],a['lastKnown'])>1.5):self.plan(a,a['lastKnown'])
+                goal=a['radioGoal'] if a['stimulus']=='radio' else a['lastKnown']
+                if not a['path'] and a['navDestination'] and reached(a,a['navDestination']) and a['aiGoal'] and dist(a['aiGoal'],goal)<=1.5:a['arrived']=True
+                elif a['planWait']<=0 and (not a['path'] or not a['aiGoal'] or dist(a['aiGoal'],goal)>1.5):self.plan(a,goal)
             elif brain=='SEARCH' and a['lastKnown']:
                 if not a['path'] and a['planWait']<=0:
                     p=a['lastKnown'];self.plan(a,dict(x=p['x']+random.uniform(-3,3),y=p['y'],z=p['z']+random.uniform(-3,3)))
@@ -492,9 +546,14 @@ class Match:
                     if n and self.plan(a,n):a['navRecent']=(a['navRecent']+[n])[-AI['navigation']['recentGoals']:]
                     else:a['planWait']=AI['pathRetrySeconds']
             elif brain=='RELOAD':a['path']=[]
-        cmd={};w=W[a['weapon']];path_node=None
+        cmd={};w=W[a['weapon']];path_node=None;cs=a['combatState'];cp=combat_profile(w);pause=profile['pause']
+        if w['kind']!='knife' and not a['slots'][a['weapon']]['ammo'] and not a['slots'][a['weapon']]['reserve']:
+            self.select(a,next((i for i in a['kit']+[KNIFE] if i!=a['weapon'] and (i==KNIFE or a['slots'][i]['ammo'] or a['slots'][i]['reserve'])),KNIFE));w=W[a['weapon']];cp=combat_profile(w)
+        elif sight and w['kind']=='launcher' and dist(a,t)<5:
+            alternative=next((i for i in a['kit'] if i!=a['weapon'] and (a['slots'][i]['ammo'] or a['slots'][i]['reserve'])),None)
+            if alternative is not None:self.select(a,alternative);w=W[a['weapon']];cp=combat_profile(w)
         if sight and a['brain']=='ENGAGE':
-            d=dist(a,t);yaw=math.atan2(a['x']-t['x'],a['z']-t['z']);a['yaw']+=clamp(math.atan2(math.sin(yaw-a['yaw']),math.cos(yaw-a['yaw'])),-6*TICK,6*TICK);a['pitch']=approach(a['pitch'],math.atan2(t['y']+t['height']*.65-o[1],max(.05,d)),5*TICK);ideal={'knife':1.15,'shotgun':4,'smg':6,'pistol':7,'lmg':11,'sniper':18,'launcher':12,'rifle':13}[w['kind']];cmd.update(forward=d>ideal+2,back=d<ideal-1.5 and a['weapon']!=KNIFE,left=math.sin(self.tick*.045+a['color'])>0,right=math.sin(self.tick*.045+a['color'])<=0,shift=True,crouch=w['kind'] in ('sniper','lmg') and d>12,ads=True)
+            d=dist(a,t);yaw=math.atan2(a['x']-t['x'],a['z']-t['z']);pitch=math.atan2(t['y']+t['height']*(.92 if a['aimHead'] else .65)-o[1],max(.05,d));a['yaw']=aim_step(a['yaw'],yaw,profile['yawRate'],TICK);a['pitch']=aim_step(a['pitch'],pitch,profile['pitchRate'],TICK);ideal=ideal_distance(w,a['role'])*(1 if w['kind']=='knife' else a['adaptDistance']);cmd.update(forward=d>ideal+2,back=d<ideal-1.5 and a['weapon']!=KNIFE,left=math.sin(self.tick*.045+a['color'])>0 and a['weapon']!=KNIFE,right=math.sin(self.tick*.045+a['color'])<=0 and a['weapon']!=KNIFE,shift=True,crouch=w['kind'] in ('sniper','lmg') and d>12,ads=True)
             # Check proposed movement at 8 Hz; a blocked strafe/advance uses the graph, not a teleport.
             if a['navMoveWait']<=0:
                 a['navMoveWait']=.125;f=int(cmd['forward'])-int(cmd['back']);side=int(cmd['right'])-int(cmd['left']);length=math.hypot(f,side) or 1
@@ -507,12 +566,20 @@ class Match:
                 if path_node:
                     dx=path_node['x']-a['x'];dz=path_node['z']-a['z'];f=-dx*math.sin(a['yaw'])-dz*math.cos(a['yaw']);side=dx*math.cos(a['yaw'])-dz*math.sin(a['yaw']);n=math.hypot(f,side) or 1
                     cmd.update(forward=f/n>.38,back=f/n<-.38,right=side/n>.38,left=side/n<-.38)
-            if a['reaction']<=0 and d<=w['range'] and not(w.get('blast') and d<5) and abs(math.atan2(math.sin(yaw-a['yaw']),math.cos(yaw-a['yaw'])))<.20 and math.sin(self.tick*.15+a['color'])>-.25 and see(live):
-                a['yaw']+=random.uniform(-error,error);a['pitch']+=random.uniform(-error,error);cmd.update(fire=True,press=True)
-                if w['kind'] in ('sniper','rifle','lmg'):
-                    cmd.update(forward=False,back=False,left=False,right=False)
-                    if math.hypot(a['vx'],a['vz'])>R['accuracyThreshold']*R['sprint']*mobility(w,True,a['vest']):cmd.update(fire=False,press=False)
+            hold=cp[5] and a['reaction']<=0 and cs['rest']<=0 and d<=w['range'];stable=math.hypot(a['vx'],a['vz'])<=R['accuracyThreshold']*R['sprint']*mobility(w,True,a['vest'])
+            if hold:
+                cmd.update(forward=False,back=False,left=False,right=False)
+                if not stable and a['grounded']:
+                    f=a['vx']*math.sin(a['yaw'])+a['vz']*math.cos(a['yaw']);side=-a['vx']*math.cos(a['yaw'])+a['vz']*math.sin(a['yaw']);n=math.hypot(f,side) or 1
+                    cmd.update(forward=f/n>.38,back=f/n<-.38,right=side/n>.38,left=side/n<-.38)
+            ready=a['reaction']<=0 and d<=w['range'] and not(w.get('blast') and d<5) and not a['reloadLeft'] and not a['drawLeft']
+            aligned=abs(math.atan2(math.sin(yaw-a['yaw']),math.cos(yaw-a['yaw'])))<cp[4] and abs(pitch-a['pitch'])<cp[4]
+            trigger=update_combat(cs,w,a['role'],error,TICK,ready,aligned,random.random,profile)
+            if trigger and (not cp[5] or stable) and a['slots'][a['weapon']]['cooldown']<=TICK and (a['weapon']==KNIFE or a['slots'][a['weapon']]['ammo']>0) and see(live):
+                cmd.update(fire=True,press=True,aiYaw=cs['biasYaw'],aiPitch=shot_pitch(cs),aiDistance=d,aiPause=pause)
+
         else:
+            update_combat(cs,w,a['role'],error,TICK,False,False,random.random,profile)
             path_node=self.follow(a,a['brain'] in ('PATROL','INVESTIGATE','SEARCH'))
             if path_node:
                 # Nearby traffic avoidance only, with a verified physical connector.

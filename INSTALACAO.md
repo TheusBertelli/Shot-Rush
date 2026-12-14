@@ -1,6 +1,6 @@
-# Instalação — Arena Afterglow — Desktop 1.4.1 / Motor 1.4.1
+# Instalação — Arena Afterglow — Desktop 1.4.5 / Motor 1.4.5
 
-> Para a versão desktop 1.4.1 Electron no Windows x64, consulte [docs/DESKTOP.md](docs/DESKTOP.md). Este guia continua sendo o procedimento da versão de navegador.
+> Para a versão desktop 1.4.5 Electron no Windows x64, consulte [docs/DESKTOP.md](docs/DESKTOP.md). Este guia continua sendo o procedimento da versão de navegador.
 
 ## 1. Preparação
 
@@ -44,7 +44,7 @@ A rede precisa permitir comunicação entre os PCs e acesso TCP à porta 3000. S
 
 ## 4. Atualizar uma instalação existente
 
-Feche o servidor e o Electron, faça backup e aplique o PATCH da 1.4.1 somente sobre a 1.3.15 Bloom Architecture Overhaul, mantendo `public/vendor/`, dependências locais e configurações. Nenhuma exclusão manual é necessária. O ZIP completo é uma alternativa para instalação nova. Não aplique o patch diretamente sobre um EXE instalado.
+Feche o servidor e o Electron, faça backup e aplique o PATCH da 1.4.5 somente sobre a 1.4.4 Difficulty & Adaptation, mantendo `public/vendor/`, dependências locais e configurações. Nenhuma exclusão manual é necessária. O ZIP completo é uma alternativa para instalação nova. Não aplique o patch diretamente sobre um EXE instalado.
 
 - Navegador: `diagnostico.bat` → `instalar.bat` se faltar Three.js → `iniciar.bat` (ou `iniciar_lan.bat` em rede autorizada).
 - Electron: `preparar_desktop.bat` → `iniciar_desktop.bat` → `gerar_executaveis.bat` depois dos testes.
@@ -52,4 +52,4 @@ Feche o servidor e o Electron, faça backup e aplique o PATCH da 1.4.1 somente s
 - O Electron não baixa novamente o executável se ele já estiver presente. A primeira preparação e o build podem exigir downloads autorizados.
 - Execute os validadores e confira os resultados. A ausência de Three.js local é uma pendência de preparação, não erro de Python.
 
-Consulte [Desktop](docs/DESKTOP.md) e [Auditoria pré-1.4.1](docs/PRE_140_AUDIT_AND_ELECTRON_1313.md). Os relatórios históricos permanecem em `docs/` e não descrevem necessariamente o procedimento atual.
+Consulte [Desktop](docs/DESKTOP.md) e [Auditoria pré-1.4.0](docs/PRE_140_AUDIT_AND_ELECTRON_1313.md). Os relatórios históricos permanecem em `docs/` e não descrevem necessariamente o procedimento atual.

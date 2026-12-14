@@ -1,3 +1,23 @@
+## 1.4.5 — AI Optimization & Stability
+
+- Visibilidade booleana LAN, filtros de percepção e reaproveitamento de estruturas do Solo.
+- Corrige aquisição após renascimento, decaimento de adaptação independente do orçamento de decisões e troca de arma LAN em confronto próximo.
+- Preserva regras, protocolo LAN 1 e renderer; auditoria em `docs/AI_OPTIMIZATION_STABILITY_145.md`.
+
+## 1.4.4 — Difficulty & Adaptation
+
+- Parâmetros das quatro dificuldades centralizados em `ai-foundation.json`; dano e velocidade sem multiplicadores por dificuldade.
+- Reação, estabilização, erro, rajadas e avaliação de risco ajustados em Solo e LAN.
+- Adaptação visual gradual e limitada, com decaimento de confiança, sem leitura de inimigos ocultos; diagnóstico no laboratório de IA.
+- Física, regras de armas, rede, gráficos e banco de áudio preservados. Veja `docs/AI_DIFFICULTY_ADAPTATION_144.md`.
+
+## 1.4.3 — Humanized Combat & Teamwork (inclui 1.4.2)
+
+- Política de combate compartilhada JS/Python: estabilização, rajadas, recuperação e erro de mira transitório.
+- Perfis para as nove armas e seis personalidades; rádio de equipe aproximado, destinos complementares e prevenção de disparo na linha de aliados.
+- Laboratório de IA com FFA/TDM e indicadores de combate; testes de paridade e diagnóstico de desempenho.
+- Física, balanceamento, protocolo LAN 1, áudio e renderização preservados. Veja `docs/AI_COMBAT_TEAMWORK_143.md`.
+
 ## 1.4.1 — Tactical Navigation
 
 - Planejador A* ponderado com custos locais de tráfego, risco observado e recuperação de bloqueios, em JS e Python.
