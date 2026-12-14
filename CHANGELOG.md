@@ -1,3 +1,10 @@
+## 1.3.15 — Bloom Architecture Overhaul
+
+- Novo modo de brilho localizado, sem as quatro passagens globais do Bloom HDR.
+- Mantém o modo Completo e a opção Desligado; migra preferências booleanas antigas.
+- Halos com teste de profundidade, feixes e contornos existentes reaproveitados.
+- Amostragem GPU assíncrona por passagem HDR, separada do tempo total do quadro.
+
 ## 1.3.14 — Performance & UX Hotfix
 
 - Resolução adaptativa guiada por pressão de frametime, orçamento de luzes locais, descarte visual por câmera e menos trabalho nos loops.

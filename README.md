@@ -1,10 +1,17 @@
 # Arena Afterglow
 
-**Motor 1.3.14 · Desktop 1.3.14 · Protocolo LAN 1 · Licença MIT · Windows / navegador**
+**Motor 1.3.15 · Desktop 1.3.15 · Protocolo LAN 1 · Licença MIT · Windows / navegador**
 
 **FPS tático 3D para navegador, em português, com partidas offline e multiplayer em rede local.**
 
 Arena Afterglow combina movimentação responsiva, combate de arena e uma estética industrial low-poly. Jogue sozinho, treine sua mira ou reúna amigos na mesma rede, sem contas, serviços externos ou servidor de internet. O projeto usa JavaScript modular, Three.js e um servidor Python autoritativo.
+
+## Atualização 1.3.15 — Bloom Architecture Overhaul
+
+- Três modos em Gráficos: Desligado, Leve (brilho localizado sem pós-processamento global) e Completo (HDR).
+- Preferências antigas com Bloom ligado passam ao modo Leve; ajuste automático recomenda Leve para GPU integrada compatível.
+- Telemetria separa tempos GPU do quadro e amostras das passagens HDR, quando o driver oferece timer queries.
+- [Relatório técnico e roteiro de validação](docs/BLOOM_ARCHITECTURE_1315.md).
 
 ## Atualização 1.3.14 — Performance & UX Hotfix
 
@@ -26,7 +33,7 @@ Arena Afterglow combina movimentação responsiva, combate de arena e uma estét
 - **Áudio 100% embutido:** 193 efeitos e músicas WAV locais, incluindo seis confirmações autorais intactas e quatro passos refinados na 1.3.8, incluindo passos por superfície e áudio espacial. Nenhum download de áudio é necessário.
 - **Interface Ember Vector:** HUD, minimapa, placar, mira configurável, sensibilidade independente para ADS/luneta e ajustes gráficos.
 
-## Desktop (Electron) — 1.3.14
+## Desktop (Electron) — 1.3.15
 
 A versão de navegador continua disponível. A versão desktop inclui ícone próprio, tela de inicialização e painel LAN (F10), preservando a compatibilidade de rede com o motor 1.0.0. A integração desktop para Windows x64 inicia o mesmo servidor automaticamente e prepara um instalador e um executável portátil com Python incluído. Para experimentar o código desktop: `preparar_desktop.bat` → `iniciar_desktop.bat`; para gerar os executáveis: `gerar_executaveis.bat`. A compilação exige Node.js, Python e acesso autorizado à internet, mas o objetivo é distribuir o pacote final sem essas dependências externas para jogar. Se a porta 3000 estiver ocupada, o desktop tenta portas 3001–3005 e anuncia a porta efetivamente aberta. Consulte [docs/DESKTOP.md](docs/DESKTOP.md) para modos LAN, GitHub Actions, restrições e validações ainda pendentes.
 
@@ -40,7 +47,7 @@ A versão de navegador continua disponível. A versão desktop inclui ícone pr�
 
 ## Desempenho — agendador 1.1.5 preservado
 
-Em **Configurações → Gráficos**, o limite de FPS é independente de VSync. Desmarque VSync no Electron, confirme e reabra o executável para solicitar FPS desbloqueado; o driver/compositor ainda pode limitar a taxa. **Ajuste automático** recomenda gráficos a partir da GPU, memória e núcleos lógicos disponíveis, sem alterar controles ou áudio. O bloom opcional adiciona brilho a pixels intensos, com blur em um quarto da resolução. A janela do relatório permanece em HUD. No Electron desbloqueado, o teto temporário é 120 FPS, inclusive para Livre, 144, 165 e 240. Esta atualização restaura VSync ao migrar preferências antigas. Por enquanto, mantenha VSync ligado e limite de 60 FPS; a investigação do stuttering desbloqueado está suspensa e não faz parte da 1.2.1. Veja [docs/FRAME_PACING_115.md](docs/FRAME_PACING_115.md).
+Em **Configurações → Gráficos**, o limite de FPS é independente de VSync. Desmarque VSync no Electron, confirme e reabra o executável para solicitar FPS desbloqueado; o driver/compositor ainda pode limitar a taxa. **Ajuste automático** recomenda gráficos a partir da GPU, memória e núcleos lógicos disponíveis, sem alterar controles ou áudio. O Bloom oferece Desligado, Leve (halos e contornos locais) e Completo (HDR com blur em 1/6 da resolução). A janela do relatório permanece em HUD. No Electron desbloqueado, o teto temporário é 120 FPS, inclusive para Livre, 144, 165 e 240. Esta atualização restaura VSync ao migrar preferências antigas. Por enquanto, mantenha VSync ligado e limite de 60 FPS; a investigação do stuttering desbloqueado está suspensa e não faz parte da 1.2.1. Veja [docs/FRAME_PACING_115.md](docs/FRAME_PACING_115.md).
 
 ### Otimizações anteriores — 1.1.0
 

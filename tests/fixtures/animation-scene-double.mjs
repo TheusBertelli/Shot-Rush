@@ -21,7 +21,7 @@ export const DoubleSide=2,AdditiveBlending=2;
 export class Matrix4{constructor(){this.elements=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];}copy(m){this.elements=m.elements.slice();return this;}multiplyMatrices(a,b){const x=a.elements,y=b.elements;const out=new Array(16).fill(0);for(let c=0;c<4;c++)for(let r=0;r<4;r++)for(let k=0;k<4;k++)out[c*4+r]+=x[k*4+r]*y[c*4+k];this.elements=out;return this;}}
 export class Color{set(x){this.value=x;this.intensity=1;return this;}setHex(x){return this.set(x);}multiplyScalar(x){this.intensity*=x;return this;}}
 export class InstancedMesh extends Mesh{constructor(g,m,capacity){super(g,m);this.capacity=capacity;this.instanceMatrix={setUsage(){}};this.instanceColor={};this.count=0;}setMatrixAt(i){if(i>=this.capacity)throw Error('InstancedMesh capacity');}setColorAt(i){if(i>=this.capacity)throw Error('InstancedMesh capacity');}}
-export class CanvasTexture{constructor(canvas){this.canvas=canvas;}}export class SpriteMaterial extends MeshStandardMaterial{}export class Sprite extends Object3D{}
+export class CanvasTexture{constructor(canvas){this.canvas=canvas;}}export class SpriteMaterial extends MeshBasicMaterial{}export class Sprite extends Object3D{constructor(material){super();this.material=material;}}
 export const DynamicDrawUsage=35048,BackSide=1,SRGBColorSpace='srgb';
 
 export class Sphere{constructor(center=new Vector3(),radius=0){this.center=center;this.radius=radius;}set(center,radius){this.center.copy(center);this.radius=radius;return this;}}

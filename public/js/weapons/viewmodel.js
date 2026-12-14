@@ -1,4 +1,5 @@
 import * as THREE from '/vendor/three.module.js';
+import {bloomMode,glowTexture,glowSprite} from '../engine/bloom-mode.js';
 import {WEAPONS,isScoped} from './config.js';
 import {animationPose,smoothHandling,damp,shotPresentation,strafeRoll} from './animation.js';
 import {choreography,createChoreography,applyOffset,attachedHand} from './choreography.js';
@@ -133,6 +134,8 @@ function model(w,legacy=false){const g=new THREE.Group();if(w.kind==='knife'){co
  return {g,flash,slide,magazine,magPose,magInverse:new THREE.Quaternion(),mechanism,support,right,arms,sockets:{grip:right,foregrip:support,magazine:magPose,mechanism:mechanism??slide,muzzle:flash}};}
 export class ViewModel{
  constructor({legacy=false}={}){this.legacy=legacy;this.swaySpringX=springState();this.swaySpringY=springState();this.adsSpring=springState();this.bobSpring=springState();this.kickSpring=springState();this.choreography=createChoreography();this.handTarget=new THREE.Vector3();this.armVector=new THREE.Vector3();this.armRotation=new THREE.Quaternion();this.wrist=new THREE.Vector3();this.scene=new THREE.Scene();this.scene.add(new THREE.HemisphereLight(0xe8f3ff,0x857560,1.5));const light=new THREE.DirectionalLight(0xffe7ce,2.5);light.position.set(-1,2,1);this.scene.add(light);const rim=new THREE.DirectionalLight(0xbcd8ff,1.0);rim.position.set(1,.5,-2);this.scene.add(rim);this.camera=new THREE.PerspectiveCamera(63,1,.025,5);this.models=Array(WEAPONS.length).fill(null);this.flash=0;this.swayX=0;this.swayY=0;this.ads=0;this.idleTime=0;this.runBlend=0;this.bobBlend=0;this.visualKick=0;this.kickSpring.value=this.kickSpring.velocity=0;this.shotWeapon=null;this.flashDuration=0;this.strafe=0;this.tip=new THREE.Vector3();}
+ setBloomMode(mode){this.glowMode=bloomMode(mode);}
+ updateLocalGlow(m,w){const local=this.glowMode==='local'&&m.g.visible&&w.kind!=='knife';if(local&&!m.localGlow){this.localGlowTexture??=glowTexture(THREE);const flash=glowSprite(THREE,this.localGlowTexture,w.id==='laser'?0x45eaff:0xffad55);flash.position.z=-.05;flash.scale.set(.27,.27,1);m.flash.add(flash);m.localGlow={flash};if(w.id==='laser'){const barrel=glowSprite(THREE,this.localGlowTexture,0x42eaff),cell=glowSprite(THREE,this.localGlowTexture,0x42eaff);barrel.position.set(0,.045,-.45);barrel.scale.set(.27,.15,1);m.g.add(barrel);cell.position.set(0,0,0);cell.scale.set(.14,.18,1);m.magazine.add(cell);m.localGlow.barrel=barrel;m.localGlow.cell=cell;}}if(!m.localGlow)return;const g=m.localGlow;g.flash.visible=local&&m.flash.visible;g.flash.material.opacity=g.flash.visible?.6:0;if(g.barrel){g.barrel.visible=g.cell.visible=local;g.barrel.material.opacity=.15+.20*this.visualKick;g.cell.material.opacity=.12;}}
  setEnvironment(texture){this.scene.environment=texture;}
  inspect(){this.inspectLeft=this.legacy?1.2:1.65;}
  reset(){for(const s of [this.swaySpringX,this.swaySpringY,this.adsSpring,this.bobSpring,this.kickSpring]){s.value=0;s.velocity=0;}this.activeIndex=undefined;this.handlingPose=undefined;this.handlingIndex=undefined;this.flashPending=false;this.shotWeapon=null;this.flashDuration=0;this.strafe=0;this.inspectLeft=0;this.flash=this.swayX=this.swayY=this.ads=this.idleTime=this.runBlend=this.bobBlend=this.visualKick=0;}
@@ -181,7 +184,7 @@ export class ViewModel{
     if(m.arms)for(const arm of m.arms)updateArm(arm,g,this.armVector);
     if(g.userData.laserEnergy)g.userData.laserEnergy.color.setHex(0x62eeff).multiplyScalar(1.6+1.4*this.visualKick);
    }
-   flash.visible=this.flash>0&&!knife&&!a.drawLeft; if(!knife&&flash.visible){const f=Math.max(.42,this.flash/Math.max(.001,this.flashDuration));flash.scale.set(f,f,.6+.4*f);}
+   flash.visible=this.flash>0&&!knife&&!a.drawLeft; if(!knife&&flash.visible){const f=Math.max(.42,this.flash/Math.max(.001,this.flashDuration));flash.scale.set(f,f,.6+.4*f);}this.updateLocalGlow(m,a.weapon);
   }
  }
 
