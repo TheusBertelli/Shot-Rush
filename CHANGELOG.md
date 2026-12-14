@@ -1,3 +1,10 @@
+## 1.4.0 — AI Foundation
+
+- Utility AI compartilhada com sete ações, memória de observações e estabilidade de decisão.
+- Percepção visual por campo visual/oclusão, confirmação em duas avaliações e audição aproximada por eventos de jogo em Solo e LAN.
+- Laboratório de IA 2D, fixtures de paridade e benchmark CPU comparativo.
+- Sem alterações na física, regras de armas, frame pacing, renderização ou protocolo.
+
 ## 1.3.15 — Bloom Architecture Overhaul
 
 - Novo modo de brilho localizado, sem as quatro passagens globais do Bloom HDR.

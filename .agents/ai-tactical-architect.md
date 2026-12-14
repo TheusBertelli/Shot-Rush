@@ -1,6 +1,6 @@
 # Agente Especialista — Tactical AI Architect (v1.4.0)
 
-> **STATUS ATUAL: BLOQUEADO.** Não executar alterações de IA de bots até autorização explícita do autor após aprovação da etapa de animações.
+> **STATUS ATUAL: AUTORIZADO PARA 1.4.0.** Escopo: fundação de percepção, memória e decisões.
 
 Ative este perfil quando a **v1.4.0** for oficialmente autorizada, cobrindo:
 - `public/js/entities/bot-ai.js`
@@ -16,3 +16,8 @@ Ative este perfil quando a **v1.4.0** for oficialmente autorizada, cobrindo:
    - Nunca rodar pathfinding completo para todos os bots em todo frame/tick.
    - Separar frequência de decisão estratégica da frequência de movimentação/física (120 Hz) e rede (30 Hz).
    - Escalonar avaliações entre ticks (*time-slicing*), reutilizar grafos em cache e evitar alocações temporárias.
+## Série 1.4.x — autorizada pelo autor
+- Fonte única dos parâmetros de percepção e Utility AI: `server/data/ai-foundation.json`. Regenerar `public/js/entities/ai-config.js` via `node tools/generate-ai-config.mjs`.
+- A política JS/Python deve produzir os mesmos resultados com entradas iguais. Não confundir paridade da política com trajetórias idênticas em motores distintos.
+- Só gravar posição de alvo por observação legítima; audição é uma região aproximada, não uma referência viva ao ator. Dano recebido não revela coordenadas do agressor.
+- Instrumentar desempenho e executar fixtures compartilhadas; não mexer em regras de combate/armas, protocolo ou frame pacing. A série 1.4.1+ depende de autorização.

@@ -4,6 +4,7 @@ from pathlib import Path
 from collections import deque
 from functools import lru_cache
 from .spatial import index_static_map, nearby
+from .ai_foundation import AI, confidence, in_view, hearing_range, sound_position, choose_action
 DATA=Path(__file__).parent/'data'
 CONFIG=json.loads((DATA/'rules.json').read_text(encoding='utf-8'))
 W=CONFIG['weapons']; R=CONFIG['physics']; PARTS=CONFIG['parts']; PEN=CONFIG['penetration']; KNIFE=next(i for i,w in enumerate(W) if w['kind']=='knife')
@@ -232,7 +233,7 @@ def direction(y,p,spread=0):
 def draw(i):return {'knife':.20,'pistol':.19,'smg':.22,'shotgun':.27,'sniper':.30,'lmg':.34,'launcher':.34,'rifle':.24}[W[i]['kind']]
 class Match:
     def __init__(self,settings,members,prepare=0):
-        self.prepare=prepare;self.settings=settings;self.map=world(settings['map']);self.nav=navigation(settings['map']);self.actors={};self.events=[];self.rockets=[];self.tick=0;self.left=settings['seconds'];self.ended=False;self.winner=None;self.scores={'blue':0,'red':0};self.restart=12;self.eventid=0;self.deathSpots=[]
+        self.prepare=prepare;self.settings=settings;self.map=world(settings['map']);self.nav=navigation(settings['map']);self.actors={};self.events=[];self.rockets=[];self.tick=0;self.left=settings['seconds'];self.ended=False;self.winner=None;self.scores={'blue':0,'red':0};self.restart=12;self.eventid=0;self.deathSpots=[];self.aiScans=AI['maxServerScans'];self.aiPlans=2
         for m in members:self.add(m)
         counts={t:sum(a['team']==t for a in self.actors.values()) for t in ('blue','red')}
         for i in range(settings['bots']):
@@ -261,7 +262,29 @@ class Match:
         a['spawnHistory']=[s,*history][:3]
         a.update(x=s['x'],y=s['y'],z=s['z'],yaw=s.get('yaw',0),pitch=0,vx=0,vy=0,vz=0,height=R['height'],grounded=True,coyote=R['coyote'],hp=100,protect=2,respawn=0,weapon=a['kit'][0],slots=[dict(ammo=w['mag'],reserve=w['reserve'],cooldown=0) for w in W],drawLeft=draw(a['kit'][0]),reloadLeft=0,reloadTotal=0,recoil=0,attackAge=10,attackVariant=0,bloom=0,buffer=0,held=0,chain=0,contrib={},gen=a['gen']+1,think=0,path=[],reaction=0,target=None,brain='PATROL',lastKnown=None,memory=0,coverLeft=0,coverCooldown=0,step=0,audioFall=0,audioLandCooldown=0,stepCooldown=0,stepMode=None)
         a.update(movement_state());a['queue'].clear()
-    def emit(self,kind,**data):self.eventid+=1;self.events.append(dict(type=kind,eventId=self.eventid,**data))
+        if a['bot']:a.update(scan=a['color']%3*TICK,think=a['color']*.023,observed=None,observedGen=None,pendingTarget=None,pendingGen=None,memoryTotal=0,stimulus=None,arrived=False,heldState=0,planWait=0,threats=0,aiGoal=None,seen=False)
+    def emit(self,kind,**data):
+        self.eventid+=1;self.events.append(dict(type=kind,eventId=self.eventid,**data))
+        if kind in ('shot','launch','step','land','reload','impact'):
+            source=self.actors.get(data.get('actor'))
+            if source is None:return
+            if kind=='impact':
+                if not any(w['id']==data.get('weapon') and w.get('blast') for w in W):return
+                kind='explosion'
+            if kind=='step' and data.get('mode')=='crouch':kind='crouch'
+            if kind=='shot' and data.get('weapon')==W[KNIFE]['id']:kind='melee'
+            self.hear(kind,data.get('origin',eye(source)),source,data.get('strength',1))
+    def hear(self,kind,origin,source,strength=1):
+        profile=AI['difficulty'][self.settings['difficulty']]
+        for b in self.actors.values():
+            if not b['bot'] or b is source or b['team'] and b['team']==source['team'] or b['hp']<=0 or b['seen']:continue
+            d=math.dist([b['x'],b['y']+1.2,b['z']],origin)
+            if d>=hearing_range(kind,profile,False,strength):continue
+            if d>=hearing_range(kind,profile,not visible(self.map,eye(b),origin),strength):continue
+            duration=profile['memory']*.72
+            if b['memory']>duration and b['stimulus']=='vision':continue
+            b.update(lastKnown=sound_position([origin[0],origin[1] if kind=='explosion' else source['y'],origin[2]]),memory=duration,memoryTotal=duration,stimulus=kind,arrived=False)
+
     def hurt(self,a,b,n,w,selfhit=False,wallbang=False):
         if b['hp']<=0 or b['protect']>0 or n<=0 or (not selfhit and a['team'] and a['team']==b['team']):return 0
         old=b['hp']+b['armor'];damage=max(1,math.floor(n*(DIFF[self.settings['difficulty']][3] if a['bot'] and not selfhit else 1)+.5));shield=min(b['armor'],damage);b['armor']-=shield;
@@ -272,7 +295,7 @@ class Match:
         if a is not b:self.emit('damage.direction',actor=a['id'],target=b['id'],origin=[a['x'],a['y'],a['z']])
         if a is not b:
             dealt=old-b['hp']-b['armor'];a['damageDone']+=dealt;prior,at=b['contrib'].get(a['id'],(0,-1000));b['contrib'][a['id']]=(dealt+(prior if self.tick-at<=240 else 0),self.tick)
-        if a is not b:b['lastKnown']={k:a[k] for k in ('x','y','z')};b['memory']=4
+        if a is not b and b['bot']:b['scan']=min(b['scan'],0) # damage triggers re-evaluation, not omniscience
         if not b['hp']:
             self.deathSpots.append(dict(x=b['x'],z=b['z'],tick=self.tick));self.deathSpots=self.deathSpots[-24:];b['deaths']+=1;b['streak']=0;b['multi']=0;b['lastKill']=-999;b['respawn']=2.0;b['queue'].clear()
             if a is not b:
@@ -384,29 +407,53 @@ class Match:
                 if v<cost.get(j,math.inf):cost[j]=v;prev[j]=i;heapq.heappush(heap,(v+dist(nodes[j],nodes[end]),j,v))
         return []
     def ai(self,a):
-        reaction,error,speed,_=DIFF[self.settings['difficulty']];a['think']-=TICK;a['reaction']-=TICK;a['memory']-=TICK;a['coverLeft']-=TICK;a['coverCooldown']-=TICK
-        enemies=[b for b in self.actors.values() if b is not a and b['hp']>0 and b['protect']<=0 and (not a['team'] or a['team']!=b['team'])];t=self.actors.get(a['target']);o=eye(a)
-        def see(b):return b in enemies and dist(a,b)<44 and visible(self.map,o,[b['x'],b['y']+b['height']*.65,b['z']])
-        if a['think']<=0:
-            a['think']=.35+random.random()*.12;t=next((b for b in sorted(enemies,key=lambda b:dist(a,b)) if see(b)),None)
-            if (t['id'] if t else None)!=a['target']:a['reaction']=reaction;a['target']=t['id'] if t else None
+        reaction,error,speed,_=DIFF[self.settings['difficulty']];profile=AI['difficulty'][self.settings['difficulty']]
+        a['think']-=TICK;a['scan']-=TICK;a['reaction']-=TICK;a['memory']=max(0,a['memory']-TICK);a['coverCooldown']-=TICK;a['heldState']+=TICK;a['planWait']=max(0,a['planWait']-TICK)
+        if a['memory']<=0 and a['observed'] is None:a.update(lastKnown=None,stimulus=None,arrived=False)
+        o=eye(a)
+        def see(b):return b is not None and b is not a and b['hp']>0 and b['protect']<=0 and b['connected'] and (not a['team'] or a['team']!=b['team']) and dist(a,b)<profile['vision'] and in_view(a['yaw'],b['x']-a['x'],b['z']-a['z'],profile['fov']) and visible(self.map,o,[b['x'],b['y']+b['height']*.65,b['z']])
+        if a['scan']<=0 and self.aiScans>0:
+            self.aiScans-=1;a['scan']=AI['scanSeconds'];ranked=sorted((b for b in self.actors.values() if b is not a and b['hp']>0 and b['protect']<=0 and b['connected'] and (not a['team'] or a['team']!=b['team']) and dist(a,b)<profile['vision']),key=lambda b:dist(a,b)-(4 if b['id']==a['target'] else 0));t=None;a['threats']=0
+            for b in ranked:
+                if see(b):
+                    a['threats']+=1
+                    if t is None:t=b
+                    if a['threats']>=AI['maxKnownThreats']:break
+            if t and t['id']!=a['target']:
+                if a['pendingTarget']!=t['id'] or a['pendingGen']!=t['gen']:a.update(pendingTarget=t['id'],pendingGen=t['gen']);t=None
+            else:a.update(pendingTarget=None,pendingGen=None)
+            if (t['id'] if t else None)!=a['target']:
+                a['reaction']=reaction*random.uniform(.85,1.15);a['target']=t['id'] if t else None;a['think']=0
             if t:
-                a['lastKnown']={k:t[k] for k in ('x','y','z')};a['memory']=4;d=dist(a,t);options=[i for i in a['kit'] if a['slots'][i]['ammo'] or a['slots'][i]['reserve']];ideal={'smg':7,'pistol':9,'sniper':24,'lmg':15,'launcher':15,'shotgun':4,'rifle':13};eligible=[i for i in options if not W[i].get('blast') or d>5];best=min(eligible,key=lambda i:abs(d-ideal[W[i]['kind']]),default=KNIFE)
+                a['observed']={k:t[k] for k in ('x','y','z','height')};a['observedGen']=t['gen'];a['lastKnown']=a['observed'];a['memory']=a['memoryTotal']=profile['memory'];a['stimulus']='vision';a['arrived']=False
+            else:a['observed']=None
+        live=self.actors.get(a['target']);t=a['observed'];sight=t is not None and live is not None and live['hp']>0 and live['gen']==a['observedGen'] and live['protect']<=0 and live['connected'];a['seen']=sight
+        if a['think']<=0 and self.aiPlans>0:
+            self.aiPlans-=1;a['think']=AI['decisionSeconds']+a['color']*.006;old=a['brain']
+            if sight:
+                d=dist(a,t);options=[i for i in a['kit'] if a['slots'][i]['ammo'] or a['slots'][i]['reserve']];ideal={'smg':7,'pistol':9,'sniper':24,'lmg':15,'launcher':15,'shotgun':4,'rifle':13};eligible=[i for i in options if not W[i].get('blast') or d>5];best=min(eligible,key=lambda i:abs(d-ideal[W[i]['kind']]),default=KNIFE)
                 if not a['reloadLeft'] and not a['drawLeft']:self.select(a,best)
-                if a['hp']<32 and a['coverCooldown']<=0:a['coverLeft']=7;a['coverCooldown']=10
-                if a['reloadLeft'] or a['coverLeft']>0:
-                    if a['brain']!='COVER' or not a['path']:
-                        samples=random.sample(self.nav['walkable'],min(25,len(self.nav['walkable'])));nodes=[self.nav['nodes'][i] for i in samples];cover=[n for n in nodes if 2<dist(a,n)<14 and not visible(self.map,eye(t),[n['x'],n['y']+1.35,n['z']])];a['path']=self.path(a,min(cover,key=lambda n:dist(a,n))) if cover else []
-                    a['brain']='COVER'
-                else:a['brain']='ENGAGE';a['path']=[]
-            elif a['memory']>0 and a['lastKnown']:
-                if a['brain']!='INVESTIGATE' or not a['path']:a['path']=self.path(a,a['lastKnown'])
-                a['brain']='INVESTIGATE'
-            elif not a['path']:a['brain']='PATROL';a['path']=self.path(a,self.nav['nodes'][random.choice(self.nav['walkable'])])
-        cmd={};t=self.actors.get(a['target']);sight=t is not None and see(t);w=W[a['weapon']]
+            w=W[a['weapon']];slot=a['slots'][a['weapon']];knife=w['kind']=='knife'
+            state=dict(hp=a['hp'],armor=a['armor'],ammo=1 if knife else slot['ammo']/max(1,w['mag']),reserve=slot['reserve'],usable=knife or slot['ammo']>0,reloading=a['reloadLeft']>0,visible=sight,threats=a['threats'],memory=confidence(a['memory'],a['memoryTotal']),arrived=a['arrived'],retreatReady=a['coverCooldown']<=0)
+            a['brain']=choose_action(state,old,a['heldState']);brain=a['brain']
+            if brain!=old:a['heldState']=0
+            if brain in ('COVER','RETREAT') and sight:
+                if old!=brain or not a['path'] and a['planWait']<=0:
+                    a['planWait']=AI['pathRetrySeconds'];samples=random.sample(self.nav['walkable'],min(25,len(self.nav['walkable'])));nodes=[self.nav['nodes'][i] for i in samples];cover=[n for n in nodes if 2<dist(a,n)<14 and not visible(self.map,eye(t),[n['x'],n['y']+1.35,n['z']])];a['path']=self.path(a,min(cover,key=lambda n:dist(a,n))) if cover else []
+                    if brain=='RETREAT':a['coverCooldown']=3
+            elif brain=='INVESTIGATE':
+                if old!=brain or (not a['aiGoal'] or dist(a['aiGoal'],a['lastKnown'])>1.5) and a['planWait']<=0:a['aiGoal']=dict(a['lastKnown']);a['path']=self.path(a,a['aiGoal']);a['planWait']=AI['pathRetrySeconds']
+                elif not a['path'] and a['aiGoal'] and dist(a['aiGoal'],a['lastKnown'])<=1.5:a['arrived']=True
+            elif brain=='SEARCH':
+                if old!=brain or not a['path'] and a['planWait']<=0:
+                    a['planWait']=AI['pathRetrySeconds'];p=a['lastKnown'];a['path']=self.path(a,dict(x=p['x']+random.uniform(-3,3),y=p['y'],z=p['z']+random.uniform(-3,3)))
+            elif brain=='PATROL':
+                if old!=brain or not a['path']:a['path']=self.path(a,self.nav['nodes'][random.choice(self.nav['walkable'])])
+            else:a['path']=[]
+        cmd={};w=W[a['weapon']]
         if sight and a['brain']=='ENGAGE':
-            d=dist(a,t);yaw=math.atan2(a['x']-t['x'],a['z']-t['z']);a['yaw']=yaw;a['pitch']=math.atan2(t['y']+t['height']*.65-o[1],max(.05,d));ideal={'knife':1.15,'shotgun':4,'smg':6,'pistol':7,'lmg':11,'sniper':18,'launcher':12,'rifle':13}[w['kind']];cmd.update(forward=d>ideal+2,back=d<ideal-1.5 and a['weapon']!=KNIFE,left=math.sin(self.tick*.045+a['color'])>0,right=math.sin(self.tick*.045+a['color'])<=0,shift=True,crouch=w['kind'] in ('sniper','lmg') and d>12,ads=True)
-            if a['reaction']<=0 and d<=w['range'] and not(w.get('blast') and d<5) and math.sin(self.tick*.15+a['color'])>-.25:
+            d=dist(a,t);yaw=math.atan2(a['x']-t['x'],a['z']-t['z']);a['yaw']+=clamp(math.atan2(math.sin(yaw-a['yaw']),math.cos(yaw-a['yaw'])),-6*TICK,6*TICK);a['pitch']=approach(a['pitch'],math.atan2(t['y']+t['height']*.65-o[1],max(.05,d)),5*TICK);ideal={'knife':1.15,'shotgun':4,'smg':6,'pistol':7,'lmg':11,'sniper':18,'launcher':12,'rifle':13}[w['kind']];cmd.update(forward=d>ideal+2,back=d<ideal-1.5 and a['weapon']!=KNIFE,left=math.sin(self.tick*.045+a['color'])>0,right=math.sin(self.tick*.045+a['color'])<=0,shift=True,crouch=w['kind'] in ('sniper','lmg') and d>12,ads=True)
+            if a['reaction']<=0 and d<=w['range'] and not(w.get('blast') and d<5) and abs(math.atan2(math.sin(yaw-a['yaw']),math.cos(yaw-a['yaw'])))<.20 and math.sin(self.tick*.15+a['color'])>-.25 and see(live):
                 a['yaw']+=random.uniform(-error,error);a['pitch']+=random.uniform(-error,error);cmd.update(fire=True,press=True)
                 if w['kind'] in ('sniper','rifle','lmg'):
                     cmd.update(forward=False,back=False,left=False,right=False)
@@ -414,7 +461,7 @@ class Match:
         else:
             while a['path'] and dist(a,a['path'][0])<.45 and abs(a['y']-a['path'][0]['y'])<.45:a['path'].pop(0)
             if a['path']:n=a['path'][0];a['yaw']=math.atan2(a['x']-n['x'],a['z']-n['z']);cmd['forward']=True
-            cmd['reload']=a['slots'][a['weapon']]['ammo']<w['mag']*.3
+            cmd['reload']=a['brain']=='RELOAD' or a['slots'][a['weapon']]['ammo']<w['mag']*.3
         return cmd,speed
     def step(self):
         self.tick+=1
@@ -426,6 +473,7 @@ class Match:
                 while a['queue']:a['ack']=a['queue'].popleft()['seq']
             return
         self.left=max(0,self.left-TICK)
+        self.aiScans=AI['maxServerScans'];self.aiPlans=2
         for a in self.actors.values():
             if not a['connected']:continue
             if a['hp']<=0:
