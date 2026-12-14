@@ -42,3 +42,5 @@ Antes de atuar em um subsistema, leia o perfil correspondente em `.agents/`:
 - Áudio, DSP, mixagem, importação ou laboratório sonoro -> `.agents/audio-director.md`
 
 - Pacotes de áudio personalizados são opcionais e separados do banco original; não os publicar sem licença de redistribuição.
+
+- Renderer, materiais, iluminação, LOD e laboratório gráfico -> `.agents/graphics-engineer.md`

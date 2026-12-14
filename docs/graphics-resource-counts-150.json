@@ -1,0 +1,194 @@
+{
+  "type": "CPU-side resource creation counts with Three/Canvas double; no timing or rasterization",
+  "rows": [
+    {
+      "map": "foundry",
+      "before": {
+        "materials": 13,
+        "surfaces": 6,
+        "geometries": 14,
+        "disposed": 3,
+        "vertices": 9282,
+        "hash": "a8b0a6418a37385996c43b1be1188ffe41cab648c4a049608ea1df7a3281ccfc",
+        "worldMeshes": 14
+      },
+      "after": {
+        "materials": 12,
+        "surfaces": 5,
+        "geometries": 12,
+        "disposed": 0,
+        "vertices": 9282,
+        "hash": "a8b0a6418a37385996c43b1be1188ffe41cab648c4a049608ea1df7a3281ccfc",
+        "worldMeshes": 14
+      }
+    },
+    {
+      "map": "metro",
+      "before": {
+        "materials": 17,
+        "surfaces": 7,
+        "geometries": 17,
+        "disposed": 3,
+        "vertices": 7392,
+        "hash": "bc12d2b164f59a29c2d1ae9db4a694583df43e8ad24f5581c81e4ac9d023e7e2",
+        "worldMeshes": 22
+      },
+      "after": {
+        "materials": 16,
+        "surfaces": 6,
+        "geometries": 15,
+        "disposed": 0,
+        "vertices": 7392,
+        "hash": "bc12d2b164f59a29c2d1ae9db4a694583df43e8ad24f5581c81e4ac9d023e7e2",
+        "worldMeshes": 22
+      }
+    },
+    {
+      "map": "oasis",
+      "before": {
+        "materials": 14,
+        "surfaces": 8,
+        "geometries": 12,
+        "disposed": 12,
+        "vertices": 10236,
+        "hash": "b697a52e706528a5efe9efcf60c1b814e315ade2a88482fe2716a1c92f092fe0",
+        "worldMeshes": 12
+      },
+      "after": {
+        "materials": 10,
+        "surfaces": 4,
+        "geometries": 10,
+        "disposed": 0,
+        "vertices": 10236,
+        "hash": "b697a52e706528a5efe9efcf60c1b814e315ade2a88482fe2716a1c92f092fe0",
+        "worldMeshes": 12
+      }
+    },
+    {
+      "map": "outpost",
+      "before": {
+        "materials": 16,
+        "surfaces": 9,
+        "geometries": 17,
+        "disposed": 3,
+        "vertices": 10674,
+        "hash": "57e56804c1d4d1e0a225ea540ad8b41ecd7440ae9d835d1c6f99ad26393735b4",
+        "worldMeshes": 17
+      },
+      "after": {
+        "materials": 15,
+        "surfaces": 8,
+        "geometries": 15,
+        "disposed": 0,
+        "vertices": 10674,
+        "hash": "57e56804c1d4d1e0a225ea540ad8b41ecd7440ae9d835d1c6f99ad26393735b4",
+        "worldMeshes": 17
+      }
+    },
+    {
+      "map": "courtyard",
+      "before": {
+        "materials": 13,
+        "surfaces": 6,
+        "geometries": 12,
+        "disposed": 9,
+        "vertices": 9156,
+        "hash": "0cd5b0b2c1d934287bf20158947b8ede9273ad76be8140cad7aa2c0e9bbaceed",
+        "worldMeshes": 12
+      },
+      "after": {
+        "materials": 10,
+        "surfaces": 3,
+        "geometries": 10,
+        "disposed": 0,
+        "vertices": 9156,
+        "hash": "0cd5b0b2c1d934287bf20158947b8ede9273ad76be8140cad7aa2c0e9bbaceed",
+        "worldMeshes": 12
+      }
+    },
+    {
+      "map": "industrial-zone",
+      "before": {
+        "materials": 18,
+        "surfaces": 11,
+        "geometries": 20,
+        "disposed": 0,
+        "vertices": 10998,
+        "hash": "6a7d9d1c09329d95cafeac3af2bce9d134d0feef75d84072e50b3e6ed85e7faa",
+        "worldMeshes": 20
+      },
+      "after": {
+        "materials": 18,
+        "surfaces": 11,
+        "geometries": 18,
+        "disposed": 0,
+        "vertices": 10998,
+        "hash": "6a7d9d1c09329d95cafeac3af2bce9d134d0feef75d84072e50b3e6ed85e7faa",
+        "worldMeshes": 20
+      }
+    },
+    {
+      "map": "maze",
+      "before": {
+        "materials": 17,
+        "surfaces": 10,
+        "geometries": 16,
+        "disposed": 9,
+        "vertices": 6606,
+        "hash": "7d602dc8d998d679b96962f7fe3c1b6fb1f9f2908830df0997d74eca3d9ec61b",
+        "worldMeshes": 16
+      },
+      "after": {
+        "materials": 14,
+        "surfaces": 7,
+        "geometries": 14,
+        "disposed": 0,
+        "vertices": 6606,
+        "hash": "7d602dc8d998d679b96962f7fe3c1b6fb1f9f2908830df0997d74eca3d9ec61b",
+        "worldMeshes": 16
+      }
+    },
+    {
+      "map": "compound",
+      "before": {
+        "materials": 18,
+        "surfaces": 11,
+        "geometries": 20,
+        "disposed": 0,
+        "vertices": 8790,
+        "hash": "640b57a0da345736c939de81cc1fba3cd00208504360d71600764161d5806a15",
+        "worldMeshes": 20
+      },
+      "after": {
+        "materials": 18,
+        "surfaces": 11,
+        "geometries": 18,
+        "disposed": 0,
+        "vertices": 8790,
+        "hash": "640b57a0da345736c939de81cc1fba3cd00208504360d71600764161d5806a15",
+        "worldMeshes": 20
+      }
+    },
+    {
+      "map": "resoforge",
+      "before": {
+        "materials": 18,
+        "surfaces": 11,
+        "geometries": 16,
+        "disposed": 12,
+        "vertices": 7656,
+        "hash": "ff65fa02cc523231aaf814273bdcfc184342590a773193423eeaa89e3ed7366f",
+        "worldMeshes": 16
+      },
+      "after": {
+        "materials": 14,
+        "surfaces": 7,
+        "geometries": 14,
+        "disposed": 0,
+        "vertices": 7656,
+        "hash": "ff65fa02cc523231aaf814273bdcfc184342590a773193423eeaa89e3ed7366f",
+        "worldMeshes": 16
+      }
+    }
+  ]
+}

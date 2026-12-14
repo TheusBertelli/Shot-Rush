@@ -1,3 +1,8 @@
+## 1.5.0 — Graphics Engine Overhaul
+
+- Inventário de recursos por arena, descarte explícito, criação de materiais sob demanda, LOD restrito à decoração e laboratório gráfico.
+- Direção Ember Tactical documentada. Sem remodelagem física de mapas.
+
 ## 1.4.5 — AI Optimization & Stability
 
 - Visibilidade booleana LAN, filtros de percepção e reaproveitamento de estruturas do Solo.
