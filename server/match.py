@@ -5,6 +5,7 @@ from collections import deque
 from functools import lru_cache
 from .spatial import index_static_map, nearby
 from .ai_foundation import AI, confidence, in_view, hearing_range, sound_position, choose_action
+from .tactical_navigation import TacticalNavigation, reached, track_progress
 DATA=Path(__file__).parent/'data'
 CONFIG=json.loads((DATA/'rules.json').read_text(encoding='utf-8'))
 W=CONFIG['weapons']; R=CONFIG['physics']; PARTS=CONFIG['parts']; PEN=CONFIG['penetration']; KNIFE=next(i for i,w in enumerate(W) if w['kind']=='knife')
@@ -158,6 +159,38 @@ def world(id):
     return index_static_map(m)
 @lru_cache(maxsize=16)
 def navigation(id):return json.loads((DATA/(id+'.json')).read_text(encoding='utf-8'))
+def nav_surface(m,x,z,reference):
+    radius=R['radius']+.07
+    if abs(x)>m['width']/2-.5-radius or abs(z)>m['depth']/2-.5-radius:return None
+    heights=[0]
+    blocks=nearby(m,'blocks',x,z)
+    for b in blocks:
+        if not b.get('overhead') and (b.get('walkable') or b['y']+b['h']<=2.5) and abs(x-b['x'])<=b['w']/2 and abs(z-b['z'])<=b['d']/2:heights.append(b['y']+b['h'])
+    for r in nearby(m,'ramps',x,z):
+        if abs(x-r['x'])<=r['w']/2-radius and (h:=ramp_support(r,x,z)) is not None:heights.append(h)
+    best=None;delta=math.inf
+    for y in sorted(set(heights)):
+        if blocked(m,x,z,y,R['height']) or any(abs(x-b['x'])<b['w']/2+radius and abs(z-b['z'])<b['d']/2+radius and y<b['y']+b['h']-.015 and y+R['height']>b['y']+.015 for b in blocks):continue
+        if abs(y-reference)<delta:best=y;delta=abs(y-reference)
+    return best
+def nav_traversable(m,a,b):
+    n=max(1,math.ceil(dist(a,b)/.18));prev=a['y']
+    for i in range(1,n+1):
+        t=i/n;y=nav_surface(m,a['x']+(b['x']-a['x'])*t,a['z']+(b['z']-a['z'])*t,prev)
+        if y is None or abs(y-prev)>R['step']+.001:return False
+        prev=y
+    return abs(prev-b['y'])<.08
+def physical_connector(m,a,b):
+    if a.get('grounded') is False or dist(a,b)>3 or blocked(m,a['x'],a['z'],a['y'],R['height']):return False
+    n=max(1,math.ceil(dist(a,b)/.12));y=a['y']
+    for i in range(1,n+1):
+        t=i/n;x=a['x']+(b['x']-a['x'])*t;z=a['z']+(b['z']-a['z'])*t;fl=floor(m,x,z,y+R['step'])
+        if abs(fl-y)>R['step']+EPS or blocked(m,x,z,fl,R['height']):return False
+        y=fl
+    return abs(y-b['y'])<.08
+@lru_cache(maxsize=16)
+def tactical_navigation(id):
+    m=world(id);return TacticalNavigation(navigation(id),lambda a,b:nav_traversable(m,a,b),lambda a,b:physical_connector(m,a,b))
 def part_pose(p,height):
     c=clamp((R['height']-height)/(R['height']-R['crouchHeight']),0,1);scale=1-(R['height']-R['crouchHeight'])/R['height']*c
     if p['zone']=='head':return p['y']-(R['height']-R['crouchHeight'])*c,p['h']
@@ -233,7 +266,7 @@ def direction(y,p,spread=0):
 def draw(i):return {'knife':.20,'pistol':.19,'smg':.22,'shotgun':.27,'sniper':.30,'lmg':.34,'launcher':.34,'rifle':.24}[W[i]['kind']]
 class Match:
     def __init__(self,settings,members,prepare=0):
-        self.prepare=prepare;self.settings=settings;self.map=world(settings['map']);self.nav=navigation(settings['map']);self.actors={};self.events=[];self.rockets=[];self.tick=0;self.left=settings['seconds'];self.ended=False;self.winner=None;self.scores={'blue':0,'red':0};self.restart=12;self.eventid=0;self.deathSpots=[];self.aiScans=AI['maxServerScans'];self.aiPlans=2
+        self.prepare=prepare;self.settings=settings;self.map=world(settings['map']);self.nav=navigation(settings['map']);self.tactical=tactical_navigation(settings['map']);self.actors={};self.events=[];self.rockets=[];self.tick=0;self.left=settings['seconds'];self.ended=False;self.winner=None;self.scores={'blue':0,'red':0};self.restart=12;self.eventid=0;self.deathSpots=[];self.aiScans=AI['maxServerScans'];self.aiPlans=2
         for m in members:self.add(m)
         counts={t:sum(a['team']==t for a in self.actors.values()) for t in ('blue','red')}
         for i in range(settings['bots']):
@@ -262,7 +295,7 @@ class Match:
         a['spawnHistory']=[s,*history][:3]
         a.update(x=s['x'],y=s['y'],z=s['z'],yaw=s.get('yaw',0),pitch=0,vx=0,vy=0,vz=0,height=R['height'],grounded=True,coyote=R['coyote'],hp=100,protect=2,respawn=0,weapon=a['kit'][0],slots=[dict(ammo=w['mag'],reserve=w['reserve'],cooldown=0) for w in W],drawLeft=draw(a['kit'][0]),reloadLeft=0,reloadTotal=0,recoil=0,attackAge=10,attackVariant=0,bloom=0,buffer=0,held=0,chain=0,contrib={},gen=a['gen']+1,think=0,path=[],reaction=0,target=None,brain='PATROL',lastKnown=None,memory=0,coverLeft=0,coverCooldown=0,step=0,audioFall=0,audioLandCooldown=0,stepCooldown=0,stepMode=None)
         a.update(movement_state());a['queue'].clear()
-        if a['bot']:a.update(scan=a['color']%3*TICK,think=a['color']*.023,observed=None,observedGen=None,pendingTarget=None,pendingGen=None,memoryTotal=0,stimulus=None,arrived=False,heldState=0,planWait=0,threats=0,aiGoal=None,seen=False)
+        if a['bot']:a.update(scan=a['color']%3*TICK,think=a['color']*.023,observed=None,observedGen=None,pendingTarget=None,pendingGen=None,memoryTotal=0,stimulus=None,arrived=False,heldState=0,planWait=0,threats=0,aiGoal=None,seen=False,navProgress=dict(id=-1,elapsed=0,best=math.inf),navAvoid=None,navAvoidLeft=0,navRecoveries=0,navExpansions=0,navCover=None,navRecent=[],navShortcut=0,navDestination=None,navMoveWait=0,navMoveOK=True)
     def emit(self,kind,**data):
         self.eventid+=1;self.events.append(dict(type=kind,eventId=self.eventid,**data))
         if kind in ('shot','launch','step','land','reload','impact'):
@@ -346,9 +379,6 @@ class Match:
         if i!=KNIFE and not s['ammo']:s['cooldown']=.24;self.emit('empty',actor=a['id'],weapon=w['id']);return
         if i!=KNIFE:s['ammo']-=1
         a['shots']+=1;a['chain']+=1;s['cooldown']=(min(0,s['cooldown']) if w['kind']=='lmg' else 0)+interval(w,a['held'],cmd.get('ads',False));a.update(protect=0,attackAge=0,attackVariant=1-a['attackVariant'],recoil=min(1,a['recoil']+.6));ads=cmd.get('ads',False);spread=dispersion(w,a,ads,a['bloom'])*steady(w,a['held']);a['bloom']=0 if w['kind']=='lmg' else min(.065,a['bloom']+w['kick']*.26);o=eye(a);d=direction(a['yaw'],a['pitch'],0 if w['kind']=='shotgun' else movement_penalty(w,a,ads) if w.get('blast') else spread);targets=[p for p in self.actors.values() if p is not a]
-        for bot in self.actors.values():
-            if bot['bot'] and bot is not a and bot['hp']>0 and (not bot['team'] or bot['team']!=a['team']) and bot['brain']!='ENGAGE' and dist(bot,a)<24:
-                bot['lastKnown']={k:a[k] for k in ('x','y','z')};bot['memory']=4
         if w.get('blast'):
             rid=f'{a["id"]}-{self.eventid+1}';self.rockets.append(dict(id=rid,actor=a,pos=o,d=d,remaining=w['range'],weapon=w));self.emit('launch',actor=a['id'],inputSeq=a['ack'],actorGen=a['gen'],weapon=w['id'],origin=o,direction=d,projectileId=rid);return
         total=0;h=cast_shot(self.map,targets,o,d,w);rep=h
@@ -393,22 +423,30 @@ class Match:
                 if total:a['hits']+=1
                 self.emit('impact',actor=a['id'],weapon=w['id'],origin=q['pos'],direction=q['d'],projectileId=q['id'],hit=self.wirehit(h),damage=total,confirmedKind='kill' if eliminated else 'body' if total else None,eliminated=eliminated,multi=a['multi'],streak=a['streak'],confirmedImpacts=confirmed);self.rockets.remove(q)
             else:q['pos']=h['point']
-    def path(self,a,b):
-        nodes=self.nav['nodes'];walk=self.nav['walkable'];nearest=lambda p:min(walk,key=lambda i:(nodes[i]['x']-p['x'])**2+(nodes[i]['z']-p['z'])**2+4*(nodes[i]['y']-p['y'])**2);start,end=nearest(a),nearest(b);cost={start:0};prev={};heap=[(0,start,0)]
-        while heap:
-            _,i,g=heapq.heappop(heap)
-            if g!=cost[i]:continue
-            if i==end:
-                out=[nodes[i]]
-                while i in prev:i=prev[i];out.append(nodes[i])
-                return out[::-1]
-            for j,d in nodes[i]['edges']:
-                v=g+d
-                if v<cost.get(j,math.inf):cost[j]=v;prev[j]=i;heapq.heappush(heap,(v+dist(nodes[j],nodes[end]),j,v))
-        return []
+    def traffic(self,a):
+        return [o for o in self.actors.values() if o is not a and o['hp']>0 and (a['team'] and o['team']==a['team'] or dist(a,o)<1.25 and abs(o['y']-a['y'])<1)]
+    def path(self,a,b,threat=None):
+        return self.tactical.route(a,b,self.traffic(a),threat,a.get('navAvoid') if a.get('navAvoidLeft',0)>0 else None)
+    def plan(self,a,b,threat=None):
+        if b is None:return False
+        a['aiGoal']={k:b[k] for k in ('x','y','z')};a['path']=self.path(a,b,threat);a['navDestination']=a['path'][-1] if a['path'] else None;a['navExpansions']=self.tactical.expansions;a['planWait']=AI['pathRetrySeconds'];return bool(a['path'])
+    def cover(self,a,t):
+        result=self.tactical.cover(a,t,self.traffic(a),lambda n,t:not visible(self.map,[n['x'],n['y']+1.45,n['z']],eye(t)),a['brain']=='RETREAT',a['navAvoid'] if a['navAvoidLeft']>0 else None)
+        a['navCover']=result[1] if result else None
+        if result:self.plan(a,result[0],t)
+        else:a.update(path=[],aiGoal=None,navDestination=None,planWait=AI['pathRetrySeconds'])
+    def follow(self,a,shortcut=False):
+        while a['path'] and reached(a,a['path'][0]):a['path'].pop(0)
+        a['navShortcut']-=TICK
+        if shortcut and a['navShortcut']<=0 and len(a['path'])>2:
+            a['navShortcut']=AI['navigation']['shortcutSeconds'];first,second,n=a['path'][:3]
+            if abs(a['y']-n['y'])<.05 and abs(first['y']-n['y'])<.05 and abs(second['y']-n['y'])<.05 and dist(a,n)<AI['navigation']['shortcutMax'] and nav_traversable(self.map,a,n):del a['path'][:2]
+        return a['path'][0] if a['path'] else None
+    def recover_route(self,a,n):
+        a.update(navAvoid=n,navAvoidLeft=4,navRecoveries=a['navRecoveries']+1,path=[],aiGoal=None,navDestination=None,planWait=0,think=0)
     def ai(self,a):
         reaction,error,speed,_=DIFF[self.settings['difficulty']];profile=AI['difficulty'][self.settings['difficulty']]
-        a['think']-=TICK;a['scan']-=TICK;a['reaction']-=TICK;a['memory']=max(0,a['memory']-TICK);a['coverCooldown']-=TICK;a['heldState']+=TICK;a['planWait']=max(0,a['planWait']-TICK)
+        a['think']-=TICK;a['scan']-=TICK;a['reaction']-=TICK;a['memory']=max(0,a['memory']-TICK);a['coverCooldown']-=TICK;a['heldState']+=TICK;a['planWait']=max(0,a['planWait']-TICK);a['navAvoidLeft']=max(0,a['navAvoidLeft']-TICK);a['navMoveWait']=max(0,a['navMoveWait']-TICK)
         if a['memory']<=0 and a['observed'] is None:a.update(lastKnown=None,stimulus=None,arrived=False)
         o=eye(a)
         def see(b):return b is not None and b is not a and b['hp']>0 and b['protect']<=0 and b['connected'] and (not a['team'] or a['team']!=b['team']) and dist(a,b)<profile['vision'] and in_view(a['yaw'],b['x']-a['x'],b['z']-a['z'],profile['fov']) and visible(self.map,o,[b['x'],b['y']+b['height']*.65,b['z']])
@@ -436,32 +474,62 @@ class Match:
             w=W[a['weapon']];slot=a['slots'][a['weapon']];knife=w['kind']=='knife'
             state=dict(hp=a['hp'],armor=a['armor'],ammo=1 if knife else slot['ammo']/max(1,w['mag']),reserve=slot['reserve'],usable=knife or slot['ammo']>0,reloading=a['reloadLeft']>0,visible=sight,threats=a['threats'],memory=confidence(a['memory'],a['memoryTotal']),arrived=a['arrived'],retreatReady=a['coverCooldown']<=0)
             a['brain']=choose_action(state,old,a['heldState']);brain=a['brain']
-            if brain!=old:a['heldState']=0
+            if brain!=old:
+                a.update(heldState=0,path=[],aiGoal=None,navDestination=None,navCover=None,planWait=0);a['navProgress']['id']=-1
             if brain in ('COVER','RETREAT') and sight:
-                if old!=brain or not a['path'] and a['planWait']<=0:
-                    a['planWait']=AI['pathRetrySeconds'];samples=random.sample(self.nav['walkable'],min(25,len(self.nav['walkable'])));nodes=[self.nav['nodes'][i] for i in samples];cover=[n for n in nodes if 2<dist(a,n)<14 and not visible(self.map,eye(t),[n['x'],n['y']+1.35,n['z']])];a['path']=self.path(a,min(cover,key=lambda n:dist(a,n))) if cover else []
+                if not a['path'] and a['planWait']<=0:
+                    if not a['navDestination'] or not reached(a,a['navDestination']) or a['navCover'] is not True:self.cover(a,t)
                     if brain=='RETREAT':a['coverCooldown']=3
-            elif brain=='INVESTIGATE':
-                if old!=brain or (not a['aiGoal'] or dist(a['aiGoal'],a['lastKnown'])>1.5) and a['planWait']<=0:a['aiGoal']=dict(a['lastKnown']);a['path']=self.path(a,a['aiGoal']);a['planWait']=AI['pathRetrySeconds']
-                elif not a['path'] and a['aiGoal'] and dist(a['aiGoal'],a['lastKnown'])<=1.5:a['arrived']=True
-            elif brain=='SEARCH':
-                if old!=brain or not a['path'] and a['planWait']<=0:
-                    a['planWait']=AI['pathRetrySeconds'];p=a['lastKnown'];a['path']=self.path(a,dict(x=p['x']+random.uniform(-3,3),y=p['y'],z=p['z']+random.uniform(-3,3)))
+            elif brain=='INVESTIGATE' and a['lastKnown']:
+                if not a['path'] and a['navDestination'] and reached(a,a['navDestination']) and a['aiGoal'] and dist(a['aiGoal'],a['lastKnown'])<=1.5:a['arrived']=True
+                elif a['planWait']<=0 and (not a['path'] or not a['aiGoal'] or dist(a['aiGoal'],a['lastKnown'])>1.5):self.plan(a,a['lastKnown'])
+            elif brain=='SEARCH' and a['lastKnown']:
+                if not a['path'] and a['planWait']<=0:
+                    p=a['lastKnown'];self.plan(a,dict(x=p['x']+random.uniform(-3,3),y=p['y'],z=p['z']+random.uniform(-3,3)))
             elif brain=='PATROL':
-                if old!=brain or not a['path']:a['path']=self.path(a,self.nav['nodes'][random.choice(self.nav['walkable'])])
-            else:a['path']=[]
-        cmd={};w=W[a['weapon']]
+                if not a['path'] and a['planWait']<=0:
+                    n=self.tactical.patrol(a,self.traffic(a),a['navRecent'],random.random)
+                    if n and self.plan(a,n):a['navRecent']=(a['navRecent']+[n])[-AI['navigation']['recentGoals']:]
+                    else:a['planWait']=AI['pathRetrySeconds']
+            elif brain=='RELOAD':a['path']=[]
+        cmd={};w=W[a['weapon']];path_node=None
         if sight and a['brain']=='ENGAGE':
             d=dist(a,t);yaw=math.atan2(a['x']-t['x'],a['z']-t['z']);a['yaw']+=clamp(math.atan2(math.sin(yaw-a['yaw']),math.cos(yaw-a['yaw'])),-6*TICK,6*TICK);a['pitch']=approach(a['pitch'],math.atan2(t['y']+t['height']*.65-o[1],max(.05,d)),5*TICK);ideal={'knife':1.15,'shotgun':4,'smg':6,'pistol':7,'lmg':11,'sniper':18,'launcher':12,'rifle':13}[w['kind']];cmd.update(forward=d>ideal+2,back=d<ideal-1.5 and a['weapon']!=KNIFE,left=math.sin(self.tick*.045+a['color'])>0,right=math.sin(self.tick*.045+a['color'])<=0,shift=True,crouch=w['kind'] in ('sniper','lmg') and d>12,ads=True)
+            # Check proposed movement at 8 Hz; a blocked strafe/advance uses the graph, not a teleport.
+            if a['navMoveWait']<=0:
+                a['navMoveWait']=.125;f=int(cmd['forward'])-int(cmd['back']);side=int(cmd['right'])-int(cmd['left']);length=math.hypot(f,side) or 1
+                dx=(side*math.cos(a['yaw'])-f*math.sin(a['yaw']))/length;dz=(-f*math.cos(a['yaw'])-side*math.sin(a['yaw']))/length
+                n=dict(x=a['x']+dx*.75,y=a['y'],z=a['z']+dz*.75);y=nav_surface(self.map,n['x'],n['z'],a['y']);n['y']=y if y is not None else a['y'];a['navMoveOK']=y is not None and nav_traversable(self.map,a,n)
+            if not a['navMoveOK']:
+                if self.aiPlans>0 and a['planWait']<=0 and (not a['path'] or not a['aiGoal'] or dist(a['aiGoal'],t)>2):self.aiPlans-=1;self.plan(a,t)
+                path_node=self.follow(a)
+                cmd.update(forward=False,back=False,left=False,right=False)
+                if path_node:
+                    dx=path_node['x']-a['x'];dz=path_node['z']-a['z'];f=-dx*math.sin(a['yaw'])-dz*math.cos(a['yaw']);side=dx*math.cos(a['yaw'])-dz*math.sin(a['yaw']);n=math.hypot(f,side) or 1
+                    cmd.update(forward=f/n>.38,back=f/n<-.38,right=side/n>.38,left=side/n<-.38)
             if a['reaction']<=0 and d<=w['range'] and not(w.get('blast') and d<5) and abs(math.atan2(math.sin(yaw-a['yaw']),math.cos(yaw-a['yaw'])))<.20 and math.sin(self.tick*.15+a['color'])>-.25 and see(live):
                 a['yaw']+=random.uniform(-error,error);a['pitch']+=random.uniform(-error,error);cmd.update(fire=True,press=True)
                 if w['kind'] in ('sniper','rifle','lmg'):
                     cmd.update(forward=False,back=False,left=False,right=False)
                     if math.hypot(a['vx'],a['vz'])>R['accuracyThreshold']*R['sprint']*mobility(w,True,a['vest']):cmd.update(fire=False,press=False)
         else:
-            while a['path'] and dist(a,a['path'][0])<.45 and abs(a['y']-a['path'][0]['y'])<.45:a['path'].pop(0)
-            if a['path']:n=a['path'][0];a['yaw']=math.atan2(a['x']-n['x'],a['z']-n['z']);cmd['forward']=True
+            path_node=self.follow(a,a['brain'] in ('PATROL','INVESTIGATE','SEARCH'))
+            if path_node:
+                # Nearby traffic avoidance only, with a verified physical connector.
+                n=path_node;dx,dz=n['x']-a['x'],n['z']-a['z'];length=math.hypot(dx,dz) or 1;sx=sz=0
+                for o in self.actors.values():
+                    if o is a or o['hp']<=0 or abs(o['y']-a['y'])>1:continue
+                    dd=dist(a,o)
+                    if .01<dd<1.25:sx+=(a['x']-o['x'])/dd*(1.25-dd);sz+=(a['z']-o['z'])/dd*(1.25-dd)
+                if sx or sz:
+                    q=dict(x=a['x']+dx/length+sx*.65,y=a['y'],z=a['z']+dz/length+sz*.65);y=nav_surface(self.map,q['x'],q['z'],a['y']);q['y']=y if y is not None else a['y']
+                    if y is not None and abs(y-a['y'])<=R['step'] and nav_traversable(self.map,a,q):n=q
+                a['yaw']=math.atan2(a['x']-n['x'],a['z']-n['z']);cmd['forward']=True
+            elif a['lastKnown']:
+                yaw=math.atan2(a['x']-a['lastKnown']['x'],a['z']-a['lastKnown']['z']);a['yaw']+=clamp(math.atan2(math.sin(yaw-a['yaw']),math.cos(yaw-a['yaw'])),-5*TICK,5*TICK)
             cmd['reload']=a['brain']=='RELOAD' or a['slots'][a['weapon']]['ammo']<w['mag']*.3
+        if track_progress(a['navProgress'],a,path_node,TICK,a['grounded'] and any(cmd.get(k) for k in ('forward','back','left','right'))):
+            self.recover_route(a,path_node);cmd.update(forward=False,back=False,left=False,right=False)
         return cmd,speed
     def step(self):
         self.tick+=1

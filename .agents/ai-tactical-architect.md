@@ -1,6 +1,6 @@
 # Agente Especialista — Tactical AI Architect (v1.4.0)
 
-> **STATUS ATUAL: AUTORIZADO PARA 1.4.0.** Escopo: fundação de percepção, memória e decisões.
+> **STATUS ATUAL: AUTORIZADO ATÉ 1.4.1.** Escopo: fundação de percepção, memória e decisões.
 
 Ative este perfil quando a **v1.4.0** for oficialmente autorizada, cobrindo:
 - `public/js/entities/bot-ai.js`
@@ -20,4 +20,5 @@ Ative este perfil quando a **v1.4.0** for oficialmente autorizada, cobrindo:
 - Fonte única dos parâmetros de percepção e Utility AI: `server/data/ai-foundation.json`. Regenerar `public/js/entities/ai-config.js` via `node tools/generate-ai-config.mjs`.
 - A política JS/Python deve produzir os mesmos resultados com entradas iguais. Não confundir paridade da política com trajetórias idênticas em motores distintos.
 - Só gravar posição de alvo por observação legítima; audição é uma região aproximada, não uma referência viva ao ator. Dano recebido não revela coordenadas do agressor.
-- Instrumentar desempenho e executar fixtures compartilhadas; não mexer em regras de combate/armas, protocolo ou frame pacing. A série 1.4.1+ depende de autorização.
+- Instrumentar desempenho e executar fixtures compartilhadas; não mexer em regras de combate/armas, protocolo ou frame pacing. A série 1.4.2+ depende de autorização.
+- Navegação 1.4.1: manter grafo físico estático, penalidades locais por rota, limites de busca e progresso sem teleporte; não usar coordenadas ocultas como informação tática.

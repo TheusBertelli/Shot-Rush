@@ -1,10 +1,17 @@
 # Arena Afterglow
 
-**Motor 1.4.0 · Desktop 1.4.0 · Protocolo LAN 1 · Licença MIT · Windows / navegador**
+**Motor 1.4.1 · Desktop 1.4.1 · Protocolo LAN 1 · Licença MIT · Windows / navegador**
 
 **FPS tático 3D para navegador, em português, com partidas offline e multiplayer em rede local.**
 
 Arena Afterglow combina movimentação responsiva, combate de arena e uma estética industrial low-poly. Jogue sozinho, treine sua mira ou reúna amigos na mesma rede, sem contas, serviços externos ou servidor de internet. O projeto usa JavaScript modular, Three.js e um servidor Python autoritativo.
+
+## Atualização 1.4.1 — Tactical Navigation
+
+- Rotas ponderadas por tráfego próximo, aliados e ameaça observada; grafo físico e rampas preservados.
+- Cobertura local verificada por linha de visão, recuo quando não há cobertura e patrulha com memória de destinos.
+- Recuperação de bloqueios pelo progresso real até o waypoint, sem teleporte; laboratório mostra destino, cobertura, expansões A* e recuperações.
+- [Relatório técnico](docs/TACTICAL_NAVIGATION_141.md).
 
 ## Atualização 1.4.0 — AI Foundation
 
@@ -41,7 +48,7 @@ Arena Afterglow combina movimentação responsiva, combate de arena e uma estét
 - **Áudio 100% embutido:** 193 efeitos e músicas WAV locais, incluindo seis confirmações autorais intactas e quatro passos refinados na 1.3.8, incluindo passos por superfície e áudio espacial. Nenhum download de áudio é necessário.
 - **Interface Ember Vector:** HUD, minimapa, placar, mira configurável, sensibilidade independente para ADS/luneta e ajustes gráficos.
 
-## Desktop (Electron) — 1.4.0
+## Desktop (Electron) — 1.4.1
 
 A versão de navegador continua disponível. A versão desktop inclui ícone próprio, tela de inicialização e painel LAN (F10), preservando a compatibilidade de rede com o motor 1.0.0. A integração desktop para Windows x64 inicia o mesmo servidor automaticamente e prepara um instalador e um executável portátil com Python incluído. Para experimentar o código desktop: `preparar_desktop.bat` → `iniciar_desktop.bat`; para gerar os executáveis: `gerar_executaveis.bat`. A compilação exige Node.js, Python e acesso autorizado à internet, mas o objetivo é distribuir o pacote final sem essas dependências externas para jogar. Se a porta 3000 estiver ocupada, o desktop tenta portas 3001–3005 e anuncia a porta efetivamente aberta. Consulte [docs/DESKTOP.md](docs/DESKTOP.md) para modos LAN, GitHub Actions, restrições e validações ainda pendentes.
 

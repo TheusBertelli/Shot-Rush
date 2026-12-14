@@ -1,6 +1,6 @@
 {
-  "scanSeconds": 0.10,
-  "decisionSeconds": 0.20,
+  "scanSeconds": 0.1,
+  "decisionSeconds": 0.2,
   "commitSeconds": 0.45,
   "switchMargin": 12,
   "maxServerScans": 3,
@@ -8,11 +8,65 @@
   "maxKnownThreats": 3,
   "soundGrid": 3,
   "occludedHearing": 0.48,
-  "soundRanges": {"shot": 29, "launch": 33, "explosion": 38, "step": 12, "crouch": 5, "land": 15, "reload": 7, "melee": 3},
+  "soundRanges": {
+    "shot": 29,
+    "launch": 33,
+    "explosion": 38,
+    "step": 12,
+    "crouch": 5,
+    "land": 15,
+    "reload": 7,
+    "melee": 3
+  },
   "difficulty": {
-    "easy": {"vision": 28, "fov": 2.3, "memory": 3.5, "hearing": 0.78},
-    "medium": {"vision": 36, "fov": 2.5, "memory": 5, "hearing": 1},
-    "hard": {"vision": 44, "fov": 2.7, "memory": 6.5, "hearing": 1.12},
-    "insane": {"vision": 52, "fov": 2.9, "memory": 8, "hearing": 1.22}
+    "easy": {
+      "vision": 28,
+      "fov": 2.3,
+      "memory": 3.5,
+      "hearing": 0.78
+    },
+    "medium": {
+      "vision": 36,
+      "fov": 2.5,
+      "memory": 5,
+      "hearing": 1
+    },
+    "hard": {
+      "vision": 44,
+      "fov": 2.7,
+      "memory": 6.5,
+      "hearing": 1.12
+    },
+    "insane": {
+      "vision": 52,
+      "fov": 2.9,
+      "memory": 8,
+      "hearing": 1.22
+    }
+  },
+  "navigation": {
+    "cell": 4,
+    "coverRadius": 14,
+    "coverMin": 2,
+    "coverChecks": 16,
+    "coverThreatWeight": 0.22,
+    "retreatThreatWeight": 0.48,
+    "congestionRadius": 2.4,
+    "congestionWeight": 1.6,
+    "dangerRadius": 8,
+    "dangerWeight": 2.1,
+    "recoveryWeight": 4,
+    "recoveryRadius": 2,
+    "progressSeconds": 1.4,
+    "progressDistance": 0.18,
+    "arrivalDistance": 0.35,
+    "arrivalHeight": 0.35,
+    "patrolMin": 7,
+    "patrolMax": 22,
+    "patrolSamples": 12,
+    "recentGoals": 3,
+    "maxExpansions": 6000,
+    "shortcutSeconds": 0.18,
+    "shortcutMax": 3.2
   }
 }

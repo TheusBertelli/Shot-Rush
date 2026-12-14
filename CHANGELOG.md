@@ -1,3 +1,10 @@
+## 1.4.1 — Tactical Navigation
+
+- Planejador A* ponderado com custos locais de tráfego, risco observado e recuperação de bloqueios, em JS e Python.
+- Seleção local de cobertura, patrulha com destinos recentes, chegada confirmada e atalhos conservadores no mesmo nível.
+- Corrige caminho residual do LAN que revelava coordenadas exatas ao disparar.
+- Laboratório de IA com diagnóstico de navegação; preserva física, armas, Bloom, frame pacing e protocolo 1.
+
 ## 1.4.0 — AI Foundation
 
 - Utility AI compartilhada com sete ações, memória de observações e estabilidade de decisão.
