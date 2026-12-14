@@ -1,6 +1,6 @@
 import * as THREE from '/vendor/three.module.js';
 import {arenaAtmosphere,floorLighting,groundContactProps} from '../engine/atmosphere.js';
-import {selectProps,PILOTS} from './prop-models.js';
+import {selectProps,REBUILT_ARENAS} from './prop-models.js';
 import {addPropMeshes} from './prop-render.js';
 import {artBatches,artFor} from './arena-art.js';
 import {makeSurface} from '../engine/textures.js';
@@ -36,7 +36,7 @@ export function buildWorld(scene,map,profile,{legacy=false}={}){const group=new 
  const artMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9,metalness:.08,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});
  const backdropMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:0});
  addPropMeshes(group,rebuiltProps,map.theme,profile,map.blocks);
- for(const b of artBatches(map,{surfaceKits:legacy||!PILOTS.has(map.id)})){
+ for(const b of artBatches(map,{surfaceKits:legacy||!REBUILT_ARENAS.has(map.id)})){
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(b.position,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(b.color,3));geo.computeVertexNormals();geo.computeBoundingSphere();
   const mesh=new THREE.Mesh(geo,b.kind==='backdrop'?backdropMat:artMat);mesh.name='ember-art-'+b.key;mesh.position.set(b.x,0,b.z);mesh.receiveShadow=b.kind!=='backdrop';
   if(b.tier>=0){mesh.userData.decorativeLOD=true;mesh.userData.lodRadius=b.radius;mesh.userData.lodFactor=b.tier===1?.58:1;}

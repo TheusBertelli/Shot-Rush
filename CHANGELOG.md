@@ -1,3 +1,10 @@
+# 1.5.3-hotfix.3 — Ember Tactical: Full Arena Prop Rollout
+
+- Expansão da reconstrução volumétrica para Oasis, Outpost, Courtyard, Industrial Zone, Maze, Compound e Resoforge.
+- Paletas locais, alvenaria e venezianas de madeira; remoção dos kits planos legados nas sete arenas.
+- Foundry e Metro preservados; laboratório com nove perfis de iluminação. Física, LAN, áudio, balanceamento e frame pacing intactos.
+- Validação artística das novas arenas e desempenho em Intel UHD ainda pendentes.
+
 # 1.5.3-hotfix.2 — True 3D Environment & Prop Rebuild (piloto)
 
 - Modelos volumétricos em Foundry e Metro; seis famílias, materiais próprios, laboratório de inspeção.

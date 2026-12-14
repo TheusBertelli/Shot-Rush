@@ -2,8 +2,9 @@ import {exposedFaces} from './surfaces.js';
 // Ember Tactical — closed, inward-built components. CPU-only, deterministic.
 // All coordinates are inside the authoritative block; shallow recesses are visual only.
 export const PILOTS=new Set(['foundry','metro']);
-export const families=['wood','equipment','container','panel','lamp','column'];
-export function propFamily(b){
+export const REBUILT_ARENAS=new Set([...PILOTS,'oasis','outpost','courtyard','industrial-zone','maze','compound','resoforge']);
+export const families=['wood','equipment','container','panel','lamp','column','masonry','timber'];
+function pilotFamily(b){
  if(b.material==='crate')return 'wood';
  if(b.material.startsWith('lamp'))return 'lamp';
  if(/^support|^pillar_|_post\d/.test(b.id))return 'column';
@@ -11,12 +12,42 @@ export function propFamily(b){
  if(/^base_(red|blue)_/.test(b.id)&&b.material==='metal')return 'panel';
  return null;
 }
-export function selectProps(map){return PILOTS.has(map.id)?map.blocks.filter(b=>propFamily(b)):[];}
+const masonryMaterials=new Set(['concrete','stone','sandstone','brick','redbrick','plaster']);
+const boundary=new Set(['north','south','west','east']);
+// The approved pilots retain their exact selectors and palettes. New arenas
+// classify existing blocks by construction and material, never by size alone.
+export function propFamily(b,theme){
+ if(!theme||theme==='industrial'||theme==='neon')return pilotFamily(b);
+ if(boundary.has(b.id))return null;
+ if(b.material==='crate')return 'wood';
+ if(b.material.startsWith('lamp'))return 'lamp';
+ if(b.id.includes('_roof')||b.material==='snow'||b.material==='green')return null;
+ if(b.material==='wood'&&b.id.includes('shutter'))return 'timber';
+ if(/^(support|pillar_|arch_jamb|window_pier|duct_support)|_post\d/.test(b.id))return 'column';
+ if(masonryMaterials.has(b.material))return 'masonry';
+ if(['metal','orange','blue','red'].includes(b.material)){
+  if(/^base_(red|blue)_|^hangar_|^utility_duct/.test(b.id))return 'panel';
+  if(/^vehicle_|^central_forge/.test(b.id))return 'equipment';
+  return Math.max(b.w,b.d)>=4&&b.h>=1.8?'container':'equipment';
+ }
+ return null;
+}
+export function selectProps(map){return REBUILT_ARENAS.has(map.id)?map.blocks.filter(b=>propFamily(b,map.theme)):[];}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lin=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;};
 const color=h=>[lin(h>>16&255),lin(h>>8&255),lin(h&255)];
 const wood=[0xa78050,0x987449,0xb28b5b,0xaa8455,0x9e794d];
-const palettes={industrial:{body:0x59696c,trim:0x343e42,light:0x819092,accent:0xb8864e},neon:{body:0x526675,trim:0x293943,light:0x8a9ba2,accent:0x729ca9}};
+const palettes={
+ industrial:{body:0x59696c,trim:0x343e42,light:0x819092,accent:0xb8864e},
+ neon:{body:0x526675,trim:0x293943,light:0x8a9ba2,accent:0x729ca9},
+ desert:{body:0x827e60,trim:0x605b48,light:0xb2a17f,accent:0xb78b53,stone:0xc5aa80,cap:0xdcc39a,base:0xa48d69,wood:[0xb18b56,0xa5804e,0xc09b65,0xb28f5d,0xa88a60]},
+ arctic:{body:0x9aafb9,trim:0x455b68,light:0xc7d3d7,accent:0xa96c3d,stone:0x9ca9ae,cap:0xc2cdd1,base:0x7a8991,wood:[0x8e8573,0x9c9180,0xa99c87,0x93836e,0x8b8173]},
+ modern:{body:0x78837a,trim:0x4a5550,light:0xa9b1a3,accent:0x8d7658,stone:0xc8c2b2,cap:0xe0d9c8,base:0xa6a195,wood:[0xa68a65,0x957a58,0xb69a74,0xa18b70,0xb0a080]},
+ yard:{body:0x6b7671,trim:0x454e4c,light:0x989787,accent:0xa67844,stone:0xa9a292,cap:0xc1b9a6,base:0x827e70,wood:[0x9e7951,0xa78458,0xb38d5d,0x94724b,0xa08768]},
+ maze:{body:0x687174,trim:0x434b4e,light:0x9da09b,accent:0xb68c53,stone:0xa19c8e,cap:0xbab4a6,base:0x7e7b70,wood:[0xa1845b,0x94774f,0xad9065,0x9e845d,0xa68d6b]},
+ compound:{body:0x747b68,trim:0x454e42,light:0xa0a18e,accent:0xa8804f,stone:0xaaa897,cap:0xc4c0ad,base:0x7f8271,wood:[0x95815b,0x85734e,0xa48e66,0x998767,0x8e805f]},
+ forge:{body:0x454f54,trim:0x2d353a,light:0x727f82,accent:0xb66f45,stone:0x898987,cap:0xa8a7a0,base:0x676c6c,wood:[0x8a6b4e,0x977653,0xa1835d,0x8c735b,0x9a8064]}
+};
 const axes=[{n:[1,0,0],u:[0,0,-1],v:[0,1,0]},{n:[-1,0,0],u:[0,0,1],v:[0,1,0]},{n:[0,0,1],u:[1,0,0],v:[0,1,0]},{n:[0,0,-1],u:[-1,0,0],v:[0,1,0]},{n:[0,1,0],u:[1,0,0],v:[0,0,-1]},{n:[0,-1,0],u:[1,0,0],v:[0,0,1]}];
 const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
 const abs=a=>a.map(Math.abs);
@@ -47,14 +78,18 @@ function foldedSheet(out,f,W,H,r,tint){
 function fastener(out,f,x,y,r,back,front,tint){
  const ring=z=>Array.from({length:6},(_,i)=>{const a=i*Math.PI/3;return f.point(x+Math.cos(a)*r,y+Math.sin(a)*r,z);});const A=ring(back),B=ring(front),faces=[[...A].reverse(),B];for(let i=0;i<6;i++){const j=(i+1)%6;faces.push([A[i],A[j],B[j],B[i]]);}out.push({kind:'fastener',material:'metal',tint,faces,backCount:1,faceIndex:f.index});
 }
-export function modelProp(b,theme='industrial',family=propFamily(b),variant=0){
- if(!family)return [];const p=palettes[theme]??palettes.industrial,parts=[],min=Math.min(b.w,b.h,b.d),r=Math.min(.055,min*.20),bevel=Math.min(.012,r*.25);
+export function modelProp(b,theme='industrial',family=propFamily(b,theme),variant=0){
+ if(!family)return [];const local=palettes[theme]??palettes.industrial,extended=!!local.stone;
+ // Retain the muted red/blue/orange identity of existing painted blocks.
+ const paint=extended?({orange:theme==='arctic'?0xb47b48:0x9d623e,blue:0x536b7d,red:0x915e50})[b.material]:null;
+ const p=paint?{...local,body:paint}:local,boards=p.wood??wood,parts=[],min=Math.min(b.w,b.h,b.d),r=family==='masonry'?Math.min(.035,min*.07):Math.min(.055,min*.20),bevel=Math.min(.012,r*.25);
  for(let i=0;i<axes.length;i++){
   const f={...face(b,axes[i]),index:i},W=f.w,H=f.h,top=i===4,bottom=i===5,side=i<4;
   const add=(x,y,w,h,back,front,bev,mat,tint,kind)=>component(parts,f,x,y,w,h,back,front,bev,mat,tint,kind);
   // Closed recessed substrate for each face. Edges use a shared inset core;
   // external rails reach the collision plane, not beyond it.
-  const coreMat=family==='wood'?'wood':'metal',coreColor=family==='wood'?0x725334:p.trim;
+  const stoneFamily=family==='masonry'||(extended&&family==='column'&&masonryMaterials.has(b.material));
+  const coreMat=family==='wood'||family==='timber'?'wood':stoneFamily?'stone':'metal',coreColor=coreMat==='wood'?0x725334:stoneFamily?p.base:p.trim;
   const margin=.002;
   // six faces of the same core, avoiding coincident duplicate internal faces.
   parts.push({kind:'core',faceIndex:i,material:coreMat,tint:coreColor,faces:[[f.point(-W/2+r,-H/2+r,-r),f.point(W/2-r,-H/2+r,-r),f.point(W/2-r,H/2-r,-r),f.point(-W/2+r,H/2-r,-r)]]});
@@ -72,7 +107,7 @@ export function modelProp(b,theme='industrial',family=propFamily(b),variant=0){
    // actual thickness. Gaps expose the dark recessed wooden substrate.
    const n=top||bottom?Math.max(3,Math.round(H/.23)):Math.max(3,Math.round(innerH/.20));
    const pitch=innerH/n;
-   for(let j=0;j<n;j++)panel(0,-innerH/2+(j+.5)*pitch,innerW-.008,pitch-.006,'wood',wood[(j+i+variant)%wood.length],'plank',-r*.42);
+   for(let j=0;j<n;j++)panel(0,-innerH/2+(j+.5)*pitch,innerW-.008,pitch-.006,'wood',boards[(j+i+variant)%boards.length],'plank',-r*.42);
    for(const s of [-1,1]){
     add(0,s*(H-edge)/2,W-2*margin,edge-.005,-r,0,bevel,'wood',0xb18b58,'cross rail');
     add(s*(W-edge)/2,0,edge-.005,innerH-.006,-r,0,bevel,'wood',0x967044,'upright');
@@ -81,10 +116,35 @@ export function modelProp(b,theme='industrial',family=propFamily(b),variant=0){
    if(side&&innerW>.35&&pitch>.09){for(const sx of [-1,1])for(const sy of [-1,1])fastener(parts,f,sx*(innerW/2-.065),sy*(innerH/2-pitch*.5),.014,-r*.45,-r*.22,0x494b47);}
    continue;
   }
+  if(family==='masonry'){
+   // Broad stone/precast courses, recessed joints, and a structural coping.
+   // Keep the major faces quiet instead of covering them with metal panels.
+   const brick=b.material==='redbrick'||b.material==='brick',sand=b.material==='sandstone';
+   const main=brick?(theme==='maze'?0x9c7867:0x988371):p.stone;
+   const cap=brick?0xb3a08c:p.cap,base=brick?0x796c60:p.base;
+   const capH=Math.min(.13,H*.13),foot=Math.min(.12,H*.12),gap=Math.min(.009,r*.24);
+   if(top||bottom){add(0,0,W-2*margin,H-2*margin,-r,0,bevel,'stone',top?cap:base,'stone slab');continue;}
+   const span=H-capH-foot,cy=(foot-capH)/2;
+   add(0,(H-capH)/2,W-2*margin,capH-gap,-r,0,bevel,'stone',cap,'coping');
+   add(0,-(H-foot)/2,W-2*margin,foot-gap,-r,0,bevel,'stone',base,'plinth');
+   // Larger sandstone ashlar/precast sections instead of tiny individual bricks.
+   const courses=sand&&span>1.6?2:1,pitch=span/courses;
+   for(let j=0;j<courses;j++){
+    const n=Math.max(1,Math.ceil(W/(sand?2.2:brick?3.2:3.5))),width=W/n;
+    for(let k=0;k<n;k++)add(-W/2+(k+.5)*width,cy-span/2+(j+.5)*pitch,width-gap,pitch-gap,-r,-r*.22,bevel,'stone',main,'masonry course');
+   }
+   continue;
+  }
+  if(family==='timber'){
+   // Existing thin wooden shutters: actual slats within their original envelope.
+   const n=side?Math.max(2,Math.ceil(H/.17)):1,pitch=H/n,gap=Math.min(.005,r*.25);
+   for(let j=0;j<n;j++)add(0,-H/2+(j+.5)*pitch,W-2*margin,pitch-gap,-r,0,bevel,'wood',boards[(j+variant)%boards.length],'shutter slat');
+   continue;
+  }
   if(family==='column'){
-   const tone=b.material==='concrete'?0xa2a29a:p.body,mat=b.material==='concrete'?'stone':'metal';
+   const tone=stoneFamily?p.stone:b.material==='concrete'?0xa2a29a:p.body,mat=stoneFamily||b.material==='concrete'?'stone':'metal';
    panel(0,0,W-2*margin,H-2*margin,mat,tone,'shaft',side?-r*.45:0);
-   if(side){for(const s of [-1,1])add(0,s*(H-edge)/2,W-2*margin,edge*.78,-r,0,bevel,'metal',p.trim,'end collar');}
+   if(side){for(const s of [-1,1])add(0,s*(H-edge)/2,W-2*margin,edge*.78,-r,0,bevel,stoneFamily?'stone':'metal',stoneFamily?p.cap:p.trim,'end collar');}
    continue;
   }
   // Metal enclosures: structural rails and skins. Door only at the shorter end.
@@ -106,4 +166,4 @@ export function modelProp(b,theme='industrial',family=propFamily(b),variant=0){
  }
  return parts;
 }
-export function propBatches(blocks,theme,allBlocks=blocks){const batches=new Map(),visible=new Set(exposedFaces(allBlocks).map(f=>`${f.id}:${f.axis}:${f.sign}`));for(const b of blocks){for(const part of modelProp(b,theme,propFamily(b),[...b.id].reduce((n,c)=>n+c.charCodeAt(0),0)%5)){const axis=axes[part.faceIndex].n.findIndex(v=>v!==0),sign=axes[part.faceIndex].n[axis];if(part.kind!=='core'&&!visible.has(`${b.id}:${axis}:${sign}`))continue;let batch=batches.get(part.material);if(!batch){batch={kind:part.material,position:[],color:[],uv:[]};batches.set(part.material,batch);}const c=color(part.tint);for(const f of part.kind==='core'?part.faces:part.faces.slice(part.backCount??1)){const a=f[0],d=f[1].map((v,i)=>v-a[i]),e=f[2].map((v,i)=>v-a[i]);const n=[d[1]*e[2]-d[2]*e[1],d[2]*e[0]-d[0]*e[2],d[0]*e[1]-d[1]*e[0]];if(Math.hypot(...n)<1e-10)continue;const axis=n.map(Math.abs).indexOf(Math.max(...n.map(Math.abs)));for(let t=1;t<f.length-1;t++)for(const j of [0,t,t+1]){const v=f[j];batch.position.push(...v);batch.color.push(...c);const u=axis===0?v[2]:v[0],vv=axis===1?v[2]:v[1];batch.uv.push(...(part.kind==='upright'?[vv,u]:[u,vv]));}}}}return [...batches.values()];}
+export function propBatches(blocks,theme,allBlocks=blocks){const batches=new Map(),visible=new Set(exposedFaces(allBlocks).map(f=>`${f.id}:${f.axis}:${f.sign}`));for(const b of blocks){for(const part of modelProp(b,theme,propFamily(b,theme),[...b.id].reduce((n,c)=>n+c.charCodeAt(0),0)%5)){const axis=axes[part.faceIndex].n.findIndex(v=>v!==0),sign=axes[part.faceIndex].n[axis];if(part.kind!=='core'&&!visible.has(`${b.id}:${axis}:${sign}`))continue;let batch=batches.get(part.material);if(!batch){batch={kind:part.material,position:[],color:[],uv:[]};batches.set(part.material,batch);}const c=color(part.tint);for(const f of part.kind==='core'?part.faces:part.faces.slice(part.backCount??1)){const a=f[0],d=f[1].map((v,i)=>v-a[i]),e=f[2].map((v,i)=>v-a[i]);const n=[d[1]*e[2]-d[2]*e[1],d[2]*e[0]-d[0]*e[2],d[0]*e[1]-d[1]*e[0]];if(Math.hypot(...n)<1e-10)continue;const axis=n.map(Math.abs).indexOf(Math.max(...n.map(Math.abs)));for(let t=1;t<f.length-1;t++)for(const j of [0,t,t+1]){const v=f[j];batch.position.push(...v);batch.color.push(...c);const u=axis===0?v[2]:v[0],vv=axis===1?v[2]:v[1];batch.uv.push(...(part.kind==='upright'?[vv,u]:[u,vv]));}}}}return [...batches.values()];}

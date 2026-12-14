@@ -6,7 +6,7 @@ const localRecoil={recoilPitch:0,recoilYaw:0};
 import {landingDip,RULES} from '../engine/physics.js';
 import {mouseAngles,canAim} from '../entities/mouse-look.js';
 import {outcomeFor} from '../audio/cues.js';
-import {gameConfirm,gameDialog,enhanceControls} from '../ui/native-controls.js?v=1.5.3-hotfix.2';
+import {gameConfirm,gameDialog,enhanceControls} from '../ui/native-controls.js?v=1.5.3-hotfix.3';
 import {presentConfirmation,clearHitFeedback} from '../ui/hit-feedback.js';
 import {appendKillFeedWeapon,equipmentSlots,topScore} from '../ui/score-hud.js';
 import {RoomChat} from '../ui/room-chat.js';
