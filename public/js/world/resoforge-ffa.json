@@ -1,0 +1,889 @@
+{
+  "id": "resoforge-ffa",
+  "name": "RESOFORGE / 09",
+  "width": 46,
+  "depth": 66,
+  "theme": "forge",
+  "tags": [
+    "Forja / reatores",
+    "Elevação em três núcleos",
+    "Combate em alturas"
+  ],
+  "blocks": [
+    {
+      "id": "north",
+      "x": 0,
+      "z": -33,
+      "w": 46,
+      "d": 1,
+      "y": 0,
+      "h": 4.5,
+      "material": "metal",
+      "penetrationBlocked": true
+    },
+    {
+      "id": "south",
+      "x": 0,
+      "z": 33,
+      "w": 46,
+      "d": 1,
+      "y": 0,
+      "h": 4.5,
+      "material": "metal",
+      "penetrationBlocked": true
+    },
+    {
+      "id": "west",
+      "x": -23,
+      "z": 0,
+      "w": 1,
+      "d": 65,
+      "y": 0,
+      "h": 4.5,
+      "material": "orange",
+      "penetrationBlocked": true
+    },
+    {
+      "id": "east",
+      "x": 23,
+      "z": 0,
+      "w": 1,
+      "d": 65,
+      "y": 0,
+      "h": 4.5,
+      "material": "orange",
+      "penetrationBlocked": true
+    },
+    {
+      "id": "central_forge",
+      "x": 0,
+      "z": 0,
+      "w": 7,
+      "d": 14,
+      "y": 0,
+      "h": 2.4,
+      "material": "orange",
+      "walkable": true
+    },
+    {
+      "id": "vehicle_base-1",
+      "x": -15,
+      "z": 19,
+      "w": 2.6000000000000014,
+      "d": 4.600000000000001,
+      "y": 0,
+      "h": 0.75,
+      "material": "metal"
+    },
+    {
+      "id": "vehicle_cabin-1",
+      "x": -15,
+      "z": 19.25,
+      "w": 1.8000000000000007,
+      "d": 2.3999999999999986,
+      "y": 0.75,
+      "h": 0.55,
+      "material": "metal"
+    },
+    {
+      "id": "vehicle_base1",
+      "x": 15,
+      "z": -19,
+      "w": 2.6000000000000014,
+      "d": 4.600000000000001,
+      "y": 0,
+      "h": 0.75,
+      "material": "metal"
+    },
+    {
+      "id": "vehicle_cabin1",
+      "x": 15,
+      "z": -19.25,
+      "w": 1.8000000000000007,
+      "d": 2.3999999999999986,
+      "y": 0.75,
+      "h": 0.55,
+      "material": "metal"
+    },
+    {
+      "id": "west_rise",
+      "x": -16,
+      "z": -8,
+      "w": 4,
+      "d": 5,
+      "y": 0,
+      "h": 1.65,
+      "material": "concrete",
+      "walkable": true
+    },
+    {
+      "id": "east_rise",
+      "x": 16,
+      "z": 8,
+      "w": 4,
+      "d": 5,
+      "y": 0,
+      "h": 1.65,
+      "material": "concrete",
+      "walkable": true
+    },
+    {
+      "id": "cover_0",
+      "x": -9,
+      "z": -15,
+      "w": 2,
+      "d": 3,
+      "y": 0,
+      "h": 4.5,
+      "material": "orange"
+    },
+    {
+      "id": "cover_1",
+      "x": 9,
+      "z": 15,
+      "w": 2,
+      "d": 3,
+      "y": 0,
+      "h": 4.5,
+      "material": "orange"
+    },
+    {
+      "id": "cover_2_crate0_0",
+      "x": -9.625,
+      "z": 12,
+      "w": 1.25,
+      "d": 1.25,
+      "y": 0,
+      "h": 1.2,
+      "material": "crate",
+      "crateStyle": "classic"
+    },
+    {
+      "id": "cover_2_crate1_0",
+      "x": -8.375,
+      "z": 12,
+      "w": 1.25,
+      "d": 1.25,
+      "y": 0,
+      "h": 1.2,
+      "material": "crate",
+      "crateStyle": "classic"
+    },
+    {
+      "id": "cover_3_crate0_0",
+      "x": 8.375,
+      "z": -12,
+      "w": 1.25,
+      "d": 1.25,
+      "y": 0,
+      "h": 1.2,
+      "material": "crate",
+      "crateStyle": "classic"
+    },
+    {
+      "id": "cover_3_crate1_0",
+      "x": 9.625,
+      "z": -12,
+      "w": 1.25,
+      "d": 1.25,
+      "y": 0,
+      "h": 1.2,
+      "material": "crate",
+      "crateStyle": "classic"
+    },
+    {
+      "id": "cover_4",
+      "x": -18,
+      "z": 14,
+      "w": 3,
+      "d": 5,
+      "y": 0,
+      "h": 1.5,
+      "material": "metal"
+    },
+    {
+      "id": "cover_5",
+      "x": 18,
+      "z": -14,
+      "w": 3,
+      "d": 5,
+      "y": 0,
+      "h": 1.5,
+      "material": "metal"
+    },
+    {
+      "id": "cover_6",
+      "x": -10,
+      "z": 0,
+      "w": 1.3000000000000007,
+      "d": 4,
+      "y": 0,
+      "h": 2.6,
+      "material": "concrete"
+    },
+    {
+      "id": "cover_7",
+      "x": 10,
+      "z": 0,
+      "w": 1.3000000000000007,
+      "d": 4,
+      "y": 0,
+      "h": 2.6,
+      "material": "concrete"
+    },
+    {
+      "id": "cover_8_crate0_0",
+      "x": -18,
+      "z": 1,
+      "w": 1.25,
+      "d": 1.25,
+      "y": 0,
+      "h": 1.2,
+      "material": "crate",
+      "crateStyle": "classic"
+    },
+    {
+      "id": "cover_9_crate0_0",
+      "x": 18,
+      "z": -1,
+      "w": 1.25,
+      "d": 1.25,
+      "y": 0,
+      "h": 1.2,
+      "material": "crate",
+      "crateStyle": "classic"
+    },
+    {
+      "id": "reactor_w",
+      "x": -9,
+      "z": -5,
+      "w": 3,
+      "d": 3,
+      "h": 3.1,
+      "y": 0,
+      "material": "metal"
+    },
+    {
+      "id": "reactor_e",
+      "x": 9,
+      "z": 5,
+      "w": 3,
+      "d": 3,
+      "h": 3.1,
+      "y": 0,
+      "material": "metal"
+    },
+    {
+      "id": "cover_furnace_n",
+      "x": -11,
+      "z": -23,
+      "w": 4,
+      "d": 3,
+      "h": 2.9,
+      "y": 0,
+      "material": "orange"
+    },
+    {
+      "id": "cover_furnace_s",
+      "x": 11,
+      "z": 23,
+      "w": 4,
+      "d": 3,
+      "h": 2.9,
+      "y": 0,
+      "material": "orange"
+    },
+    {
+      "id": "cover_forge_top_n",
+      "x": 0,
+      "z": -3.5,
+      "w": 2.5,
+      "d": 1.4,
+      "h": 1.4,
+      "y": 2.4,
+      "material": "metal"
+    },
+    {
+      "id": "cover_forge_top_s",
+      "x": 0,
+      "z": 3.5,
+      "w": 2.5,
+      "d": 1.4,
+      "h": 1.4,
+      "y": 2.4,
+      "material": "metal"
+    },
+    {
+      "id": "cover_10_crate0_0",
+      "x": -5,
+      "y": 0,
+      "z": 20,
+      "w": 2.4,
+      "h": 1.9,
+      "d": 1.8,
+      "material": "crate",
+      "crateStyle": "reinforced"
+    },
+    {
+      "id": "cover_11_crate0_0",
+      "x": 5,
+      "y": 0,
+      "z": -20,
+      "w": 2.4,
+      "h": 1.9,
+      "d": 1.8,
+      "material": "crate",
+      "crateStyle": "reinforced"
+    },
+    {
+      "id": "ffa_supply_0",
+      "x": -12,
+      "y": 0,
+      "z": -29,
+      "w": 3,
+      "h": 2,
+      "d": 2,
+      "material": "crate",
+      "crateStyle": "reinforced"
+    },
+    {
+      "id": "ffa_supply_1",
+      "x": 13,
+      "y": 0,
+      "z": 29,
+      "w": 4,
+      "h": 2.1,
+      "d": 2,
+      "material": "crate",
+      "crateStyle": "reinforced"
+    },
+    {
+      "id": "ffa_supply_2",
+      "x": 0,
+      "y": 0,
+      "z": 23,
+      "w": 2.5,
+      "h": 1.4,
+      "d": 2,
+      "material": "crate",
+      "crateStyle": "reinforced"
+    }
+  ],
+  "ramps": [
+    {
+      "id": "central_forge_north",
+      "x": 0,
+      "w": 7,
+      "z0": -15,
+      "z1": -7,
+      "h0": 0,
+      "h1": 2.4,
+      "material": "orange"
+    },
+    {
+      "id": "central_forge_south",
+      "x": 0,
+      "w": 7,
+      "z0": 7,
+      "z1": 15,
+      "h0": 2.4,
+      "h1": 0,
+      "material": "orange"
+    },
+    {
+      "id": "west_rise_north",
+      "x": -16,
+      "w": 4,
+      "z0": -15.5,
+      "z1": -10.5,
+      "h0": 0,
+      "h1": 1.65,
+      "material": "concrete"
+    },
+    {
+      "id": "east_rise_south",
+      "x": 16,
+      "w": 4,
+      "z0": 10.5,
+      "z1": 15.5,
+      "h0": 1.65,
+      "h1": 0,
+      "material": "concrete"
+    }
+  ],
+  "floorMaterial": "asphalt",
+  "spawns": [
+    {
+      "x": -20,
+      "y": 0,
+      "z": -2,
+      "yaw": 0
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "z": -30,
+      "yaw": 1.5707963267948966
+    },
+    {
+      "x": -20,
+      "y": 0,
+      "z": 22,
+      "yaw": 0
+    },
+    {
+      "x": 8,
+      "y": 0,
+      "z": 18,
+      "yaw": 0.7853981633974483
+    },
+    {
+      "x": -20,
+      "y": 0,
+      "z": -28,
+      "yaw": 3.141592653589793
+    },
+    {
+      "x": 6,
+      "y": 0,
+      "z": -6,
+      "yaw": 0
+    },
+    {
+      "x": -6,
+      "y": 0,
+      "z": 2,
+      "yaw": 0
+    },
+    {
+      "x": 20,
+      "y": 0,
+      "z": 30,
+      "yaw": 0
+    },
+    {
+      "x": -10,
+      "y": 0,
+      "z": -12,
+      "yaw": 0.7853981633974483
+    },
+    {
+      "x": 20,
+      "y": 0,
+      "z": -26,
+      "yaw": 1.5707963267948966
+    },
+    {
+      "x": -4,
+      "y": 0,
+      "z": 30,
+      "yaw": 0.7853981633974483
+    },
+    {
+      "x": 20,
+      "y": 0,
+      "z": 4,
+      "yaw": 0
+    },
+    {
+      "x": -8,
+      "y": 0,
+      "z": -22,
+      "yaw": 0
+    },
+    {
+      "x": 20,
+      "y": 0,
+      "z": -10,
+      "yaw": 0
+    },
+    {
+      "x": -14,
+      "y": 0,
+      "z": 30,
+      "yaw": 0
+    },
+    {
+      "x": 8,
+      "y": 0,
+      "z": 8,
+      "yaw": 2.356194490192345
+    },
+    {
+      "x": -12,
+      "y": 0,
+      "z": -4,
+      "yaw": 0
+    },
+    {
+      "x": 8,
+      "y": 0,
+      "z": -2,
+      "yaw": 0
+    },
+    {
+      "x": -4,
+      "y": 0,
+      "z": 18,
+      "yaw": 0
+    },
+    {
+      "x": 10,
+      "y": 0,
+      "z": 28,
+      "yaw": 0.7853981633974483
+    },
+    {
+      "x": -8,
+      "y": 0,
+      "z": -30,
+      "yaw": 2.356194490192345
+    },
+    {
+      "x": 20,
+      "y": 0,
+      "z": -2,
+      "yaw": 0
+    },
+    {
+      "x": -20,
+      "y": 0,
+      "z": 28,
+      "yaw": 0
+    },
+    {
+      "x": 16,
+      "y": 0,
+      "z": 30,
+      "yaw": 0
+    }
+  ],
+  "tdmSpawns": [],
+  "waypoints": [
+    {
+      "id": "w0",
+      "x": -21,
+      "y": 0,
+      "z": -31
+    },
+    {
+      "id": "w1",
+      "x": -21,
+      "y": 0,
+      "z": -1
+    },
+    {
+      "id": "w2",
+      "x": -21,
+      "y": 0,
+      "z": 29
+    },
+    {
+      "id": "w3",
+      "x": -19,
+      "y": 0,
+      "z": -1
+    },
+    {
+      "id": "w4",
+      "x": -17,
+      "y": 0,
+      "z": -17
+    },
+    {
+      "id": "w5",
+      "x": -15,
+      "y": 0,
+      "z": -17
+    },
+    {
+      "id": "w6",
+      "x": -14,
+      "y": 0,
+      "z": -29
+    },
+    {
+      "id": "w7",
+      "x": -13,
+      "y": 0,
+      "z": 5
+    },
+    {
+      "id": "w8",
+      "x": -11,
+      "y": 0,
+      "z": -19
+    },
+    {
+      "id": "w9",
+      "x": -11,
+      "y": 0,
+      "z": 19
+    },
+    {
+      "id": "w10",
+      "x": -11,
+      "y": 0,
+      "z": -5
+    },
+    {
+      "id": "w11",
+      "x": -7,
+      "y": 0,
+      "z": -23
+    },
+    {
+      "id": "w12",
+      "x": -7,
+      "y": 0,
+      "z": 7
+    },
+    {
+      "id": "w13",
+      "x": -5,
+      "y": 0,
+      "z": -15
+    },
+    {
+      "id": "w14",
+      "x": -5,
+      "y": 0,
+      "z": 15
+    },
+    {
+      "id": "w15",
+      "x": -3,
+      "y": 0,
+      "z": 29
+    },
+    {
+      "id": "w16",
+      "x": -1,
+      "y": 0,
+      "z": 27
+    },
+    {
+      "id": "w17",
+      "x": 1,
+      "y": 0,
+      "z": 25
+    },
+    {
+      "id": "w18",
+      "x": 3,
+      "y": 0,
+      "z": 31
+    },
+    {
+      "id": "w19",
+      "x": 5,
+      "y": 0,
+      "z": 5
+    },
+    {
+      "id": "w20",
+      "x": 7,
+      "y": 0,
+      "z": -21
+    },
+    {
+      "id": "w21",
+      "x": 7,
+      "y": 0,
+      "z": 13
+    },
+    {
+      "id": "w22",
+      "x": 9,
+      "y": 0,
+      "z": -9
+    },
+    {
+      "id": "w23",
+      "x": 11,
+      "y": 0,
+      "z": -29
+    },
+    {
+      "id": "w24",
+      "x": 11,
+      "y": 0,
+      "z": 9
+    },
+    {
+      "id": "w25",
+      "x": 13,
+      "y": 0,
+      "z": -15
+    },
+    {
+      "id": "w26",
+      "x": 13,
+      "y": 0,
+      "z": 15
+    },
+    {
+      "id": "w27",
+      "x": 15,
+      "y": 0,
+      "z": -5
+    },
+    {
+      "id": "w28",
+      "x": 17,
+      "y": 0,
+      "z": -7
+    },
+    {
+      "id": "w29",
+      "x": 19,
+      "y": 0,
+      "z": -19
+    },
+    {
+      "id": "w30",
+      "x": 19,
+      "y": 0,
+      "z": 21
+    },
+    {
+      "id": "w31",
+      "x": 21,
+      "y": 0,
+      "z": -9
+    },
+    {
+      "id": "w32",
+      "x": 21,
+      "y": 0,
+      "z": 21
+    },
+    {
+      "id": "w33",
+      "x": 0,
+      "y": 2.4,
+      "z": 0
+    },
+    {
+      "id": "w34",
+      "x": -16,
+      "y": 1.65,
+      "z": -8
+    },
+    {
+      "id": "w35",
+      "x": 16,
+      "y": 1.65,
+      "z": 8
+    },
+    {
+      "id": "w36",
+      "x": -10,
+      "y": 0,
+      "z": -21
+    },
+    {
+      "id": "w37",
+      "x": 10,
+      "y": 0,
+      "z": 21
+    }
+  ],
+  "trainingTargets": [
+    {
+      "id": "T-1",
+      "x": -18,
+      "y": 0,
+      "z": -4,
+      "motionAxis": "x"
+    },
+    {
+      "id": "T-2",
+      "x": 0,
+      "y": 0,
+      "z": -20,
+      "motionAxis": "x"
+    },
+    {
+      "id": "T-3",
+      "x": -6,
+      "y": 0,
+      "z": 12,
+      "motionAxis": "z"
+    },
+    {
+      "id": "T-4",
+      "x": 6,
+      "y": 0,
+      "z": 28,
+      "motionAxis": "x"
+    },
+    {
+      "id": "T-5",
+      "x": -20,
+      "y": 0,
+      "z": -24,
+      "motionAxis": "x"
+    },
+    {
+      "id": "T-6",
+      "x": 12,
+      "y": 0,
+      "z": -4,
+      "motionAxis": "x"
+    },
+    {
+      "id": "T-7",
+      "x": -18,
+      "y": 0,
+      "z": 30,
+      "motionAxis": "x"
+    },
+    {
+      "id": "T-8",
+      "x": 20,
+      "y": 0,
+      "z": 14,
+      "motionAxis": "x"
+    }
+  ],
+  "arenaDesign": {
+    "revision": 2,
+    "concept": "Forja alongada, níveis laterais e máquinas industriais · FFA: circulação contínua, sem bases de equipe.",
+    "landmarks": [
+      {
+        "name": "Forja",
+        "x": 0,
+        "z": 0,
+        "y": 2.4
+      },
+      {
+        "name": "Reator oeste",
+        "x": -16,
+        "z": -8,
+        "y": 1.65
+      },
+      {
+        "name": "Reator leste",
+        "x": 16,
+        "z": 8,
+        "y": 1.65
+      },
+      {
+        "name": "Oficina norte",
+        "x": -10,
+        "z": -21,
+        "y": 0
+      },
+      {
+        "name": "Oficina sul",
+        "x": 10,
+        "z": 21,
+        "y": 0
+      }
+    ]
+  },
+  "layoutMode": "ffa",
+  "baseId": "resoforge",
+  "floorZones": []
+}

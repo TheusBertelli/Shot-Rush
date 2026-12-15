@@ -3,7 +3,7 @@
 Ative este perfil sempre que mexer em:
 - `public/js/weapons/choreography.js`, `viewmodel.js`, `world-model.js`, `animation.js`, `camera-recoil.js`
 - `public/js/entities/character-pose.js`, `leg-pose.js`, `bot-visuals.js`
-- `public/animation-preview.html`, `public/js/tools/animation-preview.js`
+- `public/labs/animation-preview.html`, `public/js/labs/animation-preview.js`
 
 ## Lições Aprendidas (NÃO REPETIR)
 - **Erro da v1.3.0:** ajustes microscópicos (< 1 mm / < 0,1°) que passavam em teste matemático mas eram invisíveis no jogo.
@@ -36,5 +36,5 @@ Ative este perfil sempre que mexer em:
 - [ ] Teste de aderência mão-carregador (zero pente flutuando) passando.
 - [ ] Teste de integridade de cor/material dos braços em recarga passando.
 - [ ] Teste de continuidade em cancelamentos (sem saltos bruscos) e limites de *near plane* passando.
-- [ ] Laboratório `public/animation-preview.html` atualizado para inspecionar 1ª e 3ª pessoa.
+- [ ] Laboratório `public/labs/animation-preview.html` atualizado para inspecionar 1ª e 3ª pessoa.
 - [ ] Declarar explicitamente que a **aprovação visual real em WebGL depende de inspeção humana**.

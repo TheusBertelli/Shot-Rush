@@ -1,16 +1,4 @@
 @echo off
-setlocal
-cd /d "%~dp0"
-chcp 65001 >nul
-echo Validando arquivos personalizados em audio_inbox...
-call tools\run-python.bat -B tools\replace_audio_135.py
-if errorlevel 1 goto fail
-choice /M "Substituir as faixas selecionadas e guardar os originais"
-if errorlevel 2 exit /b 0
-call tools\run-python.bat -B tools\replace_audio_135.py --apply
-if errorlevel 1 goto fail
-pause
-exit /b 0
-:fail
-pause
-exit /b 1
+rem Compatibility shortcut; implementation in scripts\windows.
+call "%~dp0scripts\windows\registrar_audio.bat" %*
+exit /b %ERRORLEVEL%

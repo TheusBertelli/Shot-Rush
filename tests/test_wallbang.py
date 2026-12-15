@@ -19,7 +19,10 @@ class Wallbang(unittest.TestCase):
         low=high=0
         for id in MAPS:
             for b in world(id)['blocks']:
-                if b['material']=='crate':
+                if b['material']=='crate' and b.get('crateStyle','classic')!='classic':
+                    self.assertIn(b['crateStyle'],('market','freight','reinforced'))
+                    self.assertTrue(1.2<=b['w']<=5 and 1.2<=b['d']<=5 and 1.2<=b['h']<=2.4)
+                elif b['material']=='crate':
                     self.assertEqual(b['w'],b['d'])
                     if b['h']<1.5:low+=1;self.assertTrue(1.1<=b['h']<=1.25 and 1.15<=b['w']<=1.3)
                     else:high+=1;self.assertTrue(1.75<=b['h']<=1.95 and 1.35<=b['w']<=1.6)

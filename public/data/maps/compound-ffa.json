@@ -1,0 +1,813 @@
+{
+  "id": "compound-ffa",
+  "name": "COMPOUND / 08",
+  "width": 56,
+  "depth": 60,
+  "theme": "compound",
+  "tags": [
+    "Pátio fortificado",
+    "Guaritas / perímetro",
+    "Combate misto"
+  ],
+  "blocks": [
+    {
+      "id": "north",
+      "x": 0,
+      "z": -30,
+      "w": 56,
+      "d": 1,
+      "y": 0,
+      "h": 4.5,
+      "material": "redbrick",
+      "penetrationBlocked": true
+    },
+    {
+      "id": "south",
+      "x": 0,
+      "z": 30,
+      "w": 56,
+      "d": 1,
+      "y": 0,
+      "h": 4.5,
+      "material": "redbrick",
+      "penetrationBlocked": true
+    },
+    {
+      "id": "west",
+      "x": -28,
+      "z": 0,
+      "w": 1,
+      "d": 59,
+      "y": 0,
+      "h": 4.5,
+      "material": "redbrick",
+      "penetrationBlocked": true
+    },
+    {
+      "id": "east",
+      "x": 28,
+      "z": 0,
+      "w": 1,
+      "d": 59,
+      "y": 0,
+      "h": 4.5,
+      "material": "redbrick",
+      "penetrationBlocked": true
+    },
+    {
+      "id": "central_hold",
+      "x": 0,
+      "z": 0,
+      "w": 8,
+      "d": 8,
+      "y": 0,
+      "h": 2,
+      "material": "stone",
+      "walkable": true
+    },
+    {
+      "id": "cover_0",
+      "x": -18,
+      "z": -17,
+      "w": 8,
+      "d": 1,
+      "y": 0,
+      "h": 2.8,
+      "material": "concrete"
+    },
+    {
+      "id": "cover_1",
+      "x": 18,
+      "z": 17,
+      "w": 8,
+      "d": 1,
+      "y": 0,
+      "h": 2.8,
+      "material": "concrete"
+    },
+    {
+      "id": "cover_2",
+      "x": 18,
+      "z": -17,
+      "w": 8,
+      "d": 1,
+      "y": 0,
+      "h": 2.8,
+      "material": "concrete"
+    },
+    {
+      "id": "cover_3",
+      "x": -18,
+      "z": 17,
+      "w": 8,
+      "d": 1,
+      "y": 0,
+      "h": 2.8,
+      "material": "concrete"
+    },
+    {
+      "id": "cover_4",
+      "x": -15,
+      "z": -5,
+      "w": 3,
+      "d": 7,
+      "y": 0,
+      "h": 2.6,
+      "material": "redbrick"
+    },
+    {
+      "id": "cover_5",
+      "x": 15,
+      "z": 5,
+      "w": 3,
+      "d": 7,
+      "y": 0,
+      "h": 2.6,
+      "material": "redbrick"
+    },
+    {
+      "id": "cover_6_crate0_0",
+      "x": -15.625,
+      "z": 5,
+      "w": 1.25,
+      "d": 1.25,
+      "y": 0,
+      "h": 1.2,
+      "material": "crate",
+      "crateStyle": "classic"
+    },
+    {
+      "id": "cover_6_crate1_0",
+      "x": -14.375,
+      "z": 5,
+      "w": 1.25,
+      "d": 1.25,
+      "y": 0,
+      "h": 1.2,
+      "material": "crate",
+      "crateStyle": "classic"
+    },
+    {
+      "id": "cover_7_crate0_0",
+      "x": 14.375,
+      "z": -5,
+      "w": 1.25,
+      "d": 1.25,
+      "y": 0,
+      "h": 1.2,
+      "material": "crate",
+      "crateStyle": "classic"
+    },
+    {
+      "id": "cover_7_crate1_0",
+      "x": 15.625,
+      "z": -5,
+      "w": 1.25,
+      "d": 1.25,
+      "y": 0,
+      "h": 1.2,
+      "material": "crate",
+      "crateStyle": "classic"
+    },
+    {
+      "id": "bunker_screen_w",
+      "x": -9,
+      "z": -5,
+      "w": 1.2,
+      "d": 7,
+      "h": 2.7,
+      "y": 0,
+      "material": "concrete"
+    },
+    {
+      "id": "bunker_screen_e",
+      "x": 9,
+      "z": 5,
+      "w": 1.2,
+      "d": 7,
+      "h": 2.7,
+      "y": 0,
+      "material": "concrete"
+    },
+    {
+      "id": "guard_n",
+      "x": -5,
+      "z": -20,
+      "w": 4,
+      "d": 2,
+      "h": 2.7,
+      "y": 0,
+      "material": "concrete"
+    },
+    {
+      "id": "guard_s",
+      "x": 5,
+      "z": 20,
+      "w": 4,
+      "d": 2,
+      "h": 2.7,
+      "y": 0,
+      "material": "concrete"
+    },
+    {
+      "id": "perimeter_w",
+      "x": -23,
+      "z": -9,
+      "w": 1.2,
+      "d": 6,
+      "h": 2.5,
+      "y": 0,
+      "material": "concrete"
+    },
+    {
+      "id": "perimeter_e",
+      "x": 23,
+      "z": 9,
+      "w": 1.2,
+      "d": 6,
+      "h": 2.5,
+      "y": 0,
+      "material": "concrete"
+    },
+    {
+      "id": "cover_8_crate0_0",
+      "x": -7,
+      "y": 0,
+      "z": -13,
+      "w": 2.3,
+      "h": 2.1,
+      "d": 2,
+      "material": "crate",
+      "crateStyle": "reinforced"
+    },
+    {
+      "id": "cover_9_crate0_0",
+      "x": 7,
+      "y": 0,
+      "z": 13,
+      "w": 2.3,
+      "h": 2.1,
+      "d": 2,
+      "material": "crate",
+      "crateStyle": "reinforced"
+    },
+    {
+      "id": "cover_10",
+      "x": -23,
+      "y": 0,
+      "z": 3,
+      "w": 3,
+      "h": 1.4,
+      "d": 2.8,
+      "material": "crate",
+      "crateStyle": "reinforced"
+    },
+    {
+      "id": "cover_11",
+      "x": 23,
+      "y": 0,
+      "z": -3,
+      "w": 3,
+      "h": 1.4,
+      "d": 2.8,
+      "material": "crate",
+      "crateStyle": "reinforced"
+    },
+    {
+      "id": "ffa_supply_0",
+      "x": -12,
+      "y": 0,
+      "z": -25,
+      "w": 4,
+      "h": 2.1,
+      "d": 2,
+      "material": "crate",
+      "crateStyle": "reinforced"
+    },
+    {
+      "id": "ffa_supply_1",
+      "x": 13,
+      "y": 0,
+      "z": 25,
+      "w": 3,
+      "h": 1.5,
+      "d": 2,
+      "material": "crate",
+      "crateStyle": "reinforced"
+    },
+    {
+      "id": "ffa_supply_2",
+      "x": 0,
+      "y": 0,
+      "z": -23,
+      "w": 2.5,
+      "h": 2,
+      "d": 2,
+      "material": "crate",
+      "crateStyle": "reinforced"
+    }
+  ],
+  "ramps": [
+    {
+      "id": "central_hold_north",
+      "x": 0,
+      "w": 8,
+      "z0": -11,
+      "z1": -4,
+      "h0": 0,
+      "h1": 2,
+      "material": "stone"
+    },
+    {
+      "id": "central_hold_south",
+      "x": 0,
+      "w": 8,
+      "z0": 4,
+      "z1": 11,
+      "h0": 2,
+      "h1": 0,
+      "material": "stone"
+    }
+  ],
+  "floorMaterial": "floor",
+  "floorZones": [],
+  "spawns": [
+    {
+      "x": -26,
+      "y": 0,
+      "z": -2,
+      "yaw": 0
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "z": -26,
+      "yaw": 1.5707963267948966
+    },
+    {
+      "x": -26,
+      "y": 0,
+      "z": 22,
+      "yaw": 0
+    },
+    {
+      "x": 2,
+      "y": 0,
+      "z": 20,
+      "yaw": 0
+    },
+    {
+      "x": -6,
+      "y": 0,
+      "z": -2,
+      "yaw": 0
+    },
+    {
+      "x": 18,
+      "y": 0,
+      "z": -14,
+      "yaw": 1.5707963267948966
+    },
+    {
+      "x": -12,
+      "y": 0,
+      "z": 28,
+      "yaw": 0
+    },
+    {
+      "x": 20,
+      "y": 0,
+      "z": 10,
+      "yaw": 0
+    },
+    {
+      "x": -26,
+      "y": 0,
+      "z": -26,
+      "yaw": 3.141592653589793
+    },
+    {
+      "x": 26,
+      "y": 0,
+      "z": -28,
+      "yaw": 1.5707963267948966
+    },
+    {
+      "x": -16,
+      "y": 0,
+      "z": 0,
+      "yaw": 1.5707963267948966
+    },
+    {
+      "x": 24,
+      "y": 0,
+      "z": 28,
+      "yaw": 0
+    },
+    {
+      "x": -18,
+      "y": 0,
+      "z": -14,
+      "yaw": 3.141592653589793
+    },
+    {
+      "x": 12,
+      "y": 0,
+      "z": -2,
+      "yaw": 0
+    },
+    {
+      "x": -2,
+      "y": 0,
+      "z": 28,
+      "yaw": 0
+    },
+    {
+      "x": 8,
+      "y": 0,
+      "z": 10,
+      "yaw": 0
+    },
+    {
+      "x": -12,
+      "y": 0,
+      "z": -6,
+      "yaw": 0
+    },
+    {
+      "x": 12,
+      "y": 0,
+      "z": -28,
+      "yaw": 1.5707963267948966
+    },
+    {
+      "x": -26,
+      "y": 0,
+      "z": 12,
+      "yaw": 0
+    },
+    {
+      "x": 26,
+      "y": 0,
+      "z": 0,
+      "yaw": 0
+    },
+    {
+      "x": -16,
+      "y": 0,
+      "z": -26,
+      "yaw": 1.5707963267948966
+    },
+    {
+      "x": 24,
+      "y": 0,
+      "z": -20,
+      "yaw": 0.7853981633974483
+    },
+    {
+      "x": -26,
+      "y": 0,
+      "z": 28,
+      "yaw": 0
+    },
+    {
+      "x": 22,
+      "y": 0,
+      "z": 20,
+      "yaw": 1.5707963267948966
+    }
+  ],
+  "tdmSpawns": [],
+  "waypoints": [
+    {
+      "id": "w0",
+      "x": -26,
+      "y": 0,
+      "z": -28
+    },
+    {
+      "id": "w1",
+      "x": -26,
+      "y": 0,
+      "z": 6
+    },
+    {
+      "id": "w2",
+      "x": -24,
+      "y": 0,
+      "z": -14
+    },
+    {
+      "id": "w3",
+      "x": -24,
+      "y": 0,
+      "z": 28
+    },
+    {
+      "id": "w4",
+      "x": -22,
+      "y": 0,
+      "z": 20
+    },
+    {
+      "id": "w5",
+      "x": -20,
+      "y": 0,
+      "z": 8
+    },
+    {
+      "id": "w6",
+      "x": -18,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "id": "w7",
+      "x": -16,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "id": "w8",
+      "x": -14,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "id": "w9",
+      "x": -12,
+      "y": 0,
+      "z": -16
+    },
+    {
+      "id": "w10",
+      "x": -12,
+      "y": 0,
+      "z": 18
+    },
+    {
+      "id": "w11",
+      "x": -10,
+      "y": 0,
+      "z": -2
+    },
+    {
+      "id": "w12",
+      "x": -8,
+      "y": 0,
+      "z": -18
+    },
+    {
+      "id": "w13",
+      "x": -8,
+      "y": 0,
+      "z": 20
+    },
+    {
+      "id": "w14",
+      "x": -6,
+      "y": 0,
+      "z": 8
+    },
+    {
+      "id": "w15",
+      "x": -4,
+      "y": 0,
+      "z": 14
+    },
+    {
+      "id": "w16",
+      "x": -2,
+      "y": 0,
+      "z": 20
+    },
+    {
+      "id": "w17",
+      "x": 0,
+      "y": 0,
+      "z": 22
+    },
+    {
+      "id": "w18",
+      "x": 2,
+      "y": 0,
+      "z": 28
+    },
+    {
+      "id": "w19",
+      "x": 6,
+      "y": 0,
+      "z": -20
+    },
+    {
+      "id": "w20",
+      "x": 6,
+      "y": 0,
+      "z": 18
+    },
+    {
+      "id": "w21",
+      "x": 8,
+      "y": 0,
+      "z": 2
+    },
+    {
+      "id": "w22",
+      "x": 10,
+      "y": 0,
+      "z": -10
+    },
+    {
+      "id": "w23",
+      "x": 10,
+      "y": 0,
+      "z": 28
+    },
+    {
+      "id": "w24",
+      "x": 12,
+      "y": 0,
+      "z": 4
+    },
+    {
+      "id": "w25",
+      "x": 14,
+      "y": 0,
+      "z": -20
+    },
+    {
+      "id": "w26",
+      "x": 16,
+      "y": 0,
+      "z": -20
+    },
+    {
+      "id": "w27",
+      "x": 18,
+      "y": 0,
+      "z": -12
+    },
+    {
+      "id": "w28",
+      "x": 20,
+      "y": 0,
+      "z": -28
+    },
+    {
+      "id": "w29",
+      "x": 20,
+      "y": 0,
+      "z": 14
+    },
+    {
+      "id": "w30",
+      "x": 22,
+      "y": 0,
+      "z": 10
+    },
+    {
+      "id": "w31",
+      "x": 24,
+      "y": 0,
+      "z": 2
+    },
+    {
+      "id": "w32",
+      "x": 26,
+      "y": 0,
+      "z": -18
+    },
+    {
+      "id": "w33",
+      "x": 26,
+      "y": 0,
+      "z": 16
+    },
+    {
+      "id": "w34",
+      "x": 0,
+      "y": 2,
+      "z": 0
+    },
+    {
+      "id": "w35",
+      "x": -15,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "id": "w36",
+      "x": 15,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "id": "w37",
+      "x": 0,
+      "y": 0,
+      "z": -17
+    },
+    {
+      "id": "w38",
+      "x": 0,
+      "y": 0,
+      "z": 17
+    }
+  ],
+  "trainingTargets": [
+    {
+      "id": "T-1",
+      "x": -24,
+      "y": 0,
+      "z": -4,
+      "motionAxis": "x"
+    },
+    {
+      "id": "T-2",
+      "x": 0,
+      "y": 0,
+      "z": -16,
+      "motionAxis": "x"
+    },
+    {
+      "id": "T-3",
+      "x": -14,
+      "y": 0,
+      "z": 14,
+      "motionAxis": "x"
+    },
+    {
+      "id": "T-4",
+      "x": 2,
+      "y": 0,
+      "z": 26,
+      "motionAxis": "x"
+    },
+    {
+      "id": "T-5",
+      "x": -24,
+      "y": 0,
+      "z": -24,
+      "motionAxis": "x"
+    },
+    {
+      "id": "T-6",
+      "x": 16,
+      "y": 0,
+      "z": -2,
+      "motionAxis": "x"
+    },
+    {
+      "id": "T-7",
+      "x": -22,
+      "y": 0,
+      "z": 28,
+      "motionAxis": "x"
+    },
+    {
+      "id": "T-8",
+      "x": 22,
+      "y": 0,
+      "z": 26,
+      "motionAxis": "x"
+    }
+  ],
+  "arenaDesign": {
+    "revision": 2,
+    "concept": "Pátio militar, núcleo fortificado e perímetro quebrado · FFA: circulação contínua, sem bases de equipe.",
+    "landmarks": [
+      {
+        "name": "Pátio central",
+        "x": 0,
+        "z": 0,
+        "y": 2
+      },
+      {
+        "name": "Depósito oeste",
+        "x": -15,
+        "z": 0,
+        "y": 0
+      },
+      {
+        "name": "Depósito leste",
+        "x": 15,
+        "z": 0,
+        "y": 0
+      },
+      {
+        "name": "Guarita norte",
+        "x": 0,
+        "z": -17,
+        "y": 0
+      },
+      {
+        "name": "Guarita sul",
+        "x": 0,
+        "z": 17,
+        "y": 0
+      }
+    ]
+  },
+  "layoutMode": "ffa",
+  "baseId": "compound"
+}

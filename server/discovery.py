@@ -8,7 +8,7 @@ import time
 
 DISCOVERY_PORT = 3006
 REQUEST = re.compile(rb'AFTERGLOW_DISCOVER/1 ([0-9a-f]{24})')
-NETWORKS = tuple(ipaddress.IPv4Network(n) for n in ('10.0.0.0/8','172.16.0.0/12','192.168.0.0/16'))
+NETWORKS = tuple(ipaddress.IPv4Network(n) for n in ('10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16'))
 
 
 def private_ipv4(value):
@@ -20,7 +20,7 @@ def private_ipv4(value):
 
 
 class Discovery(asyncio.DatagramProtocol):
-    def __init__(self, game_port, *, allowed=private_ipv4):
+    def __init__(self, game_port, *, allowed = private_ipv4):
         self.game_port = game_port
         self.allowed = allowed
         self.transport = None
@@ -43,7 +43,7 @@ class Discovery(asyncio.DatagramProtocol):
         self.transport.sendto(b'AFTERGLOW_HOST/1 ' + match[1] + b' ' + str(self.game_port).encode('ascii'), address)
 
 
-async def start_discovery(game_port, *, port=DISCOVERY_PORT, bind='0.0.0.0', allowed=private_ipv4):
+async def start_discovery(game_port, *, port = DISCOVERY_PORT, bind = '0.0.0.0', allowed = private_ipv4):
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     try:
         if os.name == 'nt':
@@ -51,7 +51,7 @@ async def start_discovery(game_port, *, port=DISCOVERY_PORT, bind='0.0.0.0', all
         sock.bind((bind, port))
         sock.setblocking(False)
         transport, _ = await asyncio.get_running_loop().create_datagram_endpoint(
-            lambda: Discovery(game_port, allowed=allowed), sock=sock)
+            lambda: Discovery(game_port, allowed = allowed), sock = sock)
         return transport
     except BaseException:
         sock.close()

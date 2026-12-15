@@ -1,0 +1,41 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+
+[*.{js,mjs,cjs,py}]
+indent_style = space
+indent_size = 4
+
+[*.{css,html,json,yml,yaml}]
+indent_style = space
+indent_size = 2
+
+[*.bat]
+end_of_line = crlf
+
+# Preserve generated code, historical baselines and bundled dependencies.
+[public/js/engine/movement-rules.js]
+indent_size = unset
+
+[public/js/entities/ai-config.js]
+indent_size = unset
+
+[public/js/labs/baseline*/**]
+indent_size = unset
+insert_final_newline = unset
+end_of_line = unset
+
+[public/vendor/**]
+charset = unset
+indent_size = unset
+insert_final_newline = unset
+end_of_line = unset
+
+[server/_vendor/**]
+charset = unset
+indent_size = unset
+insert_final_newline = unset
+end_of_line = unset

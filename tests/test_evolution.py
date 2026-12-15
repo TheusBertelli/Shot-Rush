@@ -9,7 +9,7 @@ class Evolution(unittest.TestCase):
                 for v in range(3):self.assertEqual(valid_kit([i,j],v),i!=j and W[i]['kind']!='knife' and W[j]['kind']!='knife' and W[i]['cost']+W[j]['cost']+v<=8)
         self.assertFalse(valid_kit([0],True));self.assertFalse(valid_kit([0],3))
     def test_damage_rewards_regen(self):
-        m=self.match();a,b=m.actors.values();b['protect']=0;a.update(hp=42,armor=0,reloadLeft=2);a['slots'][3].update(ammo=2,reserve=3,cooldown=.8);m.hurt(a,b,60,W[3]);self.assertEqual((b['hp'],b['armor']),(90,0));regenerate(b,5);self.assertEqual(b['hp'],90);regenerate(b,1);self.assertEqual((b['hp'],b['armor']),(96,3));m.hurt(a,b,200,W[3]);self.assertEqual((a['hp'],a['armor'],a['kills']),(42,0,1));self.assertEqual(a['slots'][3]['cooldown'],.8);self.assertEqual((a['slots'][3]['ammo'],a['slots'][3]['reserve']),(100,200))
+        m=self.match();a,b=m.actors.values();b['protect']=0;a.update(hp=42,armor=0,reloadLeft=2);a['slots'][3].update(ammo=2,reserve=3,cooldown=.8);m.hurt(a,b,60,W[3]);self.assertEqual((b['hp'],b['armor']),(90,0));regenerate(b,6);self.assertEqual(b['hp'],90);regenerate(b,1);self.assertEqual((b['hp'],b['armor']),(94,2));m.hurt(a,b,200,W[3]);self.assertEqual((a['hp'],a['armor'],a['kills']),(42,0,1));self.assertEqual(a['slots'][3]['cooldown'],.8);self.assertEqual((a['slots'][3]['ammo'],a['slots'][3]['reserve']),(52,103))
     def test_cadence(self):
         m=self.match();a,b=m.actors.values();a.update(drawLeft=0,protect=0);b['hp']=0
         for i in range(600):m.combat(a,{'fire':True,'ads':True})

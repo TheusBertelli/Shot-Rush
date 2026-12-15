@@ -1,0 +1,15 @@
+"""Shared LAN snapshot serialization, preserving the protocol v1 fields."""
+import math
+from ..ffa_performance import ffa_stats
+
+# Field order is part of the stable serialization; no per-snapshot split or merge.
+PLAYER_FIELDS = tuple('id nick team color bot x y z vx vy vz yaw pitch height grounded coyote crouchFatigue crouchHeld airTuck jumpStamina landLeft landStrength tagLeft tagStrength moveMode moveMax hp armor armorMax vest quiet protect respawn kills deaths assists damageDone streak bestStreak shots hits weapon kit drawLeft reloadLeft reloadTotal recoil attackAge attackVariant bloom buffer held chain gen connected ping'.split())
+
+def build_shared_snapshot(self):
+    players = []
+    for actor in self.actors.values():
+        player = {key: actor[key] for key in PLAYER_FIELDS}
+        if actor.get('ffa') is not None:
+            player['ffa'] = ffa_stats(actor)
+        players.append(player)
+    return dict(t = 'snapshot', tick = self.tick, left = self.left, overtime = self.extra, prepare = self.prepare, prepareSecond = max(0, math.ceil(self.prepare-1e-8)), players = players, scores = self.scores, ended = self.ended, winner = self.winner, reason = getattr(self, 'reason', ''), restart = self.restart, events = self.events, rockets = [dict(id = q['id'], pos = q['pos'], direction = q['d']) for q in self.rockets])

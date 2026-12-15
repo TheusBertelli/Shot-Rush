@@ -1,0 +1,21 @@
+"""Shared synthetic arena-game damage and inventory regression."""
+import json, unittest
+from pathlib import Path
+from server.match import W, shot_damage, valid_kit, KNIFE
+ROOT=Path(__file__).resolve().parents[2]/'fixtures'/'combat'
+class DamageBalance160(unittest.TestCase):
+    def test_client_server_damage_samples(self):
+        fixture=json.loads((ROOT/'damage-balance-fixture.json').read_text(encoding='utf-8'))
+        by={w['id']:w for w in W}
+        for s in fixture['samples']:
+            with self.subTest(weapon=s['id'],distance=s['distance'],mult=s['mult'],factor=s['factor']):
+                hit=dict(distance=s['distance'],part=dict(mult=s['mult']),penetrationFactor=s['factor'])
+                self.assertEqual(shot_damage(by[s['id']],hit),s['after'])
+    def test_only_intended_changes_and_budget(self):
+        baseline=json.loads((ROOT/'damage-balance-baseline.json').read_text(encoding='utf-8'))
+        changes={'smg':{'falloff':.4},'ak':{'falloffStart':16,'falloff':.6},'laser':{'damage':38}}
+        self.assertEqual(W,[dict(w,**changes.get(w['id'],{})) for w in baseline])
+        for a in range(len(W)):
+            for b in range(len(W)):
+                for vest in range(3):
+                    self.assertEqual(valid_kit([a,b],vest),a!=KNIFE and b!=KNIFE and a!=b and baseline[a]['cost']+baseline[b]['cost']+vest<=8)

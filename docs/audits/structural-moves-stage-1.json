@@ -1,0 +1,379 @@
+{
+  "baseVersion": "1.6.2-hotfix.1a",
+  "scope": "structural-organization-stage-1",
+  "moves": [
+    {
+      "from": "docs/ADVANCED_TRAINING_161.md",
+      "to": "docs/releases/1.6.x/1.6.1-advanced-training.md"
+    },
+    {
+      "from": "docs/AI_COMBAT_TEAMWORK_143.md",
+      "to": "docs/releases/1.4.x/1.4.3-ai-combat-teamwork.md"
+    },
+    {
+      "from": "docs/AI_DIFFICULTY_ADAPTATION_144.md",
+      "to": "docs/releases/1.4.x/1.4.4-ai-difficulty-adaptation.md"
+    },
+    {
+      "from": "docs/AI_FOUNDATION_140.md",
+      "to": "docs/releases/1.4.x/1.4.0-ai-foundation.md"
+    },
+    {
+      "from": "docs/AI_OPTIMIZATION_STABILITY_145.md",
+      "to": "docs/releases/1.4.x/1.4.5-ai-optimization-stability.md"
+    },
+    {
+      "from": "docs/ANIMATION_OVERHAUL_131.md",
+      "to": "docs/releases/1.3.x/1.3.1-animation-overhaul.md"
+    },
+    {
+      "from": "docs/ANIMATION_REFINEMENT_132.md",
+      "to": "docs/releases/1.3.x/1.3.2-animation-refinement.md"
+    },
+    {
+      "from": "docs/ARCHITECTURE.md",
+      "to": "docs/architecture/architecture.md"
+    },
+    {
+      "from": "docs/ARENA_OVERHAUL_153.md",
+      "to": "docs/releases/1.5.x/1.5.3-arena-overhaul.md"
+    },
+    {
+      "from": "docs/ARENA_REBALANCE.md",
+      "to": "docs/design/arena-rebalance.md"
+    },
+    {
+      "from": "docs/ARSENAL_CORE.md",
+      "to": "docs/architecture/arsenal-core.md"
+    },
+    {
+      "from": "docs/AUDIO_AND_MATCH_RESULT_134.md",
+      "to": "docs/releases/1.3.x/1.3.4-audio-and-match-result.md"
+    },
+    {
+      "from": "docs/AUDIO_CC0.md",
+      "to": "docs/architecture/audio-cc0.md"
+    },
+    {
+      "from": "docs/AUDIO_SYSTEM_OVERHAUL_135.md",
+      "to": "docs/releases/1.3.x/1.3.5-audio-system-overhaul.md"
+    },
+    {
+      "from": "docs/BLOOM_ARCHITECTURE_1315.md",
+      "to": "docs/releases/1.3.x/1.3.15-bloom-architecture.md"
+    },
+    {
+      "from": "docs/BLOOM_ARSENAL_AND_LASER_1311.md",
+      "to": "docs/releases/1.3.x/1.3.11-bloom-arsenal-and-laser.md"
+    },
+    {
+      "from": "docs/CENTERED_INTERFACE_0513.md",
+      "to": "docs/releases/0.5.x/0.5.13-centered-interface.md"
+    },
+    {
+      "from": "docs/CHARACTER_REMODEL_AND_ICON_1310.md",
+      "to": "docs/releases/1.3.x/1.3.10-character-remodel-and-icon.md"
+    },
+    {
+      "from": "docs/CLEAN_MIX_0518.md",
+      "to": "docs/releases/0.5.x/0.5.18-clean-mix.md"
+    },
+    {
+      "from": "docs/COMBAT.md",
+      "to": "docs/architecture/combat.md"
+    },
+    {
+      "from": "docs/COMBAT_EVOLUTION.md",
+      "to": "docs/architecture/combat-evolution.md"
+    },
+    {
+      "from": "docs/COMBAT_EVOLUTION_160.md",
+      "to": "docs/releases/1.6.x/1.6.0-combat-evolution.md"
+    },
+    {
+      "from": "docs/COMBAT_POLISH_160_HOTFIX_4.md",
+      "to": "docs/releases/1.6.x/1.6.0-hotfix-4-combat-polish.md"
+    },
+    {
+      "from": "docs/COMMAND_HUD_054.md",
+      "to": "docs/releases/0.5.x/0.5.4-command-hud.md"
+    },
+    {
+      "from": "docs/CUSTOM_AUDIO_136.md",
+      "to": "docs/releases/1.3.x/1.3.6-custom-audio.md"
+    },
+    {
+      "from": "docs/DAMAGE_BALANCE_160_HOTFIX_2.md",
+      "to": "docs/releases/1.6.x/1.6.0-hotfix-2-damage-balance.md"
+    },
+    {
+      "from": "docs/DEATHMATCH_LAYOUT_153_HOTFIX_5.md",
+      "to": "docs/releases/1.5.x/1.5.3-hotfix-5-deathmatch-layout.md"
+    },
+    {
+      "from": "docs/DESKTOP.md",
+      "to": "docs/guides/desktop.md"
+    },
+    {
+      "from": "docs/DESKTOP_BUILD_111_FIX.md",
+      "to": "docs/releases/1.1.x/1.1.1-fix-desktop-build.md"
+    },
+    {
+      "from": "docs/EMBER_TACTICAL_ART_DIRECTION.md",
+      "to": "docs/design/ember-tactical.md"
+    },
+    {
+      "from": "docs/EMBER_VECTOR_052.md",
+      "to": "docs/releases/0.5.x/0.5.2-ember-vector.md"
+    },
+    {
+      "from": "docs/FFA_EVOLUTION_162.md",
+      "to": "docs/releases/1.6.x/1.6.2-ffa-evolution.md"
+    },
+    {
+      "from": "docs/FFA_FEEDBACK_162.md",
+      "to": "docs/releases/1.6.x/1.6.2-ffa-feedback.md"
+    },
+    {
+      "from": "docs/FFA_FEEDBACK_AUDIT_162.md",
+      "to": "docs/audits/1.6.2-ffa-feedback.md"
+    },
+    {
+      "from": "docs/FIRE_051.md",
+      "to": "docs/releases/0.5.x/0.5.1-fire.md"
+    },
+    {
+      "from": "docs/FIVE_ARENAS_055.md",
+      "to": "docs/releases/0.5.x/0.5.5-five-arenas.md"
+    },
+    {
+      "from": "docs/FLOW_POLISH_058.md",
+      "to": "docs/releases/0.5.x/0.5.8-flow-polish.md"
+    },
+    {
+      "from": "docs/FRAME_PACING_115.md",
+      "to": "docs/releases/1.1.x/1.1.5-frame-pacing.md"
+    },
+    {
+      "from": "docs/FRAME_STABILITY_114.md",
+      "to": "docs/releases/1.1.x/1.1.4-frame-stability.md"
+    },
+    {
+      "from": "docs/GAMEPLAY_POLISH_130.md",
+      "to": "docs/releases/1.3.x/1.3.0-gameplay-polish.md"
+    },
+    {
+      "from": "docs/GAME_MODES_162.md",
+      "to": "docs/releases/1.6.x/1.6.2-game-modes.md"
+    },
+    {
+      "from": "docs/GRAPHICS_113.md",
+      "to": "docs/releases/1.1.x/1.1.3-graphics.md"
+    },
+    {
+      "from": "docs/GRAPHICS_ENGINE_150.md",
+      "to": "docs/releases/1.5.x/1.5.0-graphics-engine.md"
+    },
+    {
+      "from": "docs/GRAPHICS_OPTIMIZATION_155.md",
+      "to": "docs/releases/1.5.x/1.5.5-graphics-optimization.md"
+    },
+    {
+      "from": "docs/GUNPLAY_160_HOTFIX_1.md",
+      "to": "docs/releases/1.6.x/1.6.0-hotfix-1-gunplay.md"
+    },
+    {
+      "from": "docs/HELIOS_BLOOM_MENU_1313.md",
+      "to": "docs/releases/1.3.x/1.3.13-helios-bloom-menu.md"
+    },
+    {
+      "from": "docs/HOTFIX_0521.md",
+      "to": "docs/releases/0.5.x/0.5.21-hotfix.md"
+    },
+    {
+      "from": "docs/HOTFIX_0521_LAN.md",
+      "to": "docs/releases/0.5.x/0.5.21-lan-hotfix.md"
+    },
+    {
+      "from": "docs/IMPACT_ARCHITECTURE_057.md",
+      "to": "docs/releases/0.5.x/0.5.7-impact-architecture.md"
+    },
+    {
+      "from": "docs/LAN.md",
+      "to": "docs/guides/lan.md"
+    },
+    {
+      "from": "docs/LAN_DISCOVERY_120.md",
+      "to": "docs/releases/1.2.x/1.2.0-lan-discovery.md"
+    },
+    {
+      "from": "docs/LIGHTING_ATMOSPHERE_152.md",
+      "to": "docs/releases/1.5.x/1.5.2-lighting-atmosphere.md"
+    },
+    {
+      "from": "docs/MATCH_FLOW_053.md",
+      "to": "docs/releases/0.5.x/0.5.3-match-flow.md"
+    },
+    {
+      "from": "docs/MATERIAL_TEXTURE_SYSTEM_151.md",
+      "to": "docs/releases/1.5.x/1.5.1-material-texture-system.md"
+    },
+    {
+      "from": "docs/MENU_EXPERIENCE_139.md",
+      "to": "docs/releases/1.3.x/1.3.9-menu-experience.md"
+    },
+    {
+      "from": "docs/MENU_STABILITY_0511.md",
+      "to": "docs/releases/0.5.x/0.5.11-menu-stability.md"
+    },
+    {
+      "from": "docs/MODE_LAYOUTS_TRAINING_153_HOTFIX_6.md",
+      "to": "docs/releases/1.5.x/1.5.3-hotfix-6-mode-layouts-training.md"
+    },
+    {
+      "from": "docs/NATIVE_INTERFACE_0512.md",
+      "to": "docs/releases/0.5.x/0.5.12-native-interface.md"
+    },
+    {
+      "from": "docs/NETWORK_STABILITY_121.md",
+      "to": "docs/releases/1.2.x/1.2.1-network-stability.md"
+    },
+    {
+      "from": "docs/NIGHTFALL_0510.md",
+      "to": "docs/releases/0.5.x/0.5.10-nightfall.md"
+    },
+    {
+      "from": "docs/NINE_ARENAS_0517.md",
+      "to": "docs/releases/0.5.x/0.5.17-nine-arenas.md"
+    },
+    {
+      "from": "docs/OFFICIAL_AUDIO_137.md",
+      "to": "docs/releases/1.3.x/1.3.7-official-audio.md"
+    },
+    {
+      "from": "docs/PERFORMANCE_110.md",
+      "to": "docs/releases/1.1.x/1.1.0-performance.md"
+    },
+    {
+      "from": "docs/PERFORMANCE_112.md",
+      "to": "docs/releases/1.1.x/1.1.2-performance.md"
+    },
+    {
+      "from": "docs/PERFORMANCE_HOTFIX_1314.md",
+      "to": "docs/releases/1.3.x/1.3.14-performance-hotfix.md"
+    },
+    {
+      "from": "docs/PRECISION_INPUT_0519.md",
+      "to": "docs/releases/0.5.x/0.5.19-precision-input.md"
+    },
+    {
+      "from": "docs/PRE_140_AUDIT_AND_ELECTRON_1313.md",
+      "to": "docs/audits/1.3.13-pre-1.4-audit-and-electron.md"
+    },
+    {
+      "from": "docs/PROP_REBUILD_153_HOTFIX_2.md",
+      "to": "docs/releases/1.5.x/1.5.3-hotfix-2-prop-rebuild.md"
+    },
+    {
+      "from": "docs/PROP_ROLLOUT_153_HOTFIX_3.md",
+      "to": "docs/releases/1.5.x/1.5.3-hotfix-3-prop-rollout.md"
+    },
+    {
+      "from": "docs/PROTOCOL.md",
+      "to": "docs/architecture/protocol.md"
+    },
+    {
+      "from": "docs/REFINEMENT.md",
+      "to": "docs/design/refinement.md"
+    },
+    {
+      "from": "docs/RELEASE_050.md",
+      "to": "docs/releases/0.5.x/0.5.0-release.md"
+    },
+    {
+      "from": "docs/RELEASE_100.md",
+      "to": "docs/releases/1.0.x/1.0.0-release.md"
+    },
+    {
+      "from": "docs/RENDER_DISTANCE_HOTFIX_152.md",
+      "to": "docs/releases/1.5.x/1.5.2-render-distance-hotfix.md"
+    },
+    {
+      "from": "docs/SOLO.md",
+      "to": "docs/guides/solo.md"
+    },
+    {
+      "from": "docs/SONIC_IDENTITY_0514.md",
+      "to": "docs/releases/0.5.x/0.5.14-sonic-identity.md"
+    },
+    {
+      "from": "docs/SONIC_MASTER_0515.md",
+      "to": "docs/releases/0.5.x/0.5.15-sonic-master.md"
+    },
+    {
+      "from": "docs/SONIC_PROTOCOL_0516.md",
+      "to": "docs/releases/0.5.x/0.5.16-sonic-protocol.md"
+    },
+    {
+      "from": "docs/STABILITY_041.md",
+      "to": "docs/releases/0.4.x/0.4.1-stability.md"
+    },
+    {
+      "from": "docs/STRUCTURAL_REBALANCE_059.md",
+      "to": "docs/releases/0.5.x/0.5.9-structural-rebalance.md"
+    },
+    {
+      "from": "docs/SURVIVAL_160_HOTFIX_3.md",
+      "to": "docs/releases/1.6.x/1.6.0-hotfix-3-survival.md"
+    },
+    {
+      "from": "docs/TACTICAL_KILL_FEEDBACK_138.md",
+      "to": "docs/releases/1.3.x/1.3.8-tactical-kill-feedback.md"
+    },
+    {
+      "from": "docs/TACTICAL_LAYOUT_REWORK.md",
+      "to": "docs/design/tactical-layout-rework.md"
+    },
+    {
+      "from": "docs/TACTICAL_MOVEMENT_0521.md",
+      "to": "docs/releases/0.5.x/0.5.21-tactical-movement.md"
+    },
+    {
+      "from": "docs/TACTICAL_NAVIGATION_141.md",
+      "to": "docs/releases/1.4.x/1.4.1-tactical-navigation.md"
+    },
+    {
+      "from": "docs/TACTICAL_POLISH_056.md",
+      "to": "docs/releases/0.5.x/0.5.6-tactical-polish.md"
+    },
+    {
+      "from": "docs/TEAM_ARENA.md",
+      "to": "docs/design/team-arena.md"
+    },
+    {
+      "from": "docs/UX_FULLSCREEN_AUDIO_FIX_1312.md",
+      "to": "docs/releases/1.3.x/1.3.12-ux-fullscreen-audio-fix.md"
+    },
+    {
+      "from": "docs/VISUAL_EFFECTS_154.md",
+      "to": "docs/releases/1.5.x/1.5.4-visual-effects.md"
+    },
+    {
+      "from": "docs/WALLBANG_0520.md",
+      "to": "docs/releases/0.5.x/0.5.20-wallbang.md"
+    },
+    {
+      "from": "docs/WEAPON_DESIGN_AND_IMPACTS_133.md",
+      "to": "docs/releases/1.3.x/1.3.3-weapon-design-and-impacts.md"
+    },
+    {
+      "from": "docs/IMPACT_DECALS_133_PREVIEW.png",
+      "to": "docs/releases/1.3.x/1.3.3-impact-decals-preview.png"
+    },
+    {
+      "from": "public/audio.zip",
+      "to": "workspace/archive/audio/audio.zip"
+    }
+  ],
+  "notes": "Use a clean extraction; overlaying a ZIP does not remove old paths."
+}

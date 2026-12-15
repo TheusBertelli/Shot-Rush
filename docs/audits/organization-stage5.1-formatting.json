@@ -1,0 +1,1172 @@
+{
+  "javascript": [
+    {
+      "file": "public/js/audio/acoustics.js",
+      "status": "formatted",
+      "linesBefore": 20,
+      "linesAfter": 31,
+      "maxBefore": 194,
+      "maxAfter": 164
+    },
+    {
+      "file": "public/js/audio/audio.js",
+      "status": "formatted",
+      "linesBefore": 86,
+      "linesAfter": 769,
+      "maxBefore": 1924,
+      "maxAfter": 354
+    },
+    {
+      "file": "public/js/audio/cues.js",
+      "status": "formatted",
+      "linesBefore": 17,
+      "linesAfter": 52,
+      "maxBefore": 443,
+      "maxAfter": 180
+    },
+    {
+      "file": "public/js/audio/custom-bank.js",
+      "status": "formatted",
+      "linesBefore": 24,
+      "linesAfter": 50,
+      "maxBefore": 171,
+      "maxAfter": 139
+    },
+    {
+      "file": "public/js/audio/fallback.js",
+      "status": "formatted",
+      "linesBefore": 20,
+      "linesAfter": 219,
+      "maxBefore": 860,
+      "maxAfter": 307
+    },
+    {
+      "file": "public/js/audio/mix.js",
+      "status": "formatted",
+      "linesBefore": 44,
+      "linesAfter": 127,
+      "maxBefore": 244,
+      "maxAfter": 268
+    },
+    {
+      "file": "public/js/audio/motion.js",
+      "status": "formatted",
+      "linesBefore": 24,
+      "linesAfter": 66,
+      "maxBefore": 297,
+      "maxAfter": 187
+    },
+    {
+      "file": "public/js/audio/player-shell.js",
+      "status": "formatted",
+      "linesBefore": 22,
+      "linesAfter": 45,
+      "maxBefore": 149,
+      "maxAfter": 91
+    },
+    {
+      "file": "public/js/audio/session.js",
+      "status": "formatted",
+      "linesBefore": 16,
+      "linesAfter": 89,
+      "maxBefore": 317,
+      "maxAfter": 121
+    },
+    {
+      "file": "public/js/engine/atmosphere.js",
+      "status": "formatted",
+      "linesBefore": 43,
+      "linesAfter": 69,
+      "maxBefore": 389,
+      "maxAfter": 171
+    },
+    {
+      "file": "public/js/engine/bloom-mode.js",
+      "status": "formatted",
+      "linesBefore": 16,
+      "linesAfter": 29,
+      "maxBefore": 171,
+      "maxAfter": 191
+    },
+    {
+      "file": "public/js/engine/bloom.js",
+      "status": "formatted",
+      "linesBefore": 26,
+      "linesAfter": 88,
+      "maxBefore": 1072,
+      "maxAfter": 378
+    },
+    {
+      "file": "public/js/engine/decoration-lod.js",
+      "status": "formatted",
+      "linesBefore": 12,
+      "linesAfter": 12,
+      "maxBefore": 105,
+      "maxAfter": 127
+    },
+    {
+      "file": "public/js/engine/environment-fx.js",
+      "status": "formatted",
+      "linesBefore": 46,
+      "linesAfter": 144,
+      "maxBefore": 1069,
+      "maxAfter": 486
+    },
+    {
+      "file": "public/js/engine/forms.js",
+      "status": "formatted",
+      "linesBefore": 5,
+      "linesAfter": 20,
+      "maxBefore": 386,
+      "maxAfter": 166
+    },
+    {
+      "file": "public/js/engine/frame-pacing.js",
+      "status": "protected"
+    },
+    {
+      "file": "public/js/engine/gpu-timer.js",
+      "status": "formatted",
+      "linesBefore": 23,
+      "linesAfter": 91,
+      "maxBefore": 366,
+      "maxAfter": 294
+    },
+    {
+      "file": "public/js/engine/graphics.js",
+      "status": "formatted",
+      "linesBefore": 5,
+      "linesAfter": 8,
+      "maxBefore": 246,
+      "maxAfter": 202
+    },
+    {
+      "file": "public/js/engine/local-light-pool.js",
+      "status": "formatted",
+      "linesBefore": 44,
+      "linesAfter": 130,
+      "maxBefore": 312,
+      "maxAfter": 125
+    },
+    {
+      "file": "public/js/engine/movement-rules.js",
+      "status": "protected"
+    },
+    {
+      "file": "public/js/engine/night-light.js",
+      "status": "formatted",
+      "linesBefore": 25,
+      "linesAfter": 54,
+      "maxBefore": 427,
+      "maxAfter": 188
+    },
+    {
+      "file": "public/js/engine/performance.js",
+      "status": "formatted",
+      "linesBefore": 18,
+      "linesAfter": 47,
+      "maxBefore": 141,
+      "maxAfter": 120
+    },
+    {
+      "file": "public/js/engine/physics.js",
+      "status": "formatted",
+      "linesBefore": 121,
+      "linesAfter": 250,
+      "maxBefore": 262,
+      "maxAfter": 205
+    },
+    {
+      "file": "public/js/engine/profile.js",
+      "status": "formatted",
+      "linesBefore": 30,
+      "linesAfter": 147,
+      "maxBefore": 1581,
+      "maxAfter": 1005
+    },
+    {
+      "file": "public/js/engine/renderer.js",
+      "status": "formatted",
+      "linesBefore": 37,
+      "linesAfter": 318,
+      "maxBefore": 2051,
+      "maxAfter": 320
+    },
+    {
+      "file": "public/js/engine/static-geometry.js",
+      "status": "formatted",
+      "linesBefore": 36,
+      "linesAfter": 117,
+      "maxBefore": 433,
+      "maxAfter": 165
+    },
+    {
+      "file": "public/js/engine/surface-art.js",
+      "status": "formatted",
+      "linesBefore": 52,
+      "linesAfter": 200,
+      "maxBefore": 476,
+      "maxAfter": 273
+    },
+    {
+      "file": "public/js/engine/surface-library.js",
+      "status": "formatted",
+      "linesBefore": 30,
+      "linesAfter": 39,
+      "maxBefore": 232,
+      "maxAfter": 222
+    },
+    {
+      "file": "public/js/engine/textures.js",
+      "status": "formatted",
+      "linesBefore": 10,
+      "linesAfter": 26,
+      "maxBefore": 340,
+      "maxAfter": 182
+    },
+    {
+      "file": "public/js/engine/world-resources.js",
+      "status": "formatted",
+      "linesBefore": 47,
+      "linesAfter": 111,
+      "maxBefore": 256,
+      "maxAfter": 252
+    },
+    {
+      "file": "public/js/entities/ai-adaptation.js",
+      "status": "formatted",
+      "linesBefore": 17,
+      "linesAfter": 19,
+      "maxBefore": 129,
+      "maxAfter": 159
+    },
+    {
+      "file": "public/js/entities/ai-combat.js",
+      "status": "formatted",
+      "linesBefore": 30,
+      "linesAfter": 93,
+      "maxBefore": 430,
+      "maxAfter": 219
+    },
+    {
+      "file": "public/js/entities/ai-config.js",
+      "status": "protected"
+    },
+    {
+      "file": "public/js/entities/ai-foundation.js",
+      "status": "formatted",
+      "linesBefore": 25,
+      "linesAfter": 41,
+      "maxBefore": 236,
+      "maxAfter": 285
+    },
+    {
+      "file": "public/js/entities/bot-ai.js",
+      "status": "formatted",
+      "linesBefore": 94,
+      "linesAfter": 581,
+      "maxBefore": 1782,
+      "maxAfter": 1434
+    },
+    {
+      "file": "public/js/entities/bot-visuals.js",
+      "status": "formatted",
+      "linesBefore": 92,
+      "linesAfter": 478,
+      "maxBefore": 1710,
+      "maxAfter": 558
+    },
+    {
+      "file": "public/js/entities/character-pose.js",
+      "status": "formatted",
+      "linesBefore": 14,
+      "linesAfter": 52,
+      "maxBefore": 941,
+      "maxAfter": 239
+    },
+    {
+      "file": "public/js/entities/ffa-performance.js",
+      "status": "formatted",
+      "linesBefore": 24,
+      "linesAfter": 80,
+      "maxBefore": 453,
+      "maxAfter": 314
+    },
+    {
+      "file": "public/js/entities/input.js",
+      "status": "formatted",
+      "linesBefore": 43,
+      "linesAfter": 191,
+      "maxBefore": 517,
+      "maxAfter": 459
+    },
+    {
+      "file": "public/js/entities/leg-pose.js",
+      "status": "formatted",
+      "linesBefore": 18,
+      "linesAfter": 25,
+      "maxBefore": 128,
+      "maxAfter": 130
+    },
+    {
+      "file": "public/js/entities/match-rules.js",
+      "status": "formatted",
+      "linesBefore": 11,
+      "linesAfter": 16,
+      "maxBefore": 386,
+      "maxAfter": 402
+    },
+    {
+      "file": "public/js/entities/mouse-look.js",
+      "status": "formatted",
+      "linesBefore": 44,
+      "linesAfter": 93,
+      "maxBefore": 211,
+      "maxAfter": 232
+    },
+    {
+      "file": "public/js/entities/solo.js",
+      "status": "formatted",
+      "linesBefore": 21,
+      "linesAfter": 113,
+      "maxBefore": 1114,
+      "maxAfter": 602
+    },
+    {
+      "file": "public/js/entities/targets.js",
+      "status": "formatted",
+      "linesBefore": 15,
+      "linesAfter": 172,
+      "maxBefore": 1551,
+      "maxAfter": 192
+    },
+    {
+      "file": "public/js/entities/training-counterfire.js",
+      "status": "formatted",
+      "linesBefore": 22,
+      "linesAfter": 47,
+      "maxBefore": 283,
+      "maxAfter": 133
+    },
+    {
+      "file": "public/js/entities/training-options.js",
+      "status": "formatted",
+      "linesBefore": 13,
+      "linesAfter": 29,
+      "maxBefore": 246,
+      "maxAfter": 177
+    },
+    {
+      "file": "public/js/entities/training-session.js",
+      "status": "formatted",
+      "linesBefore": 15,
+      "linesAfter": 24,
+      "maxBefore": 317,
+      "maxAfter": 307
+    },
+    {
+      "file": "public/js/labs/ai-preview.js",
+      "status": "formatted",
+      "linesBefore": 15,
+      "linesAfter": 147,
+      "maxBefore": 2607,
+      "maxAfter": 1188
+    },
+    {
+      "file": "public/js/labs/animation-preview.js",
+      "status": "formatted",
+      "linesBefore": 40,
+      "linesAfter": 319,
+      "maxBefore": 1341,
+      "maxAfter": 346
+    },
+    {
+      "file": "public/js/labs/audio-preview.js",
+      "status": "formatted",
+      "linesBefore": 24,
+      "linesAfter": 194,
+      "maxBefore": 931,
+      "maxAfter": 299
+    },
+    {
+      "file": "public/js/labs/baseline131/entities/bot-visuals.js",
+      "status": "protected"
+    },
+    {
+      "file": "public/js/labs/baseline131/entities/character-pose.js",
+      "status": "protected"
+    },
+    {
+      "file": "public/js/labs/baseline131/entities/leg-pose.js",
+      "status": "protected"
+    },
+    {
+      "file": "public/js/labs/baseline131/weapons/choreography.js",
+      "status": "protected"
+    },
+    {
+      "file": "public/js/labs/baseline131/weapons/viewmodel.js",
+      "status": "protected"
+    },
+    {
+      "file": "public/js/labs/baseline132/entities/bot-visuals.js",
+      "status": "protected"
+    },
+    {
+      "file": "public/js/labs/baseline132/weapons/choreography.js",
+      "status": "protected"
+    },
+    {
+      "file": "public/js/labs/baseline132/weapons/viewmodel.js",
+      "status": "protected"
+    },
+    {
+      "file": "public/js/labs/baseline132/weapons/world-model.js",
+      "status": "protected"
+    },
+    {
+      "file": "public/js/labs/graphics-preview.js",
+      "status": "formatted",
+      "linesBefore": 19,
+      "linesAfter": 155,
+      "maxBefore": 1997,
+      "maxAfter": 1106
+    },
+    {
+      "file": "public/js/labs/materials-preview.js",
+      "status": "formatted",
+      "linesBefore": 7,
+      "linesAfter": 40,
+      "maxBefore": 1304,
+      "maxAfter": 465
+    },
+    {
+      "file": "public/js/labs/props-preview.js",
+      "status": "formatted",
+      "linesBefore": 16,
+      "linesAfter": 186,
+      "maxBefore": 2943,
+      "maxAfter": 410
+    },
+    {
+      "file": "public/js/labs/tactical-preview.js",
+      "status": "formatted",
+      "linesBefore": 21,
+      "linesAfter": 112,
+      "maxBefore": 496,
+      "maxAfter": 478
+    },
+    {
+      "file": "public/js/main.js",
+      "status": "formatted",
+      "linesBefore": 100,
+      "linesAfter": 1102,
+      "maxBefore": 6492,
+      "maxAfter": 508
+    },
+    {
+      "file": "public/js/network/client.js",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/js/network/combat-feedback.js",
+      "status": "formatted",
+      "linesBefore": 6,
+      "linesAfter": 12,
+      "maxBefore": 163,
+      "maxAfter": 124
+    },
+    {
+      "file": "public/js/network/fire-feedback.js",
+      "status": "formatted",
+      "linesBefore": 29,
+      "linesAfter": 98,
+      "maxBefore": 333,
+      "maxAfter": 167
+    },
+    {
+      "file": "public/js/network/lan.js",
+      "status": "formatted",
+      "linesBefore": 118,
+      "linesAfter": 1337,
+      "maxBefore": 6776,
+      "maxAfter": 1104
+    },
+    {
+      "file": "public/js/network/sync.js",
+      "status": "formatted",
+      "linesBefore": 12,
+      "linesAfter": 79,
+      "maxBefore": 525,
+      "maxAfter": 137
+    },
+    {
+      "file": "public/js/ui/arena-preview.js",
+      "status": "formatted",
+      "linesBefore": 9,
+      "linesAfter": 130,
+      "maxBefore": 2467,
+      "maxAfter": 516
+    },
+    {
+      "file": "public/js/ui/combat-hud.js",
+      "status": "formatted",
+      "linesBefore": 21,
+      "linesAfter": 156,
+      "maxBefore": 1926,
+      "maxAfter": 271
+    },
+    {
+      "file": "public/js/ui/damage-feedback.js",
+      "status": "formatted",
+      "linesBefore": 18,
+      "linesAfter": 41,
+      "maxBefore": 189,
+      "maxAfter": 147
+    },
+    {
+      "file": "public/js/ui/fullscreen.js",
+      "status": "formatted",
+      "linesBefore": 10,
+      "linesAfter": 61,
+      "maxBefore": 466,
+      "maxAfter": 180
+    },
+    {
+      "file": "public/js/ui/hardware-graphics.js",
+      "status": "formatted",
+      "linesBefore": 19,
+      "linesAfter": 38,
+      "maxBefore": 324,
+      "maxAfter": 317
+    },
+    {
+      "file": "public/js/ui/hit-feedback.js",
+      "status": "formatted",
+      "linesBefore": 79,
+      "linesAfter": 190,
+      "maxBefore": 401,
+      "maxAfter": 437
+    },
+    {
+      "file": "public/js/ui/match-phase.js",
+      "status": "formatted",
+      "linesBefore": 12,
+      "linesAfter": 47,
+      "maxBefore": 606,
+      "maxAfter": 168
+    },
+    {
+      "file": "public/js/ui/match-result.js",
+      "status": "formatted",
+      "linesBefore": 26,
+      "linesAfter": 90,
+      "maxBefore": 367,
+      "maxAfter": 219
+    },
+    {
+      "file": "public/js/ui/menu.js",
+      "status": "formatted",
+      "linesBefore": 38,
+      "linesAfter": 226,
+      "maxBefore": 1267,
+      "maxAfter": 183
+    },
+    {
+      "file": "public/js/ui/native-controls.js",
+      "status": "formatted",
+      "linesBefore": 46,
+      "linesAfter": 439,
+      "maxBefore": 2108,
+      "maxAfter": 353
+    },
+    {
+      "file": "public/js/ui/room-chat.js",
+      "status": "formatted",
+      "linesBefore": 10,
+      "linesAfter": 134,
+      "maxBefore": 1423,
+      "maxAfter": 125
+    },
+    {
+      "file": "public/js/ui/score-hud.js",
+      "status": "formatted",
+      "linesBefore": 16,
+      "linesAfter": 134,
+      "maxBefore": 1394,
+      "maxAfter": 567
+    },
+    {
+      "file": "public/js/ui/settings.js",
+      "status": "formatted",
+      "linesBefore": 50,
+      "linesAfter": 198,
+      "maxBefore": 2078,
+      "maxAfter": 789
+    },
+    {
+      "file": "public/js/ui/shop.js",
+      "status": "formatted",
+      "linesBefore": 25,
+      "linesAfter": 201,
+      "maxBefore": 1642,
+      "maxAfter": 476
+    },
+    {
+      "file": "public/js/weapons/animation.js",
+      "status": "formatted",
+      "linesBefore": 32,
+      "linesAfter": 71,
+      "maxBefore": 345,
+      "maxAfter": 378
+    },
+    {
+      "file": "public/js/weapons/arsenal.js",
+      "status": "formatted",
+      "linesBefore": 59,
+      "linesAfter": 326,
+      "maxBefore": 662,
+      "maxAfter": 520
+    },
+    {
+      "file": "public/js/weapons/ballistics.js",
+      "status": "formatted",
+      "linesBefore": 82,
+      "linesAfter": 230,
+      "maxBefore": 615,
+      "maxAfter": 316
+    },
+    {
+      "file": "public/js/weapons/blast-visual.js",
+      "status": "formatted",
+      "linesBefore": 8,
+      "linesAfter": 8,
+      "maxBefore": 102,
+      "maxAfter": 141
+    },
+    {
+      "file": "public/js/weapons/camera-recoil.js",
+      "status": "formatted",
+      "linesBefore": 20,
+      "linesAfter": 45,
+      "maxBefore": 397,
+      "maxAfter": 177
+    },
+    {
+      "file": "public/js/weapons/choreography.js",
+      "status": "formatted",
+      "linesBefore": 79,
+      "linesAfter": 207,
+      "maxBefore": 545,
+      "maxAfter": 282
+    },
+    {
+      "file": "public/js/weapons/config.js",
+      "status": "formatted",
+      "linesBefore": 25,
+      "linesAfter": 49,
+      "maxBefore": 3925,
+      "maxAfter": 4416
+    },
+    {
+      "file": "public/js/weapons/effects.js",
+      "status": "formatted",
+      "linesBefore": 42,
+      "linesAfter": 579,
+      "maxBefore": 2177,
+      "maxAfter": 244
+    },
+    {
+      "file": "public/js/weapons/handling.js",
+      "status": "formatted",
+      "linesBefore": 7,
+      "linesAfter": 14,
+      "maxBefore": 101,
+      "maxAfter": 82
+    },
+    {
+      "file": "public/js/weapons/impact-decals.js",
+      "status": "formatted",
+      "linesBefore": 34,
+      "linesAfter": 127,
+      "maxBefore": 625,
+      "maxAfter": 335
+    },
+    {
+      "file": "public/js/weapons/impact-style.js",
+      "status": "formatted",
+      "linesBefore": 6,
+      "linesAfter": 12,
+      "maxBefore": 565,
+      "maxAfter": 654
+    },
+    {
+      "file": "public/js/weapons/shell-reload.js",
+      "status": "formatted",
+      "linesBefore": 12,
+      "linesAfter": 27,
+      "maxBefore": 150,
+      "maxAfter": 139
+    },
+    {
+      "file": "public/js/weapons/survival.js",
+      "status": "formatted",
+      "linesBefore": 21,
+      "linesAfter": 87,
+      "maxBefore": 486,
+      "maxAfter": 146
+    },
+    {
+      "file": "public/js/weapons/tracer-origin.js",
+      "status": "formatted",
+      "linesBefore": 7,
+      "linesAfter": 12,
+      "maxBefore": 231,
+      "maxAfter": 183
+    },
+    {
+      "file": "public/js/weapons/viewmodel.js",
+      "status": "formatted",
+      "linesBefore": 194,
+      "linesAfter": 898,
+      "maxBefore": 1295,
+      "maxAfter": 912
+    },
+    {
+      "file": "public/js/weapons/visual-ik.js",
+      "status": "formatted",
+      "linesBefore": 18,
+      "linesAfter": 41,
+      "maxBefore": 197,
+      "maxAfter": 113
+    },
+    {
+      "file": "public/js/weapons/world-model.js",
+      "status": "formatted",
+      "linesBefore": 41,
+      "linesAfter": 41,
+      "maxBefore": 416,
+      "maxAfter": 492
+    },
+    {
+      "file": "public/js/world/arena-art.js",
+      "status": "formatted",
+      "linesBefore": 184,
+      "linesAfter": 287,
+      "maxBefore": 415,
+      "maxAfter": 246
+    },
+    {
+      "file": "public/js/world/build.js",
+      "status": "formatted",
+      "linesBefore": 50,
+      "linesAfter": 253,
+      "maxBefore": 978,
+      "maxAfter": 559
+    },
+    {
+      "file": "public/js/world/map.js",
+      "status": "formatted",
+      "linesBefore": 28,
+      "linesAfter": 48,
+      "maxBefore": 248,
+      "maxAfter": 217
+    },
+    {
+      "file": "public/js/world/navigation.js",
+      "status": "formatted",
+      "linesBefore": 27,
+      "linesAfter": 162,
+      "maxBefore": 673,
+      "maxAfter": 218
+    },
+    {
+      "file": "public/js/world/prop-models.js",
+      "status": "formatted",
+      "linesBefore": 172,
+      "linesAfter": 301,
+      "maxBefore": 1184,
+      "maxAfter": 296
+    },
+    {
+      "file": "public/js/world/prop-render.js",
+      "status": "formatted",
+      "linesBefore": 13,
+      "linesAfter": 22,
+      "maxBefore": 235,
+      "maxAfter": 167
+    },
+    {
+      "file": "public/js/world/spatial-index.js",
+      "status": "formatted",
+      "linesBefore": 31,
+      "linesAfter": 38,
+      "maxBefore": 82,
+      "maxAfter": 107
+    },
+    {
+      "file": "public/js/world/surfaces.js",
+      "status": "formatted",
+      "linesBefore": 33,
+      "linesAfter": 132,
+      "maxBefore": 757,
+      "maxAfter": 295
+    },
+    {
+      "file": "public/js/world/tactical-navigation.js",
+      "status": "formatted",
+      "linesBefore": 45,
+      "linesAfter": 280,
+      "maxBefore": 787,
+      "maxAfter": 211
+    },
+    {
+      "file": "desktop/build.mjs",
+      "status": "formatted",
+      "linesBefore": 13,
+      "linesAfter": 23,
+      "maxBefore": 164,
+      "maxAfter": 104
+    },
+    {
+      "file": "desktop/connect-preload.cjs",
+      "status": "formatted",
+      "linesBefore": 22,
+      "linesAfter": 98,
+      "maxBefore": 698,
+      "maxAfter": 371
+    },
+    {
+      "file": "desktop/connect.js",
+      "status": "formatted",
+      "linesBefore": 32,
+      "linesAfter": 78,
+      "maxBefore": 137,
+      "maxAfter": 132
+    },
+    {
+      "file": "desktop/desktop-policy.mjs",
+      "status": "formatted",
+      "linesBefore": 6,
+      "linesAfter": 8,
+      "maxBefore": 135,
+      "maxAfter": 151
+    },
+    {
+      "file": "desktop/discovery.mjs",
+      "status": "formatted",
+      "linesBefore": 49,
+      "linesAfter": 99,
+      "maxBefore": 240,
+      "maxAfter": 144
+    },
+    {
+      "file": "desktop/frame-policy.mjs",
+      "status": "protected"
+    },
+    {
+      "file": "desktop/game-preload.cjs",
+      "status": "formatted",
+      "linesBefore": 55,
+      "linesAfter": 220,
+      "maxBefore": 698,
+      "maxAfter": 371
+    },
+    {
+      "file": "desktop/main.mjs",
+      "status": "formatted",
+      "linesBefore": 147,
+      "linesAfter": 423,
+      "maxBefore": 547,
+      "maxAfter": 492
+    },
+    {
+      "file": "desktop/prepare-assets.mjs",
+      "status": "formatted",
+      "linesBefore": 10,
+      "linesAfter": 19,
+      "maxBefore": 362,
+      "maxAfter": 148
+    },
+    {
+      "file": "desktop/server-process.mjs",
+      "status": "formatted",
+      "linesBefore": 116,
+      "linesAfter": 188,
+      "maxBefore": 163,
+      "maxAfter": 182
+    },
+    {
+      "file": "desktop/verify-helpers.mjs",
+      "status": "formatted",
+      "linesBefore": 46,
+      "linesAfter": 86,
+      "maxBefore": 169,
+      "maxAfter": 110
+    },
+    {
+      "file": "desktop/verify-package.mjs",
+      "status": "formatted",
+      "linesBefore": 57,
+      "linesAfter": 80,
+      "maxBefore": 1717,
+      "maxAfter": 1677
+    }
+  ],
+  "python": [
+    {
+      "file": "server/__init__.py",
+      "status": "unchanged"
+    },
+    {
+      "file": "server/ai_adaptation.py",
+      "status": "formatted",
+      "linesBefore": 15,
+      "linesAfter": 19,
+      "maxBefore": 123,
+      "maxAfter": 126
+    },
+    {
+      "file": "server/ai_combat.py",
+      "status": "formatted",
+      "linesBefore": 36,
+      "linesAfter": 71,
+      "maxBefore": 251,
+      "maxAfter": 252
+    },
+    {
+      "file": "server/ai_foundation.py",
+      "status": "formatted",
+      "linesBefore": 27,
+      "linesAfter": 41,
+      "maxBefore": 300,
+      "maxAfter": 191
+    },
+    {
+      "file": "server/app.py",
+      "status": "formatted",
+      "linesBefore": 176,
+      "linesAfter": 176,
+      "maxBefore": 325,
+      "maxAfter": 328
+    },
+    {
+      "file": "server/desktop_entry.py",
+      "status": "formatted",
+      "linesBefore": 70,
+      "linesAfter": 70,
+      "maxBefore": 111,
+      "maxAfter": 115
+    },
+    {
+      "file": "server/discovery.py",
+      "status": "formatted",
+      "linesBefore": 58,
+      "linesAfter": 58,
+      "maxBefore": 116,
+      "maxAfter": 116
+    },
+    {
+      "file": "server/ffa_performance.py",
+      "status": "formatted",
+      "linesBefore": 44,
+      "linesAfter": 64,
+      "maxBefore": 146,
+      "maxAfter": 150
+    },
+    {
+      "file": "server/match.py",
+      "status": "formatted",
+      "linesBefore": 680,
+      "linesAfter": 1221,
+      "maxBefore": 628,
+      "maxAfter": 743
+    },
+    {
+      "file": "server/match_rules.py",
+      "status": "formatted",
+      "linesBefore": 18,
+      "linesAfter": 22,
+      "maxBefore": 287,
+      "maxAfter": 303
+    },
+    {
+      "file": "server/outbox.py",
+      "status": "formatted",
+      "linesBefore": 100,
+      "linesAfter": 100,
+      "maxBefore": 124,
+      "maxAfter": 124
+    },
+    {
+      "file": "server/rooms.py",
+      "status": "formatted",
+      "linesBefore": 198,
+      "linesAfter": 351,
+      "maxBefore": 669,
+      "maxAfter": 713
+    },
+    {
+      "file": "server/setup_assets.py",
+      "status": "formatted",
+      "linesBefore": 38,
+      "linesAfter": 38,
+      "maxBefore": 168,
+      "maxAfter": 168
+    },
+    {
+      "file": "server/spatial.py",
+      "status": "formatted",
+      "linesBefore": 29,
+      "linesAfter": 29,
+      "maxBefore": 114,
+      "maxAfter": 117
+    },
+    {
+      "file": "server/tactical_navigation.py",
+      "status": "formatted",
+      "linesBefore": 100,
+      "linesAfter": 159,
+      "maxBefore": 123,
+      "maxAfter": 120
+    }
+  ],
+  "css": [
+    {
+      "file": "public/css/centered-interface.css",
+      "status": "formatted",
+      "linesBefore": 49,
+      "linesAfter": 807,
+      "maxBefore": 1946,
+      "maxAfter": 161
+    },
+    {
+      "file": "public/css/combat-feedback.css",
+      "status": "formatted",
+      "linesBefore": 45,
+      "linesAfter": 323,
+      "maxBefore": 597,
+      "maxAfter": 383
+    },
+    {
+      "file": "public/css/command-hud.css",
+      "status": "formatted",
+      "linesBefore": 34,
+      "linesAfter": 779,
+      "maxBefore": 1633,
+      "maxAfter": 110
+    },
+    {
+      "file": "public/css/desktop-modal.css",
+      "status": "formatted",
+      "linesBefore": 7,
+      "linesAfter": 94,
+      "maxBefore": 1054,
+      "maxAfter": 63
+    },
+    {
+      "file": "public/css/ember-vector.css",
+      "status": "formatted",
+      "linesBefore": 47,
+      "linesAfter": 1072,
+      "maxBefore": 2040,
+      "maxAfter": 177
+    },
+    {
+      "file": "public/css/flow-polish.css",
+      "status": "formatted",
+      "linesBefore": 19,
+      "linesAfter": 382,
+      "maxBefore": 1788,
+      "maxAfter": 284
+    },
+    {
+      "file": "public/css/identity.css",
+      "status": "formatted",
+      "linesBefore": 7,
+      "linesAfter": 430,
+      "maxBefore": 4230,
+      "maxAfter": 119
+    },
+    {
+      "file": "public/css/lan.css",
+      "status": "formatted",
+      "linesBefore": 5,
+      "linesAfter": 221,
+      "maxBefore": 2769,
+      "maxAfter": 99
+    },
+    {
+      "file": "public/css/match-result.css",
+      "status": "formatted",
+      "linesBefore": 22,
+      "linesAfter": 340,
+      "maxBefore": 992,
+      "maxAfter": 89
+    },
+    {
+      "file": "public/css/menu-experience.css",
+      "status": "formatted",
+      "linesBefore": 29,
+      "linesAfter": 106,
+      "maxBefore": 249,
+      "maxAfter": 199
+    },
+    {
+      "file": "public/css/mouse-controls.css",
+      "status": "formatted",
+      "linesBefore": 27,
+      "linesAfter": 197,
+      "maxBefore": 616,
+      "maxAfter": 80
+    },
+    {
+      "file": "public/css/native-interface.css",
+      "status": "formatted",
+      "linesBefore": 29,
+      "linesAfter": 995,
+      "maxBefore": 7393,
+      "maxAfter": 133
+    },
+    {
+      "file": "public/css/nightfall.css",
+      "status": "formatted",
+      "linesBefore": 35,
+      "linesAfter": 157,
+      "maxBefore": 218,
+      "maxAfter": 169
+    },
+    {
+      "file": "public/css/release.css",
+      "status": "formatted",
+      "linesBefore": 24,
+      "linesAfter": 164,
+      "maxBefore": 497,
+      "maxAfter": 109
+    },
+    {
+      "file": "public/css/style.css",
+      "status": "formatted",
+      "linesBefore": 60,
+      "linesAfter": 1536,
+      "maxBefore": 5561,
+      "maxAfter": 94
+    },
+    {
+      "file": "desktop/connect.css",
+      "status": "formatted",
+      "linesBefore": 13,
+      "linesAfter": 261,
+      "maxBefore": 1518,
+      "maxAfter": 63
+    },
+    {
+      "file": "desktop/splash.css",
+      "status": "formatted",
+      "linesBefore": 4,
+      "linesAfter": 85,
+      "maxBefore": 1134,
+      "maxAfter": 82
+    }
+  ]
+}

@@ -15,7 +15,7 @@ Qualquer agente ou assistente operando neste código **DEVE** seguir estas regra
 - **Agendador de FPS / VSync:** investigação de FPS desbloqueado está **SUSPENSA**. Não modificar `public/js/engine/frame-pacing.js` nem `desktop/frame-policy.mjs`. Manter VSync como padrão seguro.
 - **Balanceamento e Economia:** não alterar dano, cadência, tempos reais de recarga, dispersão funcional, autodano/explosão da bazuca Comet, sistema de 2 slots + faca, 8 créditos ou regras de vida/armadura durante atualizações visuais/técnicas.
 - **UI e Identidade:** preservar a identidade visual **Ember Vector** (escuro + âmbar tático). **Nunca** reintroduzir o preset `Competitive` (substituído por `Ajuste automático`).
-- **Roadmap:** **não iniciar a v1.4.0 (IA)** nem a **v1.5.0 (Gráficos)** sem autorização explícita do autor.
+- **Roadmap:** a série atual é 1.6.2. Não avançar para TDM Evolution antes de estabilizar o FFA e receber autorização explícita do autor. Refatorações estruturais devem ser independentes de alterações funcionais.
 - **Ambiente corporativo:** nunca propor desativar firewall, mudar políticas do Windows, exigir privilégios de administrador ou contornar segurança de rede.
 - **Dependências e Offline:** não adicionar dependências pesadas nem depender de internet/CDNs/APIs pagas para jogar.
 
@@ -37,10 +37,14 @@ Separe sempre os níveis de verificação no relatório final:
 Antes de atuar em um subsistema, leia o perfil correspondente em `.agents/`:
 - Animações, Viewmodel, 3ª pessoa, materiais de braço ou preview -> `.agents/animation-engineer.md`
 - Física, servidor Python, LAN, portas ou Electron -> `.agents/physics-lan-guardian.md`
-- Bots, navegação ou futura v1.4.0 -> `.agents/ai-tactical-architect.md`
+- Bots, navegação ou evolução da IA -> `.agents/ai-tactical-architect.md`
 - Testes, versionamento, documentação e entrega de ZIPs -> `.agents/qa-release-auditor.md`
 - Áudio, DSP, mixagem, importação ou laboratório sonoro -> `.agents/audio-director.md`
 
 - Pacotes de áudio personalizados são opcionais e separados do banco original; não os publicar sem licença de redistribuição.
 
 - Renderer, materiais, iluminação, LOD e laboratório gráfico -> `.agents/graphics-engineer.md`
+
+## 6. Convenções de código
+- Consulte `docs/architecture/code-style.md` e `.editorconfig`. Separe alterações de formatação de alterações funcionais.
+- Não remova código sem auditoria de consumidores, incluindo HTML, IPC, imports dinâmicos e ferramentas. Preserve os módulos protegidos e execute as baterias de regressão.

@@ -17,7 +17,7 @@ Ative este perfil quando a **v1.4.0** for oficialmente autorizada, cobrindo:
    - Separar frequência de decisão estratégica da frequência de movimentação/física (120 Hz) e rede (30 Hz).
    - Escalonar avaliações entre ticks (*time-slicing*), reutilizar grafos em cache e evitar alocações temporárias.
 ## Série 1.4.x — autorizada pelo autor
-- Fonte única dos parâmetros de percepção e Utility AI: `server/data/ai-foundation.json`. Regenerar `public/js/entities/ai-config.js` via `node tools/generate-ai-config.mjs`.
+- Fonte única dos parâmetros de percepção e Utility AI: `server/data/ai-foundation.json`. Regenerar `public/js/entities/ai-config.js` via `node tools/generators/generate-ai-config.mjs`.
 - A política JS/Python deve produzir os mesmos resultados com entradas iguais. Não confundir paridade da política com trajetórias idênticas em motores distintos.
 - Só gravar posição de alvo por observação legítima; audição é uma região aproximada, não uma referência viva ao ator. Dano recebido não revela coordenadas do agressor.
 - Instrumentar desempenho e executar fixtures compartilhadas; não mexer em regras de combate/armas, protocolo ou frame pacing. A série 1.5.x depende de autorização.

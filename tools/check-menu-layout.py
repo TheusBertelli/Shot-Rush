@@ -44,7 +44,7 @@ with sync_playwright() as p:
     module(page,'previewUI','const MAPS='+json.dumps(MAPS)+';const loadMap=async id=>MAPS[id];\n'+PREVIEW)
     page.evaluate('''async()=>{await previewUI.bindArenaPreview(document.getElementById('create-preview'),document.getElementById('room-config'))();await previewUI.bindArenaPreview(document.getElementById('lobby-preview'),document.getElementById('lobby-config'))();}''')
    module(page,'menuUI',MENU);page.wait_for_timeout(50);controls(page)
-   assert page.locator('.nav-glyph').count()==6
+   assert page.locator('.nav-glyph').count()==(7 if doc=='index' else 6)
    if doc=='index':
     assert page.locator('#nav-'+view).get_attribute('aria-current')=='page',(w,view)
     assert page.locator('.solo-heading-route').is_visible()==(view=='solo')
@@ -56,8 +56,8 @@ with sync_playwright() as p:
     # Actual selection changes synchronize the native source and close a single popup.
     page.locator('#room-config select[data-key=mode] + .game-select').click();assert page.locator('.game-popup').count()==1
     page.keyboard.press('ArrowDown');page.keyboard.press('Enter');assert page.locator('#room-config select[data-key=mode]').input_value()=='tdm';assert page.locator('.game-popup').count()==0;controls(page)
-    bot=page.locator('#room-config select[data-key=bots] + .game-select');assert bot.is_enabled();page.evaluate('()=>{window.botEvents=[];const el=document.querySelector("#room-config select[data-key=bots]");for(const name of ["input","change"])el.addEventListener(name,e=>botEvents.push(e.type));}');bot.click();page.get_by_role('option',name='5',exact=True).click();assert page.locator('#room-config select[data-key=bots]').input_value()=='5';assert page.locator('#room-config select[data-key=maxPlayers]').input_value()=='6';assert page.evaluate('()=>botEvents')==['input','change'];assert page.evaluate('()=>readRoomConfig(document.getElementById("room-config"))')['bots']==5;controls(page)
-    page.locator('#room-config select[data-key=mode] + .game-select').click();page.keyboard.press('ArrowUp');page.keyboard.press('Enter');assert page.locator('#room-config select[data-key=bots]').input_value()=='5';assert bot.is_enabled();controls(page)
+    bot=page.locator('#room-config select[data-key=bots] + .game-select');assert bot.is_enabled();page.evaluate('()=>{window.botEvents=[];const el=document.querySelector("#room-config select[data-key=bots]");for(const name of ["input","change"])el.addEventListener(name,e=>botEvents.push(e.type));}');bot.click();page.get_by_role('option',name='4',exact=True).click();assert page.locator('#room-config select[data-key=bots]').input_value()=='4';assert page.locator('#room-config select[data-key=maxPlayers]').input_value()=='6';assert page.evaluate('()=>botEvents')==['input','change'];assert page.evaluate('()=>readRoomConfig(document.getElementById("room-config"))')['bots']==4;controls(page)
+    page.locator('#room-config select[data-key=mode] + .game-select').click();page.keyboard.press('ArrowUp');page.keyboard.press('Enter');assert page.locator('#room-config select[data-key=bots]').input_value()=='4';assert bot.is_enabled();controls(page)
     if w>=1000:viewport_fit(page,'#create-preview',w,h)
    nav='#settings-open' if doc=='index' else '#lan-settings'
    page.locator(nav).click();assert page.locator('#settings').is_visible()
@@ -75,7 +75,7 @@ with sync_playwright() as p:
    for nav_id,section in [(('#controls-open' if doc=='index' else '#lan-controls'),'#controls'),(('#shop-open' if doc=='index' else '#lan-arsenal'),'#shop')]:
     page.locator(nav_id).click();assert page.locator(section).is_visible();controls(page)
    if doc=='index':
-    page.locator('#nav-solo').click();assert page.locator('.solo-heading-route').is_visible();page.locator('#nav-home').click();assert page.locator('.solo-heading-home').is_visible();controls(page)
+    page.locator('#nav-training').click();assert page.locator('#nav-training').get_attribute('aria-current')=='page';assert page.locator('#mode-choice').input_value()=='training';assert not page.locator('#combat-mode-label').is_visible();assert not page.locator('#bot-options').is_visible();assert page.locator('#training-menu-note').is_visible();page.locator('#nav-solo').click();assert page.locator('#mode-choice').input_value()=='bots';assert page.locator('.solo-heading-route').is_visible();page.locator('#nav-home').click();assert page.locator('.solo-heading-home').is_visible();controls(page)
    else:
     page.locator('#nav-multiplayer').click();page.evaluate('()=>{document.getElementById("room-browser").hidden=true;document.getElementById("lobby").hidden=false;configureRoom(document.getElementById("lobby-config"));}');controls(page)
    if doc=='lan':

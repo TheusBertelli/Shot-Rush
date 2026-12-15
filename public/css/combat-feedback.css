@@ -1,20 +1,322 @@
 /* Edge-only glow, no filter or animation of the actual 3D canvas. */
-#regen-glow{position:absolute;inset:0;pointer-events:none;z-index:1;opacity:0;transition:opacity .3s ease;box-shadow:inset 0 0 42px 6px #4bc77a40,inset 0 0 12px 1px #70e5a04d}
-#regen-glow.active{opacity:1}#regen-glow.active::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 75px 8px #44c87832;animation:regen-pulse 1.8s ease-in-out infinite alternate}
-@keyframes regen-pulse{from{opacity:.18}to{opacity:.85}}
-#hud #hitmarker{z-index:5;color:#fff;pointer-events:none;filter:drop-shadow(0 0 2px #101010);transform:scale(1.12)}#hud #hitmarker i{width:11px;height:2px;border-radius:1px}#hud #hitmarker[data-kind=head]{color:#ffd47c;transform:scale(1.36);filter:drop-shadow(0 0 2px #121212)}#hud #hitmarker[data-kind=kill]{color:#ff7956;transform:scale(1.62);filter:drop-shadow(0 0 3px #20100b)}#hud #hitmarker[data-kind=kill] i{height:3px}#hud #hitmarker[data-kind=head]::after{content:"";position:absolute;left:-3px;top:-3px;width:6px;height:6px;border:1px solid currentColor;transform:rotate(45deg)}
-#hud #kill-confirm{position:absolute;left:50%;top:64%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:3px;width:max-content;max-width:min(300px,78vw);z-index:5;pointer-events:none;color:var(--kc,#e4dcc9);font:700 10px/1.3 system-ui;letter-spacing:.14em;text-align:center;text-shadow:0 1px 3px #111,0 2px 7px #111}
-#kill-confirm .kc-emblem{width:clamp(65px,11vh,104px);aspect-ratio:1;transform-origin:center;filter:drop-shadow(0 2px 5px #100b07)}
-#kill-confirm svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;overflow:visible}
-#kill-confirm svg g{transform-box:view-box;transform-origin:center}
-#kill-confirm .kc-shield{fill:#1c1917e6;stroke-width:2.2}#kill-confirm .kc-skull{fill:currentColor;stroke:none}#kill-confirm .kc-eyes{fill:#201915;stroke:none}#kill-confirm .kc-teeth{stroke:#201915;stroke-width:1.4}
-#kill-confirm .kc-wings,#kill-confirm .kc-rays{opacity:0}#kill-confirm .kc-orbit{opacity:.7}
-#kill-confirm[data-stage="1"]{--kc:#e4dcc9}#kill-confirm[data-stage="1"] .kc-orbit circle{opacity:.35}
-#kill-confirm[data-stage="2"]{--kc:#ffc98b}#kill-confirm[data-stage="2"] .kc-orbit{stroke-width:2.5}
-#kill-confirm[data-stage="3"]{--kc:#ffac67}#kill-confirm[data-stage="3"] .kc-wings{opacity:.8}
-#kill-confirm[data-stage="4"]{--kc:#ff8052}#kill-confirm[data-stage="4"] .kc-wings{opacity:1;stroke-width:3}#kill-confirm[data-stage="4"] .kc-shield{fill:#45291e}
-#kill-confirm[data-stage="5"]{--kc:#ffe49b}#kill-confirm[data-stage="5"] .kc-emblem{width:clamp(76px,13vh,116px)}#kill-confirm[data-stage="5"] .kc-wings{opacity:1;stroke-width:3}#kill-confirm[data-stage="5"] .kc-orbit{stroke-width:2.8}#kill-confirm[data-stage="5"] .kc-shield{fill:#4a3217}
-#kill-confirm .kc-pips{display:flex;gap:5px;margin:0 0 3px}#kill-confirm .kc-pips i{display:block;width:10px;height:3px;transform:skewX(-24deg);background:#b3a79855;box-shadow:0 1px 2px #111}#kill-confirm[data-stage] .kc-pips i:first-child,#kill-confirm:is([data-stage="2"],[data-stage="3"],[data-stage="4"],[data-stage="5"]) .kc-pips i:nth-child(2),#kill-confirm:is([data-stage="3"],[data-stage="4"],[data-stage="5"]) .kc-pips i:nth-child(3),#kill-confirm:is([data-stage="4"],[data-stage="5"]) .kc-pips i:nth-child(4),#kill-confirm[data-stage="5"] .kc-pips i:nth-child(5){background:currentColor}
-#kill-confirm strong{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 11px/1.4 system-ui;color:#f5f1ed;letter-spacing:0}
-#kill-confirm[hidden],#hud #hitmarker[hidden]{display:none!important}
-.actor-dead #regen-glow{opacity:0}.reduced-motion #regen-glow{transition:none}.reduced-motion #regen-glow::after{animation:none!important;opacity:.35}@media(prefers-reduced-motion:reduce){#regen-glow{transition:none}#regen-glow::after{animation:none!important;opacity:.35}}
+#regen-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity .3s ease;
+  box-shadow: inset 0 0 42px 6px #4bc77a40,inset 0 0 12px 1px #70e5a04d;
+}
+#regen-glow.active {
+  opacity: 1;
+}
+#regen-glow.active::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 75px 8px #44c87832;
+  animation: regen-pulse 1.8s ease-in-out infinite alternate;
+}
+@keyframes regen-pulse {
+  from {
+    opacity: .18;
+  }
+  to {
+    opacity: .85;
+  }
+}
+#hud #hitmarker {
+  z-index: 5;
+  color: #fff;
+  pointer-events: none;
+  filter: drop-shadow(0 0 2px #101010);
+  transform: scale(1.12);
+}
+#hud #hitmarker i {
+  width: 11px;
+  height: 2px;
+  border-radius: 1px;
+}
+#hud #hitmarker[data-kind=head] {
+  color: #ffd47c;
+  transform: scale(1.36);
+  filter: drop-shadow(0 0 2px #121212);
+}
+#hud #hitmarker[data-kind=kill] {
+  color: #ff7956;
+  transform: scale(1.62);
+  filter: drop-shadow(0 0 3px #20100b);
+}
+#hud #hitmarker[data-kind=kill] i {
+  height: 3px;
+}
+#hud #hitmarker[data-kind=head]::after {
+  content: "";
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  border: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+#hud #kill-confirm {
+  position: absolute;
+  left: 50%;
+  top: 64%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: max-content;
+  max-width: min(300px,78vw);
+  z-index: 5;
+  pointer-events: none;
+  color: var(--kc,#e4dcc9);
+  font: 700 10px/1.3 system-ui;
+  letter-spacing: .14em;
+  text-align: center;
+  text-shadow: 0 1px 3px #111,0 2px 7px #111;
+}
+#kill-confirm .kc-emblem {
+  width: clamp(65px,11vh,104px);
+  aspect-ratio: 1;
+  transform-origin: center;
+  filter: drop-shadow(0 2px 5px #100b07);
+}
+#kill-confirm svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  overflow: visible;
+}
+#kill-confirm svg g {
+  transform-box: view-box;
+  transform-origin: center;
+}
+#kill-confirm .kc-shield {
+  fill: #1c1917e6;
+  stroke-width: 2.2;
+}
+#kill-confirm .kc-skull {
+  fill: currentColor;
+  stroke: none;
+}
+#kill-confirm .kc-eyes {
+  fill: #201915;
+  stroke: none;
+}
+#kill-confirm .kc-teeth {
+  stroke: #201915;
+  stroke-width: 1.4;
+}
+#kill-confirm .kc-wings,#kill-confirm .kc-rays {
+  opacity: 0;
+}
+#kill-confirm .kc-orbit {
+  opacity: .7;
+}
+#kill-confirm[data-stage="1"] {
+  --kc:#e4dcc9;
+}
+#kill-confirm[data-stage="1"] .kc-orbit circle {
+  opacity: .35;
+}
+#kill-confirm[data-stage="2"] {
+  --kc:#ffc98b;
+}
+#kill-confirm[data-stage="2"] .kc-orbit {
+  stroke-width: 2.5;
+}
+#kill-confirm[data-stage="3"] {
+  --kc:#ffac67;
+}
+#kill-confirm[data-stage="3"] .kc-wings {
+  opacity: .8;
+}
+#kill-confirm[data-stage="4"] {
+  --kc:#ff8052;
+}
+#kill-confirm[data-stage="4"] .kc-wings {
+  opacity: 1;
+  stroke-width: 3;
+}
+#kill-confirm[data-stage="4"] .kc-shield {
+  fill: #45291e;
+}
+#kill-confirm[data-stage="5"] {
+  --kc:#ffe49b;
+}
+#kill-confirm[data-stage="5"] .kc-emblem {
+  width: clamp(76px,13vh,116px);
+}
+#kill-confirm[data-stage="5"] .kc-wings {
+  opacity: 1;
+  stroke-width: 3;
+}
+#kill-confirm[data-stage="5"] .kc-orbit {
+  stroke-width: 2.8;
+}
+#kill-confirm[data-stage="5"] .kc-shield {
+  fill: #4a3217;
+}
+#kill-confirm .kc-pips {
+  display: flex;
+  gap: 5px;
+  margin: 0 0 3px;
+}
+#kill-confirm .kc-pips i {
+  display: block;
+  width: 10px;
+  height: 3px;
+  transform: skewX(-24deg);
+  background: #b3a79855;
+  box-shadow: 0 1px 2px #111;
+}
+#kill-confirm[data-stage] .kc-pips i:first-child,#kill-confirm:is([data-stage="2"],[data-stage="3"],[data-stage="4"],[data-stage="5"]) .kc-pips i:nth-child(2),#kill-confirm:is([data-stage="3"],[data-stage="4"],[data-stage="5"]) .kc-pips i:nth-child(3),#kill-confirm:is([data-stage="4"],[data-stage="5"]) .kc-pips i:nth-child(4),#kill-confirm[data-stage="5"] .kc-pips i:nth-child(5) {
+  background: currentColor;
+}
+#kill-confirm strong {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 600 11px/1.4 system-ui;
+  color: #f5f1ed;
+  letter-spacing: 0;
+}
+#kill-confirm[hidden],#hud #hitmarker[hidden] {
+  display: none!important;
+}
+.actor-dead #regen-glow {
+  opacity: 0;
+}
+.reduced-motion #regen-glow {
+  transition: none;
+}
+.reduced-motion #regen-glow::after {
+  animation: none!important;
+  opacity: .35;
+}
+@media(prefers-reduced-motion:reduce) {
+  #regen-glow {
+    transition: none;
+  }
+  #regen-glow::after {
+    animation: none!important;
+    opacity: .35;
+  }
+}
+/* Confirmed incoming damage: warm health warning, cool armor-only warning. */
+#damage-flash {
+  pointer-events: none;
+  box-shadow: inset 0 0 95px 22px #c54c31;
+}
+#damage-flash[data-kind="armor"] {
+  box-shadow: inset 0 0 82px 16px #619baa;
+}
+/* Persistent FFA-only stats: visible during play, without opening TAB. */
+#match-strip .command-ffa-stats {
+  display: grid;
+  align-content: center;
+  gap: 1px;
+  min-width: 0;
+  padding: 5px 12px;
+  text-align: center;
+  background: #1b1816eb;
+  border: 1px solid #72543e;
+  border-bottom: 2px solid #db9358;
+  color: #f5f1ed;
+  font-variant-numeric: tabular-nums;
+}
+#match-strip .command-ffa-stats small {
+  font: 700 9px/1.2 system-ui;
+  color: #ddc8ba;
+  white-space: normal;
+}
+#match-strip .command-ffa-stats .ffa-points {
+  font: 800 19px/1.1 system-ui;
+  color: #ffb08e;
+  white-space: nowrap;
+}
+@media(max-width:760px) {
+  #match-strip .command-ffa-stats {
+    flex: 1.4;
+    padding: 4px 5px;
+  }
+  #match-strip .command-ffa-stats small {
+    font-size: 8px;
+  }
+  #match-strip .command-ffa-stats .ffa-points {
+    font-size: 14px;
+  }
+}
+/* Shared emblem, not a second notification overlay. */
+#kill-confirm .kc-award-glyph {
+  display: none;
+  stroke-width: 3.2;
+  fill: none;
+}
+#hud #kill-confirm[data-kind="award"] {
+  color: var(--award-color,#ffc98b);
+  gap: 4px;
+}
+#kill-confirm[data-kind="award"] :is(.kc-skull,.kc-eyes,.kc-teeth) {
+  display: none;
+}
+#kill-confirm[data-kind="award"] .kc-award-glyph {
+  display: block;
+}
+#kill-confirm[data-kind="award"] .kc-emblem {
+  width: clamp(68px,12vh,108px);
+}
+#hud #kill-confirm .kc-label {
+  font-size: clamp(11px,1.25vw,15px);
+  line-height: 1.25;
+  letter-spacing: .1em;
+  background: #151b20ed;
+  padding: 3px 9px;
+  border-bottom: 2px solid currentColor;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+#kill-confirm[data-kind="award"] strong {
+  color: #f6eadc;
+}
+#hud #kill-confirm {
+  top: 60%;
+  max-width: min(350px,85vw);
+}
+@media(max-height:480px) {
+  #hud #kill-confirm {
+    top: 57%;
+  }
+  #kill-confirm .kc-emblem,#kill-confirm[data-kind="award"] .kc-emblem {
+    width: 56px;
+  }
+}
+#match-strip .command-time.overtime {
+  border: 1px solid #db9358;
+  background: #38291e;
+  color: #ffe49b;
+}
+#match-strip .command-time.overtime small {
+  color: #ffe49b;
+}
+#hud #spawn-shield {
+  font-weight: 700;
+  border-color: #86d7c7;
+  color: #d8fff5;
+  background: #162e2bee;
+}
+@media(max-width:480px) {
+  #match-strip .command-ffa-stats small {
+    font-size: 7px;
+  }
+}

@@ -1,0 +1,1146 @@
+{
+  "id": "oasis",
+  "name": "OASIS / 02",
+  "width": 70,
+  "depth": 56,
+  "theme": "desert",
+  "tags": [
+    "Praça e arcadas",
+    "Bazar / mirante",
+    "Linhas longas e abrigo"
+  ],
+  "blocks": [
+    {
+      "id": "north",
+      "x": 0,
+      "z": -28,
+      "w": 70,
+      "d": 1,
+      "y": 0,
+      "h": 4.5,
+      "material": "sandstone",
+      "penetrationBlocked": true
+    },
+    {
+      "id": "south",
+      "x": 0,
+      "z": 28,
+      "w": 70,
+      "d": 1,
+      "y": 0,
+      "h": 4.5,
+      "material": "sandstone",
+      "penetrationBlocked": true
+    },
+    {
+      "id": "west",
+      "x": -35,
+      "z": 0,
+      "w": 1,
+      "d": 55,
+      "y": 0,
+      "h": 4.5,
+      "material": "sandstone",
+      "penetrationBlocked": true
+    },
+    {
+      "id": "east",
+      "x": 35,
+      "z": 0,
+      "w": 1,
+      "d": 55,
+      "y": 0,
+      "h": 4.5,
+      "material": "sandstone",
+      "penetrationBlocked": true
+    },
+    {
+      "id": "base_blue_0",
+      "x": -25.2,
+      "z": -21,
+      "w": 10.5,
+      "d": 0.7999999999999972,
+      "y": 0,
+      "h": 4.5,
+      "material": "sandstone",
+      "penetrationBlocked": true
+    },
+    {
+      "id": "base_blue_1",
+      "x": -8.4,
+      "z": -21,
+      "w": 10.5,
+      "d": 0.7999999999999972,
+      "y": 0,
+      "h": 4.5,
+      "material": "sandstone",
+      "penetrationBlocked": true
+    },
+    {
+      "id": "base_blue_2",
+      "x": 8.4,
+      "z": -21,
+      "w": 10.5,
+      "d": 0.7999999999999972,
+      "y": 0,
+      "h": 4.5,
+      "material": "sandstone",
+      "penetrationBlocked": true
+    },
+    {
+      "id": "base_blue_3",
+      "x": 25.2,
+      "z": -21,
+      "w": 10.5,
+      "d": 0.7999999999999972,
+      "y": 0,
+      "h": 4.5,
+      "material": "sandstone",
+      "penetrationBlocked": true
+    },
+    {
+      "id": "arch059_blue_base_roof",
+      "x": 0,
+      "z": -24.3,
+      "w": 70,
+      "d": 7.399999999999999,
+      "y": 4.5,
+      "h": 0.28000000000000025,
+      "material": "sandstone",
+      "roofShade": true,
+      "overhead": true
+    },
+    {
+      "id": "base_red_0",
+      "x": -25.2,
+      "z": 21,
+      "w": 10.5,
+      "d": 0.7999999999999972,
+      "y": 0,
+      "h": 4.5,
+      "material": "sandstone",
+      "penetrationBlocked": true
+    },
+    {
+      "id": "base_red_1",
+      "x": -8.4,
+      "z": 21,
+      "w": 10.5,
+      "d": 0.7999999999999972,
+      "y": 0,
+      "h": 4.5,
+      "material": "sandstone",
+      "penetrationBlocked": true
+    },
+    {
+      "id": "base_red_2",
+      "x": 8.4,
+      "z": 21,
+      "w": 10.5,
+      "d": 0.7999999999999972,
+      "y": 0,
+      "h": 4.5,
+      "material": "sandstone",
+      "penetrationBlocked": true
+    },
+    {
+      "id": "base_red_3",
+      "x": 25.2,
+      "z": 21,
+      "w": 10.5,
+      "d": 0.7999999999999972,
+      "y": 0,
+      "h": 4.5,
+      "material": "sandstone",
+      "penetrationBlocked": true
+    },
+    {
+      "id": "arch059_red_base_roof",
+      "x": 0,
+      "z": 24.3,
+      "w": 70,
+      "d": 7.399999999999999,
+      "y": 4.5,
+      "h": 0.28000000000000025,
+      "material": "sandstone",
+      "roofShade": true,
+      "overhead": true
+    },
+    {
+      "id": "arch_jamb0",
+      "x": -12,
+      "z": -4,
+      "w": 1.1999999999999993,
+      "d": 1.4000000000000004,
+      "y": 0,
+      "h": 3.6,
+      "material": "sandstone"
+    },
+    {
+      "id": "arch_jamb1",
+      "x": 0,
+      "z": -4,
+      "w": 1.2,
+      "d": 1.4000000000000004,
+      "y": 0,
+      "h": 3.6,
+      "material": "sandstone"
+    },
+    {
+      "id": "arch_jamb2",
+      "x": 12,
+      "z": -4,
+      "w": 1.1999999999999993,
+      "d": 1.4000000000000004,
+      "y": 0,
+      "h": 3.6,
+      "material": "sandstone"
+    },
+    {
+      "id": "arch059_arch0",
+      "x": -6,
+      "z": -4,
+      "w": 12,
+      "d": 1.4000000000000004,
+      "y": 3.6,
+      "h": 0.6499999999999999,
+      "material": "sandstone",
+      "roofShade": false,
+      "overhead": true
+    },
+    {
+      "id": "arch059_arch1",
+      "x": 6,
+      "z": -4,
+      "w": 12,
+      "d": 1.4000000000000004,
+      "y": 3.6,
+      "h": 0.6499999999999999,
+      "material": "sandstone",
+      "roofShade": false,
+      "overhead": true
+    },
+    {
+      "id": "west_arcade_west",
+      "x": -23.725,
+      "z": 9,
+      "w": 0.5500000000000007,
+      "d": 12,
+      "y": 0,
+      "h": 3.7,
+      "material": "sandstone"
+    },
+    {
+      "id": "west_arcade_east",
+      "x": -14.275,
+      "z": 9,
+      "w": 0.5500000000000007,
+      "d": 12,
+      "y": 0,
+      "h": 3.7,
+      "material": "sandstone"
+    },
+    {
+      "id": "west_arcade_n0",
+      "x": -22.475,
+      "z": 3.275,
+      "w": 1.9499999999999993,
+      "d": 0.5499999999999998,
+      "y": 0,
+      "h": 3.7,
+      "material": "sandstone"
+    },
+    {
+      "id": "west_arcade_n1",
+      "x": -15.525,
+      "z": 3.275,
+      "w": 1.9499999999999993,
+      "d": 0.5499999999999998,
+      "y": 0,
+      "h": 3.7,
+      "material": "sandstone"
+    },
+    {
+      "id": "west_arcade_s0",
+      "x": -22.475,
+      "z": 14.725,
+      "w": 1.9499999999999993,
+      "d": 0.5500000000000007,
+      "y": 0,
+      "h": 3.7,
+      "material": "sandstone"
+    },
+    {
+      "id": "west_arcade_s1",
+      "x": -15.525,
+      "z": 14.725,
+      "w": 1.9499999999999993,
+      "d": 0.5500000000000007,
+      "y": 0,
+      "h": 3.7,
+      "material": "sandstone"
+    },
+    {
+      "id": "arch059_west_arcade_roof",
+      "x": -19,
+      "z": 9,
+      "w": 10,
+      "d": 12,
+      "y": 3.7,
+      "h": 0.2999999999999998,
+      "material": "sandstone",
+      "roofShade": true,
+      "overhead": true
+    },
+    {
+      "id": "window_sill-1",
+      "x": -12,
+      "z": -11,
+      "w": 5,
+      "d": 0.6499999999999986,
+      "y": 0,
+      "h": 0.85,
+      "material": "sandstone"
+    },
+    {
+      "id": "window_pier-1_0",
+      "x": -14.2,
+      "z": -11,
+      "w": 0.6000000000000014,
+      "d": 0.6499999999999986,
+      "y": 0.85,
+      "h": 2.1,
+      "material": "sandstone"
+    },
+    {
+      "id": "window_pier-1_1",
+      "x": -9.8,
+      "z": -11,
+      "w": 0.6000000000000014,
+      "d": 0.6499999999999986,
+      "y": 0.85,
+      "h": 2.1,
+      "material": "sandstone"
+    },
+    {
+      "id": "window_lintel-1",
+      "x": -12,
+      "z": -11,
+      "w": 5,
+      "d": 0.6499999999999986,
+      "y": 2.95,
+      "h": 0.5,
+      "material": "sandstone",
+      "overhead": true
+    },
+    {
+      "id": "window_sill1",
+      "x": 12,
+      "z": 11,
+      "w": 5,
+      "d": 0.6499999999999986,
+      "y": 0,
+      "h": 0.85,
+      "material": "sandstone"
+    },
+    {
+      "id": "window_pier1_0",
+      "x": 9.8,
+      "z": 11,
+      "w": 0.6000000000000014,
+      "d": 0.6499999999999986,
+      "y": 0.85,
+      "h": 2.1,
+      "material": "sandstone"
+    },
+    {
+      "id": "window_pier1_1",
+      "x": 14.2,
+      "z": 11,
+      "w": 0.6000000000000014,
+      "d": 0.6499999999999986,
+      "y": 0.85,
+      "h": 2.1,
+      "material": "sandstone"
+    },
+    {
+      "id": "window_lintel1",
+      "x": 12,
+      "z": 11,
+      "w": 5,
+      "d": 0.6499999999999986,
+      "y": 2.95,
+      "h": 0.5,
+      "material": "sandstone",
+      "overhead": true
+    },
+    {
+      "id": "east_arcade_west",
+      "x": 13.275,
+      "z": -12.5,
+      "w": 0.5500000000000007,
+      "d": 11,
+      "y": 0,
+      "h": 3.7,
+      "material": "sandstone"
+    },
+    {
+      "id": "east_arcade_east",
+      "x": 21.725,
+      "z": -12.5,
+      "w": 0.5500000000000007,
+      "d": 11,
+      "y": 0,
+      "h": 3.7,
+      "material": "sandstone"
+    },
+    {
+      "id": "east_arcade_n0",
+      "x": 14.525,
+      "z": -17.725,
+      "w": 1.9499999999999993,
+      "d": 0.5500000000000007,
+      "y": 0,
+      "h": 3.7,
+      "material": "sandstone"
+    },
+    {
+      "id": "east_arcade_n1",
+      "x": 20.475,
+      "z": -17.725,
+      "w": 1.9499999999999993,
+      "d": 0.5500000000000007,
+      "y": 0,
+      "h": 3.7,
+      "material": "sandstone"
+    },
+    {
+      "id": "east_arcade_s0",
+      "x": 14.525,
+      "z": -7.275,
+      "w": 1.9499999999999993,
+      "d": 0.5499999999999998,
+      "y": 0,
+      "h": 3.7,
+      "material": "sandstone"
+    },
+    {
+      "id": "east_arcade_s1",
+      "x": 20.475,
+      "z": -7.275,
+      "w": 1.9499999999999993,
+      "d": 0.5499999999999998,
+      "y": 0,
+      "h": 3.7,
+      "material": "sandstone"
+    },
+    {
+      "id": "arch059_east_arcade_roof",
+      "x": 17.5,
+      "z": -12.5,
+      "w": 9,
+      "d": 11,
+      "y": 3.7,
+      "h": 0.2999999999999998,
+      "material": "sandstone",
+      "roofShade": true,
+      "overhead": true
+    },
+    {
+      "id": "lookout",
+      "x": 20,
+      "z": 10,
+      "w": 5,
+      "d": 5,
+      "y": 0,
+      "h": 1.8,
+      "material": "sandstone",
+      "walkable": true
+    },
+    {
+      "id": "cover_0",
+      "x": -7,
+      "z": 9,
+      "w": 5,
+      "d": 1.1999999999999993,
+      "y": 0,
+      "h": 1.1,
+      "material": "sandstone"
+    },
+    {
+      "id": "cover_1",
+      "x": 6,
+      "z": 13,
+      "w": 4,
+      "d": 1.3000000000000007,
+      "y": 0,
+      "h": 1.6,
+      "material": "sandstone"
+    },
+    {
+      "id": "cover_4_crate0_0",
+      "x": -30,
+      "z": 8.25,
+      "w": 1.5,
+      "d": 1.5,
+      "y": 0,
+      "h": 1.85,
+      "material": "crate",
+      "crateStyle": "classic"
+    },
+    {
+      "id": "cover_4_crate0_1",
+      "x": -30,
+      "z": 9.75,
+      "w": 1.5,
+      "d": 1.5,
+      "y": 0,
+      "h": 1.85,
+      "material": "crate",
+      "crateStyle": "classic"
+    },
+    {
+      "id": "cover_5_crate0_0",
+      "x": 30,
+      "z": -11.75,
+      "w": 1.5,
+      "d": 1.5,
+      "y": 0,
+      "h": 1.85,
+      "material": "crate",
+      "crateStyle": "classic"
+    },
+    {
+      "id": "cover_5_crate0_1",
+      "x": 30,
+      "z": -10.25,
+      "w": 1.5,
+      "d": 1.5,
+      "y": 0,
+      "h": 1.85,
+      "material": "crate",
+      "crateStyle": "classic"
+    },
+    {
+      "id": "cover_6",
+      "x": 2,
+      "z": -15,
+      "w": 5,
+      "d": 1,
+      "y": 0,
+      "h": 1.3,
+      "material": "sandstone"
+    },
+    {
+      "id": "bazaar_wall_w",
+      "x": -26,
+      "z": -6,
+      "w": 7,
+      "d": 1,
+      "h": 2.7,
+      "y": 0,
+      "material": "sandstone"
+    },
+    {
+      "id": "bazaar_wall_e",
+      "x": 26,
+      "z": 5,
+      "w": 1,
+      "d": 5,
+      "h": 2.7,
+      "y": 0,
+      "material": "sandstone"
+    },
+    {
+      "id": "bazaar_counter",
+      "x": -28,
+      "z": -1,
+      "w": 3.5,
+      "d": 1.4,
+      "h": 1.2,
+      "y": 0,
+      "material": "sandstone"
+    },
+    {
+      "id": "plaza_well",
+      "x": -2,
+      "z": 7,
+      "w": 3,
+      "d": 3,
+      "h": 1.25,
+      "y": 0,
+      "material": "stone"
+    },
+    {
+      "id": "plaza_screen_n",
+      "x": 5,
+      "z": -20,
+      "w": 7,
+      "d": 1,
+      "h": 2.4,
+      "y": 0,
+      "material": "sandstone"
+    },
+    {
+      "id": "plaza_screen_s",
+      "x": -5,
+      "z": 20,
+      "w": 7,
+      "d": 1,
+      "h": 2.4,
+      "y": 0,
+      "material": "sandstone"
+    },
+    {
+      "id": "cover_arcade_crate",
+      "x": -12,
+      "y": 0,
+      "z": 18,
+      "w": 2.6,
+      "h": 2.05,
+      "d": 1.6,
+      "material": "crate",
+      "crateStyle": "market"
+    },
+    {
+      "id": "cover_2",
+      "x": -21,
+      "y": 0,
+      "z": -13,
+      "w": 3.5,
+      "h": 1.3,
+      "d": 2,
+      "material": "crate",
+      "crateStyle": "market"
+    },
+    {
+      "id": "cover_3",
+      "x": 25,
+      "y": 0,
+      "z": -2,
+      "w": 2,
+      "h": 1.4,
+      "d": 3.2,
+      "material": "crate",
+      "crateStyle": "market"
+    }
+  ],
+  "ramps": [
+    {
+      "id": "lookout_north",
+      "x": 20,
+      "w": 5,
+      "z0": 1.5,
+      "z1": 7.5,
+      "h0": 0,
+      "h1": 1.8,
+      "material": "sandstone"
+    },
+    {
+      "id": "lookout_south",
+      "x": 20,
+      "w": 5,
+      "z0": 12.5,
+      "z1": 18.5,
+      "h0": 1.8,
+      "h1": 0,
+      "material": "sandstone"
+    }
+  ],
+  "floorMaterial": "sand",
+  "spawns": [
+    {
+      "x": -32,
+      "y": 0,
+      "z": -2,
+      "yaw": -1.633215136790854,
+      "team": "blue"
+    },
+    {
+      "x": -16,
+      "y": 0,
+      "z": 8,
+      "yaw": -1.1071487177940904,
+      "team": "red"
+    },
+    {
+      "x": -10,
+      "y": 0,
+      "z": -18,
+      "yaw": -2.6344941491974563,
+      "team": "blue"
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "z": 16,
+      "yaw": 0.24497866312686414,
+      "team": "red"
+    },
+    {
+      "x": 12,
+      "y": 0,
+      "z": -8,
+      "yaw": 2.1587989303424644,
+      "team": "blue"
+    },
+    {
+      "x": 28,
+      "y": 0,
+      "z": 4,
+      "yaw": 1.4288992721907328,
+      "team": "red"
+    },
+    {
+      "x": 30,
+      "y": 0,
+      "z": -18,
+      "yaw": 2.1112158270654806,
+      "team": "blue"
+    },
+    {
+      "x": -30,
+      "y": 0,
+      "z": 18,
+      "yaw": -1.0303768265243125,
+      "team": "red"
+    },
+    {
+      "x": 18,
+      "y": 0,
+      "z": -18,
+      "yaw": 2.356194490192345,
+      "team": "blue"
+    },
+    {
+      "x": 14,
+      "y": 0,
+      "z": 6,
+      "yaw": 1.1659045405098132,
+      "team": "red"
+    },
+    {
+      "x": -30,
+      "y": 0,
+      "z": -18,
+      "yaw": -2.1112158270654806,
+      "team": "blue"
+    },
+    {
+      "x": 32,
+      "y": 0,
+      "z": 18,
+      "yaw": 1.0584068664841588,
+      "team": "red"
+    },
+    {
+      "x": -10,
+      "y": 0,
+      "z": -4,
+      "yaw": -1.9513027039072617,
+      "team": "blue"
+    },
+    {
+      "x": -16,
+      "y": 0,
+      "z": 18,
+      "yaw": -0.7266423406817256,
+      "team": "red"
+    },
+    {
+      "x": 20,
+      "y": 0,
+      "z": -8,
+      "yaw": 1.9513027039072617,
+      "team": "blue"
+    },
+    {
+      "x": 24,
+      "y": 0,
+      "z": 12,
+      "yaw": 1.1071487177940904,
+      "team": "red"
+    }
+  ],
+  "tdmSpawns": [
+    {
+      "x": -25.2,
+      "y": 0,
+      "z": -25,
+      "yaw": 3.141592653589793,
+      "team": "blue"
+    },
+    {
+      "x": -8.4,
+      "y": 0,
+      "z": -25,
+      "yaw": 3.141592653589793,
+      "team": "blue"
+    },
+    {
+      "x": 8.4,
+      "y": 0,
+      "z": -25,
+      "yaw": 3.141592653589793,
+      "team": "blue"
+    },
+    {
+      "x": 25.2,
+      "y": 0,
+      "z": -25,
+      "yaw": 3.141592653589793,
+      "team": "blue"
+    },
+    {
+      "x": -25.2,
+      "y": 0,
+      "z": 25,
+      "yaw": 0,
+      "team": "red"
+    },
+    {
+      "x": -8.4,
+      "y": 0,
+      "z": 25,
+      "yaw": 0,
+      "team": "red"
+    },
+    {
+      "x": 8.4,
+      "y": 0,
+      "z": 25,
+      "yaw": 0,
+      "team": "red"
+    },
+    {
+      "x": 25.2,
+      "y": 0,
+      "z": 25,
+      "yaw": 0,
+      "team": "red"
+    }
+  ],
+  "waypoints": [
+    {
+      "id": "w0",
+      "x": -33,
+      "y": 0,
+      "z": -26
+    },
+    {
+      "id": "w1",
+      "x": -33,
+      "y": 0,
+      "z": 16
+    },
+    {
+      "id": "w2",
+      "x": -31,
+      "y": 0,
+      "z": 12
+    },
+    {
+      "id": "w3",
+      "x": -29,
+      "y": 0,
+      "z": 12
+    },
+    {
+      "id": "w4",
+      "x": -27,
+      "y": 0,
+      "z": 8
+    },
+    {
+      "id": "w5",
+      "x": -25,
+      "y": 0,
+      "z": 4
+    },
+    {
+      "id": "w6",
+      "x": -23,
+      "y": 0,
+      "z": 16
+    },
+    {
+      "id": "w7",
+      "x": -21,
+      "y": 0,
+      "z": 24
+    },
+    {
+      "id": "w8",
+      "x": -19,
+      "y": 0,
+      "z": 16
+    },
+    {
+      "id": "w9",
+      "x": -17,
+      "y": 0,
+      "z": 6
+    },
+    {
+      "id": "w10",
+      "x": -15,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "id": "w11",
+      "x": -13,
+      "y": 0,
+      "z": 10
+    },
+    {
+      "id": "w12",
+      "x": -11,
+      "y": 0,
+      "z": 12
+    },
+    {
+      "id": "w13",
+      "x": -9,
+      "y": 0,
+      "z": 16
+    },
+    {
+      "id": "w14",
+      "x": -7,
+      "y": 0,
+      "z": 16
+    },
+    {
+      "id": "w15",
+      "x": -5,
+      "y": 0,
+      "z": 16
+    },
+    {
+      "id": "w16",
+      "x": -3,
+      "y": 0,
+      "z": 12
+    },
+    {
+      "id": "w17",
+      "x": -1,
+      "y": 0,
+      "z": 10
+    },
+    {
+      "id": "w18",
+      "x": 1,
+      "y": 0,
+      "z": 4
+    },
+    {
+      "id": "w19",
+      "x": 3,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "id": "w20",
+      "x": 5,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "id": "w21",
+      "x": 7,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "id": "w22",
+      "x": 9,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "id": "w23",
+      "x": 11,
+      "y": 0,
+      "z": 2
+    },
+    {
+      "id": "w24",
+      "x": 13,
+      "y": 0,
+      "z": 24
+    },
+    {
+      "id": "w25",
+      "x": 15,
+      "y": 0,
+      "z": 20
+    },
+    {
+      "id": "w26",
+      "x": 17,
+      "y": 0,
+      "z": 26
+    },
+    {
+      "id": "w27",
+      "x": 21,
+      "y": 0,
+      "z": -2
+    },
+    {
+      "id": "w28",
+      "x": 25,
+      "y": 0,
+      "z": -10
+    },
+    {
+      "id": "w29",
+      "x": 27,
+      "y": 0,
+      "z": -8
+    },
+    {
+      "id": "w30",
+      "x": 29,
+      "y": 0,
+      "z": -8
+    },
+    {
+      "id": "w31",
+      "x": 31,
+      "y": 0,
+      "z": -8
+    },
+    {
+      "id": "w32",
+      "x": 33,
+      "y": 0,
+      "z": -16
+    },
+    {
+      "id": "w33",
+      "x": 33,
+      "y": 0,
+      "z": 26
+    },
+    {
+      "id": "w34",
+      "x": 0,
+      "y": 0,
+      "z": 5
+    },
+    {
+      "id": "w35",
+      "x": -19,
+      "y": 0,
+      "z": 9
+    },
+    {
+      "id": "w36",
+      "x": 17,
+      "y": 0,
+      "z": -12
+    },
+    {
+      "id": "w37",
+      "x": 20,
+      "y": 1.8,
+      "z": 10
+    },
+    {
+      "id": "w38",
+      "x": -24,
+      "y": 0,
+      "z": -5
+    }
+  ],
+  "trainingTargets": [
+    {
+      "id": "T-1",
+      "x": -32,
+      "y": 0,
+      "z": -2
+    },
+    {
+      "id": "T-2",
+      "x": -10,
+      "y": 0,
+      "z": -18
+    },
+    {
+      "id": "T-3",
+      "x": 12,
+      "y": 0,
+      "z": -8
+    },
+    {
+      "id": "T-4",
+      "x": 30,
+      "y": 0,
+      "z": -18
+    },
+    {
+      "id": "T-5",
+      "x": 18,
+      "y": 0,
+      "z": -18
+    },
+    {
+      "id": "T-6",
+      "x": -30,
+      "y": 0,
+      "z": -18
+    },
+    {
+      "id": "T-7",
+      "x": -10,
+      "y": 0,
+      "z": -4
+    },
+    {
+      "id": "T-8",
+      "x": 20,
+      "y": 0,
+      "z": -8
+    }
+  ],
+  "arenaDesign": {
+    "revision": 2,
+    "concept": "Praça desértica, arcadas diagonais e vielas de bazar",
+    "landmarks": [
+      {
+        "name": "Praça",
+        "x": 0,
+        "z": 5,
+        "y": 0
+      },
+      {
+        "name": "Arcada oeste",
+        "x": -19,
+        "z": 9,
+        "y": 0
+      },
+      {
+        "name": "Arcada leste",
+        "x": 17,
+        "z": -12,
+        "y": 0
+      },
+      {
+        "name": "Mirante",
+        "x": 20,
+        "z": 10,
+        "y": 1.8
+      },
+      {
+        "name": "Bazar",
+        "x": -24,
+        "z": -5,
+        "y": 0
+      }
+    ]
+  },
+  "layoutMode": "tdm"
+}

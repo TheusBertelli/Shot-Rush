@@ -1,5 +1,5 @@
 # Graphics Engineer — Ember Tactical
-- Leia o guia `docs/EMBER_TACTICAL_ART_DIRECTION.md` e AGENTS.md. Preserve a física, IA, colisões, balística, áudio, protocolo e frame pacing.
+- Leia o guia `docs/design/ember-tactical.md` e AGENTS.md. Preserve a física, IA, colisões, balística, áudio, protocolo e frame pacing.
 - Inventarie ownership: recursos de arena não pertencem ao viewmodel, aos efeitos ou ao renderer. Compartilhe somente dentro do mesmo escopo ou com referência explícita. Descarte uma vez ao trocar arena; desvincule render targets antes de descartá-los.
 - Não aplique LOD em superfícies físicas, spawns, alvos ou efeitos de combate. A decoração não pode simular cobertura. Mantenha materiais e luzes legíveis em todos os perfis.
 - Preserve caminho direto para Bloom Off/Leve. Sem novas passagens globais obrigatórias, dependências ou alocações por frame. Meça antes de introduzir batching espacial; não troque draw calls por triângulos sem evidência.
@@ -13,3 +13,9 @@
 - Piloto 1.5.3-hotfix.2: Foundry/Metro substituem os blocos visuais selecionados com `prop-models.js` e `prop-render.js`. A camada antiga é mantida para comparação e para os sete mapas restantes. O limite de 2200 triângulos era para decoração plana, não um orçamento aprovado para o novo modelo. Não aplicar LOD aos modelos que representam colisão. A aprovação visual e o desempenho Intel UHD ainda estão pendentes; não expandir sem inspeção humana.
 
 - 1.5.3-hotfix.3: autor aprovou visualmente Foundry/Metro e autorizou expansão. Preservar suas malhas exatas. Nove arenas usam modelos essenciais sem LOD; alvenaria e venezianas são famílias próprias. Validação visual das sete novas arenas e benchmark Intel UHD pendentes.
+
+- 1.5.3-hotfix.5: o template comum de três rotas foi rejeitado. Preservar as topologias individuais e a biblioteca de props; os JSONs físicos são a fonte autoral. Não voltar a gerar todos os mapas com um único template.
+
+- 1.5.4: efeitos ambientais separados de partículas de combate. Um lote Points por mapa, atributos estáticos e animação no shader; efeitos sem colisão, sem novas luzes e sem passes adicionais. Perfis temáticos usam caminhos varridos livres, fade perto da câmera, distância limitada, máximo 192 pontos. Respeitar movimento reduzido e perfil automático; descartar no setMap/dispose. Não declarar aprovação visual sem WebGL.
+
+- 1.5.5: compactação de malhas estáticas é exata por bits Float32 de todos os atributos, após calcular normais; manter ordem dos triângulos, UVs, cores e arestas. Piso só pode unir células contíguas com material e sombreamento constante idênticos; células não uniformes preservam diagonal e atributos. Congelar matrizes locais apenas das malhas estáticas (luzes adicionadas posteriormente permanecem móveis). O benchmark CPU usa `optimize=false/true`, compara atributos dos props e kits e testa troca de qualidade/descarte; não confundir bytes de buffers com VRAM ou triângulos totais com draw calls renderizados. WebGL e Windows permanecem portões de aprovação.

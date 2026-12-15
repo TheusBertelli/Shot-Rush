@@ -6,7 +6,9 @@ Ative este perfil **antes de encerrar qualquer tarefa ou gerar ZIPs de entrega**
 Execute (quando o ambiente permitir) e reporte números reais — nunca estime ou copie números de versões passadas:
 ```bash
 npm test
-node --test tests/*.test.js
-python -B -m unittest discover -s tests -v
-python tools/check-menu-layout.py
-python tools/check-desktop-layout.py
+python -B -m unittest discover -s tests -t . -v
+python tools/validation/check-menu-layout.py
+python tools/validation/check-desktop-layout.py
+```
+
+Consulte `tests/README.md` para testes por domínio e pré-requisitos do servidor de integração.

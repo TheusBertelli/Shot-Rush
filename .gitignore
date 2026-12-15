@@ -27,15 +27,18 @@ playwright-report/
 test-results/
 
 # Unused local audio imports (keep instructions)
-audio_inbox/*
-!audio_inbox/LEIA-ME.txt
+workspace/audio-inbox/*
+!workspace/audio-inbox/LEIA-ME.txt
 
-# Runtime assets must remain versioned: public/audio/, public/js/world/,
+# Runtime assets must remain versioned: public/audio/, public/data/maps/,
 # server/data/, public/vendor/ (Three.js + license), server/_vendor/.
 
-# Desktop build outputs (runtime is staged by tools/prepare-desktop.py)
+# Desktop build outputs (runtime is staged by tools/desktop/prepare-desktop.py)
 dist/
 desktop/runtime/
 
 # Personal sound packs: do not publish third-party audio.
 /public/audio/custom/
+
+# CI browser release output
+release-browser/

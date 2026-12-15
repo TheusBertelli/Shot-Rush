@@ -1,14 +1,17 @@
 {
   "name": "arena-afterglow",
-  "version": "1.5.3-hotfix.3",
+  "version": "1.6.2-hotfix.1a",
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests/*.test.js",
+    "test": "node tools/validation/run-tests.mjs",
+    "test:js": "node tools/validation/run-tests.mjs",
+    "test:integration": "node tools/validation/run-tests.mjs integration",
     "prepare:desktop": "node desktop/prepare-assets.mjs",
     "desktop": "npm run prepare:desktop && electron .",
     "desktop:lan": "npm run prepare:desktop && electron . --lan",
-    "dist:win": "npm run prepare:desktop && node desktop/build.mjs"
+    "dist:win": "npm run prepare:desktop && node desktop/build.mjs",
+    "dist:player": "python -B tools/desktop/package-player.py"
   },
   "license": "MIT",
   "description": "FPS tático 3D offline e LAN",
@@ -40,7 +43,12 @@
       {
         "from": "public",
         "to": "game/public",
-        "filter": ["**/*", "!audio/custom/**"]
+        "filter": [
+          "**/*",
+          "!audio/custom/**",
+          "!labs/**",
+          "!js/labs/**"
+        ]
       },
       {
         "from": "server",

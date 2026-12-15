@@ -1,6 +1,6 @@
-# Instalação — Arena Afterglow — Desktop 1.5.3-hotfix.3 / Motor 1.5.3-hotfix.3
+# Instalação — Arena Afterglow — Desktop 1.6.2-hotfix.1a / Motor 1.6.2-hotfix.1a
 
-> Para a versão desktop 1.5.3-hotfix.3 Electron no Windows x64, consulte [docs/DESKTOP.md](docs/DESKTOP.md). Este guia continua sendo o procedimento da versão de navegador.
+> Para a versão desktop 1.6.2-hotfix.1a Electron no Windows x64, consulte [docs/guides/desktop.md](docs/guides/desktop.md). Este guia continua sendo o procedimento da versão de navegador.
 
 ## 1. Preparação
 
@@ -10,7 +10,7 @@ Extraia o ZIP em uma pasta com acesso de leitura e escrita. O computador que hos
 
 O cliente usa o módulo Three.js da família r160. A ferramenta `instalar.bat` verifica o arquivo local e, se necessário, tenta obter a versão 0.160.1 do registro npm por HTTPS com verificação de certificados. Ela não depende do executável npm.
 
-A distribuição de código recebida para esta release não inclui a biblioteca. Se a sua instalação anterior já possui os arquivos, copie ambos para `public/vendor/`:
+A distribuição completa desta release inclui a biblioteca e a licença. Se a sua instalação anterior já possui os arquivos, copie ambos para `public/vendor/`:
 
 - `three.module.js`
 - `THREE-LICENSE.txt`
@@ -44,7 +44,7 @@ A rede precisa permitir comunicação entre os PCs e acesso TCP à porta 3000. S
 
 ## 4. Atualizar uma instalação existente
 
-Feche o servidor e o Electron, faça backup e aplique o PATCH 1.5.3-hotfix.3 somente sobre a versão piloto 1.5.3-hotfix.2 (ZIP PILOTO-COMPLETO ou PILOTO-PATCH já aplicado), mantendo `public/vendor/`, dependências locais e configurações. Nenhuma exclusão manual é necessária. O ZIP completo é uma alternativa para instalação nova. Não aplique o patch diretamente sobre um EXE instalado.
+Feche o servidor e o Electron e faça backup. Para migrar de uma versão anterior à reorganização, extraia a Developer Edition completa em uma pasta nova; não sobrescreva arquivos antigos que foram realocados. O patch estrutural da etapa 6 é apenas para a etapa 5.5. Para jogar por navegador, use a Player Edition e suas instruções próprias. Não aplique patches diretamente sobre um EXE instalado. Consulte [distribuição](docs/guides/distribution.md).
 
 - Navegador: `diagnostico.bat` → `instalar.bat` se faltar Three.js → `iniciar.bat` (ou `iniciar_lan.bat` em rede autorizada).
 - Electron: `preparar_desktop.bat` → `iniciar_desktop.bat` → `gerar_executaveis.bat` depois dos testes.
@@ -52,4 +52,6 @@ Feche o servidor e o Electron, faça backup e aplique o PATCH 1.5.3-hotfix.3 som
 - O Electron não baixa novamente o executável se ele já estiver presente. A primeira preparação e o build podem exigir downloads autorizados.
 - Execute os validadores e confira os resultados. A ausência de Three.js local é uma pendência de preparação, não erro de Python.
 
-Consulte [Desktop](docs/DESKTOP.md) e [Auditoria pré-1.4.0](docs/PRE_140_AUDIT_AND_ELECTRON_1313.md). Os relatórios históricos permanecem em `docs/` e não descrevem necessariamente o procedimento atual.
+Consulte [Desktop](docs/guides/desktop.md) e [Auditoria pré-1.4.0](docs/audits/1.3.13-pre-1.4-audit-and-electron.md). Os relatórios históricos permanecem em `docs/` e não descrevem necessariamente o procedimento atual.
+
+**LAN:** todos os jogadores devem usar a mesma versão de mapas; o protocolo continua 1, mas versões anteriores possuem colisões incompatíveis.

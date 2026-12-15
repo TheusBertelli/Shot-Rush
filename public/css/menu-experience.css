@@ -1,28 +1,105 @@
 /* Ember Vector / menu-only compositor motion. Never animate layout geometry. */
-.ev-shell:not([hidden])::before{
- content:"";position:fixed;top:0;right:0;width:min(420px,42vw);height:min(300px,40vh);
- pointer-events:none;background:radial-gradient(ellipse at 80% 0%,#ec9c5222,transparent 70%);
- opacity:.45;transform:scale(.92);transform-origin:top right;animation:ember-atmosphere 10s ease-in-out infinite alternate;
+.ev-shell:not([hidden])::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: min(420px,42vw);
+  height: min(300px,40vh);
+  pointer-events: none;
+  background: radial-gradient(ellipse at 80% 0%,#ec9c5222,transparent 70%);
+  opacity: .45;
+  transform: scale(.92);
+  transform-origin: top right;
+  animation: ember-atmosphere 10s ease-in-out infinite alternate;
 }
-@keyframes ember-atmosphere{to{opacity:.85;transform:scale(1.03)}}
+@keyframes ember-atmosphere {
+  to {
+    opacity: .85;
+    transform: scale(1.03);
+  }
+}
 .ev-shell:not([hidden]) > .ev-sidebar::after {
- content:""; position:absolute; inset:0 0 0 auto; width:2px; pointer-events:none;
- background:linear-gradient(0deg,transparent 10%,#e2a16b 48%,transparent 90%);
- opacity:.35; transform:scaleY(.55); animation:ember-sidebar-breathe 8s ease-in-out infinite alternate;
+  content: "";
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 2px;
+  pointer-events: none;
+  background: linear-gradient(0deg,transparent 10%,#e2a16b 48%,transparent 90%);
+  opacity: .35;
+  transform: scaleY(.55);
+  animation: ember-sidebar-breathe 8s ease-in-out infinite alternate;
 }
-@keyframes ember-sidebar-breathe {to{opacity:.72;transform:scaleY(1)}}
-.ev-shell:not([hidden]) .arena-art::after,.ev-shell:not([hidden]) .initial-map-frame::after{
- content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,#ffd3a013 48%,transparent 62%);opacity:0;
- animation:ember-scan 11s ease-in-out infinite;
+@keyframes ember-sidebar-breathe {
+  to {
+    opacity: .72;
+    transform: scaleY(1);
+  }
 }
-@keyframes ember-scan{0%,100%{opacity:0;transform:translateX(-8%)}45%{opacity:.8;transform:translateX(8%)}70%{opacity:0;transform:translateX(12%)}}
-.ev-shell .ev-sidebar nav > *{position:relative;transition:transform 160ms cubic-bezier(.22,1,.36,1)}
-.ev-shell button:not(:disabled),.ev-shell .game-select:not([aria-disabled=true]){transition:transform 160ms cubic-bezier(.22,1,.36,1)}
-@media(hover:hover){.ev-shell button:not(:disabled):hover,.ev-shell .ev-sidebar nav > a:hover{transform:translateY(-1px)}}
-.ev-shell button:not(:disabled):active,.ev-shell .ev-sidebar nav > a:active{transform:scale(.985)}
-.ev-shell [data-settings-category]:not([hidden]){animation:ember-panel-in 180ms cubic-bezier(.22,1,.36,1) both}
-#pause:not([hidden]) .panel,#settings:not([hidden]):not(.inline-menu) .panel,#controls:not([hidden]):not(.inline-menu) .panel{animation:ember-panel-in 180ms cubic-bezier(.22,1,.36,1) both}
-@keyframes ember-panel-in{from{opacity:.8;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-.ev-shell[hidden]::before,.ev-shell[hidden]::after,.ev-shell[hidden] *::after{animation:none!important}
-.reduced-motion .ev-shell::before,.reduced-motion .ev-shell::after,.reduced-motion .ev-shell *::after,.reduced-motion #pause .panel,.reduced-motion #settings .panel,.reduced-motion #controls .panel{animation:none!important;transition:none!important}
-@media(prefers-reduced-motion:reduce){.ev-shell::before,.ev-shell::after,.ev-shell *::after,#pause .panel,#settings .panel,#controls .panel{animation:none!important;transition:none!important}}
+.ev-shell:not([hidden]) .arena-art::after,.ev-shell:not([hidden]) .initial-map-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg,transparent 30%,#ffd3a013 48%,transparent 62%);
+  opacity: 0;
+  animation: ember-scan 11s ease-in-out infinite;
+}
+@keyframes ember-scan {
+  0%,100% {
+    opacity: 0;
+    transform: translateX(-8%);
+  }
+  45% {
+    opacity: .8;
+    transform: translateX(8%);
+  }
+  70% {
+    opacity: 0;
+    transform: translateX(12%);
+  }
+}
+.ev-shell .ev-sidebar nav > * {
+  position: relative;
+  transition: transform 160ms cubic-bezier(.22,1,.36,1);
+}
+.ev-shell button:not(:disabled),.ev-shell .game-select:not([aria-disabled=true]) {
+  transition: transform 160ms cubic-bezier(.22,1,.36,1);
+}
+@media(hover:hover) {
+  .ev-shell button:not(:disabled):hover,.ev-shell .ev-sidebar nav > a:hover {
+    transform: translateY(-1px);
+  }
+}
+.ev-shell button:not(:disabled):active,.ev-shell .ev-sidebar nav > a:active {
+  transform: scale(.985);
+}
+.ev-shell [data-settings-category]:not([hidden]) {
+  animation: ember-panel-in 180ms cubic-bezier(.22,1,.36,1) both;
+}
+#pause:not([hidden]) .panel,#settings:not([hidden]):not(.inline-menu) .panel,#controls:not([hidden]):not(.inline-menu) .panel {
+  animation: ember-panel-in 180ms cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes ember-panel-in {
+  from {
+    opacity: .8;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.ev-shell[hidden]::before,.ev-shell[hidden]::after,.ev-shell[hidden] *::after {
+  animation: none!important;
+}
+.reduced-motion .ev-shell::before,.reduced-motion .ev-shell::after,.reduced-motion .ev-shell *::after,.reduced-motion #pause .panel,.reduced-motion #settings .panel,.reduced-motion #controls .panel {
+  animation: none!important;
+  transition: none!important;
+}
+@media(prefers-reduced-motion:reduce) {
+  .ev-shell::before,.ev-shell::after,.ev-shell *::after,#pause .panel,#settings .panel,#controls .panel {
+    animation: none!important;
+    transition: none!important;
+  }
+}

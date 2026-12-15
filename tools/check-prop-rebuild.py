@@ -18,6 +18,7 @@ def visit(path):
     sources[path]=re.sub(r'''((?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+))(['"])([^'"\n]+)\2''',repl,s)
 for module in ['/js/world/build.js','/js/engine/world-resources.js','/js/engine/surface-library.js','/js/engine/textures.js']:visit(module)
 ids=['foundry','metro','oasis','outpost','courtyard','industrial-zone','maze','compound','resoforge']
+ids += [i+"-ffa" for i in ids]
 maps=[json.loads((root/'js/world'/f'{id}.json').read_text(encoding='utf-8')) for id in ids]
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--no-sandbox'])

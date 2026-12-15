@@ -17,7 +17,7 @@ class NineArenasIntegration(unittest.TestCase):
         from pathlib import Path
         from urllib.request import urlopen
         from server.match import world,navigation,cast,floor_kind
-        from tools.architecture import architecture
+        from tools.maps.architecture import architecture
         self.assertEqual(len(MAPS),9)
         root=Path(__file__).resolve().parents[1]/'public/js/world'
         for name in MAPS:

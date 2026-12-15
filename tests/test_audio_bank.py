@@ -1,5 +1,5 @@
 import json, os, unittest, struct, math
-from tools.wav_info import wav_info
+from tools.audio.wav_info import wav_info
 from pathlib import Path
 from urllib.request import urlopen
 from server.match import Match, W, cast, boxplanes

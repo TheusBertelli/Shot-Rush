@@ -8,4 +8,4 @@ const {WEAPONS,PENETRATION_CLASSES} = await import('../public/js/weapons/config.
 const {PARTS} = await import('../public/js/weapons/ballistics.js');
 const {navigationFor} = await import('../public/js/world/navigation.js');
 fs.writeFileSync(new URL('rules.json',out),JSON.stringify({weapons:WEAPONS,physics:RULES,parts:PARTS,penetration:{classes:PENETRATION_CLASSES,materials:PENETRATION_MATERIALS,...PENETRATION_RULES}}));
-for(const f of [...Object.keys(MAPS),'switchyard','cistern']){const map=JSON.parse(fs.readFileSync(new URL(`public/js/world/${f}.json`,root)));const nav=navigationFor(map);fs.writeFileSync(new URL(`${map.id}.json`,out),JSON.stringify({nodes:nav.nodes,walkable:nav.walkable.map(n=>n.id)}));}
+for(const f of [...Object.keys(MAPS),...Object.keys(MAPS).map(id=>id+'-ffa'),'switchyard','cistern']){const map=JSON.parse(fs.readFileSync(new URL(`public/js/world/${f}.json`,root)));const nav=navigationFor(map);fs.writeFileSync(new URL(`${map.id}.json`,out),JSON.stringify({nodes:nav.nodes,walkable:nav.walkable.map(n=>n.id)}));}

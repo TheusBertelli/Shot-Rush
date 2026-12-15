@@ -1,0 +1,883 @@
+{
+  "javascript": {
+    "moduleCount": 112,
+    "edgeCount": 261,
+    "cycles": [],
+    "rank": [
+      {
+        "file": "public/js/network/lan.js",
+        "imports": 34,
+        "importedBy": 0
+      },
+      {
+        "file": "public/js/main.js",
+        "imports": 33,
+        "importedBy": 0
+      },
+      {
+        "file": "public/js/engine/renderer.js",
+        "imports": 14,
+        "importedBy": 3
+      },
+      {
+        "file": "public/js/entities/bot-ai.js",
+        "imports": 14,
+        "importedBy": 2
+      },
+      {
+        "file": "public/js/entities/bot-visuals.js",
+        "imports": 8,
+        "importedBy": 3
+      },
+      {
+        "file": "public/js/weapons/arsenal.js",
+        "imports": 8,
+        "importedBy": 7
+      },
+      {
+        "file": "public/js/weapons/viewmodel.js",
+        "imports": 8,
+        "importedBy": 3
+      },
+      {
+        "file": "public/js/audio/audio.js",
+        "imports": 7,
+        "importedBy": 3
+      },
+      {
+        "file": "public/js/world/build.js",
+        "imports": 7,
+        "importedBy": 2
+      },
+      {
+        "file": "public/js/network/fire-feedback.js",
+        "imports": 6,
+        "importedBy": 1
+      },
+      {
+        "file": "public/js/labs/animation-preview.js",
+        "imports": 5,
+        "importedBy": 0
+      },
+      {
+        "file": "public/js/labs/audio-preview.js",
+        "imports": 5,
+        "importedBy": 0
+      },
+      {
+        "file": "public/js/labs/graphics-preview.js",
+        "imports": 5,
+        "importedBy": 0
+      },
+      {
+        "file": "public/js/labs/props-preview.js",
+        "imports": 5,
+        "importedBy": 0
+      },
+      {
+        "file": "public/js/audio/player-shell.js",
+        "imports": 4,
+        "importedBy": 0
+      }
+    ],
+    "functions": [
+      {
+        "file": "public/js/entities/bot-ai.js",
+        "name": "tick",
+        "line": 264,
+        "decisions": 179,
+        "statements": 306
+      },
+      {
+        "file": "public/js/main.js",
+        "name": "frame",
+        "line": 766,
+        "decisions": 106,
+        "statements": 223
+      },
+      {
+        "file": "public/js/weapons/viewmodel.js",
+        "name": "update",
+        "line": 664,
+        "decisions": 104,
+        "statements": 205
+      },
+      {
+        "file": "public/js/network/lan.js",
+        "name": "frame",
+        "line": 917,
+        "decisions": 97,
+        "statements": 153
+      },
+      {
+        "file": "public/js/world/prop-models.js",
+        "name": "modelProp",
+        "line": 133,
+        "decisions": 95,
+        "statements": 120
+      },
+      {
+        "file": "public/js/network/lan.js",
+        "name": "onEvent",
+        "line": 748,
+        "decisions": 77,
+        "statements": 75
+      },
+      {
+        "file": "public/js/weapons/viewmodel.js",
+        "name": "model",
+        "line": 197,
+        "decisions": 76,
+        "statements": 345
+      },
+      {
+        "file": "public/js/entities/bot-visuals.js",
+        "name": "tick",
+        "line": 269,
+        "decisions": 75,
+        "statements": 193
+      },
+      {
+        "file": "public/js/weapons/arsenal.js",
+        "name": "tick",
+        "line": 202,
+        "decisions": 74,
+        "statements": 118
+      },
+      {
+        "file": "public/js/weapons/effects.js",
+        "name": "shot",
+        "line": 212,
+        "decisions": 58,
+        "statements": 169
+      },
+      {
+        "file": "public/js/world/build.js",
+        "name": "buildWorld",
+        "line": 11,
+        "decisions": 58,
+        "statements": 190
+      },
+      {
+        "file": "public/js/engine/physics.js",
+        "name": "stepPlayer",
+        "line": 94,
+        "decisions": 52,
+        "statements": 147
+      },
+      {
+        "file": "public/js/engine/surface-art.js",
+        "name": "paint",
+        "line": 47,
+        "decisions": 52,
+        "statements": 102
+      },
+      {
+        "file": "public/js/network/lan.js",
+        "name": "acceptSnapshot",
+        "line": 621,
+        "decisions": 48,
+        "statements": 108
+      },
+      {
+        "file": "public/js/weapons/choreography.js",
+        "name": "choreography",
+        "line": 72,
+        "decisions": 48,
+        "statements": 111
+      },
+      {
+        "file": "public/js/network/fire-feedback.js",
+        "name": "advance",
+        "line": 26,
+        "decisions": 45,
+        "statements": 60
+      },
+      {
+        "file": "public/js/network/lan.js",
+        "name": "hud",
+        "line": 857,
+        "decisions": 42,
+        "statements": 50
+      },
+      {
+        "file": "public/js/weapons/arsenal.js",
+        "name": "hurt",
+        "line": 85,
+        "decisions": 42,
+        "statements": 44
+      },
+      {
+        "file": "public/js/network/lan.js",
+        "name": "<anônima>",
+        "line": 1094,
+        "decisions": 36,
+        "statements": 110
+      },
+      {
+        "file": "public/js/weapons/effects.js",
+        "name": "tick",
+        "line": 479,
+        "decisions": 34,
+        "statements": 96
+      }
+    ],
+    "graph": {
+      "public/js/audio/acoustics.js": [
+        "public/js/weapons/ballistics.js",
+        "public/js/world/spatial-index.js"
+      ],
+      "public/js/audio/audio.js": [
+        "public/js/audio/acoustics.js",
+        "public/js/audio/cues.js",
+        "public/js/audio/custom-bank.js",
+        "public/js/audio/fallback.js",
+        "public/js/audio/mix.js",
+        "public/js/audio/motion.js",
+        "public/js/world/surfaces.js"
+      ],
+      "public/js/audio/cues.js": [],
+      "public/js/audio/custom-bank.js": [],
+      "public/js/audio/fallback.js": [],
+      "public/js/audio/mix.js": [],
+      "public/js/audio/motion.js": [
+        "public/js/engine/physics.js"
+      ],
+      "public/js/audio/player-shell.js": [
+        "public/js/audio/audio.js",
+        "public/js/audio/session.js",
+        "public/js/ui/fullscreen.js",
+        "public/js/ui/settings.js"
+      ],
+      "public/js/audio/session.js": [
+        "public/js/audio/audio.js"
+      ],
+      "public/js/engine/atmosphere.js": [
+        "public/js/engine/night-light.js"
+      ],
+      "public/js/engine/bloom-mode.js": [],
+      "public/js/engine/bloom.js": [],
+      "public/js/engine/decoration-lod.js": [],
+      "public/js/engine/environment-fx.js": [],
+      "public/js/engine/forms.js": [],
+      "public/js/engine/frame-pacing.js": [],
+      "public/js/engine/gpu-timer.js": [],
+      "public/js/engine/graphics.js": [
+        "public/js/engine/surface-library.js",
+        "public/js/ui/settings.js"
+      ],
+      "public/js/engine/local-light-pool.js": [],
+      "public/js/engine/movement-rules.js": [],
+      "public/js/engine/night-light.js": [],
+      "public/js/engine/performance.js": [],
+      "public/js/engine/physics.js": [
+        "public/js/engine/movement-rules.js",
+        "public/js/world/map.js",
+        "public/js/world/spatial-index.js"
+      ],
+      "public/js/engine/profile.js": [
+        "public/js/engine/frame-pacing.js"
+      ],
+      "public/js/engine/renderer.js": [
+        "public/js/engine/atmosphere.js",
+        "public/js/engine/bloom-mode.js",
+        "public/js/engine/bloom.js",
+        "public/js/engine/decoration-lod.js",
+        "public/js/engine/environment-fx.js",
+        "public/js/engine/gpu-timer.js",
+        "public/js/engine/graphics.js",
+        "public/js/engine/local-light-pool.js",
+        "public/js/engine/night-light.js",
+        "public/js/engine/performance.js",
+        "public/js/engine/static-geometry.js",
+        "public/js/engine/textures.js",
+        "public/js/engine/world-resources.js",
+        "public/js/world/build.js"
+      ],
+      "public/js/engine/static-geometry.js": [],
+      "public/js/engine/surface-art.js": [
+        "public/js/engine/surface-library.js"
+      ],
+      "public/js/engine/surface-library.js": [],
+      "public/js/engine/textures.js": [
+        "public/js/engine/surface-art.js",
+        "public/js/engine/surface-library.js"
+      ],
+      "public/js/engine/world-resources.js": [
+        "public/js/engine/surface-library.js"
+      ],
+      "public/js/entities/ai-adaptation.js": [
+        "public/js/entities/ai-config.js"
+      ],
+      "public/js/entities/ai-combat.js": [
+        "public/js/entities/ai-config.js"
+      ],
+      "public/js/entities/ai-config.js": [],
+      "public/js/entities/ai-foundation.js": [
+        "public/js/entities/ai-config.js"
+      ],
+      "public/js/entities/bot-ai.js": [
+        "public/js/audio/motion.js",
+        "public/js/engine/physics.js",
+        "public/js/entities/ai-adaptation.js",
+        "public/js/entities/ai-combat.js",
+        "public/js/entities/ai-config.js",
+        "public/js/entities/ai-foundation.js",
+        "public/js/entities/ffa-performance.js",
+        "public/js/entities/match-rules.js",
+        "public/js/weapons/arsenal.js",
+        "public/js/weapons/ballistics.js",
+        "public/js/weapons/config.js",
+        "public/js/weapons/survival.js",
+        "public/js/world/navigation.js",
+        "public/js/world/tactical-navigation.js"
+      ],
+      "public/js/entities/bot-visuals.js": [
+        "public/js/engine/bloom-mode.js",
+        "public/js/engine/forms.js",
+        "public/js/entities/character-pose.js",
+        "public/js/entities/leg-pose.js",
+        "public/js/entities/solo.js",
+        "public/js/weapons/choreography.js",
+        "public/js/weapons/visual-ik.js",
+        "public/js/weapons/world-model.js"
+      ],
+      "public/js/entities/character-pose.js": [
+        "public/js/engine/physics.js",
+        "public/js/weapons/ballistics.js"
+      ],
+      "public/js/entities/ffa-performance.js": [],
+      "public/js/entities/input.js": [
+        "public/js/audio/session.js",
+        "public/js/entities/mouse-look.js"
+      ],
+      "public/js/entities/leg-pose.js": [
+        "public/js/engine/movement-rules.js"
+      ],
+      "public/js/entities/match-rules.js": [],
+      "public/js/entities/mouse-look.js": [],
+      "public/js/entities/solo.js": [
+        "public/js/engine/physics.js",
+        "public/js/entities/ffa-performance.js",
+        "public/js/entities/match-rules.js",
+        "public/js/weapons/survival.js"
+      ],
+      "public/js/entities/targets.js": [
+        "public/js/engine/forms.js",
+        "public/js/entities/training-options.js",
+        "public/js/entities/training-session.js",
+        "public/js/weapons/ballistics.js"
+      ],
+      "public/js/entities/training-counterfire.js": [
+        "public/js/weapons/arsenal.js",
+        "public/js/weapons/ballistics.js"
+      ],
+      "public/js/entities/training-options.js": [
+        "public/js/engine/physics.js",
+        "public/js/entities/training-session.js",
+        "public/js/weapons/survival.js",
+        "public/js/world/navigation.js"
+      ],
+      "public/js/entities/training-session.js": [],
+      "public/js/labs/ai-preview.js": [
+        "public/js/engine/physics.js",
+        "public/js/entities/ai-foundation.js",
+        "public/js/entities/bot-ai.js",
+        "public/js/world/map.js"
+      ],
+      "public/js/labs/animation-preview.js": [
+        "public/js/entities/bot-visuals.js",
+        "public/js/weapons/arsenal.js",
+        "public/js/weapons/config.js",
+        "public/js/weapons/impact-decals.js",
+        "public/js/weapons/viewmodel.js"
+      ],
+      "public/js/labs/audio-preview.js": [
+        "public/js/audio/audio.js",
+        "public/js/audio/custom-bank.js",
+        "public/js/audio/motion.js",
+        "public/js/weapons/config.js",
+        "public/js/world/spatial-index.js"
+      ],
+      "public/js/labs/graphics-preview.js": [
+        "public/js/engine/atmosphere.js",
+        "public/js/engine/profile.js",
+        "public/js/engine/renderer.js",
+        "public/js/ui/settings.js",
+        "public/js/world/map.js"
+      ],
+      "public/js/labs/materials-preview.js": [
+        "public/js/engine/surface-art.js",
+        "public/js/engine/surface-library.js"
+      ],
+      "public/js/labs/props-preview.js": [
+        "public/js/engine/atmosphere.js",
+        "public/js/engine/bloom.js",
+        "public/js/engine/surface-library.js",
+        "public/js/engine/world-resources.js",
+        "public/js/world/build.js"
+      ],
+      "public/js/labs/tactical-preview.js": [
+        "public/js/world/map.js"
+      ],
+      "public/js/main.js": [
+        "public/js/audio/session.js",
+        "public/js/engine/frame-pacing.js",
+        "public/js/engine/physics.js",
+        "public/js/engine/profile.js",
+        "public/js/engine/renderer.js",
+        "public/js/entities/bot-ai.js",
+        "public/js/entities/bot-visuals.js",
+        "public/js/entities/ffa-performance.js",
+        "public/js/entities/input.js",
+        "public/js/entities/mouse-look.js",
+        "public/js/entities/solo.js",
+        "public/js/entities/targets.js",
+        "public/js/entities/training-counterfire.js",
+        "public/js/entities/training-session.js",
+        "public/js/ui/arena-preview.js",
+        "public/js/ui/combat-hud.js",
+        "public/js/ui/damage-feedback.js",
+        "public/js/ui/fullscreen.js",
+        "public/js/ui/hit-feedback.js",
+        "public/js/ui/match-phase.js",
+        "public/js/ui/match-result.js",
+        "public/js/ui/score-hud.js",
+        "public/js/ui/settings.js",
+        "public/js/ui/shop.js",
+        "public/js/weapons/arsenal.js",
+        "public/js/weapons/camera-recoil.js",
+        "public/js/weapons/config.js",
+        "public/js/weapons/effects.js",
+        "public/js/weapons/survival.js",
+        "public/js/weapons/tracer-origin.js",
+        "public/js/weapons/viewmodel.js",
+        "public/js/world/map.js",
+        "public/js/world/surfaces.js"
+      ],
+      "public/js/network/client.js": [],
+      "public/js/network/combat-feedback.js": [],
+      "public/js/network/fire-feedback.js": [
+        "public/js/engine/physics.js",
+        "public/js/weapons/arsenal.js",
+        "public/js/weapons/config.js",
+        "public/js/weapons/handling.js",
+        "public/js/weapons/shell-reload.js",
+        "public/js/weapons/survival.js"
+      ],
+      "public/js/network/lan.js": [
+        "public/js/audio/cues.js",
+        "public/js/audio/session.js",
+        "public/js/engine/frame-pacing.js",
+        "public/js/engine/physics.js",
+        "public/js/engine/profile.js",
+        "public/js/engine/renderer.js",
+        "public/js/entities/bot-visuals.js",
+        "public/js/entities/input.js",
+        "public/js/entities/mouse-look.js",
+        "public/js/entities/solo.js",
+        "public/js/network/combat-feedback.js",
+        "public/js/network/fire-feedback.js",
+        "public/js/network/sync.js",
+        "public/js/ui/arena-preview.js",
+        "public/js/ui/combat-hud.js",
+        "public/js/ui/damage-feedback.js",
+        "public/js/ui/fullscreen.js",
+        "public/js/ui/hit-feedback.js",
+        "public/js/ui/match-phase.js",
+        "public/js/ui/match-result.js",
+        "public/js/ui/native-controls.js",
+        "public/js/ui/room-chat.js",
+        "public/js/ui/score-hud.js",
+        "public/js/ui/settings.js",
+        "public/js/ui/shop.js",
+        "public/js/weapons/ballistics.js",
+        "public/js/weapons/camera-recoil.js",
+        "public/js/weapons/config.js",
+        "public/js/weapons/effects.js",
+        "public/js/weapons/survival.js",
+        "public/js/weapons/tracer-origin.js",
+        "public/js/weapons/viewmodel.js",
+        "public/js/world/map.js",
+        "public/js/world/surfaces.js"
+      ],
+      "public/js/network/sync.js": [
+        "public/js/engine/physics.js",
+        "public/js/weapons/config.js",
+        "public/js/weapons/survival.js"
+      ],
+      "public/js/ui/arena-preview.js": [
+        "public/js/world/map.js"
+      ],
+      "public/js/ui/combat-hud.js": [
+        "public/js/engine/movement-rules.js",
+        "public/js/ui/hit-feedback.js",
+        "public/js/weapons/ballistics.js",
+        "public/js/weapons/survival.js"
+      ],
+      "public/js/ui/damage-feedback.js": [],
+      "public/js/ui/fullscreen.js": [
+        "public/js/audio/session.js"
+      ],
+      "public/js/ui/hardware-graphics.js": [],
+      "public/js/ui/hit-feedback.js": [
+        "public/js/entities/ffa-performance.js"
+      ],
+      "public/js/ui/match-phase.js": [
+        "public/js/ui/match-result.js"
+      ],
+      "public/js/ui/match-result.js": [],
+      "public/js/ui/menu.js": [
+        "public/js/audio/session.js"
+      ],
+      "public/js/ui/native-controls.js": [
+        "public/js/audio/cues.js"
+      ],
+      "public/js/ui/room-chat.js": [],
+      "public/js/ui/score-hud.js": [
+        "public/js/weapons/config.js"
+      ],
+      "public/js/ui/settings.js": [
+        "public/js/engine/bloom-mode.js",
+        "public/js/entities/mouse-look.js",
+        "public/js/ui/hardware-graphics.js"
+      ],
+      "public/js/ui/shop.js": [
+        "public/js/audio/cues.js",
+        "public/js/weapons/config.js"
+      ],
+      "public/js/weapons/animation.js": [
+        "public/js/weapons/arsenal.js"
+      ],
+      "public/js/weapons/arsenal.js": [
+        "public/js/engine/physics.js",
+        "public/js/entities/ffa-performance.js",
+        "public/js/weapons/ballistics.js",
+        "public/js/weapons/camera-recoil.js",
+        "public/js/weapons/config.js",
+        "public/js/weapons/handling.js",
+        "public/js/weapons/shell-reload.js",
+        "public/js/weapons/survival.js"
+      ],
+      "public/js/weapons/ballistics.js": [
+        "public/js/engine/movement-rules.js",
+        "public/js/weapons/config.js",
+        "public/js/world/surfaces.js"
+      ],
+      "public/js/weapons/blast-visual.js": [],
+      "public/js/weapons/camera-recoil.js": [
+        "public/js/weapons/config.js",
+        "public/js/weapons/handling.js",
+        "public/js/weapons/survival.js"
+      ],
+      "public/js/weapons/choreography.js": [
+        "public/js/weapons/arsenal.js"
+      ],
+      "public/js/weapons/config.js": [
+        "public/js/engine/movement-rules.js",
+        "public/js/weapons/survival.js"
+      ],
+      "public/js/weapons/effects.js": [
+        "public/js/engine/bloom-mode.js",
+        "public/js/weapons/blast-visual.js",
+        "public/js/weapons/impact-decals.js",
+        "public/js/weapons/impact-style.js"
+      ],
+      "public/js/weapons/handling.js": [
+        "public/js/engine/movement-rules.js"
+      ],
+      "public/js/weapons/impact-decals.js": [],
+      "public/js/weapons/impact-style.js": [],
+      "public/js/weapons/shell-reload.js": [],
+      "public/js/weapons/survival.js": [
+        "public/js/engine/movement-rules.js"
+      ],
+      "public/js/weapons/tracer-origin.js": [],
+      "public/js/weapons/viewmodel.js": [
+        "public/js/engine/bloom-mode.js",
+        "public/js/engine/forms.js",
+        "public/js/weapons/animation.js",
+        "public/js/weapons/choreography.js",
+        "public/js/weapons/config.js",
+        "public/js/weapons/tracer-origin.js",
+        "public/js/weapons/visual-ik.js",
+        "public/js/weapons/world-model.js"
+      ],
+      "public/js/weapons/visual-ik.js": [],
+      "public/js/weapons/world-model.js": [],
+      "public/js/world/arena-art.js": [
+        "public/js/world/surfaces.js"
+      ],
+      "public/js/world/build.js": [
+        "public/js/engine/atmosphere.js",
+        "public/js/engine/static-geometry.js",
+        "public/js/engine/textures.js",
+        "public/js/world/arena-art.js",
+        "public/js/world/prop-models.js",
+        "public/js/world/prop-render.js",
+        "public/js/world/surfaces.js"
+      ],
+      "public/js/world/map.js": [
+        "public/js/world/spatial-index.js"
+      ],
+      "public/js/world/navigation.js": [
+        "public/js/engine/physics.js",
+        "public/js/world/spatial-index.js"
+      ],
+      "public/js/world/prop-models.js": [
+        "public/js/world/surfaces.js"
+      ],
+      "public/js/world/prop-render.js": [
+        "public/js/engine/textures.js",
+        "public/js/world/prop-models.js"
+      ],
+      "public/js/world/spatial-index.js": [],
+      "public/js/world/surfaces.js": [],
+      "public/js/world/tactical-navigation.js": [
+        "public/js/engine/physics.js",
+        "public/js/entities/ai-config.js",
+        "public/js/world/navigation.js",
+        "public/js/world/spatial-index.js"
+      ],
+      "desktop/build.mjs": [
+        "desktop/server-process.mjs"
+      ],
+      "desktop/connect-preload.cjs": [],
+      "desktop/connect.js": [],
+      "desktop/desktop-policy.mjs": [],
+      "desktop/discovery.mjs": [
+        "desktop/server-process.mjs"
+      ],
+      "desktop/frame-policy.mjs": [],
+      "desktop/game-preload.cjs": [],
+      "desktop/main.mjs": [
+        "desktop/desktop-policy.mjs",
+        "desktop/discovery.mjs",
+        "desktop/frame-policy.mjs",
+        "desktop/server-process.mjs"
+      ],
+      "desktop/prepare-assets.mjs": [],
+      "desktop/server-process.mjs": [],
+      "desktop/verify-helpers.mjs": [],
+      "desktop/verify-package.mjs": [
+        "desktop/server-process.mjs",
+        "desktop/verify-helpers.mjs"
+      ]
+    }
+  },
+  "python": {
+    "moduleCount": 15,
+    "edgeCount": 16,
+    "cycles": [],
+    "rank": [
+      {
+        "file": "match.py",
+        "imports": 7,
+        "importedBy": 1
+      },
+      {
+        "file": "rooms.py",
+        "imports": 3,
+        "importedBy": 1
+      },
+      {
+        "file": "app.py",
+        "imports": 2,
+        "importedBy": 1
+      },
+      {
+        "file": "ai_combat.py",
+        "imports": 1,
+        "importedBy": 1
+      },
+      {
+        "file": "desktop_entry.py",
+        "imports": 1,
+        "importedBy": 0
+      },
+      {
+        "file": "ai_adaptation.py",
+        "imports": 1,
+        "importedBy": 1
+      },
+      {
+        "file": "tactical_navigation.py",
+        "imports": 1,
+        "importedBy": 1
+      },
+      {
+        "file": "match_rules.py",
+        "imports": 0,
+        "importedBy": 2
+      },
+      {
+        "file": "discovery.py",
+        "imports": 0,
+        "importedBy": 1
+      },
+      {
+        "file": "__init__.py",
+        "imports": 0,
+        "importedBy": 0
+      },
+      {
+        "file": "outbox.py",
+        "imports": 0,
+        "importedBy": 1
+      },
+      {
+        "file": "setup_assets.py",
+        "imports": 0,
+        "importedBy": 0
+      },
+      {
+        "file": "ai_foundation.py",
+        "imports": 0,
+        "importedBy": 4
+      },
+      {
+        "file": "ffa_performance.py",
+        "imports": 0,
+        "importedBy": 1
+      },
+      {
+        "file": "spatial.py",
+        "imports": 0,
+        "importedBy": 1
+      }
+    ],
+    "functions": [
+      {
+        "file": "match.py",
+        "name": "ai",
+        "line": 893,
+        "decision_nodes": 133
+      },
+      {
+        "file": "match.py",
+        "name": "combat",
+        "line": 688,
+        "decision_nodes": 77
+      },
+      {
+        "file": "rooms.py",
+        "name": "handle",
+        "line": 108,
+        "decision_nodes": 77
+      },
+      {
+        "file": "match.py",
+        "name": "move",
+        "line": 152,
+        "decision_nodes": 44
+      },
+      {
+        "file": "match.py",
+        "name": "step",
+        "line": 1129,
+        "decision_nodes": 35
+      },
+      {
+        "file": "match.py",
+        "name": "hurt",
+        "line": 632,
+        "decision_nodes": 24
+      },
+      {
+        "file": "match.py",
+        "name": "spawn",
+        "line": 552,
+        "decision_nodes": 21
+      },
+      {
+        "file": "app.py",
+        "name": "process_request",
+        "line": 116,
+        "decision_nodes": 19
+      },
+      {
+        "file": "ai_foundation.py",
+        "name": "score_actions",
+        "line": 18,
+        "decision_nodes": 19
+      },
+      {
+        "file": "match.py",
+        "name": "cast",
+        "line": 375,
+        "decision_nodes": 18
+      },
+      {
+        "file": "app.py",
+        "name": "websocket",
+        "line": 54,
+        "decision_nodes": 18
+      },
+      {
+        "file": "match.py",
+        "name": "cast_shot",
+        "line": 409,
+        "decision_nodes": 17
+      },
+      {
+        "file": "rooms.py",
+        "name": "loop",
+        "line": 316,
+        "decision_nodes": 17
+      },
+      {
+        "file": "tactical_navigation.py",
+        "name": "route",
+        "line": 49,
+        "decision_nodes": 17
+      },
+      {
+        "file": "tactical_navigation.py",
+        "name": "cover",
+        "line": 96,
+        "decision_nodes": 16
+      }
+    ],
+    "graph": {
+      "ai_combat": [
+        "ai_foundation"
+      ],
+      "desktop_entry": [
+        "app"
+      ],
+      "match": [
+        "ai_adaptation",
+        "ai_combat",
+        "ai_foundation",
+        "ffa_performance",
+        "match_rules",
+        "spatial",
+        "tactical_navigation"
+      ],
+      "match_rules": [],
+      "discovery": [],
+      "rooms": [
+        "match",
+        "match_rules",
+        "outbox"
+      ],
+      "__init__": [],
+      "app": [
+        "discovery",
+        "rooms"
+      ],
+      "outbox": [],
+      "ai_adaptation": [
+        "ai_foundation"
+      ],
+      "setup_assets": [],
+      "ai_foundation": [],
+      "ffa_performance": [],
+      "spatial": [],
+      "tactical_navigation": [
+        "ai_foundation"
+      ]
+    }
+  },
+  "limitations": "Grafo estático de módulos autorais ativos; imports não literais, usos no DOM e dependências externas não são computados. Contagem de nós de decisão é indicador, não complexidade ciclomática formal."
+}

@@ -1,6 +1,6 @@
 import io, tempfile, unittest, wave
 from pathlib import Path
-from tools.import_audio import import_local, register, usable
+from tools.audio.import_audio import import_local, register, usable
 
 def wav():
     b=io.BytesIO()

@@ -1,11 +1,11 @@
-# Avisos de terceiros — Arena Afterglow 1.0.0
+# Avisos de terceiros — Arena Afterglow 1.6.2-hotfix.1a
 
 A licença MIT na raiz se aplica às partes originais do projeto sob titularidade do autor. Componentes de terceiros mantêm suas licenças e avisos originais.
 
 | Componente | Licença | Distribuição |
 |---|---|---|
 | WebSockets 16.0 | BSD-3-Clause | Incluído em `server/_vendor/websockets/`; aviso em `server/_vendor/WEBSOCKETS-LICENSE.txt` |
-| Three.js 0.160.1 | MIT | Dependência local obrigatória; não presente no ZIP de origem. `server/setup_assets.py` obtém módulo e licença oficiais. |
+| Three.js 0.160.1 | MIT | Dependência local obrigatória; incluída nos ZIPs da etapa 6 em public/vendor/. `server/setup_assets.py` obtém módulo e licença oficiais. |
 | Electron 45.7.0 | MIT e licenças de componentes Chromium/Node | Empacotamento desktop; preservar `LICENSE.electron.txt` e `LICENSES.chromium.html` gerados no pacote. |
 | CPython 3.14.11 | PSF e licenças de componentes | Runtime Windows embeddable; manter `python/LICENSE.txt` na distribuição. |
 | electron-builder 26.18.0 | MIT | Ferramenta de build, não necessária para execução. |

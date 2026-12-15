@@ -40,7 +40,7 @@ class Outbox:
             self.fail()
             return
         # Freeze mutable Match fields (slots, scores, event data) before yielding.
-        raw = json.dumps(msg, separators=(',', ':'), allow_nan=False)
+        raw = json.dumps(msg, separators = (',', ':'), allow_nan = False)
         size = len(raw)  # JSON defaults to ASCII escaping, so bytes == chars.
         if self.bytes + size - (old[2] if old else 0) > MAX_BYTES or len(self.queue) + (0 if old else 1) > MAX_MESSAGES:
             self.fail()
@@ -89,7 +89,7 @@ class Outbox:
                     self.failed = True
             if self.failed and not self.stopped:
                 try:
-                    await asyncio.wait_for(self.ws.close(code=1013, reason='Network backpressure'), CLOSE_TIMEOUT)
+                    await asyncio.wait_for(self.ws.close(code = 1013, reason = 'Network backpressure'), CLOSE_TIMEOUT)
                 except Exception:
                     transport = getattr(self.ws, 'transport', None)
                     if transport is not None:

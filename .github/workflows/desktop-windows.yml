@@ -41,9 +41,16 @@ jobs:
               try { $null = Invoke-RestMethod "http://127.0.0.1:$env:PORT/api/status"; $ready = $true; break } catch { Start-Sleep -Milliseconds 250 }
             }
             if (-not $ready) { throw 'Servidor de testes indisponível' }
-            python -B -m unittest discover -s tests -v
+            python -B -m unittest discover -s tests -t . -v
             if ($LASTEXITCODE -ne 0) { throw 'Falha nos testes Python' }
           } finally { if (-not $server.HasExited) { Stop-Process -Id $server.Id } }
+      - name: Build browser Player Edition
+        run: python -B tools/desktop/package-player.py --output release-browser/Arena-Afterglow-${{ steps.meta.outputs.version }}-Structural-Player-Browser.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Arena-Afterglow-${{ steps.meta.outputs.version }}-player-browser
+          path: release-browser/*.zip
+          if-no-files-found: error
       - name: Build and verify Windows x64 packages
         run: npm run dist:win
       - uses: actions/upload-artifact@v4

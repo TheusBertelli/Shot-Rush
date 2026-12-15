@@ -1,3 +1,98 @@
+# Structural & Codebase Evolution — etapa 6 (motor 1.6.2-hotfix.1a)
+
+- Consolida as etapas de organização e refatoração, com distribuições separadas de código-fonte e jogador.
+- Exclui laboratórios e backups da distribuição para jogadores, mantendo os recursos de partida; verifica o conteúdo do pacote desktop contra a árvore de origem.
+- Adiciona geração offline da Player Edition para navegador, manifesto SHA-256 e instruções atuais. O protocolo e as regras permanecem inalterados.
+
+# 1.6.2-hotfix.1a — FFA Feedback & Notification Unification
+
+- Unifica as medalhas em uma fila visual, distingue abates rápidos de sequências de vida, adiciona confirmação de assistência e sons originais sintetizados.
+- Torna visíveis os pontos FFA, proteção restante e morte súbita. Preserva regras de combate e vitória.
+
+# 1.6.2-hotfix.1 — FFA Evolution
+
+- Rivalidades, vingança, interrupção, liderança e recuperação no FFA.
+- Assistências, pontuação de desempenho e marcos de sequência, sem alterar vitória.
+- Placar FFA mostra assistências, pontos e melhor sequência.
+
+# 1.6.2 — Game Modes Foundation
+
+- Configurações de duração, meta, respawn e proteção; prorrogação opcional de até 60 s.
+- Avaliação de exposição por adversário e concentração perto do spawn; ranking consistente com a regra de vitória.
+- Mantém limite de nove participantes FFA, TDM 3v3, sem fogo amigo e protocolo LAN 1.
+
+# 1.6.1 — Advanced Training System
+
+- Exercícios livres, tracking, flick, reflexo e controle de recuo; menu F3 com reinício e estatísticas.
+- Alvos configuráveis, reserva infinita opcional e contrafogo local no treino livre.
+- Preserva mapas, combate competitivo e protocolo LAN 1.
+
+# 1.6.0-hotfix.4 — Combat Polish & Stability
+
+- Isola o feedback local de combate por geração do ator no LAN.
+- Limpa indicadores transitórios e sons de confirmação nas transições de vida/partida.
+- Apresenta dano de vida/colete no treino; preserva regras de combate e protocolo LAN 1.
+
+# 1.6.0-hotfix.3 — Survival Mechanics
+
+- Regeneração de vida/armadura centralizada e desacelerada; disparos interrompem a recuperação.
+- Recompensa parcial de munição limitada ao equipamento carregado, sem recuperar vida/armadura ou cooldown.
+- Campo de treinamento mantém reabastecimento integral.
+
+# 1.6.0-hotfix.2 — Damage & Weapon Balance
+
+- Calibração de dano/queda de dano da MP5, AK e Helios.
+- Centraliza a regra fixa de dano da faca no helper do cliente.
+- Preserva economia, cadência, penetração, sobrevivência e mapas.
+
+# 1.6.0-hotfix.1 — Gunplay & Weapon Handling
+
+- Perfis de manipulação individuais compartilhados via rules.json.
+- Recuperação e sequência de disparos por tempo, com recuo individual.
+- Preserva dano, economia, cadência, recargas e padrão fixo da escopeta.
+
+# 1.6.0 — Combat Evolution (primeira etapa)
+
+- Unifica a dispersão exibida com a regra do disparo.
+- Corrige decaimento de estabilidade durante bloqueios de disparo e limpa recuo visual ao equipar no LAN.
+- Helios recebe impulso visual próprio; ADS e movimento reduzido atenuam movimento cosmético.
+- Feedback de dano recebido distingue vida e escudo, usando confirmações de combate.
+- Nenhuma alteração em dano, preço, física, layouts ou cadência nominal.
+
+# 1.5.5 — Graphics Optimization & Stability
+
+- Compactação exata de vértices estáticos preservando normais, cores, UVs e ordem dos triângulos.
+- União de células uniformes do piso; amostragem de iluminação uma vez por vértice da grade.
+- Matrizes locais estáticas para malhas da arena e inventário de bytes de geometria no laboratório.
+- Física, mapas, IA, LAN, áudio, Bloom e frame pacing preservados.
+
+# 1.5.4 — Visual Effects & Environment
+
+- Partículas ambientais determinísticas e temáticas para as 18 variantes de arena, em um lote de pontos animado na GPU.
+- Controle independente Desligado/Leve/Médio/Alto/Ultra; movimento reduzido desativa a camada; ajuste automático conservador.
+- Poeira, areia, neve, vapor, pólen e brasas; impactos cosméticos de areia/neve e poeira conforme material.
+- Laboratório gráfico e inventário de recursos atualizados. Mapas, física, IA, LAN e frame pacing preservados.
+
+# 1.5.3-hotfix.6 — Mode Layouts & Training
+
+- Nove variantes FFA independentes, sem bases de equipe; 24 spawns neutros por arena. TDM preserva polos e arquitetura.
+- Revisão seletiva de coberturas, caixas volumétricas maiores e três estilos novos.
+- Aba Campo de treinamento e menu F3 para alvos móveis e coletes.
+- Seleção de geometria por modo em Solo/LAN, grafos e fixtures regenerados.
+
+# 1.5.3-hotfix.5 — Deathmatch Identity Rework
+
+- Substituição da planta genérica por nove layouts autorais baseados nas identidades arquitetônicas recuperadas da hotfix.3.
+- Mezanino Foundry, trilho Metro, arcadas Oasis, hangar Outpost, praça Courtyard, docas Industrial Zone, labirinto Maze, Compound fortificado e forja Resoforge.
+- Spawns FFA revisados, marcos próprios, grafos LAN e fixtures regenerados; laboratórios e prévias atualizados.
+- Sem novos modos, armas, dependências ou mudanças de física/IA. Validação humana e FPS Intel UHD pendentes.
+
+# 1.5.3-hotfix.4 — Tactical Layout Rework / etapa 1
+
+- Reconstrução física das nove arenas: três rotas, dois conectores transversais, setores de disputa laterais e Meio.
+- Regeneração de spawns FFA e navegação LAN. Bases TDM, envelope, materiais, regras e protocolo preservados.
+- Laboratório tático e auditoria de conectividade/tempos teóricos. Sem C4, utilitários novos ou alteração de modo.
+
 # 1.5.3-hotfix.3 — Ember Tactical: Full Arena Prop Rollout
 
 - Expansão da reconstrução volumétrica para Oasis, Outpost, Courtyard, Industrial Zone, Maze, Compound e Resoforge.
@@ -32,7 +127,7 @@
 
 - 20 superfícies procedurais Ember Tactical, com resolução real por perfil, desgaste controlado, relevo e rugosidade seletivos.
 - Troca de qualidade com descarte de texturas, biblioteca Canvas 2D e estimativas de armazenamento no laboratório gráfico.
-- UVs, geometrias estáticas, física, IA, áudio e protocolo preservados. Veja `docs/MATERIAL_TEXTURE_SYSTEM_151.md`.
+- UVs, geometrias estáticas, física, IA, áudio e protocolo preservados. Veja `docs/releases/1.5.x/1.5.1-material-texture-system.md`.
 
 ## 1.5.0 — Graphics Engine Overhaul
 
@@ -43,21 +138,21 @@
 
 - Visibilidade booleana LAN, filtros de percepção e reaproveitamento de estruturas do Solo.
 - Corrige aquisição após renascimento, decaimento de adaptação independente do orçamento de decisões e troca de arma LAN em confronto próximo.
-- Preserva regras, protocolo LAN 1 e renderer; auditoria em `docs/AI_OPTIMIZATION_STABILITY_145.md`.
+- Preserva regras, protocolo LAN 1 e renderer; auditoria em `docs/releases/1.4.x/1.4.5-ai-optimization-stability.md`.
 
 ## 1.4.4 — Difficulty & Adaptation
 
 - Parâmetros das quatro dificuldades centralizados em `ai-foundation.json`; dano e velocidade sem multiplicadores por dificuldade.
 - Reação, estabilização, erro, rajadas e avaliação de risco ajustados em Solo e LAN.
 - Adaptação visual gradual e limitada, com decaimento de confiança, sem leitura de inimigos ocultos; diagnóstico no laboratório de IA.
-- Física, regras de armas, rede, gráficos e banco de áudio preservados. Veja `docs/AI_DIFFICULTY_ADAPTATION_144.md`.
+- Física, regras de armas, rede, gráficos e banco de áudio preservados. Veja `docs/releases/1.4.x/1.4.4-ai-difficulty-adaptation.md`.
 
 ## 1.4.3 — Humanized Combat & Teamwork (inclui 1.4.2)
 
 - Política de combate compartilhada JS/Python: estabilização, rajadas, recuperação e erro de mira transitório.
 - Perfis para as nove armas e seis personalidades; rádio de equipe aproximado, destinos complementares e prevenção de disparo na linha de aliados.
 - Laboratório de IA com FFA/TDM e indicadores de combate; testes de paridade e diagnóstico de desempenho.
-- Física, balanceamento, protocolo LAN 1, áudio e renderização preservados. Veja `docs/AI_COMBAT_TEAMWORK_143.md`.
+- Física, balanceamento, protocolo LAN 1, áudio e renderização preservados. Veja `docs/releases/1.4.x/1.4.3-ai-combat-teamwork.md`.
 
 ## 1.4.1 — Tactical Navigation
 
@@ -107,7 +202,7 @@
 - Confirmações de troca de servidor/VSync e erros em modais HTML; fallback nativo apenas quando não há janela do jogo.
 - Seis WAVs de metal refinados, com limiar auditivo de queda e cooldown de aterrissagem em JS/Python, sem mudar a física.
 - Os 11 WAVs de UI permanecem intactos porque o novo sample de clique não foi anexado.
-- Consulte `docs/UX_FULLSCREEN_AUDIO_FIX_1312.md` para resultados e limitações.
+- Consulte `docs/releases/1.3.x/1.3.12-ux-fullscreen-audio-fix.md` para resultados e limitações.
 
 # 1.3.11 — Bloom, Laser & Arsenal
 
@@ -115,7 +210,7 @@
 - Bloom existente recebe núcleos de flash, contornos, explosão e feixe energético; decals refinados.
 - M870 com recarga por cartucho, interrupção e previsão/autoridade LAN.
 - Nomes de exibição atualizados; Helios L-1 acrescentada sem renumerar a faca ou armas anteriores.
-- Dez novos WAVs locais originais. Consulte `docs/BLOOM_ARSENAL_AND_LASER_1311.md` para testes e limites.
+- Dez novos WAVs locais originais. Consulte `docs/releases/1.3.x/1.3.11-bloom-arsenal-and-laser.md` para testes e limites.
 
 # 1.3.10 — Character Remodel & Icon
 
@@ -259,7 +354,7 @@
 - Uma preparação da câmera por frame ativo e reutilização dos dados públicos de snapshots LAN.
 - Relatório local de desempenho ampliado com P99, 1% low, tempo de CPU e contagem de recursos gráficos.
 - Protocolo LAN 1, física a 120 Hz, rede a 30 Hz e layout preservados.
-- Novos testes de equivalência e ferramentas de benchmark. Veja `docs/PERFORMANCE_110.md`.
+- Novos testes de equivalência e ferramentas de benchmark. Veja `docs/releases/1.1.x/1.1.0-performance.md`.
 
 
 ## 1.0.1 — Desktop Experience
@@ -289,19 +384,19 @@ Primeira versão estável numerada do Arena Afterglow, baseada na `0.5.21-hotfix
 
 ## [0.5.21-hotfix.2] — LAN Stability
 - Bots configuráveis nos dois modos, capacidade efetiva no lobby, sincronização de configurações, reinício e fechamento de salas.
-- Veja [HOTFIX_0521_LAN](docs/HOTFIX_0521_LAN.md).
+- Veja [HOTFIX_0521_LAN](docs/releases/0.5.x/0.5.21-lan-hotfix.md).
 
 ## [0.5.21-hotfix.1] — Stability
 - Dropdowns idempotentes, enquadramento e chat/HUD corrigidos, recuperação de recuo compartilhada e novos passos secos.
-- Veja [HOTFIX_0521](docs/HOTFIX_0521.md).
+- Veja [HOTFIX_0521](docs/releases/0.5.x/0.5.21-hotfix.md).
 
 ## [0.5.21] — Tactical Movement
 - Aceleração, fricção, counter-strafe, caminhada silenciosa, agachamento, salto, tagging e paridade física.
-- Veja [TACTICAL_MOVEMENT_0521](docs/TACTICAL_MOVEMENT_0521.md).
+- Veja [TACTICAL_MOVEMENT_0521](docs/releases/0.5.x/0.5.21-tactical-movement.md).
 
 ## [0.5.17–0.5.20]
 - Nove arenas, mixagem revisada, precisão de mouse e wallbang.
-- Veja [NINE_ARENAS_0517](docs/NINE_ARENAS_0517.md), [CLEAN_MIX_0518](docs/CLEAN_MIX_0518.md), [PRECISION_INPUT_0519](docs/PRECISION_INPUT_0519.md) e [WALLBANG_0520](docs/WALLBANG_0520.md).
+- Veja [NINE_ARENAS_0517](docs/releases/0.5.x/0.5.17-nine-arenas.md), [CLEAN_MIX_0518](docs/releases/0.5.x/0.5.18-clean-mix.md), [PRECISION_INPUT_0519](docs/releases/0.5.x/0.5.19-precision-input.md) e [WALLBANG_0520](docs/releases/0.5.x/0.5.20-wallbang.md).
 
 ## Versões anteriores
 - Desenvolvimento incremental do motor 3D, arsenal, bots Solo, multiplayer e polimento de interface/áudio. Registros históricos em `docs/`.

@@ -13,7 +13,7 @@ class SimTest(unittest.TestCase):
     def test_friendly_damage_and_team_points(self):
         m=self.match('tdm',bots=4);a=m.actors['a'];friend=next(p for p in m.actors.values() if p['bot'] and p['team']=='blue');enemy=m.actors['b'];friend['protect']=enemy['protect']=0;self.assertEqual(m.hurt(a,friend,100,W[4]),0);m.hurt(a,enemy,100,W[2]);self.assertEqual(m.scores['blue'],1)
     def test_floor_blast(self):
-        m=self.match();a,b=m.actors.values();a.update(x=0,y=0,z=0,yaw=0,height=1.72);b.update(x=.7,y=0,z=0,yaw=0,height=1.72);h=cast(m.map,[],[0,2,0],[0,-1,0],5);self.assertTrue(h['world']);self.assertGreater(splash(m.map,h,b,W[4]),0)
+        m=self.match();a,b=m.actors.values();p=m.map['spawns'][0];a.update(x=p['x'],y=0,z=p['z'],yaw=0,height=1.72);b.update(x=p['x']+.7,y=0,z=p['z'],yaw=0,height=1.72);h=cast(m.map,[],[p['x'],2,p['z']],[0,-1,0],5);self.assertTrue(h['world']);self.assertGreater(splash(m.map,h,b,W[4]),0)
     def test_weapon_budget_ammo_and_reload(self):
         m=self.match();a=m.actors['a'];a['drawLeft']=0;a['protect']=0;a['slots'][0]['ammo']=1;m.combat(a,{'fire':True,'press':True});self.assertEqual(a['slots'][0]['ammo'],0);self.assertEqual(a['weapon'],0);m.select(a,4);self.assertEqual(a['weapon'],0)
         for _ in range(240):m.combat(a,{})

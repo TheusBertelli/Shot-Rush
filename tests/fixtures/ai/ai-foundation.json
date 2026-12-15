@@ -1,0 +1,9 @@
+[
+ {"name":"healthy visible", "state":{"hp":100,"ammo":1,"reserve":20,"usable":true,"reloading":false,"visible":true,"threats":1,"memory":1,"arrived":false,"retreatReady":true},"expected":"ENGAGE"},
+ {"name":"empty under fire", "state":{"hp":70,"ammo":0,"reserve":20,"usable":false,"reloading":false,"visible":true,"threats":1,"memory":1,"arrived":false,"retreatReady":true},"expected":"COVER"},
+ {"name":"critical health", "state":{"hp":15,"ammo":1,"reserve":20,"usable":true,"reloading":false,"visible":true,"threats":2,"memory":1,"arrived":false,"retreatReady":true},"expected":"RETREAT"},
+ {"name":"quiet reload", "state":{"hp":80,"ammo":0.1,"reserve":20,"usable":true,"reloading":false,"visible":false,"threats":0,"memory":0,"arrived":false,"retreatReady":true},"expected":"RELOAD"},
+ {"name":"heard sound", "state":{"hp":80,"ammo":1,"reserve":20,"usable":true,"reloading":false,"visible":false,"threats":0,"memory":0.6,"arrived":false,"retreatReady":true},"expected":"INVESTIGATE"},
+ {"name":"arrived", "state":{"hp":80,"ammo":1,"reserve":20,"usable":true,"reloading":false,"visible":false,"threats":0,"memory":0.5,"arrived":true,"retreatReady":true},"expected":"SEARCH"},
+ {"name":"expired", "state":{"hp":80,"ammo":1,"reserve":20,"usable":true,"reloading":false,"visible":false,"threats":0,"memory":0,"arrived":true,"retreatReady":true},"expected":"PATROL"}
+]
