@@ -1,4 +1,5 @@
-import { currentActorEvent, currentTargetEvent, hasFreshHurt } from './combat-feedback.js';
+import { matchesVisualRoster } from './visual-roster.js';
+import { currentActorEvent, currentTargetEvent, hasFreshHurt, consumeSnapshotEvents } from './combat-feedback.js';
 import { createDamageFeedback, registerDamage, paintDamage, resetDamage } from '../ui/damage-feedback.js';
 import { bindFullscreen } from '../ui/fullscreen.js';
 import { presentResult, resultModel } from '../ui/match-result.js';
@@ -8,7 +9,7 @@ const localRecoil = { recoilPitch: 0, recoilYaw: 0 };
 import { landingDip, RULES } from '../engine/physics.js';
 import { mouseAngles, canAim } from '../entities/mouse-look.js';
 import { outcomeFor } from '../audio/cues.js';
-import { gameConfirm, gameDialog } from '../ui/native-controls.js?v=1.6.2-hotfix.1a';
+import { gameConfirm, gameDialog } from '../ui/native-controls.js?v=1.6.2-hotfix.1f';
 import { presentActorConfirmation, presentAssist, assistDelta } from '../ui/hit-feedback.js';
 import { appendKillFeedWeapon, topScore } from '../ui/score-hud.js';
 import { RoomChat } from '../ui/room-chat.js';
@@ -42,12 +43,13 @@ const RESUME_WINDOW = 120000;
 audio.setMode(true);
 bindPhaseAudio(audio);
 let unloading = false;
-window.addEventListener('pagehide', () => {
+function deactivateConnection() {
     unloading = true;
     clearTimeout(retryTimer);
-    if (ws && ws.readyState < 2)
-        ws.close();
-});
+    if (ws && ws.readyState < 2) ws.close();
+}
+window.addEventListener('pagehide', deactivateConnection);
+window.addEventListener('afterglow:deactivate', deactivateConnection);
 window.addEventListener('pageshow', e => {
     if (e.persisted) {
         unloading = false;
@@ -176,6 +178,7 @@ async function confirmRoomAction(action, message, title, confirmText) {
 }
 for (const a of document.querySelectorAll('[data-leave-nav]'))
     a.onclick = e => {
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
         if (!room)
             return;
         e.preventDefault();
@@ -193,15 +196,22 @@ $('controls').querySelector('[data-close]').onclick = () => show('controls', fal
 function leave() {
     leaveRequested = true;
     saveToken(null);
-    if (!send('room.leave')) {
-        navigateGame(navDestination || '/lan.html');
-    }
-    else {
-        stopGame();
-        room = null;
-        chat.setRoom(null);
-        show('lobby', false);
-        show('room-browser', true);
+    const sent = send('room.leave');
+    stopGame();
+    room = null;
+    chat.setRoom(null);
+    show('lobby', false);
+    show('room-browser', true);
+    if (!sent) {
+        // A disconnected room cannot acknowledge the leave. Do not keep the
+        // former match mounted, or navigate to the already active LAN URL.
+        waitingResume = false;
+        resync = false;
+        if (navDestination) {
+            const dest = navDestination;
+            navDestination = null;
+            navigateGame(dest);
+        }
     }
 }
 for (const id of ['leave-room', 'leave-match', 'result-leave'])
@@ -226,7 +236,7 @@ $('retry-connection').onclick = () => {
     else
         connect();
 };
-let map = null, renderer = null, THREE = null, disposeGroup = null, Visuals = null, Effects = null, ViewModel = null, viewmodel = null, effects = null, sceneGroup = null, actorGroup = null, visuals = null, remote = [], roster = '', matchId = null, matchSettings = null, loading = false, epoch = 0, latest = null, buffer = new SnapshotBuffer(), pending = [], seq = 0, player = null, local = null, arsenal = null, acc = 0, last = performance.now(), eye = 1.6, fov = settings.fov, damageFlash = createDamageFeedback(), boardTime = 0, telemetryTime = 0, frames = 0, feed = [], lastBoard = '', generation = null, lastEvent = 0, ended = false, shopping = false, settingsOpen = false, wasGrounded = true, walkPhase = 0;
+let map = null, renderer = null, THREE = null, disposeGroup = null, Visuals = null, Effects = null, ViewModel = null, viewmodel = null, effects = null, sceneGroup = null, actorGroup = null, visuals = null, remote = [], roster = [], matchId = null, matchSettings = null, loading = false, epoch = 0, latest = null, buffer = new SnapshotBuffer(), pending = [], seq = 0, player = null, local = null, arsenal = null, acc = 0, last = performance.now(), eye = 1.6, fov = settings.fov, damageFlash = createDamageFeedback(), boardTime = 0, telemetryTime = 0, frames = 0, feed = [], lastBoard = '', generation = null, lastEvent = 0, ended = false, shopping = false, settingsOpen = false, wasGrounded = true, walkPhase = 0;
 let entryPending = false, resultTimer = 0, goUntil = 0;
 const input = new Input(canvas, locked => {
     if (!locked && chat.active)
@@ -412,7 +422,7 @@ function stopGame(resumeMenu = true) {
     visuals = null;
     effects = null;
     remote = [];
-    roster = '';
+    roster = [];
     show('game', false);
     show('hud', false);
     show('pause', false);
@@ -524,10 +534,10 @@ async function startMatch(m) {
     }
 }
 function ensureRemotes(players) {
-    const ps = players.filter(p => p.id !== myId), sig = ps.map(p => p.id).join(',');
-    if (roster === sig && visuals)
+    if (visuals && matchesVisualRoster(roster, players, myId))
         return;
-    roster = sig;
+    const ps = players.filter(p => p.id !== myId);
+    roster = ps.map(({ id, team, color }) => ({ id, team, color }));
     if (actorGroup) {
         sceneGroup.remove(actorGroup);
         disposeGroup(actorGroup);
@@ -599,12 +609,7 @@ function acceptSnapshot(s, initial = false) {
     }
     fireFeedback.sync({ ...me, ack: s.ack }, s.slots, pending);
     arsenal = facade(fireFeedback.state, fireFeedback.state.slots);
-    for (const e of s.events || [])
-        if (e.eventId > lastEvent) {
-            lastEvent = e.eventId;
-            if (!initial)
-                onEvent(e, s);
-        }
+    lastEvent = consumeSnapshotEvents(s.events || [], lastEvent, initial || recovering, e => onEvent(e, s));
     if (!initial && !recovering && !spawned && previous?.hp > 0 && me.hp > 0 && !s.ended && matchSettings.mode === 'ffa')
         presentAssist(assistDelta(previous.assists, me.assists), audio);
     if (!s.ended) {
@@ -668,7 +673,7 @@ function presentShot(s) {
 function onEvent(e, s) {
     const actor = s.players.find(p => p.id === e.actor), victim = s.players.find(p => p.id === e.target), own = e.actor === myId, w = WEAPONS.find(w => w.id === e.weapon);
     if (e.type === 'kill') {
-        if (own && !ended && local?.hp > 0 && currentActorEvent(e, local) && e.ffaEvents?.length)
+        if (own && !ended && !s.ended && local?.hp > 0 && currentActorEvent(e, local) && e.ffaEvents?.length)
             presentFFAMedal(e.ffaEvents, audio, victim?.nick ?? '');
         if (victim && (e.target !== myId || currentTargetEvent(e, local)))
             audio.death(victim.id === myId ? null : e.origin || [victim.x, victim.y, victim.z], victim.id);
@@ -711,7 +716,7 @@ function onEvent(e, s) {
             if (!predicted && e.actorGen === local.gen && local.hp > 0 && input.locked && arsenal.index === WEAPONS.indexOf(w)) {
                 presentShot({ weapon: w, held: e.shotHeld ?? local.held, chain: e.shotChain ?? local.chain, ads: e.shotAds ?? input.ads });
             }
-            if (!ended && currentActorEvent(e, local)) {
+            if (!ended && !s.ended && currentActorEvent(e, local)) {
                 presentActorConfirmation(data, audio, local.hp > 0);
             }
         }
@@ -731,7 +736,7 @@ function onEvent(e, s) {
     else if (e.type === 'impact') {
         effects.shot(data);
         audio.event(data);
-        if (own && !ended && currentActorEvent(e, local)) {
+        if (own && !ended && !s.ended && currentActorEvent(e, local)) {
             presentActorConfirmation(data, audio, local.hp > 0);
         }
     }

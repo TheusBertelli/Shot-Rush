@@ -45,7 +45,7 @@ export function gameRoute(value, view = window) {
 export function navigateGame(value, view = window) {
     const url = gameRoute(value, view);
     if (insideGameHost(view) && typeof view.parent.afterglowNavigate === 'function') {
-        view.parent.afterglowNavigate(url);
+        view.parent.afterglowNavigate(url, view);
         return;
     }
     view.location.href = url;
@@ -65,7 +65,7 @@ export async function enterGameFullscreen(view = window) {
 }
 export function syncGameRoute(view = window) {
     if (insideGameHost(view))
-        view.parent.afterglowSyncRoute?.(view.location.href);
+        view.parent.afterglowSyncRoute?.(view.location.href, view);
 }
 export async function exitGameFullscreen(view = window) {
     const host = fullscreenHost(view);

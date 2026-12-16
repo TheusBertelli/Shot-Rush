@@ -52,9 +52,11 @@ export function bindFullscreen(view = window, lockKeyboard = null) {
     checkbox?.addEventListener('change', toggle);
     button?.addEventListener('click', toggle);
     reflect();
-    view.addEventListener('pagehide', () => {
+    const cleanup = () => {
         view.removeEventListener('keydown', key, true);
         owner.removeEventListener('fullscreenchange', reflect);
         owner.removeEventListener('afterglow:fullscreenchange', reflect);
-    }, { once: true });
+    };
+    view.addEventListener('pagehide', cleanup, { once: true });
+    view.addEventListener('afterglow:deactivate', cleanup, { once: true });
 }

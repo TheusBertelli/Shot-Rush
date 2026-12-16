@@ -16,7 +16,7 @@ for (const tab of tabs)
     });
 // Semantic navigation retains the existing game handlers.
 const $ = id => document.getElementById(id), shell = document.querySelector('.ev-shell'), holder = $('menu-section');
-const home = $('nav-home'), navSolo = $('nav-solo'), solo = $('solo-mode');
+const home = shell.id === 'menu' ? $('nav-home') : null, navSolo = $('nav-solo'), solo = $('solo-mode');
 let current = 'home', section = null, combatMode = 'bots';
 function animatePanel(node) {
     if (!node || shell.hidden || document.documentElement.classList.contains('reduced-motion') || matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -103,7 +103,13 @@ function back() {
         selectNav(null);
 }
 if (home) {
-    $('lan-play').onclick = () => navigateGame('/lan.html');
+    $('lan-play').onclick = () => { closeSection(); navigateGame('/lan.html'); };
+    $('nav-multiplayer').onclick = e => {
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        closeSection();
+        navigateGame('/lan.html');
+    };
     home.onclick = e => {
         if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)
             return;
@@ -112,6 +118,7 @@ if (home) {
         mode(false);
         syncRoute(false);
     };
+    document.querySelector('[data-home-nav]').onclick = home.onclick;
     navSolo.onclick = e => {
         if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)
             return;
@@ -124,7 +131,9 @@ if (home) {
         mode(true);
         syncRoute(true);
     };
-    $('training-mode').onclick = $('nav-training').onclick = () => {
+    $('training-mode').onclick = $('nav-training').onclick = e => {
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
         closeSection();
         mode(true, true);
         syncRoute(true);
@@ -193,10 +202,11 @@ new MutationObserver(() => {
 }).observe(shell, { attributes: true, attributeFilter: ['hidden'] });
 if ($('lobby-shop'))
     $('lobby-shop').onclick = () => $('lan-arsenal').click();
-if ($('nav-multiplayer'))
+if (!home && $('nav-multiplayer'))
     $('nav-multiplayer').onclick = () => {
         closeSection();
         selectNav(null);
+        syncGameRoute();
     };
 for (const { node } of originals.values())
     new MutationObserver(() => {

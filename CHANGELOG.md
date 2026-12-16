@@ -1,3 +1,40 @@
+# 1.6.2-hotfix.1f — Vanguarda · Proporções e contornos
+
+- Reduz o volume do capacete e dos braços, aproxima os ombros e eleva a cintura.
+- Ajusta a junção entre máscara, rosto e gola e a posição dos ombros em movimento.
+- Usa os perfis do corpo para o contorno das 17 articulações e retira os traços independentes do equipamento.
+- Acrescenta a comparação com a 1e e a opção de ocultar contornos no laboratório.
+
+# 1.6.2-hotfix.1e — Vanguarda · Character Model Evolution
+
+- Remodela os operadores de Solo e LAN com capacete, máscara, gola, colete e membros articulados.
+- Compartilha a forma entre três variações de acabamento com marcações de equipe e FFA.
+- Atualiza as cores na LAN quando equipe ou cor do participante mudam.
+- Exibe a versão anterior ao lado da atual no laboratório, com giro, salto de teste e três opções de iluminação.
+- Mantém os alvos de treinamento, a câmera local, os equipamentos, as regras da partida e o protocolo LAN 1.
+
+# 1.6.2-hotfix.1d — Vanguarda · Art Direction & Modeling Foundation
+
+- Adiciona maquete 3D no laboratório, perfis de geometria facetada e guia visual da direção B.
+- Preserva a referência visual 1c e a comparação histórica com 1.3.2.
+- Centraliza dados visuais dos braços e identificação de equipamento, com perfis nomeados para a Helios.
+- Mantém a aparência em partida e o protocolo LAN 1.
+
+# 1.6.2-hotfix.1c — Sequência de abates
+
+- O título, a animação e o som usam a sequência confirmada na mesma vida em Solo, Treino e LAN.
+- Os cinco níveis permanecem distintos. A partir do sexto abate, o título mostra o total e a caveira mantém o quinto nível.
+- Medalhas e assistências têm espaço próprio. As barrinhas sob a caveira foram removidas.
+- A LAN limpa os contadores da vida ao renascer, preservando o crédito por abates póstumos no placar.
+
+# 1.6.2-hotfix.1b — Combat Notification Stability
+
+- Abates imediatos, medalhas com validade e fila limitada, resumo de conquistas no mesmo banner.
+- Interrupção de áudio de medalha no abate, sem repetir som ao retomar.
+- Supressão de eventos recuperados no LAN, preservando protocolo 1 e regras.
+- Navegação uniforme entre Início, Solo, Campo de treinamento e Multiplayer; troca de documento sem ocultar o menu atual enquanto o próximo carrega.
+- Cancelamento de carregamentos obsoletos, recuperação de falhas e liberação do documento anterior. Saída de sala preserva confirmação e trata ausência de conexão.
+
 # Structural & Codebase Evolution — etapa 6 (motor 1.6.2-hotfix.1a)
 
 - Consolida as etapas de organização e refatoração, com distribuições separadas de código-fonte e jogador.

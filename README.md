@@ -1,14 +1,40 @@
 # Arena Afterglow
 
-**Motor 1.6.2-hotfix.1a · Desktop 1.6.2-hotfix.1a · Protocolo LAN 1 · Licença MIT · Windows / navegador**
+**Motor 1.6.2-hotfix.1f · Desktop 1.6.2-hotfix.1f · Protocolo LAN 1 · Licença MIT · Windows / navegador**
 
 **FPS tático 3D para navegador, em português, com partidas offline e multiplayer em rede local.**
 
 Arena Afterglow combina movimentação responsiva, combate de arena e uma estética industrial low-poly. Jogue sozinho, treine sua mira ou reúna amigos na mesma rede, sem contas, serviços externos ou servidor de internet. O projeto usa JavaScript modular, Three.js e um servidor Python autoritativo.
 
+## 1.6.2-hotfix.1f — Proporções e contornos dos operadores
+
+Ajustamos o capacete, a largura dos ombros, o alcance dos braços e a altura do quadril. O contorno acompanha o corpo em movimento e deixou de realçar separadamente cada peça do equipamento. As áreas de dano e a câmera de primeira pessoa permanecem iguais.
+
+Na edição Developer, use o [comparador de modelos](http://127.0.0.1:3000/animation-preview.html) para ver a 1e à esquerda e a 1f à direita. Marque **Ocultar contornos** para avaliar as proporções. Consulte o [relatório da correção](docs/releases/1.6.x/1.6.2-vanguard-fit.md) para ver as medições e os limites da validação.
+
+## 1.6.2-hotfix.1e — Vanguarda · Etapa 2
+
+Os operadores em terceira pessoa usam o novo modelo no Solo e na LAN. As equipes e os jogadores do FFA têm marcações nos ombros, no capacete, nas pernas e nas costas. As três variações de acabamento compartilham a mesma silhueta. Os braços da câmera local entram na próxima etapa.
+
+Na edição Developer, inicie o servidor com `iniciar.bat` e abra o [comparador](http://127.0.0.1:3000/animation-preview.html). Se a porta mudar, use a indicada pelo servidor. Para ver as costas e o perfil, selecione Giro completo ou use a câmera Órbita. A Player Edition inclui os novos personagens em partida. Veja o [relatório da etapa 2](docs/releases/1.6.x/1.6.2-vanguard-operators.md).
+
+## 1.6.2-hotfix.1d — Vanguarda · Etapa 1
+
+O estudo 3D apresenta a direção B para personagens e equipamentos. Na edição Developer, execute `iniciar.bat` e abra [a maquete](http://127.0.0.1:3000/vanguard-preview.html) ou [o comparador de animações](http://127.0.0.1:3000/animation-preview.html). Use a porta indicada pelo servidor se for diferente. A versão 1d manteve na partida os modelos da 1c. A Player Edition exclui os laboratórios.
+
+Veja o [guia visual](docs/design/vanguarda.md) e o [relatório de validação](docs/releases/1.6.x/1.6.2-vanguard-foundation.md).
+
+## 1.6.2-hotfix.1c — Sequência de abates
+
+O banner e o som acompanham os abates na mesma vida, mesmo quando há uma pausa entre eles. As medalhas ficam abaixo do nome do adversário. A animação do quinto nível acompanha os abates seguintes, com a contagem real no título. Veja as [notas da correção](docs/releases/1.6.x/1.6.2-kill-progression.md).
+
+## 1.6.2-hotfix.1b — Combat Notification Stability
+
+Abates imediatos no banner único, medalhas pendentes limitadas e com expiração, resumo de conquistas simultâneas e supressão de replay na reconexão LAN. Menu com sete entradas em ambas as rotas, transição preparada antes da troca e tratamento de falhas. Consulte [relatório](docs/releases/1.6.x/1.6.2-combat-notification-stability.md).
+
 ## Structural & Codebase Evolution — conclusão da etapa 6
 
-A versão funcional continua `1.6.2-hotfix.1a` (LAN 1). As etapas 1–5.5 organizaram documentação, ferramentas, testes, recursos, código cliente/servidor e reduziram trabalho redundante no HUD e nos snapshots. A etapa 6 separa a distribuição do código-fonte da edição para jogadores. Consulte [distribuição](docs/guides/distribution.md) e [índice técnico](docs/INDEX.md). Extraia a edição completa em uma pasta nova ao migrar de versões anteriores à reorganização. A correção funcional do banner FFA permanece pendente.
+A evolução estrutural foi concluída na versão `1.6.2-hotfix.1a` (LAN 1). As etapas 1–5.5 organizaram documentação, ferramentas, testes, recursos, código cliente/servidor e reduziram trabalho redundante no HUD e nos snapshots. A etapa 6 separa a distribuição do código-fonte da edição para jogadores. Consulte [distribuição](docs/guides/distribution.md) e [índice técnico](docs/INDEX.md). Extraia a edição completa em uma pasta nova ao migrar de versões anteriores à reorganização. A atualização 1b corrige o agendamento das notificações.
 
 ## 1.6.2-hotfix.1a — FFA Feedback & Notification Unification
 

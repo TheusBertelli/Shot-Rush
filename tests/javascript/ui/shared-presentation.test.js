@@ -94,11 +94,11 @@ test('shared weapon HUD preserves scope, knife, draw and actual reload total', (
 
 test('shared combat dispatch never opens a banner for a posthumous kill', t => {
     t.mock.timers.enable({ apis: ['setTimeout'] });
-    const children = { '.kc-label': {}, strong: {}, '.kc-award-glyph': { setAttribute() {} } };
+    const children = { '.kc-label': {}, strong: {} };
     const notice = { ...element(), querySelector: key => children[key] }, marker = element();
     const played = [], audio = { confirm: (...args) => played.push(args) };
     const e = { type: 'impact', damage: 100, confirmedKind: 'kill', headKill: true, multi: 2, streak: 5, eliminated: ['A', 'B'] };
-    withDocument({ getElementById: id => id === 'kill-confirm' ? notice : marker, documentElement: { classList: { contains: () => true } } }, () => {
+    withDocument({ getElementById: id => ({ 'kill-confirm': notice, hitmarker: marker })[id], documentElement: { classList: { contains: () => true } } }, () => {
         try {
             presentActorConfirmation(e, audio, false);
             assert.deepEqual(played, [['kill', true, 2, 2, 2]]);
@@ -107,7 +107,8 @@ test('shared combat dispatch never opens a banner for a posthumous kill', t => {
             assert.equal(played.length, 1);
             presentActorConfirmation(e, audio, true);
             assert.equal(notice.hidden, false); assert.equal(marker.hidden, false);
-            assert.equal(children['.kc-label'].textContent, 'ABATE DUPLO');
+            assert.equal(children['.kc-label'].textContent, 'CINCO ABATES');
+            assert.deepEqual(played[1], ['kill', true, 2, 5, 2]);
             assert.equal(played.length, 2);
             clearHitFeedback(); t.mock.timers.tick(20000);
             assert.equal(notice.hidden, true); assert.equal(marker.hidden, true);

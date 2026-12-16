@@ -1,6 +1,6 @@
-# Instalação — Arena Afterglow — Desktop 1.6.2-hotfix.1a / Motor 1.6.2-hotfix.1a
+# Instalação — Arena Afterglow — Desktop 1.6.2-hotfix.1f / Motor 1.6.2-hotfix.1f
 
-> Para a versão desktop 1.6.2-hotfix.1a Electron no Windows x64, consulte [docs/guides/desktop.md](docs/guides/desktop.md). Este guia continua sendo o procedimento da versão de navegador.
+> Para a versão desktop 1.6.2-hotfix.1f Electron no Windows x64, consulte [docs/guides/desktop.md](docs/guides/desktop.md). Este guia continua sendo o procedimento da versão de navegador.
 
 ## 1. Preparação
 

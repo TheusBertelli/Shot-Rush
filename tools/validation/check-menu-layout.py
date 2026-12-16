@@ -44,7 +44,7 @@ with sync_playwright() as p:
     module(page,'previewUI','const MAPS='+json.dumps(MAPS)+';const loadMap=async id=>MAPS[id];\n'+PREVIEW)
     page.evaluate('''async()=>{await previewUI.bindArenaPreview(document.getElementById('create-preview'),document.getElementById('room-config'))();await previewUI.bindArenaPreview(document.getElementById('lobby-preview'),document.getElementById('lobby-config'))();}''')
    module(page,'menuUI',MENU);page.wait_for_timeout(50);controls(page)
-   assert page.locator('.nav-glyph').count()==(7 if doc=='index' else 6)
+   assert page.locator('.nav-glyph').count()==7
    if doc=='index':
     assert page.locator('#nav-'+view).get_attribute('aria-current')=='page',(w,view)
     assert page.locator('.solo-heading-route').is_visible()==(view=='solo')

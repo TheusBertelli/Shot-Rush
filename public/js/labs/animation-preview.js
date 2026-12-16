@@ -1,12 +1,27 @@
 import * as THREE from '/vendor/three.module.js';
 import { ViewModel } from '../weapons/viewmodel.js';
-import { ViewModel as BaselineViewModel } from './baseline132/weapons/viewmodel.js';
+
 import { BotVisuals } from '../entities/bot-visuals.js';
-import { BotVisuals as BaselineBotVisuals } from './baseline132/entities/bot-visuals.js';
+
 import { WEAPONS } from '../weapons/config.js';
 import { drawTime } from '../weapons/arsenal.js';
 import { DECAL_TYPES, TILE, decalPixels } from '../weapons/impact-decals.js';
 const $ = id => document.getElementById(id), weapon = $('weapon'), action = $('action'), time = $('time'), status = $('status');
+const reference = new URLSearchParams(location.search).get('reference');
+const historical = reference === '132';
+const [{ ViewModel: BaselineViewModel }, { BotVisuals: BaselineBotVisuals }] = await Promise.all([
+    historical ? import('./baseline132/weapons/viewmodel.js') : import('./baseline1c/weapons/viewmodel.js'),
+    historical ? import('./baseline132/entities/bot-visuals.js') :
+        reference === '1c' ? import('./baseline1c/entities/bot-visuals.js') : import('./baseline1e/entities/bot-visuals.js')
+]);
+if (historical) {
+    $('intro').textContent = 'Comparação histórica com 1.3.2. A Helios só aparece na vista atual.';
+    $('reference').textContent = '1.3.2 · histórica';
+}
+else if (reference === '1c') {
+    $('intro').textContent = 'Compare a versão de blocos da 1c com os operadores ajustados da 1f.';
+    $('reference').textContent = '1.6.2-hotfix.1c · blocos';
+}
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(1);
 renderer.setClearColor(0x24282a);
@@ -16,18 +31,25 @@ renderer.autoClear = false;
 $('stage').append(renderer.domElement);
 const models = [new BaselineViewModel(), new ViewModel()], player = { vx: 0, vz: 0, yaw: 0, grounded: true }, fixed = 1 / 120;
 const worldCamera = new THREE.PerspectiveCamera(40, 1, .025, 20), orbitCamera = new THREE.PerspectiveCamera(63, 1, .025, 20), focus = new THREE.Vector3(0, 1, 0), fpFocus = new THREE.Vector3(0, -.2, -.4);
-const makeActor = (team = null) => ({ team, id: 'PREVIEW', number: 1, hp: 100, armor: 0, x: 0, y: 0, z: 0, yaw: 0, pitch: 0, vx: 0, vz: 0, height: 1.72, gen: 1, respawn: 0 });
-const makeWorld = (Visuals, team = null) => {
-    const scene = new THREE.Scene(), actor = makeActor(team);
+const makeActor = (team, colorIndex) => ({
+    team, colorIndex, id: colorIndex == null ? 'PREVIEW' : 'P' + colorIndex, number: (colorIndex ?? 2) - 1, hp: 100, armor: 0, x: 0, y: 0, z: 0, yaw: 0, pitch: 0, vx: 0, vz: 0, height: 1.72, gen: 1, respawn: 0 });
+const makeWorld = (Visuals, team, colorIndex) => {
+    const scene = new THREE.Scene(), actor = makeActor(team, colorIndex);
     scene.add(new THREE.HemisphereLight(0xe8f3ff, 0x857560, 1.5));
     const sun = new THREE.DirectionalLight(0xffe7ce, 2.5);
     sun.position.set(-1, 4, 3);
     scene.add(sun);
     const floor = new THREE.GridHelper(8, 16, 0x665649, 0x45403a);
     scene.add(floor);
-    return { scene, actor, visuals: new Visuals(scene, [actor]) };
+    return { scene, actor, sun, visuals: new Visuals(scene, [actor]) };
 };
-const variants = { ember: makeWorld(BotVisuals), blue: makeWorld(BotVisuals, 'blue'), red: makeWorld(BotVisuals, 'red') }, worlds = [makeWorld(BaselineBotVisuals), variants.ember];
+const variants = {};
+for (const [key, team, slot] of [
+    ['ember', null, null], ['blue', 'blue', 3], ['red', 'red', 1], ['mint', null, 5], ['lilac', null, 3]
+]) {
+    variants[key] = [makeWorld(BaselineBotVisuals, team, slot), makeWorld(BotVisuals, team, slot)];
+}
+let worlds = variants[$('operator').value];
 const markerGeometry = new THREE.SphereGeometry(.012, 8, 6), markerMaterial = new THREE.MeshBasicMaterial({ color: 0xffbd57, depthTest: false });
 const marks = Array.from({ length: 6 }, () => {
     const m = new THREE.Mesh(markerGeometry, markerMaterial);
@@ -48,6 +70,7 @@ function state(t) {
 }
 function sample(t, dt) {
     const a = state(t), glow = $('local-glow').checked ? 'local' : 'off';
+    models[0].setBloomMode?.(glow);
     models[1].setBloomMode(glow);
     player.vx = mode === 'strafe' ? 4 : 0;
     player.vz = mode === 'walk' ? -2 : mode === 'run' ? -5.8 : mode === 'crouch' ? -1.6 : 0;
@@ -58,11 +81,16 @@ function sample(t, dt) {
         actor.vx = player.vx;
         actor.vz = player.vz;
         actor.height = mode === 'crouch' ? 1.12 : 1.72;
+        // Diagnostic vertical trajectory only. The same transform is applied to both rigs.
+        const air = mode === 'jump' ? Math.max(0, 1 - ((t - .85) / .49) ** 2) : 0;
+        actor.y = air * .52;
+        actor.grounded = air === 0;
+        actor.yaw = mode === 'turn' ? 2 * Math.PI * t / duration : 0;
         actor.hp = mode === 'death' && t > .3 ? 0 : mode === 'damage' && t > .4 ? 70 : 100;
         actor.respawn = actor.hp === 0 ? Math.max(.01, 2 - (t - .3)) : 0;
         if (mode === 'fire' && t < .03)
             visuals.fire(actor);
-        visuals.tick(dt, null, visuals === worlds[1].visuals ? glow : false);
+        visuals.tick(dt, null, glow);
     }
 }
 function start() {
@@ -94,8 +122,10 @@ function advance(target) {
 function reset() {
     index = Number(weapon.value);
     w = WEAPONS[index];
-    if (w.id === 'laser')
-        $('focus').checked = true;
+    if (historical) {
+        $('focus').disabled = w.id === 'laser';
+        if ($('focus').disabled) $('focus').checked = true;
+    }
     if (w.kind === 'knife' && action.value === 'reload')
         action.value = 'fire';
     action.querySelector('[value=reload]').disabled = w.kind === 'knife';
@@ -106,10 +136,14 @@ function reset() {
     draw();
 }
 function cameraFor(third, aspect) {
-    const preset = $('camera').value, angle = preset === 'side' ? Math.PI / 2 : preset === 'three' ? .75 : preset === 'free' ? orbit : 0;
+    const preset = $('camera').value, angle = preset === 'back' ? Math.PI : preset === 'side' ? Math.PI / 2 : preset === 'three' ? -.43 : preset === 'free' ? orbit : 0;
     if (third) {
         worldCamera.aspect = aspect;
-        worldCamera.position.set(3 * Math.sin(angle + Math.PI), 1.5, 3 * Math.cos(angle + Math.PI));
+        const jumping = mode === 'jump';
+        const distance = Math.max(jumping ? 3.95 : 3.1, (mode === 'death' ? 5.5 : 1.85) / aspect);
+        focus.y = jumping ? 1.25 : .98;
+        focus.x = mode === 'death' ? (worlds[1].actor.number % 2 ? .69 : -.69) : 0;
+        worldCamera.position.set(focus.x - distance * Math.sin(angle), focus.y + .52, -distance * Math.cos(angle));
         worldCamera.lookAt(focus);
         worldCamera.updateProjectionMatrix();
         return worldCamera;
@@ -166,7 +200,7 @@ function weaponStats(model, camera) {
     return { area: width * height * 25, center: lo.x <= 0 && hi.x >= 0 && lo.y <= 0 && hi.y >= 0, minDepth, meshes, triangles };
 }
 function draw() {
-    const solo = $('focus').checked, third = $('perspective').value === 'third', width = Math.max(320, Math.min(1400, $('stage').clientWidth)), height = Math.max(210, Math.round(width * (solo ? .48 : .30))), half = solo ? width : Math.floor(width / 2);
+    const solo = $('focus').checked, third = $('perspective').value === 'third', width = Math.max(320, Math.min(1400, $('stage').clientWidth)), height = Math.max(268, Math.round(width * (solo ? .5 : .39))), half = solo ? width : Math.floor(width / 2);
     if (renderer.domElement.width !== width || renderer.domElement.height !== height)
         renderer.setSize(width, height, false);
     const m = models[1].models[index], debug = $('debug').checked && !third;
@@ -180,6 +214,26 @@ function draw() {
                 m.g.localToWorld(marks[k].position);
                 marks[k++].visible = true;
             }
+    }
+    const counts = [];
+    if (third) {
+        const show = !$('hide-outline').checked;
+        for (const { visuals } of worlds) {
+            if (visuals.operators) {
+                const mesh = visuals.operators.outline.mesh;
+                mesh.visible = show && mesh.geometry.drawRange.count > 0;
+            }
+            if (visuals.outlines) {
+                for (const batch of Object.values(visuals.outlines)) batch.visible = show;
+            }
+        }
+    }
+    const light = $('light').value;
+    if (third) {
+        for (const world of worlds) {
+            world.sun.color.setHex(light === 'cool' ? 0x91bcff : light === 'warm' ? 0xffc08f : 0xffe7ce);
+            world.sun.intensity = light === 'cool' ? 1.4 : 2.5;
+        }
     }
     renderer.setScissorTest(true);
     for (let i = solo ? 1 : 0; i < 2; i++) {
@@ -195,6 +249,8 @@ function draw() {
         }
         else
             renderer.render(models[i].scene, cameraFor(false, half / height));
+        const { calls, triangles } = renderer.info.render;
+        counts.push((i ? 'Atual' : 'Referência') + ' · ' + calls + ' chamadas · ' + triangles + ' triângulos');
     }
     renderer.setScissorTest(false);
     const a = models[0].models[index], b = models[1].models[index];
@@ -225,6 +281,7 @@ function draw() {
             status.textContent += ` | Pulso no near plane: ${near ? 'ALERTA' : 'não'}`;
         }
     }
+    status.textContent += '\n' + counts.join('    /    ') + ' (cena completa do laboratório)';
     $('labels').classList.toggle('single', solo);
     time.value = Math.round(elapsed / duration * 1000);
     $('clock').textContent = `${Math.round(elapsed / duration * 100)}% · ${elapsed.toFixed(2)} s`;
@@ -234,11 +291,11 @@ $('local-glow').onchange = () => {
     draw();
 };
 $('operator').onchange = () => {
-    worlds[1] = variants[$('operator').value];
+    worlds = variants[$('operator').value];
     reset();
 };
 weapon.onchange = action.onchange = reset;
-for (const id of ['camera', 'debug', 'focus', 'perspective'])
+for (const id of ['camera', 'debug', 'focus', 'perspective', 'light', 'hide-outline'])
     $(id).onchange = draw;
 $('restart').onclick = () => {
     elapsed = 0;

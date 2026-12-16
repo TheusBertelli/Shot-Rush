@@ -203,10 +203,6 @@ button:disabled {
 #hud #spectator-notice {
   bottom: clamp(68px,10vh,100px);
 }
-#hud #kill-confirm {
-  top: 64%;
-  max-width: min(360px,78vw);
-}
 #hud #telemetry-display {
   max-width: min(245px,25vw);
   overflow-wrap: anywhere;
@@ -288,9 +284,6 @@ button:disabled {
     font-size: 9px;
     padding: 4px 6px;
   }
-  #hud #kill-confirm {
-    top: 65%;
-  }
   #hud #participant-strip .command-name {
     font-size: 8px;
   }
@@ -355,7 +348,7 @@ button:disabled {
 .actor-dead #hud #crosshair,.actor-dead #hud #scope {
   visibility: hidden;
 }
-.actor-dead #hud #kill-confirm {
+.actor-dead #hud .combat-notices {
   display: none!important;
 }
 @media(max-width:480px) {
@@ -374,7 +367,7 @@ button:disabled {
   }
 }
 @media(prefers-reduced-motion:reduce) {
-  #hud #respawn-notice,#hud #kill-confirm {
+  #hud #respawn-notice,#hud .combat-notices {
     animation: none!important;
     transition: none!important;
   }

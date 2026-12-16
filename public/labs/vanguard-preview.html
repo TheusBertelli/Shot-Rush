@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Arena Afterglow · Vanguarda</title>
+  <link rel="icon" type="image/png" href="/favicon.png?v=1.6.2-hotfix.1f">
+  <style>
+    *{box-sizing:border-box}
+    :root{color-scheme:dark;--amber:#f5ac6e;--line:#3f464c;--sub:#b9c3c9;--bg:#161b20}
+    body{margin:0;background:var(--bg);font:16px/1.5 "Segoe UI",system-ui,sans-serif;color:#f3eee6}
+    main{width:min(1160px,92%);margin:auto;padding:22px 0 48px}
+    header,footer,.readings,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    header,footer{font-size:13px;letter-spacing:.03em}
+    header{border-bottom:1px solid var(--line);padding-bottom:16px}
+    header b{font-weight:850;letter-spacing:.12em}
+    b i{display:inline-block;width:14px;height:14px;border:5px solid var(--amber);border-width:5px 5px 0 0;margin-right:10px}
+    a{color:var(--amber);text-underline-offset:4px}
+    h1,h2{line-height:1.08;margin:6px 0 14px;letter-spacing:-.04em}
+    h1{font-size:clamp(42px,5.7vw,68px)}
+    h2{font-size:27px}
+    p{color:var(--sub);margin:0 0 18px}
+    .k{color:var(--amber);text-transform:uppercase;font-size:12px;letter-spacing:.14em;font-weight:700}
+    section{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(300px,1fr);gap:clamp(20px,4vw,56px);margin:28px 0 38px}
+    .panel{align-self:center}
+    #stage{position:relative;min-height:300px;background:radial-gradient(ellipse at 50% 40%,#515e67,#242b31 78%);overflow:hidden;border:1px solid #505a62}
+    .stamp{position:absolute;top:16px;left:16px;color:#eee;font-size:11px;font-weight:600;letter-spacing:.11em;pointer-events:none}
+    canvas{display:block;width:100%;height:100%;position:absolute;inset:0;cursor:grab;touch-action:none}
+    canvas:active{cursor:grabbing}
+    .readings{position:absolute;bottom:0;left:0;right:0;justify-content:center;padding:11px;background:#10151ad6;
+      font-size:13px;pointer-events:none;font-variant-numeric:tabular-nums}
+    .readings b{color:var(--amber)}
+    label{font-size:14px;display:block;color:#e0e6e8}
+    fieldset{border:0;margin:0;padding:0;min-width:0}
+    .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 16px}
+    select,button{width:100%;background:#272e35;color:#f4f2ee;border:1px solid #545e66;padding:10px;border-radius:3px;font:inherit}
+    select{display:block;margin-top:6px}
+    select,button{cursor:pointer}
+    button{font-size:14px;flex:1;padding:9px 5px}
+    button:hover,button[aria-pressed=true]{color:var(--amber);border-color:var(--amber)}
+    input{accent-color:var(--amber)}
+    input[type=range]{width:100%;margin:14px 0}
+    .row{gap:7px}
+    .pair+label{margin-top:16px}
+    .toggle{padding-top:14px}
+    .toggle label{display:flex;align-items:center;gap:4px}
+    #message,figcaption,footer{color:var(--sub);font-size:13px}
+    #message{margin:15px 0 0}
+    #still{padding:34px 20px;max-width:100%;display:grid;height:100%;place-items:center}
+    [hidden]{display:none!important}
+    figure{margin:0 0 24px}
+    img{width:100%;display:block}
+    figcaption{padding-top:9px}
+    footer{border-top:1px solid var(--line);padding-top:18px}
+    :focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+    @media(max-width:780px){section{grid-template-columns:1fr;gap:24px;margin-top:18px}#stage{height:clamp(330px,90vw,550px)}.readings{font-size:12px}}
+  </style>
+</head>
+<body>
+<main>
+  <header><b><i></i>ARENA AFTERGLOW</b><span>ESTUDO DA 1d &nbsp; / &nbsp; ETAPA 01 DE 08</span></header>
+  <section>
+    <div id="stage">
+      <div class="stamp">ESTUDO DE VOLUME &nbsp; / &nbsp; 01</div>
+      <div id="still"><p>O estudo em três vistas está disponível abaixo.</p></div>
+      <canvas id="viewer" aria-label="Busto do operador Vanguarda. Use os controles de ângulo para girar." hidden></canvas>
+      <div class="readings" id="readings" hidden>
+        <span><b id="triangles"></b> triângulos</span>
+        <span><b id="draws"></b> chamadas</span>
+        <span><b id="materials"></b> materiais</span>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="k">Ember Tactical &nbsp; / &nbsp; Direção B</div>
+      <h1>Vanguarda</h1>
+      <p>Examine a meia máscara, o recorte diagonal do colete e os painéis de equipe. Esta maquete de busto é exclusiva do laboratório. A etapa 2 incorpora uma versão simplificada do busto aos operadores em partida.</p>
+      <fieldset id="controls" disabled>
+        <div class="pair">
+          <label>Identificação
+            <select id="identity">
+              <option value="blue">TDM · Azul</option>
+              <option value="red">TDM · Vermelho</option>
+              <option value="4">FFA · Dourado</option>
+              <option value="3">FFA · Lilás</option>
+              <option value="5">FFA · Verde</option>
+            </select>
+          </label>
+          <label>Iluminação
+            <select id="light">
+              <option value="studio">Estúdio</option>
+              <option value="warm">Dia quente</option>
+              <option value="cold">Noite fria</option>
+            </select>
+          </label>
+        </div>
+        <div class="row"><label for="orbit">Ângulo horizontal</label><output id="angle" for="orbit">33°</output></div>
+        <input type="range" min="-180" max="180" value="33" step="1" id="orbit">
+        <div class="row">
+          <button type="button" data-angle="0">Frente</button>
+          <button type="button" data-angle="33">3/4</button>
+          <button type="button" data-angle="90">Perfil</button>
+          <button type="button" data-angle="180">Costas</button>
+        </div>
+        <div class="row toggle">
+          <label><input id="close" type="checkbox"> Aproximar rosto</label>
+          <label><input id="wire" type="checkbox"> Mostrar malha</label>
+        </div>
+      </fieldset>
+      <p id="message" role="status">Abra em um navegador com WebGL para girar o modelo. A prancha abaixo funciona sem WebGL.</p>
+    </div>
+  </section>
+  <h2>Identificação em três vistas</h2>
+  <figure>
+    <img src="/labs/vanguard-study.png" alt="Busto da equipe vermelha de perfil, azul de frente em três quartos e dourado do FFA de costas">
+    <figcaption>Renderização externa no Blender com a geometria da maquete. A luz e os materiais de estúdio diferem do visor WebGL. O custo de um busto isolado não representa o de uma partida.</figcaption>
+  </figure>
+  <footer><span>Character &amp; Weapon Model Evolution</span><a id="compare" href="/animation-preview.html">Comparar os modelos jogáveis de 1e e 1f</a></footer>
+</main>
+<script type="module">
+  import('/js/labs/vanguard-preview.js').catch(() => {
+    document.getElementById('message').textContent = 'O visor 3D não iniciou. Consulte as três vistas abaixo.';
+  });
+</script>
+</body>
+</html>

@@ -43,7 +43,7 @@ def local_addresses():
 
 def status():
     port = int(os.getenv('PORT', '3000'))
-    return {'version': VERSION, 'buildVersion': '1.6.2-hotfix.1a', 'protocol': PROTOCOL, 'phase': 5, 'mode': 'lan',
+    return {'version': VERSION, 'buildVersion': '1.6.2-hotfix.1f', 'protocol': PROTOCOL, 'phase': 5, 'mode': 'lan',
             'lanUrls': [f'http://{ip}:{port}' for ip in local_addresses()] if os.getenv('HOST', '127.0.0.1') == '0.0.0.0' else [],
             'threeReady': (PUBLIC / 'vendor' / 'three.module.js').is_file(),
             'network': dict(hub.network_stats, activeWriters = len(hub.outboxes))}
@@ -128,7 +128,7 @@ async def process_request(connection, request):
     # Compatibility for previously published map and laboratory URLs.
     if path.startswith('/js/world/') and path.count('/') == 3 and path.endswith('.json'):
         path = '/data/maps/' + path.rsplit('/', 1)[1]
-    elif path in ('/ai-preview.html', '/animation-preview.html', '/audio-preview.html', '/graphics-preview.html', '/materials-preview.html', '/props-preview.html', '/tactical-preview.html'):
+    elif path in ('/ai-preview.html', '/animation-preview.html', '/audio-preview.html', '/graphics-preview.html', '/materials-preview.html', '/props-preview.html', '/tactical-preview.html', '/vanguard-preview.html'):
         path = '/labs' + path
     try:
         # The public entry points host the persistent audio session. The trusted

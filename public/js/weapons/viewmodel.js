@@ -1,3 +1,4 @@
+import { CAMERA_ARM, FABRIC, modelKey } from '../models/contract.js';
 import * as THREE from '/vendor/three.module.js';
 import { bloomMode, glowTexture, glowSprite } from '../engine/bloom-mode.js';
 import { WEAPONS, isScoped } from './config.js';
@@ -66,18 +67,18 @@ function tube(g, r, len, x, y, z, mat = 'metal', end = r) {
 // Dedicated fabric palette. Cloth uses low specular response and a subtle
 // matching fill, independent of the map environment and metal reflections.
 const fabric = (color, emissive) => new THREE.MeshStandardMaterial({ color, emissive, emissiveIntensity: .22, roughness: 1, metalness: 0, envMapIntensity: .05 });
-materials.sleeve = fabric(0x344451, 0x344451);
-materials.skin = fabric(0xe0a573, 0xe0a573);
-materials.glove = fabric(0x222b31, 0x222b31);
-materials.cuff = fabric(0x987346, 0x987346);
-materials.palm = fabric(0x4c5550, 0x4c5550);
+materials.sleeve = fabric(FABRIC.sleeve, FABRIC.sleeve);
+materials.skin = fabric(FABRIC.skin, FABRIC.skin);
+materials.glove = fabric(FABRIC.glove, FABRIC.glove);
+materials.cuff = fabric(FABRIC.cuff, FABRIC.cuff);
+materials.palm = fabric(FABRIC.palm, FABRIC.palm);
 function makeArm(g, h, sign) {
     const sleeve = h.userData.sleeve;
     if (sleeve)
         h.remove(sleeve);
-    const upper = box(g, .145, .46, .15, 0, 0, 0, 'sleeve'), lower = box(g, .115, .43, .12, 0, 0, 0, 'skin');
+    const upper = box(g, .145, CAMERA_ARM.upper, .15, 0, 0, 0, 'sleeve'), lower = box(g, .115, CAMERA_ARM.lower, .12, 0, 0, 0, 'skin');
     const cuff = box(g, .119, .065, .125, 0, 0, 0, 'cuff');
-    return { h, upper, lower, cuff, shoulder: new THREE.Vector3(sign * .21, -.46, -.15), pole: new THREE.Vector3(sign * .85, -1, .2), start: new THREE.Vector3(), elbow: new THREE.Vector3(), end: new THREE.Vector3(), target: new THREE.Vector3(), localPole: new THREE.Vector3(), inv: new THREE.Quaternion(), reachError: 0 };
+    return { h, upper, lower, cuff, shoulder: new THREE.Vector3(sign * CAMERA_ARM.shoulderX, CAMERA_ARM.shoulderY, CAMERA_ARM.shoulderZ), pole: new THREE.Vector3(sign * .85, -1, .2), start: new THREE.Vector3(), elbow: new THREE.Vector3(), end: new THREE.Vector3(), target: new THREE.Vector3(), localPole: new THREE.Vector3(), inv: new THREE.Quaternion(), reachError: 0 };
 }
 function aimSegment(node, a, b, scratch) {
     node.position.copy(a).lerp(b, .5);
@@ -89,10 +90,10 @@ function updateArm(arm, g, scratch) {
     arm.inv.set(-q.x, -q.y, -q.z, q.w);
     arm.start.copy(arm.shoulder).sub(g.position).applyQuaternion(arm.inv);
     arm.localPole.copy(arm.pole).applyQuaternion(arm.inv);
-    arm.target.set(0, -.035, .075).applyQuaternion(arm.h.quaternion).add(arm.h.position);
+    arm.target.set(0, CAMERA_ARM.wristY, CAMERA_ARM.wristZ).applyQuaternion(arm.h.quaternion).add(arm.h.position);
     if (arm.tool)
         arm.target.applyQuaternion(arm.tool.quaternion).add(arm.tool.position);
-    arm.reachError = solveTwoBone(arm.start, arm.target, arm.localPole, .46, .43, arm.elbow, arm.end);
+    arm.reachError = solveTwoBone(arm.start, arm.target, arm.localPole, CAMERA_ARM.upper, CAMERA_ARM.lower, arm.elbow, arm.end);
     aimSegment(arm.upper, arm.start, arm.elbow, scratch);
     aimSegment(arm.lower, arm.elbow, arm.end, scratch);
     arm.cuff.position.copy(arm.elbow).lerp(arm.end, .94);
@@ -272,8 +273,8 @@ function model(w, legacy = false) {
         support = hand(g, -.049, -.065, -.30, true);
         muzzle = [0, .024, -.5375];
     }
-    else if (w.id === 'laser') {
-        const spec = WORLD_WEAPONS.laser, energy = new THREE.MeshBasicMaterial({ color: 0x62eeff });
+    else if (modelKey(w) === 'laser') {
+        const spec = WORLD_WEAPONS[modelKey(w)], energy = new THREE.MeshBasicMaterial({ color: 0x62eeff });
         energy.color.multiplyScalar(2.0);
         g.userData.laserEnergy = energy;
         // Shared silhouette in both perspectives. Cell and regulator remain separate animated assemblies.
@@ -290,12 +291,12 @@ function model(w, legacy = false) {
                 parent.add(mesh);
             }
             else if (d.finish === 'round') {
-                if (d.z === -.68)
+                if (d.profile === 'rim')
                     ring(parent, d.w / 2, .018, z, y, 'steelEdge', d.d);
                 else
                     tube(parent, d.w / 2, d.d, x, y, z, 'metal');
             }
-            else if (d.z === -.12 && d.y === .012)
+            else if (d.profile === 'chassis')
                 sideProfile(parent, [[.04, -.033], [-.24, -.04], [-.28, -.01], [-.28, .053], [.015, .063], [.04, .033]], d.w, 'dark');
             else
                 box(parent, d.w, d.h, d.d, x, y, z, d.finish === 'metal' ? 'steelEdge' : d.c === 0x20282f ? 'grip' : 'dark', d.rx);

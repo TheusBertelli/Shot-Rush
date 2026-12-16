@@ -1,6 +1,6 @@
 # Testes — Arena Afterglow
 
-A versão funcional continua 1.6.2-hotfix.1a. Execute os comandos na raiz do projeto.
+A versão funcional continua 1.6.2-hotfix.1f. Execute os comandos na raiz do projeto.
 
 - `javascript/<domínio>/`: testes Node, incluindo simulações locais e verificações estáticas. Alguns arquivos cobrem mais de um subsistema.
 - `python/<domínio>/`: testes unittest de regras, simulação e componentes locais.

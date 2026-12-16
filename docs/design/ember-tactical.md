@@ -54,6 +54,8 @@ Cada mapa terá clima, temperatura de cor e contraste próprios, sem tornar áre
 
 Bloom: Desligado e Leve não exigem pipeline HDR dedicado; Completo é opcional e de custo maior. Preservar a arquitetura localizada da 1.3.15, sem acrescentar efeitos HDR obrigatórios. Partículas ambientais limitadas por distância, orçamento, visibilidade e duração; recursos pré-alocados. Evitar cintilação, flashes persistentes, ruído de alta frequência e overdraw excessivo. HUD e mira independentes do pós-processamento.
 
+A revisão visual posterior dos operadores segue a [direção B — Vanguarda](vanguarda.md), aprovada para a série de modelos após a 1c. A seção seguinte registra o escopo original da série 1.5.x.
+
 ## 6. Personagens, armas e interface
 
 Preservar a silhueta voxel dos operadores, com evolução visual compatível com o ambiente. Azul e vermelho permanecem distinguíveis no TDM, e as cores de equipe não devem ser confundidas com decoração. Manter contornos funcionais, leitura de pose e arma, e integridade de IK, recarga, ADS e hitboxes. Armas preservam modelos e coreografias nesta etapa; futuras revisões de material não modificam mecânicas. Helios L-1 mantém assinatura ciano. Interface Ember Vector permanece escura e âmbar, com contraste, português natural e navegação existentes. Não alterar ícone, HUD ou identidade de menu sem solicitação específica.

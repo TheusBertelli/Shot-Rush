@@ -22,6 +22,10 @@ Organização da base 1.6.2-hotfix.1a. Relatórios históricos não substituem o
 - [combat](architecture/combat.md)
 - [protocol](architecture/protocol.md)
 
+## Personagens e arsenal
+
+- [Vanguarda · Direção B](design/vanguarda.md)
+
 ## Design
 
 - [arena-rebalance](design/arena-rebalance.md)
@@ -53,6 +57,12 @@ Organização da base 1.6.2-hotfix.1a. Relatórios históricos não substituem o
 - [1.6.2-ffa-feedback](audits/1.6.2-ffa-feedback.md)
 
 ## Histórico de versões
+
+- [1.6.2-hotfix.1f — Proporções e contornos](releases/1.6.x/1.6.2-vanguard-fit.md)
+- [1.6.2-hotfix.1e — Operadores Vanguarda, etapa 2](releases/1.6.x/1.6.2-vanguard-operators.md)
+- [1.6.2-hotfix.1d — Vanguarda, etapa 1](releases/1.6.x/1.6.2-vanguard-foundation.md)
+- [1.6.2-hotfix.1c — sequência de abates](releases/1.6.x/1.6.2-kill-progression.md)
+- [1.6.2-hotfix.1b — estabilidade de notificações e navegação](releases/1.6.x/1.6.2-combat-notification-stability.md)
 
 - [0.4.1-stability](releases/0.4.x/0.4.1-stability.md)
 - [0.5.0-release](releases/0.5.x/0.5.0-release.md)

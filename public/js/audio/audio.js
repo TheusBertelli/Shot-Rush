@@ -669,6 +669,11 @@ export class AudioManager extends ProceduralAudio {
         if (!this.sample('body', pos, .46, 1, .28))
             this.noiseBurst(.13, 420, .14, pos, .28);
     }
+    interruptAward() {
+        for (const voice of this.activeSamples.values())
+            if (voice.key.startsWith('confirm-award-'))
+                voice.stop();
+    }
     award(kind) {
         const notes = ({ 'streak-3': [440, 554, 659], 'streak-5': [392, 523, 784], 'streak-7': [440, 659, 880, 988], 'streak-10': [330, 494, 659, 990], 'streak-15': [392, 523, 659, 784, 1047], revenge: [660, 392, 523], domination: [330, 330, 660], interruption: [784, 392], leader: [523, 659, 784], comeback: [392, 494, 659], assist: [659, 880] })[kind];
         if (!notes || this.ctx?.state !== 'running' || this.uiVolume <= 0)

@@ -83,17 +83,36 @@ with sync_playwright() as p:
             assert page.locator('#score-rows tr').first.locator('td').count()==(5 if name=='index' else 7)
             page.evaluate("()=>document.getElementById('scoreboard').hidden=true")
             module=read('js/entities/ffa-performance.js')+'\n'+without_imports(read('js/ui/hit-feedback.js'))
-            page.evaluate("""async code=>{window.ffatest=await import('data:text/javascript;charset=utf-8,'+encodeURIComponent(code));window.cues=[];window.a={confirm(){},award:k=>cues.push(k)};}""",module)
+            page.evaluate("""async code=>{window.ffatest=await import('data:text/javascript;charset=utf-8,'+encodeURIComponent(code));window.cues=[];window.a={confirm:(k,h,m,n)=>cues.push(n),award:k=>cues.push(k)};}""",module)
             page.clock.install()
             page.evaluate("events=>{ffatest.presentAwards(events,a,'BOT');ffatest.presentConfirmation({type:'shot',damage:100,confirmedKind:'kill',multi:1,streak:3,eliminated:['BOT']},a);}",fixture['events'])
-            banner=page.locator('#kill-confirm');assert banner.is_visible();assert banner.locator('.kc-label').inner_text()=='ABATE CONFIRMADO'
-            assert page.locator('#combat-medal').count()==0
-            page.clock.run_for(1451);assert banner.get_attribute('data-award')=='streak-3';assert 'EM ASCENSÃO' in banner.inner_text()
-            assert page.evaluate('cues[0]')=='streak-3'
-            page.clock.run_for(1901);assert banner.get_attribute('data-award')=='domination'
-            page.evaluate('ffatest.presentAssist(1,a)');page.clock.run_for(1901);assert 'ASSISTÊNCIA' in banner.inner_text() and '+50 PTS' in banner.inner_text()
-            rect=banner.bounding_box();assert rect and rect['x']>=0 and rect['x']+rect['width']<=width and rect['y']+rect['height']<=height
-            page.evaluate('ffatest.clearHitFeedback()');page.clock.run_for(10000);assert not banner.is_visible()
+            banner = page.locator('#kill-confirm')
+            award = page.locator('#award-confirm')
+            assist = page.locator('#assist-confirm')
+            assert banner.is_visible() and banner.locator('.kc-label').inner_text() == 'TRIPLO ABATE'
+            assert page.locator('.kc-pips,#combat-medal').count() == 0
+            assert award.get_attribute('data-award') == 'streak-3'
+            assert 'EM ASCENSÃO' in award.inner_text() and 'DOMINANDO RIVAL' in award.inner_text()
+            assert banner.get_attribute('data-stage') == '3'
+            page.clock.run_for(1451)
+            assert banner.is_visible() and banner.locator('.kc-label').inner_text() == 'TRIPLO ABATE'
+            page.evaluate('ffatest.presentAssist(1,a)')
+            assert 'ASSISTÊNCIA' in assist.inner_text() and '+50 PTS' in assist.inner_text()
+            assert page.evaluate('cues') == [3]
+            primary = banner.bounding_box()
+            for row in (banner, award, assist):
+                rect = row.bounding_box()
+                assert rect and rect['x'] >= 0 and rect['x'] + rect['width'] <= width
+                assert rect['y'] + rect['height'] <= height
+                if row != banner:
+                    assert rect['y'] >= primary['y'] + primary['height'] - 1
+            page.clock.run_for(351)
+            assert not banner.is_visible() and not award.is_visible() and assist.is_visible()
+            page.clock.run_for(2000)
+            assert not assist.is_visible() and page.evaluate('cues') == [3]
+            page.evaluate('ffatest.clearHitFeedback()')
+            page.clock.run_for(10000)
+            assert not any(row.is_visible() for row in (banner, award, assist))
             page.evaluate("""()=>score.topScore({rows:[{id:'a',player:true,rank:1,kills:1,deaths:0}],isSelf:p=>p.id==='a',color:()=> '#db9358',clock:'PRORR. 0:59',limit:50,tdm:false,scores:{blue:0,red:0}})""")
             assert page.locator('.command-time.overtime').is_visible();assert 'MORTE SÚBITA' in page.locator('.command-time.overtime').inner_text()
             print(f'{name} {width}x{height} OK');page.close()
