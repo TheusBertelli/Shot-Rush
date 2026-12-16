@@ -555,6 +555,7 @@ async function start() {
         $('hud-mode').textContent = tdm ? 'MATA-MATA EM EQUIPE / 3V3' : botsMode ? 'MATA-MATA LIVRE / FFA' : 'CAMPO DE TREINO';
         if (!viewmodel)
             viewmodel = new ViewModel();
+        viewmodel.setOperator(solo?.proxy ?? null);
         viewmodel.setBloomMode(settings.bloom);
         viewmodel.setEnvironment(renderer.environment.texture);
         effects = new Effects(combatGroup);

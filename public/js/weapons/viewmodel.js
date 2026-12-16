@@ -1,4 +1,5 @@
 import { CAMERA_ARM, FABRIC, modelKey } from '../models/contract.js';
+import { FirstPersonRig, orientFirstPersonArm } from '../models/first-person-forms.js';
 import * as THREE from '/vendor/three.module.js';
 import { bloomMode, glowTexture, glowSprite } from '../engine/bloom-mode.js';
 import { WEAPONS, isScoped } from './config.js';
@@ -94,6 +95,10 @@ function updateArm(arm, g, scratch) {
     if (arm.tool)
         arm.target.applyQuaternion(arm.tool.quaternion).add(arm.tool.position);
     arm.reachError = solveTwoBone(arm.start, arm.target, arm.localPole, CAMERA_ARM.upper, CAMERA_ARM.lower, arm.elbow, arm.end);
+    if (arm.sign) {
+        orientFirstPersonArm(arm);
+        return;
+    }
     aimSegment(arm.upper, arm.start, arm.elbow, scratch);
     aimSegment(arm.lower, arm.elbow, arm.end, scratch);
     arm.cuff.position.copy(arm.elbow).lerp(arm.end, .94);
@@ -145,12 +150,18 @@ function knifeModel(g) {
     tool.add(hand);
     hand.position.set(.01, -.035, .035);
     hand.rotation.set(-.12, .10, -.15);
-    box(hand, .095, .088, .103, .008, -.018, 0, 'glove');
-    for (let i = 0; i < 4; i++)
-        box(hand, .029, .023, .062, .047, -.047 + i * .022, -.018, 'skin');
-    box(hand, .034, .047, .065, -.036, .016, -.018, 'skin', -.27);
-    box(hand, .11, .10, .048, .015, -.053, .075, 'grip');
-    hand.userData.sleeve = box(hand, .12, .115, .27, .055, -.10, .19, 'sleeve', -.30);
+    const rig = g.userData.rig;
+    if (rig) {
+        rig.populateHand(hand, false, true);
+    }
+    else {
+        box(hand, .095, .088, .103, .008, -.018, 0, 'glove');
+        for (let i = 0; i < 4; i++)
+            box(hand, .029, .023, .062, .047, -.047 + i * .022, -.018, 'skin');
+        box(hand, .034, .047, .065, -.036, .016, -.018, 'skin', -.27);
+        box(hand, .11, .10, .048, .015, -.053, .075, 'grip');
+        hand.userData.sleeve = box(hand, .12, .115, .27, .055, -.10, .19, 'sleeve', -.30);
+    }
     compact(g);
     tool.userData.home = tool.position.clone();
     tool.userData.angle = tool.rotation.clone();
@@ -186,23 +197,31 @@ function hand(g, x, y, z, left = false) {
         g.userData.rightHand = h;
     h.position.set(x, y, z);
     g.add(h);
-    box(h, .080, .083, .105, 0, 0, 0, 'glove', -.16);
-    for (let i = 0; i < 4; i++)
-        box(h, .025, .019, .058, (left ? -.043 : .043), .023 - i * .019, -.016, 'skin', -.22);
-    box(h, .032, .046, .070, left ? .033 : -.033, .020, -.010, 'skin', -.35);
-    box(h, .107, .108, .037, 0, -.035, .075, 'cuff', -.28);
-    box(h, .064, .016, .065, 0, .042, 0, 'palm');
-    h.userData.sleeve = box(h, .11, .12, .30, left ? -.06 : .036, -.10, .19, 'sleeve', -.35);
+    const rig = g.userData.rig;
+    if (rig) {
+        rig.populateHand(h, left, false);
+    }
+    else {
+        box(h, .080, .083, .105, 0, 0, 0, 'glove', -.16);
+        for (let i = 0; i < 4; i++)
+            box(h, .025, .019, .058, (left ? -.043 : .043), .023 - i * .019, -.016, 'skin', -.22);
+        box(h, .032, .046, .070, left ? .033 : -.033, .020, -.010, 'skin', -.35);
+        box(h, .107, .108, .037, 0, -.035, .075, 'cuff', -.28);
+        box(h, .064, .016, .065, 0, .042, 0, 'palm');
+        h.userData.sleeve = box(h, .11, .12, .30, left ? -.06 : .036, -.10, .19, 'sleeve', -.35);
+    }
     return h;
 }
-function model(w, legacy = false) {
+function model(w, legacy = false, rig = null) {
     const g = new THREE.Group();
+    g.userData.rig = rig;
     if (w.kind === 'knife') {
         const m = knifeModel(g);
         if (!legacy) {
-            m.arms = [makeArm(g, m.knifeHand, 1)];
+            m.arms = [rig ? rig.makeArm(g, m.knifeHand, 1) : makeArm(g, m.knifeHand, 1)];
             m.arms[0].tool = m.tool;
         }
+        delete g.userData.rig;
         return m;
     }
     let slide = null, magazine = null, mechanism = null, support = null, muzzle = [0, .04, -.4];
@@ -525,10 +544,11 @@ function model(w, legacy = false) {
     compact(g); // only immutable detail meshes are merged; arm segments stay independent.
     if (!legacy) {
         if (support)
-            arms.push(makeArm(g, support, -1));
+            arms.push(rig ? rig.makeArm(g, support, -1) : makeArm(g, support, -1));
         if (right)
-            arms.push(makeArm(g, right, 1));
+            arms.push(rig ? rig.makeArm(g, right, 1) : makeArm(g, right, 1));
     }
+    delete g.userData.rig;
     const flash = new THREE.Group();
     const glow = new THREE.Mesh(new THREE.SphereGeometry(1, 8, 5), new THREE.MeshBasicMaterial({ color: 0xffaa46, transparent: true, opacity: .55, depthWrite: false, blending: THREE.AdditiveBlending }));
     const glowSize = w.id === 'laser' ? [.045, .045, .10] : ({ pistol: [.042, .042, .09], smg: [.05, .05, .11], rifle: [.07, .07, .15], lmg: [.075, .075, .16], sniper: [.08, .08, .18], shotgun: [.11, .085, .10], launcher: [.12, .09, .19] })[w.kind];
@@ -562,6 +582,7 @@ function model(w, legacy = false) {
 export class ViewModel {
     constructor({ legacy = false } = {}) {
         this.legacy = legacy;
+        this.armRig = legacy ? null : new FirstPersonRig(THREE);
         this.swaySpringX = springState();
         this.swaySpringY = springState();
         this.adsSpring = springState();
@@ -595,6 +616,9 @@ export class ViewModel {
         this.flashDuration = 0;
         this.strafe = 0;
         this.tip = new THREE.Vector3();
+    }
+    setOperator(actor = null) {
+        return this.armRig ? this.armRig.setOperator(actor) : false;
     }
     setBloomMode(mode) {
         this.glowMode = bloomMode(mode);
@@ -704,7 +728,7 @@ export class ViewModel {
         const pose = this.legacy ? smoothHandling(this, animationPose(a), a.index, dt) : EMPTY_POSE, knife = a.weapon.kind === 'knife', scoped = isScoped(a.weapon), { reload, draw, mag, chamber, cycle, slash, lift, knifeRoll, shell } = this.legacy ? pose : EMPTY_POSE, motion = this.legacy ? null : choreography(a, this.inspectLeft, aim, this.choreography);
         for (let i = 0; i < this.models.length; i++) {
             if (!this.models[i] && i === a.index) {
-                this.models[i] = model(a.weapon, this.legacy);
+                this.models[i] = model(a.weapon, this.legacy, this.armRig);
                 this.scene.add(this.models[i].g);
                 this.models[i].rootBlend = new Float64Array(6);
                 this.models[i].rootFrom = new Float64Array(6);

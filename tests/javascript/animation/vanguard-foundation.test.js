@@ -29,24 +29,32 @@ const ctx = {
 };
 globalThis.document = { createElement: () => ({ getContext: () => ctx }) };
 
-function signature(root) {
+function signature(root, skip = null, keep = null) {
     const hash = createHash('sha256');
     root.updateMatrixWorld(true);
-    root.traverseVisible(node => {
-        if (!node.geometry) return;
-        const geometry = node.geometry;
-        hash.update(JSON.stringify([node.matrixWorld.elements, geometry.groups, node.count]));
-        for (const part of [geometry.index, ...Object.values(geometry.attributes)]) {
-            if (part) hash.update(part.array);
+    function visit(node) {
+        if (!node.visible) return;
+        if (skip?.has(node)) {
+            if (keep && keep.parent === node) visit(keep);
+            return;
         }
-        if (node.isInstancedMesh) {
-            hash.update(node.instanceMatrix.array.subarray(0, node.count * 16));
-            if (node.instanceColor) hash.update(node.instanceColor.array.subarray(0, node.count * 3));
+        if (node.geometry) {
+            const geometry = node.geometry;
+            hash.update(JSON.stringify([node.matrixWorld.elements, geometry.groups, node.count]));
+            for (const part of [geometry.index, ...Object.values(geometry.attributes)]) {
+                if (part) hash.update(part.array);
+            }
+            if (node.isInstancedMesh) {
+                hash.update(node.instanceMatrix.array.subarray(0, node.count * 16));
+                if (node.instanceColor) hash.update(node.instanceColor.array.subarray(0, node.count * 3));
+            }
+            for (const m of [node.material].flat()) {
+                hash.update(JSON.stringify([m.type, m.color, m.emissive, m.roughness, m.metalness, m.side]));
+            }
         }
-        for (const m of [node.material].flat()) {
-            hash.update(JSON.stringify([m.type, m.color, m.emissive, m.roughness, m.metalness, m.side]));
-        }
-    });
+        for (const child of node.children) visit(child);
+    }
+    visit(root);
     return hash.digest('hex');
 }
 
@@ -63,11 +71,16 @@ function pair(View, Actors) {
         const parts = (actor.visual.pieces?.length ?? 0) + actor.visual.weapons[actor.visual.kind].length;
         assert.ok(parts <= OPERATOR_CAPACITY);
         const equipment = ['matte', 'metal', 'round', 'energy', 'flash'].map(key => signature(visuals.batches[key]));
-        return [signature(view.models[a.index].g), equipment, visuals.muzzle(actor)];
+        const m = view.models[a.index];
+        const limbNodes = new Set([
+            m.support, m.right, m.knifeHand,
+            ...(m.arms ?? []).flatMap(arm => [arm.upper, arm.lower, arm.cuff])
+        ].filter(Boolean));
+        return [signature(m.g, limbNodes, m.magazine), equipment, visuals.muzzle(actor)];
     };
 }
 
-test('1f preserves 1c first person and remote equipment geometry, materials and pose for all nine IDs', () => {
+test('1g preserves 1c first-person weapon subassemblies and remote equipment for all nine IDs', () => {
     const before = pair(OldView, OldActors);
     const now = pair(ViewModel, BotVisuals);
     assert.equal(WEAPONS.length, 9);

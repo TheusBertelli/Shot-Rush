@@ -1,3 +1,11 @@
+# 1.6.2-hotfix.1g — Vanguarda · First-Person Model Evolution
+
+- Remodela mangas, antebraços, punhos e luvas da câmera em primeira pessoa na identidade Vanguarda, eliminando pele exposta e luvas sem dedos.
+- Adiciona dorso articulado, volume próprio de palma, polegar articulado de duas falanges, quatro dedos fechados e punho com vedação e marca âmbar discreta.
+- Orienta braço e antebraço pelo eixo da articulação do cotovelo, evitando torções espúrias em recargas profundas e inspeções.
+- Sincroniza manga e identificação discreta do punho com equipe (TDM) e cor do participante (FFA) em Solo, Treino, LAN e laboratório, compartilhando buffers por `ViewModel`.
+- Mantém intactos os modelos das nove armas, os operadores em terceira pessoa da 1f, as hitboxes, a física de 120 Hz, o servidor de 30 Hz e o protocolo LAN 1.
+
 # 1.6.2-hotfix.1f — Vanguarda · Proporções e contornos
 
 - Reduz o volume do capacete e dos braços, aproxima os ombros e eleva a cintura.

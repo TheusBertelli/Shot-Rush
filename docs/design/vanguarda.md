@@ -43,6 +43,15 @@ Na postura em pé, a distância entre os pivôs dos ombros é de 43,8 cm antes d
 
 O corpo e a casca de contorno compartilham perfis e articulações. A casca descarta anéis que só separam cores e suaviza as normais para expandir a silhueta depois da animação. O equipamento mantém seus materiais e efeitos próprios. Conferir no comparador a máscara, as luvas, o cinto e a sola das botas em repouso, no giro e na corrida, com e sem contornos.
 
+## Primeira pessoa em partida · Etapa 3
+
+A versão 1g leva a linguagem Vanguarda aos braços, punhos e luvas da câmera local via `public/js/models/first-person-forms.js`, preservando os comprimentos de `CAMERA_ARM` (`46 + 43 cm`), as raízes de ombro, o alvo de pulso e a perspectiva existente:
+
+- Manga completa azul-ardósia (`uniformColor(team)` em TDM) sobre braço e antebraço, com proteção de cotovelo em grafite/borracha e braçadeira diagonal com filete de aço, sem pele aparente.
+- Punho articulado em grafite e borracha com fivela de aço, assinatura discreta em canto âmbar (`#E99948`) e filete secundário de identificação para equipe ou cor do FFA.
+- Luva fechada com placa dorsal chanfrada, ponte de aço nos nós, volume próprio de palma aderente, polegar articulado de duas falanges e quatro dedos fechados com anéis de flexão em borracha.
+- Orientação contínua pelo plano da dobradiça do cotovelo, sem alocações por quadro e com reutilização dos buffers geométricos entre as armas equipadas do mesmo `ViewModel`.
+
 ## Orçamento de partida a verificar
 
 As metas de protótipo para a opção B são até 3.000 triângulos na câmera local e 20.000 no teste remoto com oito equipamentos variados. Buscar no máximo 18 chamadas em cada uma dessas vistas isoladas em repouso. Comparar cada item com a própria referência. A maquete isolada tem 2.330 triângulos só no busto e não deve ser usada integralmente em todos os bots. A qualidade de personagens no menu só deve aparecer após evidência de benefício mensurável.

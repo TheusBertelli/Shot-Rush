@@ -1,10 +1,16 @@
 # Arena Afterglow
 
-**Motor 1.6.2-hotfix.1f · Desktop 1.6.2-hotfix.1f · Protocolo LAN 1 · Licença MIT · Windows / navegador**
+**Motor 1.6.2-hotfix.1g · Desktop 1.6.2-hotfix.1g · Protocolo LAN 1 · Licença MIT · Windows / navegador**
 
 **FPS tático 3D para navegador, em português, com partidas offline e multiplayer em rede local.**
 
 Arena Afterglow combina movimentação responsiva, combate de arena e uma estética industrial low-poly. Jogue sozinho, treine sua mira ou reúna amigos na mesma rede, sem contas, serviços externos ou servidor de internet. O projeto usa JavaScript modular, Three.js e um servidor Python autoritativo.
+
+## 1.6.2-hotfix.1g — Vanguarda · Etapa 3 (Primeira pessoa)
+
+Os braços, punhos e luvas vistos pela câmera local agora seguem a direção Vanguarda em todas as nove armas no Solo, Campo de Treinamento e Multiplayer LAN. As mangas cobrem o antebraço com reforço facetado, os punhos trazem vedação e marca âmbar discreta, e as luvas fechadas têm placa dorsal articulada, palma própria e polegar dedicado. Os modelos das armas e os operadores em terceira pessoa da 1f permanecem inalterados.
+
+Na edição Developer, abra o [comparador de animações](http://127.0.0.1:3000/animation-preview.html) para comparar a 1f à esquerda com a 1g à direita em primeira e terceira pessoa. Consulte o [relatório da etapa 3](docs/releases/1.6.x/1.6.2-vanguard-first-person.md) para medições e limites de validação.
 
 ## 1.6.2-hotfix.1f — Proporções e contornos dos operadores
 

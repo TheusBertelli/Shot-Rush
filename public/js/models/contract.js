@@ -21,8 +21,14 @@ export const FABRIC = Object.freeze({
     blue: 0x304e68, red: 0x673a3d
 });
 
+export const VANGUARD_SURFACE = Object.freeze({
+    graphite: 0x242a31, steel: 0x5c6771, textile: 0x303945,
+    slate: 0x414c58, rubber: 0x171d23, palm: 0x2e3740, amber: 0xe99948
+});
+
 export function uniformColor(team) {
     if (team === 'blue') return FABRIC.blue;
     if (team === 'red') return FABRIC.red;
     return FABRIC.sleeve;
 }
+

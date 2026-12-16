@@ -1,4 +1,4 @@
-# Distribuição — Arena Afterglow 1.6.2-hotfix.1f
+# Distribuição — Arena Afterglow 1.6.2-hotfix.1g
 
 | Edição | Conteúdo e requisitos |
 |---|---|
@@ -6,7 +6,7 @@
 | Player Edition — navegador | Apenas servidor, cliente, recursos ativos, licenças, diagnóstico e quatro atalhos de execução. Python 3.10+ no host. Sem npm/pip. |
 | Player Edition — Electron | Setup e portátil x64, gerados em Windows com runtime incorporado. Não é o ZIP de navegador. |
 
-A versão `1.6.2-hotfix.1f` usa o protocolo LAN 1. O patch da edição Developer parte da versão `1.6.2-hotfix.1e`. Para outra base, extraia a edição completa em uma pasta nova. Para a Player Edition, use o ZIP de navegador atualizado.
+A versão `1.6.2-hotfix.1g` usa o protocolo LAN 1. O patch da edição Developer parte da versão `1.6.2-hotfix.1f`. Para outra base, extraia a edição completa em uma pasta nova. Para a Player Edition, use o ZIP de navegador atualizado.
 
 ## Gerar os pacotes
 
@@ -14,6 +14,6 @@ A versão `1.6.2-hotfix.1f` usa o protocolo LAN 1. O patch da edição Developer
 - Desktop: no Windows x64, `preparar_desktop.bat`, `iniciar_desktop.bat` para teste, `gerar_executaveis.bat`. Consulte [desktop](desktop.md). Os laboratórios são verificados no código-fonte, não enviados aos jogadores. O verificador do pacote continua exigindo runtime, mapas, áudio, ícones e testes HTTP/WebSocket/fallback.
 - Desenvolvimento: conserve o ZIP completo; não use o ZIP de navegador para compilar o Electron.
 
-Nenhum pacote personalizado de áudio deve ser redistribuído sem licença. Os laboratórios e o backup histórico de áudio são preservados apenas na edição de desenvolvimento. Consulte o [relatório dos operadores](../releases/1.6.x/1.6.2-vanguard-operators.md) e as [notas sobre o banner e a validação](../releases/1.6.x/1.6.2-kill-progression.md).
+Nenhum pacote personalizado de áudio deve ser redistribuído sem licença. Os laboratórios e o backup histórico de áudio são preservados apenas na edição de desenvolvimento. Consulte o [relatório da primeira pessoa](../releases/1.6.x/1.6.2-vanguard-first-person.md), o [relatório dos operadores](../releases/1.6.x/1.6.2-vanguard-fit.md) e as [notas sobre o banner e a validação](../releases/1.6.x/1.6.2-kill-progression.md).
 
 O workflow manual `.github/workflows/desktop-windows.yml` gera e publica separadamente o ZIP de navegador antes do build desktop; não publica releases automaticamente. A execução do workflow Windows ainda não foi certificada nesta etapa.
