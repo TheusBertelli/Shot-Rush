@@ -1,10 +1,10 @@
 # Arena Afterglow — Player Edition (navegador)
 
-Motor 1.6.2-hotfix.1g · Vanguarda — etapa 3 · protocolo LAN 1.
+Motor 1.6.2-hotfix.1j · Vanguarda — etapa 6 · protocolo LAN 1.
 
 Este ZIP é a edição para jogadores por navegador, não um executável Electron. Inclui o servidor Python, Three.js local, os 193 WAVs oficiais e as arenas. Não inclui ferramentas de desenvolvimento, laboratórios, backups ou runtime Python. Não requer npm ou pip para jogar.
 
-Os operadores em terceira pessoa (1f) e os braços, punhos e luvas em primeira pessoa (1g) seguem a identidade Vanguarda em Solo, Treino e LAN. Os modelos das nove armas e os alvos geométricos do treino mantêm o visual atual até as próximas etapas. O comparador de modelos está na edição Developer.
+Os operadores em terceira pessoa (1f) e os braços, punhos e luvas em primeira pessoa (1g) seguem a identidade Vanguarda em Solo, Treino e LAN. Os nove equipamentos da câmera local foram remodelados na 1h. A 1i remodela os nove itens vistos nas mãos dos bots e demais jogadores. A 1j diferencia os materiais dos personagens e do equipamento nas duas perspectivas. Os alvos do treino continuam iguais. O comparador de modelos está na edição Developer.
 
 ## Como jogar no Windows
 

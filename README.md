@@ -1,22 +1,40 @@
 # Arena Afterglow
 
-**Motor 1.6.2-hotfix.1g · Desktop 1.6.2-hotfix.1g · Protocolo LAN 1 · Licença MIT · Windows / navegador**
+**Motor 1.6.2-hotfix.1j · Desktop 1.6.2-hotfix.1j · Protocolo LAN 1 · Licença MIT · Windows / navegador**
 
 **FPS tático 3D para navegador, em português, com partidas offline e multiplayer em rede local.**
 
 Arena Afterglow combina movimentação responsiva, combate de arena e uma estética industrial low-poly. Jogue sozinho, treine sua mira ou reúna amigos na mesma rede, sem contas, serviços externos ou servidor de internet. O projeto usa JavaScript modular, Three.js e um servidor Python autoritativo.
 
+## 1.6.2-hotfix.1j — Vanguarda · Etapa 6 (Materiais e superfícies)
+
+Na câmera local, as mangas têm trama, a madeira tem veios e as peças de aço e borracha refletem a luz de formas diferentes. Nos operadores do Solo e da LAN, o contraste entre as placas, o uniforme e o equipamento preserva a identificação de cada participante.
+
+Para comparar, execute `iniciar.bat` na edição Developer e abra o [laboratório](http://127.0.0.1:3000/labs/animation-preview.html). Escolha **AK-47** e **Inspeção**, pause e mova **Direção da luz**. O lado esquerdo mostra a 1i e o direito mostra a 1j. Troque para **3ª pessoa** para ver os materiais do operador. Consulte o [relatório da etapa 6](docs/releases/1.6.x/1.6.2-vanguard-surfaces.md).
+
+## 1.6.2-hotfix.1i — Vanguarda · Etapa 5 (Arsenal em terceira pessoa)
+
+Os oito modelos de armas e a faca tática agora seguem a direção Vanguarda nas mãos dos bots do Solo e dos operadores remotos da LAN. A câmera local continua com o arsenal da 1h. Os alvos geométricos do Treino permanecem iguais.
+
+Na edição Developer, execute `iniciar.bat` e abra o [comparador com o arsenal da 1h](http://127.0.0.1:3000/labs/animation-preview.html?reference=1h). A vista atual também inclui os materiais da etapa 6. Em **Nas mãos**, arraste para conferir as duas versões durante a recarga. Selecione **Equipamento isolado · 3ª** para girar as silhuetas em repouso. Consulte o [relatório da etapa 5](docs/releases/1.6.x/1.6.2-vanguard-world-arsenal.md).
+
+## 1.6.2-hotfix.1h — Vanguarda · Etapa 4 (Arsenal em primeira pessoa)
+
+Os nove equipamentos da câmera local ganharam novas silhuetas e acabamentos em Solo, Treino e LAN. A terceira pessoa continua na etapa 2, com os equipamentos originais. Preservamos as luvas, poses e animações da 1g.
+
+Para rever a etapa 4, abra o [comparador com a câmera da 1g](http://127.0.0.1:3000/labs/animation-preview.html?reference=1g). Selecione **Câmera → Modelo 3D** para girar o equipamento sem os braços. Volte a **Jogador / frontal** para ver o resultado na câmera local. Consulte o [relatório da etapa 4](docs/releases/1.6.x/1.6.2-vanguard-arsenal.md).
+
 ## 1.6.2-hotfix.1g — Vanguarda · Etapa 3 (Primeira pessoa)
 
 Os braços, punhos e luvas vistos pela câmera local agora seguem a direção Vanguarda em todas as nove armas no Solo, Campo de Treinamento e Multiplayer LAN. As mangas cobrem o antebraço com reforço facetado, os punhos trazem vedação e marca âmbar discreta, e as luvas fechadas têm placa dorsal articulada, palma própria e polegar dedicado. Os modelos das armas e os operadores em terceira pessoa da 1f permanecem inalterados.
 
-Na edição Developer, abra o [comparador de animações](http://127.0.0.1:3000/animation-preview.html) para comparar a 1f à esquerda com a 1g à direita em primeira e terceira pessoa. Consulte o [relatório da etapa 3](docs/releases/1.6.x/1.6.2-vanguard-first-person.md) para medições e limites de validação.
+Na edição Developer, abra o [comparador de animações](http://127.0.0.1:3000/animation-preview.html) com `?reference=1f` para rever os braços antigos à esquerda. Consulte o [relatório da etapa 3](docs/releases/1.6.x/1.6.2-vanguard-first-person.md) para medições e limites de validação.
 
 ## 1.6.2-hotfix.1f — Proporções e contornos dos operadores
 
 Ajustamos o capacete, a largura dos ombros, o alcance dos braços e a altura do quadril. O contorno acompanha o corpo em movimento e deixou de realçar separadamente cada peça do equipamento. As áreas de dano e a câmera de primeira pessoa permanecem iguais.
 
-Na edição Developer, use o [comparador de modelos](http://127.0.0.1:3000/animation-preview.html) para ver a 1e à esquerda e a 1f à direita. Marque **Ocultar contornos** para avaliar as proporções. Consulte o [relatório da correção](docs/releases/1.6.x/1.6.2-vanguard-fit.md) para ver as medições e os limites da validação.
+Na edição Developer, use o [comparador de modelos](http://127.0.0.1:3000/animation-preview.html) com `?reference=1e` em terceira pessoa para comparar as proporções. Marque **Ocultar contornos** para avaliar as proporções. Consulte o [relatório da correção](docs/releases/1.6.x/1.6.2-vanguard-fit.md) para ver as medições e os limites da validação.
 
 ## 1.6.2-hotfix.1e — Vanguarda · Etapa 2
 

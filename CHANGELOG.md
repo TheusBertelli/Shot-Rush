@@ -1,3 +1,22 @@
+# 1.6.2-hotfix.1j — Vanguarda · Materiais e superfícies
+
+- Diferencia tecido, borracha, metal, madeira, polímero e lentes nas duas perspectivas. A câmera local compartilha uma textura procedural de 128 × 128 entre os braços e os nove equipamentos.
+- Mantém a geometria da 1i, as identificações de equipe e FFA e os efeitos independentes de disparo e energia.
+- Adiciona controle de direção da luz ao comparador e seis testes de superfícies. O [relatório da etapa 6](docs/releases/1.6.x/1.6.2-vanguard-surfaces.md) registra custos e limites da validação.
+
+# 1.6.2-hotfix.1i — Vanguarda · Arsenal em terceira pessoa
+
+- Remodela os nove itens dos operadores remotos e bots em um lote com cores por vértice. Mantém as poses, os encaixes, os pontos de emissão e os efeitos originais da Helios.
+- Abre o comparador em terceira pessoa. As câmeras **Nas mãos** e **Equipamento isolado · 3ª** permitem comparar a 1h e a 1i por arraste.
+- Adiciona testes de geometria, paridade com a 1h, troca de arma, reconexão, orçamento e descarte. Consulte o [relatório](docs/releases/1.6.x/1.6.2-vanguard-world-arsenal.md).
+
+# 1.6.2-hotfix.1h — Vanguarda · Arsenal em primeira pessoa
+
+- Nove formas originais para a câmera local, com acabamento facetado, cores por vértice e materiais por instância. Os modelos remotos e as regras continuam iguais.
+- Comparador 1g/1h com órbita do item isolado, mesma escala e iluminação. As referências anteriores continuam disponíveis.
+- Identidade do operador LAN atualizada ao receber o estado inicial ou uma mudança de cor/equipe. O loop de renderização não precisa mais processar a cor local.
+- Validação de encaixes, animação e visibilidade. Detalhes no [relatório](docs/releases/1.6.x/1.6.2-vanguard-arsenal.md).
+
 # 1.6.2-hotfix.1g — Vanguarda · First-Person Model Evolution
 
 - Remodela mangas, antebraços, punhos e luvas da câmera em primeira pessoa na identidade Vanguarda, eliminando pele exposta e luvas sem dedos.

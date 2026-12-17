@@ -58,11 +58,11 @@ function signature(root, skip = null, keep = null) {
     return hash.digest('hex');
 }
 
-function pair(View, Actors) {
+function pair(View, Actors, options) {
     const scene = new THREE.Group();
     const actor = { ...player, hp: 100, id: 'A', team: 'blue', number: 0, gen: 1 };
-    const visuals = new Actors(scene, [actor]);
-    const view = new View();
+    const visuals = new Actors(scene, [actor], { reference1h: true });
+    const view = new View(options);
     return (a, height) => {
         actor.arsenal = a;
         actor.height = height;
@@ -80,8 +80,9 @@ function pair(View, Actors) {
     };
 }
 
-test('1g preserves 1c first-person weapon subassemblies and remote equipment for all nine IDs', () => {
+test('1g and 1h comparisons preserve 1c remote equipment for all nine IDs and the historical camera hashes', () => {
     const before = pair(OldView, OldActors);
+    const preserved = pair(ViewModel, BotVisuals, { reference1g: true });
     const now = pair(ViewModel, BotVisuals);
     assert.equal(WEAPONS.length, 9);
     assert.equal(new Set(WEAPONS.map(modelKey)).size, 9);
@@ -91,7 +92,11 @@ test('1g preserves 1c first-person weapon subassemblies and remote equipment for
             const a = { index, weapon, reloadLeft: weapon.reload * (1 - phase), reloadTotal: weapon.reload,
                 attackAge: Infinity, drawLeft: 0, attackVariant: 1, recoil: 0 };
             const height = 1.72 - .60 * phase;
-            assert.deepEqual(now(a, height), before(a, height), weapon.id + ' ' + phase);
+            const historical = before(a, height);
+            assert.deepEqual(preserved(a, height), historical, weapon.id + ' 1g ' + phase);
+            const current = now(a, height);
+            assert.deepEqual(current.slice(1), historical.slice(1), weapon.id + ' remote ' + phase);
+            assert.notEqual(current[0], historical[0], weapon.id + ' new camera form ' + phase);
         }
     }
 });

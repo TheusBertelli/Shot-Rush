@@ -58,6 +58,9 @@ Organização da base 1.6.2-hotfix.1a. Relatórios históricos não substituem o
 
 ## Histórico de versões
 
+- [1.6.2-hotfix.1j — Materiais e superfícies, etapa 6](releases/1.6.x/1.6.2-vanguard-surfaces.md)
+- [1.6.2-hotfix.1i — Arsenal em terceira pessoa, etapa 5](releases/1.6.x/1.6.2-vanguard-world-arsenal.md)
+- [1.6.2-hotfix.1h — Arsenal em primeira pessoa, etapa 4](releases/1.6.x/1.6.2-vanguard-arsenal.md)
 - [1.6.2-hotfix.1g — Primeira pessoa Vanguarda, etapa 3](releases/1.6.x/1.6.2-vanguard-first-person.md)
 - [1.6.2-hotfix.1f — Proporções e contornos](releases/1.6.x/1.6.2-vanguard-fit.md)
 - [1.6.2-hotfix.1e — Operadores Vanguarda, etapa 2](releases/1.6.x/1.6.2-vanguard-operators.md)

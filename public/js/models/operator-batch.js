@@ -1,3 +1,4 @@
+import { packSurface, dressMaterial } from './vanguard-surfaces.js';
 import * as THREE from '../../vendor/three.module.js';
 import { compactStaticGeometry } from '../engine/static-geometry.js';
 import { ProfileGeometry } from './profile-geometry.js';
@@ -88,7 +89,15 @@ function compileForms() {
         body.bindPart(index, scale);
         edge.bindPart(index, scale);
     });
-    return { body: body.assemble(true), edge: edge.assemble(false), selectors };
+    const surface = body.assemble(true);
+    const attributes = {};
+    for (const key of ['position', 'normal', 'color']) {
+        attributes[key] = new THREE.BufferAttribute(surface[key], 3);
+    }
+    // Resolve semantic slots before inserting actual team and FFA colors.
+    const semantic = Array.from(surface.pivot, (_, i) => roles[-1 - surface.color[3 * i]]);
+    surface.finish = packSurface(attributes, 'operator', null, semantic);
+    return { body: surface, edge: edge.assemble(false), selectors };
 }
 let template;
 
@@ -193,7 +202,7 @@ function attachOutline(mesh) {
 }
 
 export class OperatorBatch {
-    constructor(scene, actors) {
+    constructor(scene, actors, surfaces = true) {
         template ??= compileForms();
         const joints = [];
         this.visible = new Uint8Array(actors.length);
@@ -209,6 +218,14 @@ export class OperatorBatch {
         this.outline = new Layer(scene, actors, template.edge, new THREE.MeshBasicMaterial({
             vertexColors: true, side: THREE.BackSide, depthWrite: false, toneMapped: false
         }), skeleton, true);
+        if (surfaces) {
+            const mesh = this.body.mesh;
+            const finish = template.body.finish;
+            const bytes = new Uint8Array(finish.length * actors.length);
+            for (let i = 0; i < actors.length; i++) bytes.set(finish, i * finish.length);
+            mesh.geometry.setAttribute('afSurface', new THREE.BufferAttribute(bytes, 4));
+            dressMaterial(mesh.material);
+        }
         attachOutline(this.outline.mesh);
         this.body.mesh.geometry.addEventListener('dispose', () => skeleton.dispose());
     }

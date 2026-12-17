@@ -1,24 +1,47 @@
 import * as THREE from '/vendor/three.module.js';
+import { drawEquipment } from './arsenal-camera.js';
 import { ViewModel } from '../weapons/viewmodel.js';
 
 import { BotVisuals } from '../entities/bot-visuals.js';
 
+import { modelKey } from '../models/contract.js';
+import { WORLD_WEAPONS } from '../weapons/world-model.js';
 import { WEAPONS } from '../weapons/config.js';
 import { drawTime } from '../weapons/arsenal.js';
 import { DECAL_TYPES, TILE, decalPixels } from '../weapons/impact-decals.js';
 const $ = id => document.getElementById(id), weapon = $('weapon'), action = $('action'), time = $('time'), status = $('status');
 const reference = new URLSearchParams(location.search).get('reference');
 const historical = reference === '132';
-const [{ ViewModel: BaselineViewModel }, { BotVisuals: BaselineBotVisuals }] = await Promise.all([
-    historical ? import('./baseline132/weapons/viewmodel.js') : import('./baseline1c/weapons/viewmodel.js'),
-    historical ? import('./baseline132/entities/bot-visuals.js') :
-        reference === '1c' ? import('./baseline1c/entities/bot-visuals.js') : import('./baseline1e/entities/bot-visuals.js')
-]);
+const earlyArms = ['1f', '1e', '1c'].includes(reference);
+const BaselineViewModel = historical ? (await import('./baseline132/weapons/viewmodel.js')).ViewModel :
+    earlyArms ? (await import('./baseline1c/weapons/viewmodel.js')).ViewModel :
+    class extends ViewModel {
+        constructor() { super({ reference1g: reference === '1g', reference1i: true }); }
+    };
+const BaselineBotVisuals = historical ? (await import('./baseline132/entities/bot-visuals.js')).BotVisuals :
+    reference === '1c' ? (await import('./baseline1c/entities/bot-visuals.js')).BotVisuals :
+    reference === '1e' ? (await import('./baseline1e/entities/bot-visuals.js')).BotVisuals :
+    class extends BotVisuals {
+        constructor(scene, actors) {
+            super(scene, actors, { reference1h: ['1h', '1g', '1f'].includes(reference), reference1i: true });
+        }
+    };
+const referenceLabel = historical ? '1.3.2 · histórica' :
+    '1.6.2-hotfix.' + (earlyArms || reference === '1g' || reference === '1h' ? reference : '1i') + ' · antes';
+let itemYaw = .36, itemPitch = .32, heldYaw = 1.21, heldPitch = .16;
+// Older laboratories share their body and prop batches. Only the separate
+// equipment layers from 1f onward can be compared without the operator.
+const separate = !historical && reference !== '1c' && reference !== '1e';
+$('camera').querySelector('[value=remote]').disabled = !separate;
+if (!reference || ['1i', '1g', '1f'].includes(reference)) {
+    $('perspective').value = 'first';
+    $('camera').value = 'player';
+}
 if (historical) {
     $('intro').textContent = 'Comparação histórica com 1.3.2. A Helios só aparece na vista atual.';
 }
-else if (reference === '1c') {
-    $('intro').textContent = 'Compare os blocos da 1c com os modelos Vanguarda da 1g em 1ª e 3ª pessoa.';
+else if (earlyArms || reference === '1g' || reference === '1h') {
+    $('intro').textContent = 'Referência ' + reference + ' à esquerda. A 1j aplica os novos materiais nas duas perspectivas. Abra Materiais 1i para comparar a mesma geometria.';
 }
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(1);
@@ -40,7 +63,10 @@ const makeWorld = (Visuals, team, colorIndex) => {
     scene.add(sun);
     const floor = new THREE.GridHelper(8, 16, 0x665649, 0x45403a);
     scene.add(floor);
-    return { scene, actor, sun, visuals: new Visuals(scene, [actor]) };
+    const visuals = new Visuals(scene, [actor]);
+    const hidden = visuals.operators ? [floor, visuals.shadows, actor.visual.label,
+        visuals.operators.body.mesh, visuals.operators.outline.mesh] : [];
+    return { scene, actor, sun, visuals, hidden, saved: new Uint8Array(hidden.length) };
 };
 const variants = {};
 for (const [key, team, slot] of [
@@ -49,6 +75,7 @@ for (const [key, team, slot] of [
     variants[key] = [makeWorld(BaselineBotVisuals, team, slot), makeWorld(BotVisuals, team, slot)];
 }
 let worlds = variants[$('operator').value];
+models[0].setOperator?.(worlds[0].actor);
 models[1].setOperator(worlds[1].actor);
 const markerGeometry = new THREE.SphereGeometry(.012, 8, 6), markerMaterial = new THREE.MeshBasicMaterial({ color: 0xffbd57, depthTest: false });
 const marks = Array.from({ length: 6 }, () => {
@@ -135,12 +162,52 @@ function reset() {
     start();
     draw();
 }
+const rear = { smg: .26, pistol: .07, sniper: .30, lmg: .31, launcher: .18,
+    shotgun: .31, rifle: .29, knife: .09, laser: .29 };
+const direction = new THREE.Vector3();
+function equipmentCamera(aspect, isolated) {
+    const v = worlds[1].actor.visual;
+    const key = modelKey(w), tip = WORLD_WEAPONS[key].tip[2];
+    const distance = isolated ?
+        .64 * Math.hypot(rear[key] - tip, .46, .21) / (Math.sin(worldCamera.fov * Math.PI / 360) * Math.min(1, aspect)) :
+        Math.max(1.8, 2.45 / aspect);
+    if (isolated) {
+        focus.set(0, -.019, (rear[key] + tip) * .5).applyMatrix4(v.gun.matrixWorld);
+    } else {
+        focus.set(.085, .08, -.31).applyMatrix4(v.chest.matrixWorld);
+    }
+    direction.set(-Math.sin(heldYaw) * Math.cos(heldPitch), Math.sin(heldPitch),
+        -Math.cos(heldYaw) * Math.cos(heldPitch));
+    worldCamera.aspect = aspect;
+    worldCamera.position.copy(focus).addScaledVector(direction, distance);
+    worldCamera.lookAt(focus);
+    worldCamera.updateProjectionMatrix();
+    return worldCamera;
+}
+function renderWorld(world, aspect) {
+    const preset = $('camera').value;
+    if (preset !== 'remote') {
+        renderer.render(world.scene, preset === 'held' ? equipmentCamera(aspect, false) : cameraFor(true, aspect));
+        return;
+    }
+    const { hidden, saved } = world;
+    for (let i = 0; i < hidden.length; i++) {
+        saved[i] = Number(hidden[i].visible);
+        hidden[i].visible = false;
+    }
+    try {
+        renderer.render(world.scene, equipmentCamera(aspect, true));
+    } finally {
+        for (let i = 0; i < hidden.length; i++) hidden[i].visible = !!saved[i];
+    }
+}
 function cameraFor(third, aspect) {
     const preset = $('camera').value, angle = preset === 'back' ? Math.PI : preset === 'side' ? Math.PI / 2 : preset === 'three' ? -.43 : preset === 'free' ? orbit : 0;
     if (third) {
         worldCamera.aspect = aspect;
         const jumping = mode === 'jump';
         const distance = Math.max(jumping ? 3.95 : 3.1, (mode === 'death' ? 5.5 : 1.85) / aspect);
+        focus.z = 0;
         focus.y = jumping ? 1.25 : .98;
         focus.x = mode === 'death' ? (worlds[1].actor.number % 2 ? .69 : -.69) : 0;
         worldCamera.position.set(focus.x - distance * Math.sin(angle), focus.y + .52, -distance * Math.cos(angle));
@@ -218,12 +285,11 @@ function weaponStats(model, camera) {
 }
 function draw() {
     const solo = $('focus').checked, third = $('perspective').value === 'third', width = Math.max(320, Math.min(1400, $('stage').clientWidth)), height = Math.max(268, Math.round(width * (solo ? .5 : .39))), half = solo ? width : Math.floor(width / 2);
-    $('reference').textContent = historical ? '1.3.2 · histórica' :
-        third ? (reference === '1c' ? '1.6.2-hotfix.1c · blocos' : '1.6.2-hotfix.1e · antes') :
-        (reference === '1c' ? '1.6.2-hotfix.1c · blocos' : '1.6.2-hotfix.1f · antes');
+    const item = !third && $('camera').value === 'item';
+    $('reference').textContent = referenceLabel;
     if (renderer.domElement.width !== width || renderer.domElement.height !== height)
         renderer.setSize(width, height, false);
-    const m = models[1].models[index], debug = $('debug').checked && !third;
+    const m = models[1].models[index], debug = $('debug').checked && !third && !item;
     for (const marker of marks)
         marker.visible = false;
     if (debug && m?.arms) {
@@ -249,14 +315,18 @@ function draw() {
         }
     }
     const light = $('light').value;
+    const angle = Number($('light-angle').value) * Math.PI / 180;
+    const c = Math.cos(angle), s = Math.sin(angle);
     const sunHex = light === 'cool' ? 0x91bcff : light === 'warm' ? 0xffc08f : 0xffe7ce;
     const sunIntensity = light === 'cool' ? 1.4 : 2.5;
     for (const world of worlds) {
+        world.sun.position.set(-c + 3 * s, 4, s + 3 * c);
         world.sun.color.setHex(sunHex);
         world.sun.intensity = sunIntensity;
     }
     for (const keyLight of viewLights) {
         if (keyLight) {
+            keyLight.position.set(-c + s, 2, s + c);
             keyLight.color.setHex(sunHex);
             keyLight.intensity = sunIntensity;
         }
@@ -268,7 +338,10 @@ function draw() {
         renderer.setScissor(x, 0, half, height);
         renderer.clear(true, true, true);
         if (third) {
-            renderer.render(worlds[i].scene, cameraFor(true, half / height));
+            renderWorld(worlds[i], half / height);
+        }
+        else if (item) {
+            drawEquipment(renderer, models, index, i, half / height, itemYaw, itemPitch);
         }
         else if ($('camera').value === 'player') {
             models[i].render(renderer, half / height);
@@ -280,9 +353,14 @@ function draw() {
     }
     renderer.setScissorTest(false);
     const a = models[0].models[index], b = models[1].models[index];
-    if (third) {
+    if (item) {
+        status.textContent = 'Modelo em repouso · mesma escala nos dois lados · arraste para girar';
+    }
+    else if (third) {
         const v = worlds[1].actor.visual;
-        status.textContent = `3ª pessoa · ${mode} · erro máximo de alcance dos braços: ${(Math.max(...v.arms.map(a => a.reachError)) * 100).toFixed(2)} cm`;
+        status.textContent = $('camera').value === 'remote' ?
+            '3ª pessoa · equipamento em repouso · mesma escala nos dois lados · arraste para girar' :
+            `3ª pessoa · ${mode} · erro máximo de alcance dos braços: ${(Math.max(...v.arms.map(a => a.reachError)) * 100).toFixed(2)} cm`;
     }
     else if (a && b) {
         const cm = x => `${(x * 100).toFixed(1)} cm`;
@@ -319,11 +397,43 @@ $('local-glow').onchange = () => {
 };
 $('operator').onchange = () => {
     worlds = variants[$('operator').value];
+    models[0].setOperator?.(worlds[0].actor);
     models[1].setOperator(worlds[1].actor);
     reset();
 };
-weapon.onchange = action.onchange = reset;
-for (const id of ['camera', 'debug', 'focus', 'perspective', 'light', 'hide-outline'])
+function exitItem() {
+    if ($('camera').value === 'item') $('camera').value = 'player';
+    if ($('camera').value === 'remote') $('camera').value = 'held';
+}
+weapon.onchange = reset;
+action.onchange = () => {
+    exitItem();
+    reset();
+};
+$('perspective').onchange = () => {
+    exitItem();
+    if ($('perspective').value === 'first' && $('camera').value === 'held') $('camera').value = 'player';
+    draw();
+};
+$('camera').onchange = () => {
+    const preset = $('camera').value;
+    if (preset === 'held' || preset === 'remote') {
+        $('perspective').value = 'third';
+        heldYaw = preset === 'held' ? 1.21 : 1.76;
+        heldPitch = preset === 'held' ? .16 : .26;
+        if (preset === 'remote') {
+            action.value = 'idle';
+            reset();
+        } else draw();
+    } else if (preset === 'item') {
+        $('perspective').value = 'first';
+        action.value = 'idle';
+        itemYaw = .36;
+        itemPitch = .32;
+        reset();
+    } else draw();
+};
+for (const id of ['debug', 'focus', 'light', 'hide-outline'])
     $(id).onchange = draw;
 $('restart').onclick = () => {
     elapsed = 0;
@@ -334,6 +444,7 @@ $('play').onclick = () => {
     playing = !playing;
     $('play').textContent = playing ? 'Pausar' : 'Reproduzir';
 };
+$('light-angle').oninput = draw;
 time.oninput = () => {
     playing = false;
     $('play').textContent = 'Reproduzir';
@@ -342,6 +453,7 @@ time.oninput = () => {
     draw();
 };
 $('sniper-end').onclick = () => {
+    exitItem();
     weapon.value = '2';
     action.value = 'reload';
     reset();
@@ -373,6 +485,16 @@ renderer.domElement.addEventListener('pointerdown', e => {
 renderer.domElement.addEventListener('pointerup', () => drag = false);
 renderer.domElement.addEventListener('pointercancel', () => drag = false);
 renderer.domElement.addEventListener('pointermove', e => {
+    if (drag && $('camera').value === 'item') {
+        itemYaw += e.movementX * .012;
+        itemPitch = Math.max(-1.25, Math.min(1.25, itemPitch + e.movementY * .009));
+        draw();
+    }
+    if (drag && ($('camera').value === 'held' || $('camera').value === 'remote')) {
+        heldYaw += e.movementX * .012;
+        heldPitch = Math.max(-1.25, Math.min(1.25, heldPitch + e.movementY * .009));
+        draw();
+    }
     if (drag && $('camera').value === 'free') {
         orbit += e.movementX * .012;
         draw();

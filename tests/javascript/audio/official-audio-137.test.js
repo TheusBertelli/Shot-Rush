@@ -15,5 +15,5 @@ test('six author confirmations remain exact; four footsteps are refined official
 test('old personal selection is not migrated; default loads official track with cache version',async()=>{
  const storage={getItem:key=>key==='afterglow.audio.profile'?'custom':null};assert.notEqual(PROFILE_KEY,'afterglow.audio.profile');assert.equal(audioProfile(storage),'original');
  const names=Object.keys(provenance);const custom=await loadCustomPack(names,()=>{throw Error('custom pack should not be fetched');},audioProfile(storage));assert.equal(custom.size,0);
- const n=names[0];let requested;const result=await loadSlot(n,custom,async data=>{assert.equal(createHash('sha256').update(data).digest('hex'),provenance[n].sha256);return {duration:provenance[n].seconds};},async url=>{requested=url;return {ok:true,arrayBuffer:async()=>read('public/audio/'+n)};});assert.equal(requested,`./audio/${n}?v=1.6.2-hotfix.1g`);assert.equal(result.afterglowSource,'original');
+ const n=names[0];let requested;const result=await loadSlot(n,custom,async data=>{assert.equal(createHash('sha256').update(data).digest('hex'),provenance[n].sha256);return {duration:provenance[n].seconds};},async url=>{requested=url;return {ok:true,arrayBuffer:async()=>read('public/audio/'+n)};});assert.equal(requested,`./audio/${n}?v=1.6.2-hotfix.1j`);assert.equal(result.afterglowSource,'original');
 });

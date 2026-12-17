@@ -1,3 +1,4 @@
+import { dressGeometry, dressMaterial } from './vanguard-surfaces.js';
 import { ProfileGeometry } from './profile-geometry.js';
 import { CAMERA_ARM, VANGUARD_SURFACE, uniformColor } from './contract.js';
 import { actorColor } from '../entities/solo.js';
@@ -452,7 +453,8 @@ function resolveAccentHex(actor) {
 }
 
 export class FirstPersonRig {
-    constructor(THREE) {
+    constructor(THREE, tile = null) {
+        this.tile = tile;
         this.THREE = THREE;
         this.team = null;
         this.accentHex = amber;
@@ -482,17 +484,30 @@ export class FirstPersonRig {
             gloveRight: buildGlove(false, false),
             gloveKnife: buildGlove(false, true)
         };
+        if (tile) {
+            for (const material of Object.values(this.materials)) dressMaterial(material, tile);
+            for (const [key, geometry] of Object.entries(this.staticGeometries)) {
+                dressGeometry(geometry, key.startsWith('upper') ? 'sleeve' : 'glove');
+            }
+        }
         this.dynamicGeometries = this.buildDynamic(sleeveHex, amber);
         this.armBindings = [];
     }
 
     buildDynamic(sleeveHex, accentHex) {
-        return {
+        const next = {
             lowerLeft: buildLowerArm(-1, sleeveHex),
             lowerRight: buildLowerArm(1, sleeveHex),
             cuffLeft: buildCuff(-1, accentHex),
             cuffRight: buildCuff(1, accentHex)
         };
+        if (this.tile) {
+            dressGeometry(next.lowerLeft, 'forearm');
+            dressGeometry(next.lowerRight, 'forearm');
+            dressGeometry(next.cuffLeft, 'cuff');
+            dressGeometry(next.cuffRight, 'cuff');
+        }
+        return next;
     }
 
     setOperator(actor = null) {

@@ -8,7 +8,8 @@ import { choreography, createChoreography } from '../weapons/choreography.js';
 import { legPose, LEG, ANKLE, HIP_X } from './leg-pose.js';
 import { motionPose } from './character-pose.js';
 import { solveTwoBone } from '../weapons/visual-ik.js';
-import { WORLD_WEAPONS } from '../weapons/world-model.js';
+import { WorldArsenalBatch } from '../models/world-arsenal-batch.js';
+import { WORLD_BINDINGS, WORLD_WEAPONS } from '../weapons/world-model.js';
 // The roster owns two rigid skin layers and the instanced equipment batches.
 const MAX_PARTS = OPERATOR_CAPACITY, color = new THREE.Color(), up = new THREE.Vector3(0, 1, 0), delta = new THREE.Vector3(), mid = new THREE.Vector3(), DOWN = new THREE.Vector3(0, -1, 0);
 function segment(node, a, b) {
@@ -17,11 +18,11 @@ function segment(node, a, b) {
     node.position.copy(mid.addVectors(a, b).multiplyScalar(.5));
     node.quaternion.setFromUnitVectors(up, delta.multiplyScalar(1 / Math.max(.00001, len)));
 }
-function operatorResources() {
+function operatorResources(reference1h) {
     return {
         box: new THREE.BoxGeometry(1, 1, 1),
         weapon: bevelBox(1, 1, 1, .09),
-        round: new THREE.CylinderGeometry(.5, .5, 1, 10).rotateX(Math.PI / 2)
+        round: reference1h ? new THREE.CylinderGeometry(.5, .5, 1, 10).rotateX(Math.PI / 2) : null
     };
 }
 export function operatorPalette(actor) {
@@ -38,14 +39,25 @@ export function operatorPalette(actor) {
     };
 }
 export class BotVisuals {
-    constructor(scene, items) {
+    constructor(scene, items, { reference1h = false, reference1i = false } = {}) {
         this.items = items;
         this.scene = scene;
         this.counts = { matte: 0, metal: 0, round: 0, flash: 0, energy: 0 };
-        const resources = operatorResources(), geometry = resources.weapon, round = resources.round;
+        const resources = operatorResources(reference1h);
         this.batches = {};
-        for (const [name, mat] of Object.entries({ matte: new THREE.MeshStandardMaterial({ roughness: .88, metalness: .02 }), metal: new THREE.MeshStandardMaterial({ roughness: .42, metalness: .53 }), round: new THREE.MeshStandardMaterial({ roughness: .52, metalness: .38 }), flash: new THREE.MeshBasicMaterial({ color: 0xffffff }), energy: new THREE.MeshBasicMaterial({ color: 0xffffff }) })) {
-            const m = new THREE.InstancedMesh(name === 'round' ? round : name === 'energy' ? resources.box : geometry, mat, Math.max(1, items.length * (name === 'flash' ? 1 : MAX_PARTS)));
+        const finishes = {
+            flash: new THREE.MeshBasicMaterial({ color: 0xffffff }),
+            energy: new THREE.MeshBasicMaterial({ color: 0xffffff })
+        };
+        if (reference1h) {
+            finishes.matte = new THREE.MeshStandardMaterial({ roughness: .88, metalness: .02 });
+            finishes.metal = new THREE.MeshStandardMaterial({ roughness: .42, metalness: .53 });
+            finishes.round = new THREE.MeshStandardMaterial({ roughness: .52, metalness: .38 });
+        }
+        for (const [name, mat] of Object.entries(finishes)) {
+            const geometry = name === 'round' ? resources.round : name === 'energy' ? resources.box : resources.weapon;
+            const limit = name === 'flash' ? 1 : reference1h ? MAX_PARTS : WORLD_BINDINGS.laser.parts.length;
+            const m = new THREE.InstancedMesh(geometry, mat, Math.max(1, items.length * limit));
             m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
             m.frustumCulled = false;
             m.count = 0;
@@ -90,14 +102,17 @@ export class BotVisuals {
             for (const [kind, spec] of Object.entries(WORLD_WEAPONS)) {
                 const group = new THREE.Group();
                 weaponGroups[kind] = group;
-                weapons[kind] = spec.parts.map(d => {
+                const binding = WORLD_BINDINGS[kind];
+                const pieces = reference1h ? spec.parts : binding.parts;
+                weapons[kind] = pieces.map(d => {
                     const node = new THREE.Object3D();
                     node.position.set(d.x, d.y, d.z);
                     node.rotation.x = d.rx;
-                    node.scale.set(d.w, d.h, d.d);
+                    if (reference1h || d.finish === 'energy') node.scale.set(d.w, d.h, d.d);
                     group.add(node);
                     return { node, ...d };
                 });
+                if (binding.lower) weapons[kind].lower = weapons[kind][pieces.indexOf(binding.lower)];
                 weapons[kind].anchor = weapons[kind].find(d => d.move === 'mag' || d.move === 'shell');
                 weapons[kind].mechanism = weapons[kind].find(d => d.move === 'slide' || d.move === 'pump');
             }
@@ -122,7 +137,8 @@ export class BotVisuals {
             if (Math.max(...Object.values(weapons).map(w => w.length)) > MAX_PARTS)
                 throw Error('Limite de peças do personagem excedido');
         }
-        this.operators = new OperatorBatch(scene, items);
+        this.operators = new OperatorBatch(scene, items, !reference1h && !reference1i);
+        this.equipment = reference1h ? null : new WorldArsenalBatch(scene, items, !reference1i);
     }
     muzzle(b) {
         const v = b.visual;
@@ -326,9 +342,9 @@ export class BotVisuals {
             this.operators.visible[index] = this.outlineVisible ? 3 : 1;
             if (flashVisible)
                 this.submit(v.flashPiece);
-            for (const d of v.weapons[modelKind])
-                if (d.move !== 'shell' || p.shell)
-                    this.submit(d);
+            for (const d of parts) {
+                if (this.equipment ? d.finish === 'energy' : d.move !== 'shell' || p.shell) this.submit(d);
+            }
             v.label.position.set(b.x, b.y + headY + .32, b.z);
             const hp = Math.ceil(b.hp), armor = Math.ceil(b.armor ?? 0);
             if (v.label.visible && (hp !== v.lastHp || armor !== v.lastArmor || b.id !== v.lastId)) {
@@ -351,6 +367,7 @@ export class BotVisuals {
             }
         }
         this.operators.commit(this.glowMode);
+        this.equipment?.commit(this.operators.visible);
         this.shadows.count = shadowIndex;
         if (shadowIndex)
             this.shadows.instanceMatrix.needsUpdate = true;

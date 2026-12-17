@@ -52,6 +52,28 @@ A versão 1g leva a linguagem Vanguarda aos braços, punhos e luvas da câmera l
 - Luva fechada com placa dorsal chanfrada, ponte de aço nos nós, volume próprio de palma aderente, polegar articulado de duas falanges e quatro dedos fechados com anéis de flexão em borracha.
 - Orientação contínua pelo plano da dobradiça do cotovelo, sem alocações por quadro e com reutilização dos buffers geométricos entre as armas equipadas do mesmo `ViewModel`.
 
+## Arsenal na câmera local · Etapa 4
+
+A 1h separa os perfis em `public/js/models/arsenal-profile.js` e as nove formas em `arsenal-forms.js`. Os modelos compartilham acabamentos dentro de uma instância de `ViewModel`. Cada pivô animado recebe sua malha em coordenadas locais. A Helios usa um material ciano próprio. As cores de identificação do jogador permanecem no punho.
+
+O construtor padrão usa as formas novas. A opção de laboratório `reference1g` conserva a câmera da etapa 3, inclusive as luvas. A opção `legacy` continua independente. As poses e as origens de efeitos são comparadas entre os dois caminhos. A terceira pessoa segue usando `world-model.js`, sem mudança de visual nesta etapa.
+
+Em `/labs/animation-preview.html`, confira **Jogador / frontal** e **Modelo 3D**. O último enquadra os dois itens em repouso, com a mesma escala, e permite rotação por arraste. Confira as animações na câmera local e a identificação das equipes. A cena de estúdio não mede FPS de partida.
+
+## Arsenal dos operadores · Etapa 5
+
+Os nove perfis de `world-arsenal-forms.js` levam as cores e diagonais da câmera para a escala do operador. A forma remota usa o espaço da empunhadura original. A camada `world-arsenal-batch.js` reúne o equipamento dos atores visíveis. O corpo do item segue o nó da arma. O mecanismo, o carregador e o segundo segmento do rifle seguem os respectivos pivôs. O clarão e os cinco elementos luminosos da Helios continuam instanciados.
+
+A opção de laboratório `reference1h` preserva os modelos anteriores para comparação. Em **Nas mãos**, observe a troca e a recarga dos dois lados. Em **Equipamento isolado · 3ª**, gire as peças sem o operador. Para comparar as malhas da primeira pessoa, use `?reference=1g`. Os alvos do Treino continuam independentes do elenco.
+
+## Materiais e superfícies · Etapa 6
+
+A 1j usa o mesmo perfil de cada peça nas duas perspectivas. Atribuir aos vértices a rugosidade, a resposta metálica, a variação de tom e o tipo de detalhe durante a montagem. Manter as cores de identificação independentes dos tons de tecido, das placas e das guarnições fixas. Preservar os contornos, os clarões e a energia ciano da Helios.
+
+Reservar a trama, a escovação, os veios e o pontilhado da borracha para a câmera local. Os padrões usam as coordenadas da peça em repouso e uma textura linear de 128 × 128 com mipmaps. Nas malhas com esqueleto, variar o acabamento por vértice e conservar os lotes existentes.
+
+No comparador, a referência `1i` mantém o mesmo modelo à esquerda. Pause na inspeção da AK e gire a luz. Confira a luneta, os punhos e a lâmina contra o fundo, depois examine as placas do operador em **3ª pessoa** nas três iluminações. Em FFA e TDM, confira se a identificação se distingue das guarnições. Use `?reference=1h` para rever os equipamentos remotos anteriores.
+
 ## Orçamento de partida a verificar
 
 As metas de protótipo para a opção B são até 3.000 triângulos na câmera local e 20.000 no teste remoto com oito equipamentos variados. Buscar no máximo 18 chamadas em cada uma dessas vistas isoladas em repouso. Comparar cada item com a própria referência. A maquete isolada tem 2.330 triângulos só no busto e não deve ser usada integralmente em todos os bots. A qualidade de personagens no menu só deve aparecer após evidência de benefício mensurável.

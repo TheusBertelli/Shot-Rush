@@ -38,3 +38,19 @@ export const WORLD_WEAPONS = Object.freeze({
         ] },
     knife: { tip: [0, 0, -.40], support: .05, parts: [p(0, 0, -.025, .06, .052, .16, polymer), metal(0, 0, -.112, .10, .045, .035), metal(0, 0, -.25, .074, .025, .25), metal(0, 0, -.385, .045, .015, .05), metal(0, 0, .077, .055, .044, .014)] }
 });
+
+// The camera's historical Helios and the 1h comparison need the original boxes.
+// In the current world, keep only the animation pivots and the five light inserts.
+// The rifle's two curved sections pivot together around the first anchor.
+function bindings(kind, spec) {
+    const insert = spec.parts.find(p => p.move === 'mag' || p.move === 'shell');
+    const action = spec.parts.find(p => p.move === 'slide' || p.move === 'pump');
+    const lower = kind === 'rifle' ? spec.parts.find(p => p.move === 'mag' && p !== insert) : null;
+    const lights = spec.parts.filter(p => p.finish === 'energy');
+    const parts = [insert, action, lower, ...lights].filter(Boolean);
+    return Object.freeze({ insert, action, lower, parts });
+}
+
+export const WORLD_BINDINGS = Object.freeze(Object.fromEntries(
+    Object.entries(WORLD_WEAPONS).map(([key, spec]) => [key, bindings(key, spec)])
+));

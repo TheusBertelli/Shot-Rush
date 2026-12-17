@@ -9,7 +9,7 @@ const localRecoil = { recoilPitch: 0, recoilYaw: 0 };
 import { landingDip, RULES } from '../engine/physics.js';
 import { mouseAngles, canAim } from '../entities/mouse-look.js';
 import { outcomeFor } from '../audio/cues.js';
-import { gameConfirm, gameDialog } from '../ui/native-controls.js?v=1.6.2-hotfix.1g';
+import { gameConfirm, gameDialog } from '../ui/native-controls.js?v=1.6.2-hotfix.1j';
 import { presentActorConfirmation, presentAssist, assistDelta } from '../ui/hit-feedback.js';
 import { appendKillFeedWeapon, topScore } from '../ui/score-hud.js';
 import { RoomChat } from '../ui/room-chat.js';
@@ -577,6 +577,11 @@ function acceptSnapshot(s, initial = false) {
     const spawned = generation !== me.gen;
     const previous = local;
     local = me;
+    // Operator colors belong to the accepted snapshot, not to the render clock.
+    if (initial || !previous || previous.team !== me.team || previous.color !== me.color ||
+        previous.colorIndex !== me.colorIndex || previous.id !== me.id) {
+        viewmodel.setOperator(local);
+    }
     if (spawned) {
         audio.motion = {};
         audio.resetConfirmations();
@@ -892,7 +897,6 @@ function frame(now) {
         renderer.prepareCamera(visualCamera, renderEye, 0, fov);
         visuals?.tick(dt, player, settings.bloom, renderer.camera);
         effects.flushRemoteTraces(visuals);
-        viewmodel.setOperator(local);
         viewmodel.setBloomMode(settings.bloom);
         viewmodel.update(Math.min(.25, elapsed), arsenal, cameraPlayer, aim, settings.reducedMotion ? 0 : dx, settings.reducedMotion ? 0 : dy, bob, settings.reducedMotion);
         if (effects.localPellets.length || effects.localTraces.length)

@@ -1,5 +1,7 @@
+import { cameraTile } from '../models/vanguard-surfaces.js';
 import { CAMERA_ARM, FABRIC, modelKey } from '../models/contract.js';
 import { FirstPersonRig, orientFirstPersonArm } from '../models/first-person-forms.js';
+import { ArsenalForms } from '../models/arsenal-forms.js';
 import * as THREE from '/vendor/three.module.js';
 import { bloomMode, glowTexture, glowSprite } from '../engine/bloom-mode.js';
 import { WEAPONS, isScoped } from './config.js';
@@ -143,6 +145,9 @@ function knifeModel(g) {
     geo.addGroup(0, parts[0].length / 3, 0);
     geo.addGroup(parts[0].length / 3, parts[1].length / 3, 1);
     tool.add(new THREE.Mesh(geo, [bladeSteel, bladeEdge]));
+    return bindKnife(g, tool);
+}
+function bindKnife(g, tool) {
     // Roll the knife toward the camera, so the broad face is visible rather than edge-on.
     tool.rotation.set(.70, .70, -.45);
     tool.position.set(-.015, .04, -.02);
@@ -212,11 +217,53 @@ function hand(g, x, y, z, left = false) {
     }
     return h;
 }
-function model(w, legacy = false, rig = null) {
+// Frozen 1g presentation anchors. They are deliberately distinct from the
+// third-person descriptors, whose local origin and scale differ from the camera.
+const cameraMounts = {
+    smg:      [[.016,-.12,.012], [-.049,-.065,-.30], [0,-.09,-.19], [-.051,.055,-.24], [0,.024,-.5375]],
+    pistol:   [[.015,-.12,.015], [-.057,-.11,-.005], [0,-.17,.006], [0,0,0], [0,.042,-.283]],
+    sniper:   [[.015,-.12,.025], [-.045,-.071,-.34], [0,-.08,-.16], [.055,.031,-.08], [0,.034,-.85]],
+    lmg:      [[.02,-.12,.012], [-.061,-.087,-.41], [.022,-.12,-.20], [.071,.045,-.16], [0,.012,-.8375]],
+    launcher: [[.022,-.14,-.085], [-.052,-.10,-.40], [0,.045,.09], null, [0,.045,-.6775]],
+    shotgun:  [[.018,-.12,.014], [-.055,-.062,-.43], [0,-.072,-.16], [0,-.03,-.43], [0,.033,-.81]],
+    rifle:    [[.015,-.10,.015], [-.035,-.05,-.36], [0,-.04,-.15], [0,0,0], [0,.045,-.700]],
+    laser:    [[.015,-.10,.015], [-.042,-.055,-.36], [0,-.115,-.15], [0,.045,-.51], [0,.045,-.7075]]
+};
+
+function cameraModel(w, rig, forms) {
+    const g = new THREE.Group();
+    g.userData.rig = rig;
+    function pivot(position) {
+        const group = new THREE.Group();
+        group.position.set(...position);
+        g.add(group);
+        return group;
+    }
+    const [right, left, insert, moving, muzzle] = cameraMounts[modelKey(w)];
+    const magazine = pivot(insert);
+    magazine.visible = w.kind !== 'shotgun';
+    const part = moving && pivot(moving);
+    forms.attach(w, g, part, magazine);
+    const support = hand(g, ...left, true);
+    hand(g, ...right);
+    const slide = w.kind === 'pistol' ? part : null;
+    return bindModel(w, g, false, rig, slide, magazine, slide ? null : part, support, muzzle);
+}
+
+function model(w, legacy = false, rig = null, forms = null) {
+    if (forms && w.kind !== 'knife') return cameraModel(w, rig, forms);
     const g = new THREE.Group();
     g.userData.rig = rig;
     if (w.kind === 'knife') {
-        const m = knifeModel(g);
+        let m;
+        if (forms) {
+            const tool = new THREE.Group();
+            g.add(tool);
+            forms.attach(w, tool, null, null);
+            m = bindKnife(g, tool);
+        } else {
+            m = knifeModel(g);
+        }
         if (!legacy) {
             m.arms = [rig ? rig.makeArm(g, m.knifeHand, 1) : makeArm(g, m.knifeHand, 1)];
             m.arms[0].tool = m.tool;
@@ -539,6 +586,10 @@ function model(w, legacy = false, rig = null) {
         for (const x of [-.046, .046])
             box(g, .005, .011, .085, x, -.049, -.15, 'steelEdge');
     }
+    return bindModel(w, g, legacy, rig, slide, magazine, mechanism, support, muzzle);
+}
+
+function bindModel(w, g, legacy, rig, slide, magazine, mechanism, support, muzzle) {
     const right = g.userData.rightHand;
     const arms = [];
     compact(g); // only immutable detail meshes are merged; arm segments stay independent.
@@ -580,9 +631,11 @@ function model(w, legacy = false, rig = null) {
     return { g, flash, slide, magazine, magPose, magInverse: new THREE.Quaternion(), mechanism, support, right, arms, sockets: { grip: right, foregrip: support, magazine: magPose, mechanism: mechanism ?? slide, muzzle: flash } };
 }
 export class ViewModel {
-    constructor({ legacy = false } = {}) {
+    constructor({ legacy = false, reference1g = false, reference1i = false } = {}) {
+        const tile = legacy || reference1g || reference1i ? null : cameraTile();
+        this.forms = legacy || reference1g ? null : new ArsenalForms(THREE, tile);
         this.legacy = legacy;
-        this.armRig = legacy ? null : new FirstPersonRig(THREE);
+        this.armRig = legacy ? null : new FirstPersonRig(THREE, tile);
         this.swaySpringX = springState();
         this.swaySpringY = springState();
         this.adsSpring = springState();
@@ -728,7 +781,7 @@ export class ViewModel {
         const pose = this.legacy ? smoothHandling(this, animationPose(a), a.index, dt) : EMPTY_POSE, knife = a.weapon.kind === 'knife', scoped = isScoped(a.weapon), { reload, draw, mag, chamber, cycle, slash, lift, knifeRoll, shell } = this.legacy ? pose : EMPTY_POSE, motion = this.legacy ? null : choreography(a, this.inspectLeft, aim, this.choreography);
         for (let i = 0; i < this.models.length; i++) {
             if (!this.models[i] && i === a.index) {
-                this.models[i] = model(a.weapon, this.legacy, this.armRig);
+                this.models[i] = model(a.weapon, this.legacy, this.armRig, this.forms);
                 this.scene.add(this.models[i].g);
                 this.models[i].rootBlend = new Float64Array(6);
                 this.models[i].rootFrom = new Float64Array(6);

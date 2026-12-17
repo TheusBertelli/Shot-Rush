@@ -1,6 +1,6 @@
-# Instalação — Arena Afterglow — Desktop 1.6.2-hotfix.1g / Motor 1.6.2-hotfix.1g
+# Instalação — Arena Afterglow — Desktop 1.6.2-hotfix.1j / Motor 1.6.2-hotfix.1j
 
-> Para a versão desktop 1.6.2-hotfix.1g Electron no Windows x64, consulte [docs/guides/desktop.md](docs/guides/desktop.md). Este guia continua sendo o procedimento da versão de navegador.
+> Para a versão desktop 1.6.2-hotfix.1j Electron no Windows x64, consulte [docs/guides/desktop.md](docs/guides/desktop.md). Este guia continua sendo o procedimento da versão de navegador.
 
 ## 1. Preparação
 
@@ -44,7 +44,9 @@ A rede precisa permitir comunicação entre os PCs e acesso TCP à porta 3000. S
 
 ## 4. Atualizar uma instalação existente
 
-Feche o servidor e o Electron e faça backup. Para migrar de uma versão anterior à reorganização, extraia a Developer Edition completa em uma pasta nova; não sobrescreva arquivos antigos que foram realocados. O patch estrutural da etapa 6 é apenas para a etapa 5.5. Para jogar por navegador, use a Player Edition e suas instruções próprias. Não aplique patches diretamente sobre um EXE instalado. Consulte [distribuição](docs/guides/distribution.md).
+Para o **patch Vanguarda 1j**, feche o jogo e o servidor. Faça uma cópia da edição Developer **1.6.2-hotfix.1i**. Extraia o patch na raiz dessa edição, junto de `iniciar.bat`, e substitua os arquivos. Reinicie o servidor e confira `buildVersion` em `/api/status`. O patch é incremental e mantém o protocolo LAN 1.
+
+As instruções a seguir tratam de migrações estruturais antigas. Para migrar de uma versão anterior à reorganização, extraia a Developer Edition completa em uma pasta nova; não sobrescreva arquivos antigos que foram realocados. O patch estrutural da etapa 6 é apenas para a etapa 5.5. Para jogar por navegador, use a Player Edition e suas instruções próprias. Não aplique patches diretamente sobre um EXE instalado. Consulte [distribuição](docs/guides/distribution.md).
 
 - Navegador: `diagnostico.bat` → `instalar.bat` se faltar Three.js → `iniciar.bat` (ou `iniciar_lan.bat` em rede autorizada).
 - Electron: `preparar_desktop.bat` → `iniciar_desktop.bat` → `gerar_executaveis.bat` depois dos testes.

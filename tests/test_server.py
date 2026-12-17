@@ -3,6 +3,7 @@ import asyncio
 import json
 import os
 import unittest
+from pathlib import Path
 from urllib.request import urlopen
 import server
 from websockets.asyncio.client import connect
@@ -15,7 +16,8 @@ class ServerTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(status['protocol'],1)
         self.assertEqual(status['phase'],5)
         self.assertEqual(status['version'],'1.0.0')
-        self.assertEqual(status['buildVersion'],'1.6.2-hotfix.1a')
+        version = json.loads((Path(__file__).resolve().parents[1] / 'package.json').read_text(encoding='utf-8'))['version']
+        self.assertEqual(status['buildVersion'], version)
         self.assertIn('coalescedSnapshots',status['network'])
         with urlopen(BASE + '/api/map') as response:
             self.assertEqual(json.load(response)['id'],'foundry')
