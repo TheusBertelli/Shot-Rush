@@ -115,6 +115,23 @@ export class WorldArsenalBatch {
         }
     }
 
+    lowestY(visual) {
+        const parts = visual.weapons[visual.kind];
+        const pieces = library.forms[visual.kind].pieces;
+        let low = Infinity;
+        for (let i = 0; i < pieces.length; i++) {
+            const piece = pieces[i], pos = piece.position;
+            if (piece.mount === 3 && parts.anchor?.move === 'shell' && !visual.motion.shell) continue;
+            const mount = piece.mount === 1 ? parts.mechanism : piece.mount === 2 ? parts.lower :
+                piece.mount === 3 ? parts.anchor : null;
+            const e = (mount?.node ?? visual.gun).matrixWorld.elements;
+            for (let j = 0; j < pos.length; j += 3) {
+                low = Math.min(low, e[1] * pos[j] + e[5] * pos[j+1] + e[9] * pos[j+2] + e[13]);
+            }
+        }
+        return low;
+    }
+
     commit(visible) {
         const geometry = this.mesh.geometry;
         let changed = false, switched = false;

@@ -1,6 +1,7 @@
 // Ember Tactical: deterministic, collision-independent architectural kits.
 // Surface details stay attached to exposed collision faces; backdrop volumes are
 // outside the playable rectangle. No lights, textures or animation are created here.
+import { districtGeometry } from './district.js';
 import { exposedFaces, faceVertices } from './surfaces.js';
 export const ARENA_ART = Object.freeze({
     industrial: { label: 'FOUNDRY / METALURGIA', style: 'rib', base: 0x46535a, trim: 0x85918f, accent: 0xc58b51, skyline: 0x535c60 },
@@ -195,7 +196,9 @@ export function planArenaArt(map) {
     const art = artFor(map), faces = exposedFaces(map.blocks), out = [];
     const candidates = faces.filter(f => f.axis !== 1 && !f.material.startsWith('lamp') && !['north', 'south', 'east', 'west'].includes(f.id) && !['red', 'blue'].includes(f.material)).map(panelFace).filter(p => p.width >= .95 && p.height >= .55);
     candidates.sort((a, b) => Number(b.f.material === 'crate') - Number(a.f.material === 'crate') || Math.min(8, b.width) * b.height - Math.min(8, a.width) * a.height);
+    // Reserve space for the four-sided skyline in the legacy comparison too.
     for (const p0 of candidates.slice(0, 54)) {
+        if (out.length >= 382) break;
         const span = Math.min(7, p0.width), offset = (p0.width - span) / 2;
         const p = { ...p0, origin: add3(p0.origin, mul3(p0.right, offset)), width: span };
         const style = p.f.material === 'crate' ? 'crate' : art.style;
@@ -208,8 +211,6 @@ export function planArenaArt(map) {
     }
     return out;
 }
-// Low-poly skyline: outside the physical arena, no new false covers. The volumes
-// are intentionally shallow and muted, visible above the existing boundary walls.
 // Paint edge safety strips on the actual inclined ramp surface (no railing,
 // no new shape and no floating planar decal). Keep the center unobstructed.
 export function planRampArt(map) {
@@ -232,10 +233,6 @@ export function planBackdrop(map) {
             const x = (i - 1.5) * map.width / 4, z = side * (d + 9 + (i % 2) * 4), width = Math.min(9, map.width / 5), depth = 4.5;
             const h = art.style === 'masonry' ? 5.5 + (i % 3) * 1.3 : art.style === 'vent' ? 9 + (i % 3) * 3 : art.style === 'module' ? 6 + (i % 2) * 1.6 : 7 + (i % 3) * 1.8;
             result.push({ x, z, w: width, d: depth, y: 0, h, material: 'backdrop', id: `backdrop-${side}-${i}`, color: art.skyline });
-            if (i % 2 === 0) {
-                const tower = ['rib', 'reactor', 'vent'].includes(art.style), polar = art.style === 'module';
-                result.push({ x, z, w: width * (tower ? .23 : polar ? .09 : .72), d: depth * (polar ? .12 : .55), y: h, h: tower ? 2.8 : polar ? 3.8 : .65, material: 'backdrop', id: `stack-${side}-${i}`, color: art.base });
-            }
         }
     return result;
 }
@@ -243,29 +240,67 @@ const linear = x => {
     x /= 255;
     return x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4;
 };
+// Service rails, joints and painted direction bands lie on the inside of the
+// solid perimeter. Group them with the existing regional decoration batches.
+function perimeter(map, emit) {
+    if (!map.arenaDesign?.edition) return;
+    const art = artFor(map);
+    for (const [side, name] of ['north', 'east', 'south', 'west'].entries()) {
+        const b = map.blocks.find(o => o.id === name);
+        if (!b) continue;
+        const span = (side % 2 ? b.d : b.w - 1) / 2;
+        const edge = (side % 2 ? map.width : map.depth) / 2 - .5;
+        const band = (u, x, h, y, color, off = .009) => {
+            const d = edge - off;
+            const pt = (a, v) => side === 0 ? [a, v, -d] : side === 1 ? [d, v, a] :
+                side === 2 ? [-a, v, d] : [-d, v, -a];
+            emit([pt(u, h), pt(x, h), pt(x, y), pt(u, y)], color, 0, 'perimeter');
+        };
+        const count = Math.ceil(span / 3.8);
+        for (let i = 0; i < count; i++) {
+            const x = i * 2 * span / count - span, end = (i + 1) * 2 * span / count - span;
+            const mark = side === 1 ? 0x699ca9 : side === 3 ? 0xd79852 : art.accent;
+            band(x, end, 0, .38, tint(art.base, .73));
+            band(x, end, .38, .43, art.trim);
+            band(x, end, b.h - .46, b.h, tint(art.base, .8));
+            band(x, end, b.h - .57, b.h - .46, mark);
+            band(x + .05, x + .35, .43, b.h - .57, art.base);
+            band(x + .35, x + .42, .43, b.h - .57, art.trim);
+            band(x + .65, x + 1.95, 2.84, 3, mark);
+            band(x + .65, x + 1.25, 3.09, 3.17, art.trim);
+        }
+    }
+}
+
 export function artBatches(map, { surfaceKits = true } = {}) {
     const batches = new Map();
-    function emit(points, color, tier, kind) {
+    function emit(points, color, tier, kind, tile = -1) {
         const x = points.reduce((s, p) => s + p[0], 0) / 4, z = points.reduce((s, p) => s + p[2], 0) / 4;
         const key = tier < 0 ? kind : `${tier}:${x < 0 ? 0 : 1}:${z < 0 ? 0 : 1}`;
         let b = batches.get(key);
         if (!b) {
             b = { key, tier, kind, position: [], color: [] };
+            if (kind === 'backdrop') b.uv = [];
             batches.set(key, b);
         }
         const rgb = [linear(color >> 16 & 255), linear(color >> 8 & 255), linear(color & 255)];
         for (const i of [0, 1, 2, 0, 2, 3]) {
             b.position.push(...points[i]);
             b.color.push(...rgb);
+            if (b.uv) {
+                if (tile < 0) b.uv.push(.5, .05);
+                else b.uv.push((tile * 256 + (i === 0 || i === 3 ? 3 : 253)) / 1024,
+                    i < 2 ? 68 / 512 : 509 / 512);
+            }
         }
     }
     for (const p of surfaceKits ? planArenaArt(map) : [])
         emit(p.points, p.color, p.tier, p.kind);
     for (const p of planRampArt(map))
         emit(p.points, p.color, p.tier, p.kind);
-    const backdrop = planBackdrop(map), byId = new Map(backdrop.map(b => [b.id, b]));
-    for (const f of exposedFaces(backdrop))
-        emit(faceVertices(f), byId.get(f.id).color, -1, 'backdrop');
+    perimeter(map, emit);
+    districtGeometry(map, planBackdrop(map), (points, color, tile) =>
+        emit(points, color, -1, 'backdrop', tile));
     for (const b of batches.values()) {
         let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
         for (let i = 0; i < b.position.length; i += 3) {

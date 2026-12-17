@@ -1,3 +1,17 @@
+# 1.6.2-hotfix.1l — Arenas competitivas · Etapa 8.5
+
+- Redesenha as nove arenas e suas 18 plantas, com coberturas entre bases, acessos laterais, posições de Treino e grafos de navegação novos.
+- Dá a cada horizonte uma identidade própria. Acrescenta fachadas, detalhes de materiais, sinalização dos setores e orientação de rampas.
+- Ajusta desaceleração, curvas no chão e contato diagonal com paredes na simulação local e no servidor. Preserva velocidade máxima, armas e economia.
+- Atualiza as prévias e separa a visibilidade dos nascimentos da escolha de modo no laboratório tático. Veja o [relatório](docs/releases/1.6.x/1.6.2-competitive-arenas.md).
+
+# 1.6.2-hotfix.1k — Vanguarda · Movimento e poses
+
+- Ajusta a corrida à velocidade da partida e acrescenta transições de agachamento, salto e pouso na câmera local. Suaviza o retorno da mão e das peças móveis ao cancelar a recarga.
+- Orienta os apoios dos pés conforme o deslocamento e coordena quadril, tronco, cabeça e arma nos bots e jogadores remotos. Mantém os centros das hitboxes.
+- Sincroniza o início da queda com a eliminação. A câmera e o corpo usam o tempo de respawn de cada partida. O servidor continua determinando o retorno na LAN.
+- Adiciona cenas de recarga em ângulo, cancelamento e quatro tempos de respawn ao comparador. Veja as medições e os limites no [relatório da etapa 7](docs/releases/1.6.x/1.6.2-vanguard-motion.md).
+
 # 1.6.2-hotfix.1j — Vanguarda · Materiais e superfícies
 
 - Diferencia tecido, borracha, metal, madeira, polímero e lentes nas duas perspectivas. A câmera local compartilha uma textura procedural de 128 × 128 entre os braços e os nove equipamentos.

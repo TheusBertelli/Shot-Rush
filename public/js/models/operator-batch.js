@@ -229,6 +229,20 @@ export class OperatorBatch {
         attachOutline(this.outline.mesh);
         this.body.mesh.geometry.addEventListener('dispose', () => skeleton.dispose());
     }
+    // At most half a second per elimination. Read the rigid bones directly,
+    // without skinning a cloned mesh or allocating a temporary vertex.
+    lowestY(index) {
+        const { position, pivot } = template.body;
+        const bones = this.body.mesh.skeleton.bones;
+        const first = template.selectors.length * index;
+        let low = Infinity;
+        for (let i = 0, j = 0; i < pivot.length; i++, j += 3) {
+            const e = bones[first + pivot[i]].matrixWorld.elements;
+            low = Math.min(low, e[1] * position[j] + e[5] * position[j+1] + e[9] * position[j+2] + e[13]);
+        }
+        return low;
+    }
+
     commit(glowMode) {
         this.body.update(this.visible, 1);
         this.outline.update(this.visible, 2);

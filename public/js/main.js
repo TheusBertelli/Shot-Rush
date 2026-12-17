@@ -1,3 +1,4 @@
+import { fallingEye } from './models/vanguard-motion.js';
 import { ffaStanding } from './entities/ffa-performance.js';
 import { trainingStats } from './entities/training-session.js';
 import { armCounter, tickCounter } from './entities/training-counterfire.js';
@@ -878,7 +879,7 @@ function frame(now) {
         effects.flush();
         const watching = solo?.mode === 'tdm' && solo.hp <= 0 && solo.respawn < 1.4 ? squad.items.find(b => b.team === 'blue' && b.hp > 0) : null;
         spectatorNotice(watching);
-        const cameraPlayer = watching ? followAlly(map, watching) : unlocked && alive ? visualPose.sample(player, combatAccumulator / FIXED_DT) : player, cameraEye = watching ? 0 : !alive ? Math.max(.32, eye - (eye - .32) * Math.min(1, Math.max(0, ((solo?.options.respawnSeconds ?? 2) - (solo?.respawn ?? trainingBody?.respawn ?? 2)) / .5))) : cameraPlayer.height - RULES.eyeOffset - (settings.reducedMotion ? 0 : landingDip(player));
+        const cameraPlayer = watching ? followAlly(map, watching) : unlocked && alive ? visualPose.sample(player, combatAccumulator / FIXED_DT) : player, cameraEye = watching ? 0 : !alive ? fallingEye(eye, solo?.respawn ?? trainingBody?.respawn ?? 2, solo?.options.respawnSeconds) : cameraPlayer.height - RULES.eyeOffset - (settings.reducedMotion ? 0 : landingDip(player));
         const shake = effects.cameraShake(cameraPlayer, dt, settings.reducedMotion || !alive);
         const visualCamera = Object.assign(cameraScratch, cameraPlayer);
         if (!watching)

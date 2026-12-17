@@ -13,35 +13,40 @@ const $ = id => document.getElementById(id), weapon = $('weapon'), action = $('a
 const reference = new URLSearchParams(location.search).get('reference');
 const historical = reference === '132';
 const earlyArms = ['1f', '1e', '1c'].includes(reference);
+const olderFinish = ['1i', '1h', '1g', '1f', '1e', '1c'].includes(reference);
 const BaselineViewModel = historical ? (await import('./baseline132/weapons/viewmodel.js')).ViewModel :
     earlyArms ? (await import('./baseline1c/weapons/viewmodel.js')).ViewModel :
     class extends ViewModel {
-        constructor() { super({ reference1g: reference === '1g', reference1i: true }); }
+        constructor() { super({ reference1g: reference === '1g', reference1i: olderFinish, reference1j: true }); }
     };
 const BaselineBotVisuals = historical ? (await import('./baseline132/entities/bot-visuals.js')).BotVisuals :
     reference === '1c' ? (await import('./baseline1c/entities/bot-visuals.js')).BotVisuals :
     reference === '1e' ? (await import('./baseline1e/entities/bot-visuals.js')).BotVisuals :
     class extends BotVisuals {
         constructor(scene, actors) {
-            super(scene, actors, { reference1h: ['1h', '1g', '1f'].includes(reference), reference1i: true });
+            super(scene, actors, { reference1h: ['1h', '1g', '1f'].includes(reference), reference1i: olderFinish, reference1j: true });
         }
     };
 const referenceLabel = historical ? '1.3.2 · histórica' :
-    '1.6.2-hotfix.' + (earlyArms || reference === '1g' || reference === '1h' ? reference : '1i') + ' · antes';
+    '1.6.2-hotfix.' + (olderFinish ? reference : '1j') + ' · antes';
 let itemYaw = .36, itemPitch = .32, heldYaw = 1.21, heldPitch = .16;
 // Older laboratories share their body and prop batches. Only the separate
 // equipment layers from 1f onward can be compared without the operator.
 const separate = !historical && reference !== '1c' && reference !== '1e';
 $('camera').querySelector('[value=remote]').disabled = !separate;
-if (!reference || ['1i', '1g', '1f'].includes(reference)) {
+if (!reference || reference === '1j') {
+    $('perspective').value = 'third';
+    $('camera').value = 'three';
+    action.value = 'run';
+} else if (['1i', '1g', '1f'].includes(reference)) {
     $('perspective').value = 'first';
     $('camera').value = 'player';
 }
 if (historical) {
     $('intro').textContent = 'Comparação histórica com 1.3.2. A Helios só aparece na vista atual.';
 }
-else if (earlyArms || reference === '1g' || reference === '1h') {
-    $('intro').textContent = 'Referência ' + reference + ' à esquerda. A 1j aplica os novos materiais nas duas perspectivas. Abra Materiais 1i para comparar a mesma geometria.';
+else if (olderFinish) {
+    $('intro').textContent = 'Referência ' + reference + ' à esquerda. A 1k aparece à direita. Abra Animações 1j para comparar apenas o movimento.';
 }
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(1);
@@ -92,8 +97,12 @@ for (const [i, item] of WEAPONS.entries()) {
     weapon.append(o);
 }
 weapon.value = '6';
+function respawnTime() {
+    return Number($('respawn').value) || 3;
+}
 function state(t) {
-    return { weapon: w, index, reloadTotal: mode === 'reload' ? w.reload : 0, drawLeft: mode === 'equip' ? Math.max(0, drawTime(w) - t) : 0, reloadLeft: mode === 'reload' ? Math.max(0, w.reload - t) : 0, attackAge: mode === 'fire' ? t : Infinity, attackVariant: 1, recoil: mode === 'fire' ? Math.exp(-15 * t) * .6 : 0 };
+    const loading = mode === 'reload' || mode === 'extreme' || (mode === 'cancel' && t < .57 * w.reload);
+    return { weapon: w, index, reloadTotal: loading ? w.reload : 0, drawLeft: mode === 'equip' ? Math.max(0, drawTime(w) - t) : 0, reloadLeft: loading ? Math.max(0, w.reload - t) : 0, attackAge: mode === 'fire' ? t : Infinity, attackVariant: 1, recoil: mode === 'fire' ? Math.exp(-15 * t) * .6 : 0 };
 }
 function sample(t, dt) {
     const a = state(t), glow = $('local-glow').checked ? 'local' : 'off';
@@ -101,20 +110,27 @@ function sample(t, dt) {
     models[1].setBloomMode(glow);
     player.vx = mode === 'strafe' ? 4 : 0;
     player.vz = mode === 'walk' ? -2 : mode === 'run' ? -5.8 : mode === 'crouch' ? -1.6 : 0;
+    const air = mode === 'jump' ? Math.max(0, 1 - ((t - .85) / .49) ** 2) : 0;
+    player.grounded = air === 0;
+    player.vy = air ? -1.04 * (t - .85) / (.49 ** 2) : 0;
+    player.height = mode === 'crouch' || mode === 'extreme' ? 1.12 : 1.72;
     for (const v of models)
         v.update(dt, a, player, false, 0, 0, 0);
     for (const { actor, visuals } of worlds) {
         actor.arsenal = a;
         actor.vx = player.vx;
         actor.vz = player.vz;
-        actor.height = mode === 'crouch' ? 1.12 : 1.72;
-        // Diagnostic vertical trajectory only. The same transform is applied to both rigs.
-        const air = mode === 'jump' ? Math.max(0, 1 - ((t - .85) / .49) ** 2) : 0;
+        actor.height = player.height;
         actor.y = air * .52;
-        actor.grounded = air === 0;
+        actor.grounded = player.grounded;
+        actor.vy = player.vy;
         actor.yaw = mode === 'turn' ? 2 * Math.PI * t / duration : 0;
-        actor.hp = mode === 'death' && t > .3 ? 0 : mode === 'damage' && t > .4 ? 70 : 100;
-        actor.respawn = actor.hp === 0 ? Math.max(.01, 2 - (t - .3)) : 0;
+        actor.pitch = mode === 'extreme' ? 1.48 * Math.sin(Math.min(1, t / w.reload) * 2 * Math.PI) : 0;
+        actor.respawnSeconds = respawnTime();
+        const dead = mode === 'death' && t >= .3 && t < .3 + actor.respawnSeconds;
+        if (actor.hp === 0 && !dead) actor.gen++;
+        actor.hp = dead ? 0 : mode === 'damage' && t > .4 ? 70 : 100;
+        actor.respawn = dead ? Math.max(.001, actor.respawnSeconds - (t - .3)) : 0;
         if (mode === 'fire' && t < .03)
             visuals.fire(actor);
         visuals.tick(dt, null, glow);
@@ -153,11 +169,15 @@ function reset() {
         $('focus').disabled = w.id === 'laser';
         if ($('focus').disabled) $('focus').checked = true;
     }
-    if (w.kind === 'knife' && action.value === 'reload')
+    const reloadModes = ['reload', 'extreme', 'cancel'];
+    if (w.kind === 'knife' && reloadModes.includes(action.value))
         action.value = 'fire';
-    action.querySelector('[value=reload]').disabled = w.kind === 'knife';
+    for (const choice of reloadModes)
+        action.querySelector('[value=' + choice + ']').disabled = w.kind === 'knife';
     mode = action.value;
-    duration = mode === 'reload' ? w.reload + .3 : mode === 'equip' ? drawTime(w) + .3 : mode === 'inspect' ? 1.95 : mode === 'fire' ? Math.max(.8, w.interval + .2) : 2.3;
+    duration = mode === 'death' ? respawnTime() + .85 :
+        mode === 'cancel' ? .57 * w.reload + .4 :
+        mode === 'reload' || mode === 'extreme' ? w.reload + .3 : mode === 'equip' ? drawTime(w) + .3 : mode === 'inspect' ? 1.95 : mode === 'fire' ? Math.max(.8, w.interval + .2) : 2.3;
     elapsed = 0;
     start();
     draw();
@@ -206,7 +226,7 @@ function cameraFor(third, aspect) {
     if (third) {
         worldCamera.aspect = aspect;
         const jumping = mode === 'jump';
-        const distance = Math.max(jumping ? 3.95 : 3.1, (mode === 'death' ? 5.5 : 1.85) / aspect);
+        const distance = Math.max(jumping ? 3.95 : 3.1, (mode === 'death' ? 3.55 : 1.85) / aspect);
         focus.z = 0;
         focus.y = jumping ? 1.25 : .98;
         focus.x = mode === 'death' ? (worlds[1].actor.number % 2 ? .69 : -.69) : 0;
@@ -386,6 +406,11 @@ function draw() {
             status.textContent += ` | Pulso no near plane: ${near ? 'ALERTA' : 'não'}`;
         }
     }
+    if (third && mode === 'death') {
+        const left = worlds[1].actor.respawn;
+        status.textContent += left > 0 ? '\nRespawn em ' + left.toFixed(2) + ' s' :
+            simulated < .3 ? '\nAntes da queda' : '\nOperador de volta';
+    }
     status.textContent += '\n' + counts.join('    /    ') + ' (cena completa do laboratório)';
     $('labels').classList.toggle('single', solo);
     time.value = Math.round(elapsed / duration * 1000);
@@ -406,8 +431,19 @@ function exitItem() {
     if ($('camera').value === 'remote') $('camera').value = 'held';
 }
 weapon.onchange = reset;
+$('respawn').onchange = () => {
+    action.value = 'death';
+    action.onchange();
+};
 action.onchange = () => {
     exitItem();
+    if (action.value === 'death' || action.value === 'extreme') {
+        $('perspective').value = 'third';
+        $('camera').value = 'three';
+    } else if (action.value === 'cancel') {
+        $('perspective').value = 'first';
+        $('camera').value = 'player';
+    }
     reset();
 };
 $('perspective').onchange = () => {

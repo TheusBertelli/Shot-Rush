@@ -3,419 +3,419 @@
   "results": [
     {
       "map": "foundry",
-      "concept": "Mezanino e circuitos em dois níveis",
-      "blocks": 55,
+      "concept": "Ponte rolante e dois galpões de vazamento",
+      "blocks": 57,
       "ramps": 4,
-      "walkable": 3328,
-      "groundNodes": 2825,
-      "raisedNodes": 503,
-      "groundSightlineMedianMetres": 9.19,
-      "groundSightlineP90Metres": 36.5,
-      "sampledRays": 1568,
-      "ffaPairsWithin24m": 35,
-      "ffaVisiblePairsWithin24m": 6,
+      "walkable": 2954,
+      "groundNodes": 2595,
+      "raisedNodes": 359,
+      "groundSightlineMedianMetres": 6.51,
+      "groundSightlineP90Metres": 26.16,
+      "sampledRays": 1432,
+      "ffaPairsWithin24m": 39,
+      "ffaVisiblePairsWithin24m": 3,
       "opposingTdmSpawnVisiblePairs": 0,
       "landmarks": [
         {
-          "name": "Hall",
-          "blueSeconds": 4.9,
-          "redSeconds": 4.9
+          "name": "A · Vazamento",
+          "blueSeconds": 5.31,
+          "redSeconds": 5.06
         },
         {
-          "name": "Produção",
-          "blueSeconds": 1.68,
-          "redSeconds": 8.56
+          "name": "Meio · Ponte",
+          "blueSeconds": 5.06,
+          "redSeconds": 5.06
         },
         {
-          "name": "Expedição",
-          "blueSeconds": 8.62,
-          "redSeconds": 1.68
+          "name": "B · Prensas",
+          "blueSeconds": 5.06,
+          "redSeconds": 5.31
         },
         {
-          "name": "Passarela oeste",
-          "blueSeconds": 4.92,
-          "redSeconds": 6.52
+          "name": "Fornalha",
+          "blueSeconds": 3.64,
+          "redSeconds": 6.89
         },
         {
-          "name": "Passarela leste",
-          "blueSeconds": 6.52,
-          "redSeconds": 4.92
+          "name": "Bobinas",
+          "blueSeconds": 6.89,
+          "redSeconds": 3.64
         }
       ]
     },
     {
       "map": "oasis",
-      "concept": "Praça desértica, arcadas diagonais e vielas de bazar",
-      "blocks": 58,
+      "concept": "Arcada longa, poço e vielas do bazar",
+      "blocks": 51,
       "ramps": 2,
-      "walkable": 3492,
-      "groundNodes": 3407,
-      "raisedNodes": 85,
-      "groundSightlineMedianMetres": 10.5,
-      "groundSightlineP90Metres": 36.6,
-      "sampledRays": 1624,
-      "ffaPairsWithin24m": 35,
-      "ffaVisiblePairsWithin24m": 7,
+      "walkable": 2989,
+      "groundNodes": 2902,
+      "raisedNodes": 87,
+      "groundSightlineMedianMetres": 5.52,
+      "groundSightlineP90Metres": 21.92,
+      "sampledRays": 1304,
+      "ffaPairsWithin24m": 42,
+      "ffaVisiblePairsWithin24m": 1,
       "opposingTdmSpawnVisiblePairs": 0,
       "landmarks": [
         {
-          "name": "Praça",
-          "blueSeconds": 5.04,
-          "redSeconds": 3.58
+          "name": "A · Arcada",
+          "blueSeconds": 4.66,
+          "redSeconds": 4.66
         },
         {
-          "name": "Arcada oeste",
-          "blueSeconds": 5.71,
-          "redSeconds": 2.96
+          "name": "Meio · Poço",
+          "blueSeconds": 4.51,
+          "redSeconds": 4.51
         },
         {
-          "name": "Arcada leste",
-          "blueSeconds": 2.64,
-          "redSeconds": 6.15
+          "name": "B · Bazar",
+          "blueSeconds": 4.72,
+          "redSeconds": 4.72
         },
         {
           "name": "Mirante",
-          "blueSeconds": 5.83,
-          "redSeconds": 2.91
+          "blueSeconds": 4.79,
+          "redSeconds": 4.79
         },
         {
-          "name": "Bazar",
-          "blueSeconds": 4.14,
-          "redSeconds": 5.31
+          "name": "Portão",
+          "blueSeconds": 4.33,
+          "redSeconds": 4.33
         }
       ]
     },
     {
       "map": "metro",
-      "concept": "Estação linear com plataformas, trilho interrompido e serviços",
+      "concept": "Estação de transbordo, trens desencontrados e manutenção",
       "blocks": 50,
       "ramps": 4,
-      "walkable": 1867,
-      "groundNodes": 1443,
-      "raisedNodes": 424,
-      "groundSightlineMedianMetres": 7.5,
-      "groundSightlineP90Metres": 27.51,
-      "sampledRays": 600,
-      "ffaPairsWithin24m": 52,
-      "ffaVisiblePairsWithin24m": 8,
+      "walkable": 1581,
+      "groundNodes": 1333,
+      "raisedNodes": 248,
+      "groundSightlineMedianMetres": 5.09,
+      "groundSightlineP90Metres": 19.4,
+      "sampledRays": 568,
+      "ffaPairsWithin24m": 57,
+      "ffaVisiblePairsWithin24m": 6,
       "opposingTdmSpawnVisiblePairs": 0,
       "landmarks": [
         {
-          "name": "Trilho",
-          "blueSeconds": 4.14,
-          "redSeconds": 4.14
-        },
-        {
-          "name": "Plataforma oeste",
+          "name": "A · Embarque",
           "blueSeconds": 3.82,
-          "redSeconds": 3.88
+          "redSeconds": 4.02
         },
         {
-          "name": "Plataforma leste",
-          "blueSeconds": 3.88,
+          "name": "Meio · Trilhos",
+          "blueSeconds": 3.81,
+          "redSeconds": 3.81
+        },
+        {
+          "name": "B · Saída",
+          "blueSeconds": 4.02,
           "redSeconds": 3.82
         },
         {
-          "name": "Bilheteria norte",
-          "blueSeconds": 1.12,
-          "redSeconds": 6.91
+          "name": "Oficina",
+          "blueSeconds": 4.4,
+          "redSeconds": 4.21
         },
         {
-          "name": "Bilheteria sul",
-          "blueSeconds": 6.91,
-          "redSeconds": 1.12
+          "name": "Bilheteria",
+          "blueSeconds": 4.21,
+          "redSeconds": 4.4
         }
       ]
     },
     {
       "map": "outpost",
-      "concept": "Hangar coberto e pátio polar conectados por portões",
-      "blocks": 49,
+      "concept": "Hangar de aviação e crista de rádio",
+      "blocks": 54,
       "ramps": 2,
-      "walkable": 3395,
-      "groundNodes": 3280,
-      "raisedNodes": 115,
-      "groundSightlineMedianMetres": 9.19,
-      "groundSightlineP90Metres": 35.5,
-      "sampledRays": 1576,
-      "ffaPairsWithin24m": 37,
-      "ffaVisiblePairsWithin24m": 5,
+      "walkable": 2926,
+      "groundNodes": 2835,
+      "raisedNodes": 91,
+      "groundSightlineMedianMetres": 6.22,
+      "groundSightlineP90Metres": 26.5,
+      "sampledRays": 1424,
+      "ffaPairsWithin24m": 40,
+      "ffaVisiblePairsWithin24m": 2,
       "opposingTdmSpawnVisiblePairs": 0,
       "landmarks": [
         {
-          "name": "Hangar",
-          "blueSeconds": 4.77,
-          "redSeconds": 4.77
+          "name": "A · Hangar",
+          "blueSeconds": 4.89,
+          "redSeconds": 4.89
         },
         {
-          "name": "Portão norte",
-          "blueSeconds": 3.72,
-          "redSeconds": 6.06
+          "name": "Meio · Gelo",
+          "blueSeconds": 5.07,
+          "redSeconds": 5.07
         },
         {
-          "name": "Portão sul",
-          "blueSeconds": 6.06,
-          "redSeconds": 3.72
+          "name": "B · Rádio",
+          "blueSeconds": 5,
+          "redSeconds": 5
         },
         {
-          "name": "Pátio polar",
-          "blueSeconds": 6.04,
-          "redSeconds": 4.28
+          "name": "Oficina",
+          "blueSeconds": 3.47,
+          "redSeconds": 6.56
         },
         {
-          "name": "Depósito",
-          "blueSeconds": 4.75,
-          "redSeconds": 4.75
+          "name": "Gerador",
+          "blueSeconds": 6.56,
+          "redSeconds": 3.47
         }
       ]
     },
     {
       "map": "courtyard",
-      "concept": "Praça central, jardins laterais e galerias com pavilhões",
-      "blocks": 52,
+      "concept": "Jardim interno com duas galerias e varandas",
+      "blocks": 56,
       "ramps": 0,
-      "walkable": 2710,
-      "groundNodes": 2710,
+      "walkable": 2317,
+      "groundNodes": 2317,
       "raisedNodes": 0,
-      "groundSightlineMedianMetres": 12.87,
-      "groundSightlineP90Metres": 40.5,
-      "sampledRays": 1488,
-      "ffaPairsWithin24m": 36,
-      "ffaVisiblePairsWithin24m": 12,
+      "groundSightlineMedianMetres": 6.5,
+      "groundSightlineP90Metres": 26.16,
+      "sampledRays": 1224,
+      "ffaPairsWithin24m": 54,
+      "ffaVisiblePairsWithin24m": 3,
       "opposingTdmSpawnVisiblePairs": 0,
       "landmarks": [
         {
-          "name": "Monumento",
-          "blueSeconds": 5.12,
-          "redSeconds": 3.66
+          "name": "A · Galeria",
+          "blueSeconds": 4.72,
+          "redSeconds": 4.6
         },
         {
-          "name": "Galeria oeste",
-          "blueSeconds": 3.81,
-          "redSeconds": 5.1
+          "name": "Meio · Espelho",
+          "blueSeconds": 4.37,
+          "redSeconds": 4.37
         },
         {
-          "name": "Galeria leste",
-          "blueSeconds": 5.1,
-          "redSeconds": 3.81
+          "name": "B · Varanda",
+          "blueSeconds": 4.6,
+          "redSeconds": 4.72
         },
         {
-          "name": "Jardim norte",
-          "blueSeconds": 2.2,
-          "redSeconds": 6.41
+          "name": "Jardim",
+          "blueSeconds": 3.29,
+          "redSeconds": 5.99
         },
         {
-          "name": "Jardim sul",
-          "blueSeconds": 6.41,
-          "redSeconds": 2.2
+          "name": "Fonte",
+          "blueSeconds": 5.99,
+          "redSeconds": 3.29
         }
       ]
     },
     {
       "map": "industrial-zone",
-      "concept": "Pátio logístico, contêineres e armazéns atravessáveis",
-      "blocks": 65,
+      "concept": "Terminal de carga com cais e pórtico de inspeção",
+      "blocks": 47,
       "ramps": 2,
-      "walkable": 2721,
-      "groundNodes": 2666,
-      "raisedNodes": 55,
-      "groundSightlineMedianMetres": 8.5,
-      "groundSightlineP90Metres": 32.5,
-      "sampledRays": 1328,
-      "ffaPairsWithin24m": 44,
-      "ffaVisiblePairsWithin24m": 7,
+      "walkable": 2277,
+      "groundNodes": 2168,
+      "raisedNodes": 109,
+      "groundSightlineMedianMetres": 4.95,
+      "groundSightlineP90Metres": 27.5,
+      "sampledRays": 1104,
+      "ffaPairsWithin24m": 53,
+      "ffaVisiblePairsWithin24m": 1,
       "opposingTdmSpawnVisiblePairs": 0,
       "landmarks": [
         {
-          "name": "Doca",
-          "blueSeconds": 4.28,
-          "redSeconds": 4.28
+          "name": "A · Cais",
+          "blueSeconds": 4.58,
+          "redSeconds": 4.83
         },
         {
-          "name": "Armazém oeste",
-          "blueSeconds": 2.81,
-          "redSeconds": 5.68
+          "name": "Meio · Balança",
+          "blueSeconds": 4.89,
+          "redSeconds": 4.89
         },
         {
-          "name": "Armazém leste",
-          "blueSeconds": 5.68,
-          "redSeconds": 2.81
+          "name": "B · Depósito",
+          "blueSeconds": 4.83,
+          "redSeconds": 4.58
         },
         {
-          "name": "Pátio oeste",
-          "blueSeconds": 4.13,
-          "redSeconds": 4.37
+          "name": "Recebimento",
+          "blueSeconds": 3.05,
+          "redSeconds": 5.8
         },
         {
-          "name": "Pátio leste",
-          "blueSeconds": 4.37,
-          "redSeconds": 4.13
+          "name": "Despacho",
+          "blueSeconds": 5.8,
+          "redSeconds": 3.05
         }
       ]
     },
     {
       "map": "maze",
-      "concept": "Treino irregular com salas abertas e cotovelos",
-      "blocks": 34,
+      "concept": "Rotatória de treino e salas interligadas",
+      "blocks": 44,
       "ramps": 0,
-      "walkable": 1755,
-      "groundNodes": 1755,
+      "walkable": 1419,
+      "groundNodes": 1419,
       "raisedNodes": 0,
-      "groundSightlineMedianMetres": 6.6,
-      "groundSightlineP90Metres": 23.6,
-      "sampledRays": 856,
-      "ffaPairsWithin24m": 75,
-      "ffaVisiblePairsWithin24m": 9,
+      "groundSightlineMedianMetres": 4,
+      "groundSightlineP90Metres": 14.5,
+      "sampledRays": 728,
+      "ffaPairsWithin24m": 62,
+      "ffaVisiblePairsWithin24m": 5,
       "opposingTdmSpawnVisiblePairs": 0,
       "landmarks": [
         {
-          "name": "Pátio",
-          "blueSeconds": 3.31,
-          "redSeconds": 3.31
+          "name": "A · Sala oeste",
+          "blueSeconds": 3.78,
+          "redSeconds": 3.91
         },
         {
-          "name": "Sala oeste",
-          "blueSeconds": 3.11,
-          "redSeconds": 4.37
+          "name": "Meio · Anel",
+          "blueSeconds": 3.76,
+          "redSeconds": 3.76
         },
         {
-          "name": "Sala leste",
-          "blueSeconds": 4.37,
-          "redSeconds": 3.11
+          "name": "B · Sala leste",
+          "blueSeconds": 3.91,
+          "redSeconds": 3.78
         },
         {
-          "name": "Cotovelo norte",
-          "blueSeconds": 2.14,
-          "redSeconds": 4.48
+          "name": "Recepção",
+          "blueSeconds": 2.12,
+          "redSeconds": 4.75
         },
         {
-          "name": "Cotovelo sul",
-          "blueSeconds": 4.48,
-          "redSeconds": 2.14
+          "name": "Oficina",
+          "blueSeconds": 4.75,
+          "redSeconds": 2.12
         }
       ]
     },
     {
       "map": "compound",
-      "concept": "Pátio militar, núcleo fortificado e perímetro quebrado",
-      "blocks": 39,
+      "concept": "Pátio de inspeção entre guarita e arquivo",
+      "blocks": 50,
       "ramps": 2,
-      "walkable": 2955,
-      "groundNodes": 2776,
-      "raisedNodes": 179,
-      "groundSightlineMedianMetres": 8.49,
-      "groundSightlineP90Metres": 31.5,
-      "sampledRays": 1344,
-      "ffaPairsWithin24m": 38,
-      "ffaVisiblePairsWithin24m": 6,
+      "walkable": 2494,
+      "groundNodes": 2404,
+      "raisedNodes": 90,
+      "groundSightlineMedianMetres": 5.5,
+      "groundSightlineP90Metres": 23,
+      "sampledRays": 1112,
+      "ffaPairsWithin24m": 44,
+      "ffaVisiblePairsWithin24m": 1,
       "opposingTdmSpawnVisiblePairs": 0,
       "landmarks": [
         {
-          "name": "Pátio central",
-          "blueSeconds": 4.58,
-          "redSeconds": 4.58
+          "name": "A · Guarita",
+          "blueSeconds": 4.97,
+          "redSeconds": 4.97
         },
         {
-          "name": "Depósito oeste",
-          "blueSeconds": 4.69,
-          "redSeconds": 4.6
+          "name": "Meio · Grade",
+          "blueSeconds": 5.07,
+          "redSeconds": 5.07
         },
         {
-          "name": "Depósito leste",
-          "blueSeconds": 4.6,
-          "redSeconds": 4.69
+          "name": "B · Arquivo",
+          "blueSeconds": 4.72,
+          "redSeconds": 4.72
         },
         {
-          "name": "Guarita norte",
-          "blueSeconds": 2.06,
-          "redSeconds": 7.1
+          "name": "Pátio norte",
+          "blueSeconds": 3.49,
+          "redSeconds": 5.95
         },
         {
-          "name": "Guarita sul",
-          "blueSeconds": 7.1,
-          "redSeconds": 2.06
+          "name": "Pátio sul",
+          "blueSeconds": 5.95,
+          "redSeconds": 3.49
         }
       ]
     },
     {
       "map": "resoforge",
-      "concept": "Forja alongada, níveis laterais e máquinas industriais",
-      "blocks": 45,
+      "concept": "Reatores opostos e condutos de transferência",
+      "blocks": 48,
       "ramps": 4,
-      "walkable": 2619,
-      "groundNodes": 2334,
-      "raisedNodes": 285,
-      "groundSightlineMedianMetres": 7.92,
-      "groundSightlineP90Metres": 29.6,
-      "sampledRays": 1312,
+      "walkable": 2215,
+      "groundNodes": 2023,
+      "raisedNodes": 192,
+      "groundSightlineMedianMetres": 5,
+      "groundSightlineP90Metres": 18.5,
+      "sampledRays": 1080,
       "ffaPairsWithin24m": 44,
-      "ffaVisiblePairsWithin24m": 15,
+      "ffaVisiblePairsWithin24m": 4,
       "opposingTdmSpawnVisiblePairs": 0,
       "landmarks": [
         {
-          "name": "Forja",
-          "blueSeconds": 5.09,
-          "redSeconds": 5.09
+          "name": "A · Turbina",
+          "blueSeconds": 5.36,
+          "redSeconds": 5.02
         },
         {
-          "name": "Reator oeste",
-          "blueSeconds": 3.88,
-          "redSeconds": 8.73
+          "name": "Meio · Canal",
+          "blueSeconds": 4.89,
+          "redSeconds": 4.89
         },
         {
-          "name": "Reator leste",
-          "blueSeconds": 8.73,
-          "redSeconds": 3.88
+          "name": "B · Bobina",
+          "blueSeconds": 5.02,
+          "redSeconds": 5.36
         },
         {
-          "name": "Oficina norte",
-          "blueSeconds": 2.23,
-          "redSeconds": 8.02
+          "name": "Célula norte",
+          "blueSeconds": 3.08,
+          "redSeconds": 6.79
         },
         {
-          "name": "Oficina sul",
-          "blueSeconds": 8.02,
-          "redSeconds": 2.23
+          "name": "Célula sul",
+          "blueSeconds": 6.79,
+          "redSeconds": 3.08
         }
       ]
     },
     {
       "map": "foundry-ffa",
-      "concept": "Mezanino e circuitos em dois níveis · FFA: circulação contínua, sem bases de equipe.",
-      "blocks": 44,
+      "concept": "Ponte rolante e dois galpões de vazamento · FFA em circuito",
+      "blocks": 47,
       "ramps": 4,
-      "walkable": 3359,
-      "groundNodes": 2856,
-      "raisedNodes": 503,
-      "groundSightlineMedianMetres": 11.31,
-      "groundSightlineP90Metres": 36.77,
-      "sampledRays": 1544,
-      "ffaPairsWithin24m": 75,
-      "ffaVisiblePairsWithin24m": 16,
+      "walkable": 2856,
+      "groundNodes": 2497,
+      "raisedNodes": 359,
+      "groundSightlineMedianMetres": 7.07,
+      "groundSightlineP90Metres": 23.76,
+      "sampledRays": 1336,
+      "ffaPairsWithin24m": 81,
+      "ffaVisiblePairsWithin24m": 11,
       "opposingTdmSpawnVisiblePairs": 0,
       "landmarks": [
         {
-          "name": "Hall",
+          "name": "A · Vazamento",
           "blueSeconds": null,
           "redSeconds": null
         },
         {
-          "name": "Produção",
+          "name": "Meio · Ponte",
           "blueSeconds": null,
           "redSeconds": null
         },
         {
-          "name": "Expedição",
+          "name": "B · Prensas",
           "blueSeconds": null,
           "redSeconds": null
         },
         {
-          "name": "Passarela oeste",
+          "name": "Fornalha",
           "blueSeconds": null,
           "redSeconds": null
         },
         {
-          "name": "Passarela leste",
+          "name": "Bobinas",
           "blueSeconds": null,
           "redSeconds": null
         }
@@ -423,31 +423,31 @@
     },
     {
       "map": "oasis-ffa",
-      "concept": "Praça desértica, arcadas diagonais e vielas de bazar · FFA: circulação contínua, sem bases de equipe.",
-      "blocks": 51,
+      "concept": "Arcada longa, poço e vielas do bazar · FFA em circuito",
+      "blocks": 45,
       "ramps": 2,
-      "walkable": 3551,
-      "groundNodes": 3466,
-      "raisedNodes": 85,
-      "groundSightlineMedianMetres": 11.81,
-      "groundSightlineP90Metres": 38.89,
-      "sampledRays": 1616,
-      "ffaPairsWithin24m": 77,
-      "ffaVisiblePairsWithin24m": 21,
+      "walkable": 2995,
+      "groundNodes": 2908,
+      "raisedNodes": 87,
+      "groundSightlineMedianMetres": 7,
+      "groundSightlineP90Metres": 19.5,
+      "sampledRays": 1336,
+      "ffaPairsWithin24m": 71,
+      "ffaVisiblePairsWithin24m": 7,
       "opposingTdmSpawnVisiblePairs": 0,
       "landmarks": [
         {
-          "name": "Praça",
+          "name": "A · Arcada",
           "blueSeconds": null,
           "redSeconds": null
         },
         {
-          "name": "Arcada oeste",
+          "name": "Meio · Poço",
           "blueSeconds": null,
           "redSeconds": null
         },
         {
-          "name": "Arcada leste",
+          "name": "B · Bazar",
           "blueSeconds": null,
           "redSeconds": null
         },
@@ -457,7 +457,7 @@
           "redSeconds": null
         },
         {
-          "name": "Bazar",
+          "name": "Portão",
           "blueSeconds": null,
           "redSeconds": null
         }
@@ -465,41 +465,41 @@
     },
     {
       "map": "metro-ffa",
-      "concept": "Estação linear com plataformas, trilho interrompido e serviços · FFA: circulação contínua, sem bases de equipe.",
-      "blocks": 39,
+      "concept": "Estação de transbordo, trens desencontrados e manutenção · FFA em circuito",
+      "blocks": 42,
       "ramps": 4,
-      "walkable": 1892,
-      "groundNodes": 1468,
-      "raisedNodes": 424,
-      "groundSightlineMedianMetres": 10.61,
-      "groundSightlineP90Metres": 31.5,
-      "sampledRays": 720,
-      "ffaPairsWithin24m": 98,
-      "ffaVisiblePairsWithin24m": 40,
+      "walkable": 1471,
+      "groundNodes": 1223,
+      "raisedNodes": 248,
+      "groundSightlineMedianMetres": 5.66,
+      "groundSightlineP90Metres": 15.91,
+      "sampledRays": 552,
+      "ffaPairsWithin24m": 121,
+      "ffaVisiblePairsWithin24m": 15,
       "opposingTdmSpawnVisiblePairs": 0,
       "landmarks": [
         {
-          "name": "Trilho",
+          "name": "A · Embarque",
           "blueSeconds": null,
           "redSeconds": null
         },
         {
-          "name": "Plataforma oeste",
+          "name": "Meio · Trilhos",
           "blueSeconds": null,
           "redSeconds": null
         },
         {
-          "name": "Plataforma leste",
+          "name": "B · Saída",
           "blueSeconds": null,
           "redSeconds": null
         },
         {
-          "name": "Bilheteria norte",
+          "name": "Oficina",
           "blueSeconds": null,
           "redSeconds": null
         },
         {
-          "name": "Bilheteria sul",
+          "name": "Bilheteria",
           "blueSeconds": null,
           "redSeconds": null
         }
@@ -507,41 +507,41 @@
     },
     {
       "map": "outpost-ffa",
-      "concept": "Hangar coberto e pátio polar conectados por portões · FFA: circulação contínua, sem bases de equipe.",
-      "blocks": 38,
+      "concept": "Hangar de aviação e crista de rádio · FFA em circuito",
+      "blocks": 44,
       "ramps": 2,
-      "walkable": 3442,
-      "groundNodes": 3327,
-      "raisedNodes": 115,
-      "groundSightlineMedianMetres": 10.61,
-      "groundSightlineP90Metres": 38.5,
-      "sampledRays": 1560,
-      "ffaPairsWithin24m": 70,
-      "ffaVisiblePairsWithin24m": 21,
+      "walkable": 2890,
+      "groundNodes": 2799,
+      "raisedNodes": 91,
+      "groundSightlineMedianMetres": 6.79,
+      "groundSightlineP90Metres": 23.5,
+      "sampledRays": 1312,
+      "ffaPairsWithin24m": 68,
+      "ffaVisiblePairsWithin24m": 5,
       "opposingTdmSpawnVisiblePairs": 0,
       "landmarks": [
         {
-          "name": "Hangar",
+          "name": "A · Hangar",
           "blueSeconds": null,
           "redSeconds": null
         },
         {
-          "name": "Portão norte",
+          "name": "Meio · Gelo",
           "blueSeconds": null,
           "redSeconds": null
         },
         {
-          "name": "Portão sul",
+          "name": "B · Rádio",
           "blueSeconds": null,
           "redSeconds": null
         },
         {
-          "name": "Pátio polar",
+          "name": "Oficina",
           "blueSeconds": null,
           "redSeconds": null
         },
         {
-          "name": "Depósito",
+          "name": "Gerador",
           "blueSeconds": null,
           "redSeconds": null
         }
@@ -549,41 +549,41 @@
     },
     {
       "map": "courtyard-ffa",
-      "concept": "Praça central, jardins laterais e galerias com pavilhões · FFA: circulação contínua, sem bases de equipe.",
-      "blocks": 41,
+      "concept": "Jardim interno com duas galerias e varandas · FFA em circuito",
+      "blocks": 46,
       "ramps": 0,
-      "walkable": 2747,
-      "groundNodes": 2747,
+      "walkable": 2233,
+      "groundNodes": 2233,
       "raisedNodes": 0,
-      "groundSightlineMedianMetres": 16.5,
-      "groundSightlineP90Metres": 44.5,
-      "sampledRays": 1472,
-      "ffaPairsWithin24m": 74,
-      "ffaVisiblePairsWithin24m": 39,
+      "groundSightlineMedianMetres": 7.35,
+      "groundSightlineP90Metres": 22.5,
+      "sampledRays": 1128,
+      "ffaPairsWithin24m": 89,
+      "ffaVisiblePairsWithin24m": 11,
       "opposingTdmSpawnVisiblePairs": 0,
       "landmarks": [
         {
-          "name": "Monumento",
+          "name": "A · Galeria",
           "blueSeconds": null,
           "redSeconds": null
         },
         {
-          "name": "Galeria oeste",
+          "name": "Meio · Espelho",
           "blueSeconds": null,
           "redSeconds": null
         },
         {
-          "name": "Galeria leste",
+          "name": "B · Varanda",
           "blueSeconds": null,
           "redSeconds": null
         },
         {
-          "name": "Jardim norte",
+          "name": "Jardim",
           "blueSeconds": null,
           "redSeconds": null
         },
         {
-          "name": "Jardim sul",
+          "name": "Fonte",
           "blueSeconds": null,
           "redSeconds": null
         }
@@ -591,41 +591,41 @@
     },
     {
       "map": "industrial-zone-ffa",
-      "concept": "Pátio logístico, contêineres e armazéns atravessáveis · FFA: circulação contínua, sem bases de equipe.",
-      "blocks": 54,
+      "concept": "Terminal de carga com cais e pórtico de inspeção · FFA em circuito",
+      "blocks": 37,
       "ramps": 2,
-      "walkable": 2754,
-      "groundNodes": 2699,
-      "raisedNodes": 55,
-      "groundSightlineMedianMetres": 10.61,
-      "groundSightlineP90Metres": 31.6,
-      "sampledRays": 1304,
-      "ffaPairsWithin24m": 79,
-      "ffaVisiblePairsWithin24m": 25,
+      "walkable": 2173,
+      "groundNodes": 2064,
+      "raisedNodes": 109,
+      "groundSightlineMedianMetres": 4.95,
+      "groundSightlineP90Metres": 20.5,
+      "sampledRays": 1040,
+      "ffaPairsWithin24m": 84,
+      "ffaVisiblePairsWithin24m": 5,
       "opposingTdmSpawnVisiblePairs": 0,
       "landmarks": [
         {
-          "name": "Doca",
+          "name": "A · Cais",
           "blueSeconds": null,
           "redSeconds": null
         },
         {
-          "name": "Armazém oeste",
+          "name": "Meio · Balança",
           "blueSeconds": null,
           "redSeconds": null
         },
         {
-          "name": "Armazém leste",
+          "name": "B · Depósito",
           "blueSeconds": null,
           "redSeconds": null
         },
         {
-          "name": "Pátio oeste",
+          "name": "Recebimento",
           "blueSeconds": null,
           "redSeconds": null
         },
         {
-          "name": "Pátio leste",
+          "name": "Despacho",
           "blueSeconds": null,
           "redSeconds": null
         }
@@ -633,41 +633,41 @@
     },
     {
       "map": "maze-ffa",
-      "concept": "Treino irregular com salas abertas e cotovelos · FFA: circulação contínua, sem bases de equipe.",
-      "blocks": 23,
+      "concept": "Rotatória de treino e salas interligadas · FFA em circuito",
+      "blocks": 34,
       "ramps": 0,
-      "walkable": 1784,
-      "groundNodes": 1784,
+      "walkable": 1397,
+      "groundNodes": 1397,
       "raisedNodes": 0,
-      "groundSightlineMedianMetres": 9.19,
-      "groundSightlineP90Metres": 29.06,
-      "sampledRays": 928,
-      "ffaPairsWithin24m": 119,
-      "ffaVisiblePairsWithin24m": 37,
+      "groundSightlineMedianMetres": 4.67,
+      "groundSightlineP90Metres": 14.85,
+      "sampledRays": 744,
+      "ffaPairsWithin24m": 136,
+      "ffaVisiblePairsWithin24m": 10,
       "opposingTdmSpawnVisiblePairs": 0,
       "landmarks": [
         {
-          "name": "Pátio",
+          "name": "A · Sala oeste",
           "blueSeconds": null,
           "redSeconds": null
         },
         {
-          "name": "Sala oeste",
+          "name": "Meio · Anel",
           "blueSeconds": null,
           "redSeconds": null
         },
         {
-          "name": "Sala leste",
+          "name": "B · Sala leste",
           "blueSeconds": null,
           "redSeconds": null
         },
         {
-          "name": "Cotovelo norte",
+          "name": "Recepção",
           "blueSeconds": null,
           "redSeconds": null
         },
         {
-          "name": "Cotovelo sul",
+          "name": "Oficina",
           "blueSeconds": null,
           "redSeconds": null
         }
@@ -675,41 +675,41 @@
     },
     {
       "map": "compound-ffa",
-      "concept": "Pátio militar, núcleo fortificado e perímetro quebrado · FFA: circulação contínua, sem bases de equipe.",
-      "blocks": 28,
+      "concept": "Pátio de inspeção entre guarita e arquivo · FFA em circuito",
+      "blocks": 40,
       "ramps": 2,
-      "walkable": 2994,
-      "groundNodes": 2815,
-      "raisedNodes": 179,
-      "groundSightlineMedianMetres": 10.61,
-      "groundSightlineP90Metres": 33.23,
-      "sampledRays": 1320,
-      "ffaPairsWithin24m": 63,
-      "ffaVisiblePairsWithin24m": 25,
+      "walkable": 2484,
+      "groundNodes": 2394,
+      "raisedNodes": 90,
+      "groundSightlineMedianMetres": 6.93,
+      "groundSightlineP90Metres": 25.5,
+      "sampledRays": 1128,
+      "ffaPairsWithin24m": 74,
+      "ffaVisiblePairsWithin24m": 8,
       "opposingTdmSpawnVisiblePairs": 0,
       "landmarks": [
         {
-          "name": "Pátio central",
+          "name": "A · Guarita",
           "blueSeconds": null,
           "redSeconds": null
         },
         {
-          "name": "Depósito oeste",
+          "name": "Meio · Grade",
           "blueSeconds": null,
           "redSeconds": null
         },
         {
-          "name": "Depósito leste",
+          "name": "B · Arquivo",
           "blueSeconds": null,
           "redSeconds": null
         },
         {
-          "name": "Guarita norte",
+          "name": "Pátio norte",
           "blueSeconds": null,
           "redSeconds": null
         },
         {
-          "name": "Guarita sul",
+          "name": "Pátio sul",
           "blueSeconds": null,
           "redSeconds": null
         }
@@ -717,41 +717,41 @@
     },
     {
       "map": "resoforge-ffa",
-      "concept": "Forja alongada, níveis laterais e máquinas industriais · FFA: circulação contínua, sem bases de equipe.",
-      "blocks": 34,
+      "concept": "Reatores opostos e condutos de transferência · FFA em circuito",
+      "blocks": 38,
       "ramps": 4,
-      "walkable": 2650,
-      "groundNodes": 2365,
-      "raisedNodes": 285,
-      "groundSightlineMedianMetres": 10.5,
-      "groundSightlineP90Metres": 33.5,
-      "sampledRays": 1288,
-      "ffaPairsWithin24m": 80,
-      "ffaVisiblePairsWithin24m": 32,
+      "walkable": 2155,
+      "groundNodes": 1963,
+      "raisedNodes": 192,
+      "groundSightlineMedianMetres": 6.29,
+      "groundSightlineP90Metres": 20.5,
+      "sampledRays": 1064,
+      "ffaPairsWithin24m": 93,
+      "ffaVisiblePairsWithin24m": 9,
       "opposingTdmSpawnVisiblePairs": 0,
       "landmarks": [
         {
-          "name": "Forja",
+          "name": "A · Turbina",
           "blueSeconds": null,
           "redSeconds": null
         },
         {
-          "name": "Reator oeste",
+          "name": "Meio · Canal",
           "blueSeconds": null,
           "redSeconds": null
         },
         {
-          "name": "Reator leste",
+          "name": "B · Bobina",
           "blueSeconds": null,
           "redSeconds": null
         },
         {
-          "name": "Oficina norte",
+          "name": "Célula norte",
           "blueSeconds": null,
           "redSeconds": null
         },
         {
-          "name": "Oficina sul",
+          "name": "Célula sul",
           "blueSeconds": null,
           "redSeconds": null
         }

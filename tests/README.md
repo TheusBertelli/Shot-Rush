@@ -1,12 +1,16 @@
 # Testes — Arena Afterglow
 
-A versão funcional continua 1.6.2-hotfix.1j. Execute os comandos na raiz do projeto.
+A versão funcional continua 1.6.2-hotfix.1l. Execute os comandos na raiz do projeto.
 
 - `javascript/<domínio>/`: testes Node, incluindo simulações locais e verificações estáticas. Alguns arquivos cobrem mais de um subsistema.
 - `python/<domínio>/`: testes unittest de regras, simulação e componentes locais.
 - `integration/javascript/`: testes mistos que executam Python para verificar paridade, ou iniciam o servidor desktop e usam sockets locais.
 - `integration/python/`: arquivos mistos que usam servidor HTTP/WebSocket real; também incluem os testes de simulação associados. Não foram divididas classes nem alteradas asserções nesta etapa.
 - `fixtures/{physics,combat,ai,maps,doubles}/`: dados e substitutos compartilhados pelos testes. Não editar os resultados esperados apenas para aprovar uma regressão.
+
+## Etapa 8.5
+
+Após editar as plantas em `public/data/maps` ou a física em `server/data/rules.json`, rode `node tools/maps/sync-competition.mjs` na raiz. Confira as diferenças nos dados gerados e execute `node --test tests/javascript/maps/competitive-85.test.js`. A auditoria usa o grafo de movimento, raios contra sólidos e posições iniciais. Valide o ritmo dos confrontos em partida separadamente.
 
 ## JavaScript (Node 22)
 

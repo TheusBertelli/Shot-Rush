@@ -61,7 +61,7 @@ function signature(root, skip = null, keep = null) {
 function pair(View, Actors, options) {
     const scene = new THREE.Group();
     const actor = { ...player, hp: 100, id: 'A', team: 'blue', number: 0, gen: 1 };
-    const visuals = new Actors(scene, [actor], { reference1h: true });
+    const visuals = new Actors(scene, [actor], { reference1h: true, reference1j: true });
     const view = new View(options);
     return (a, height) => {
         actor.arsenal = a;
@@ -82,7 +82,7 @@ function pair(View, Actors, options) {
 
 test('1g and 1h comparisons preserve 1c remote equipment for all nine IDs and the historical camera hashes', () => {
     const before = pair(OldView, OldActors);
-    const preserved = pair(ViewModel, BotVisuals, { reference1g: true });
+    const preserved = pair(ViewModel, BotVisuals, { reference1g: true, reference1j: true });
     const now = pair(ViewModel, BotVisuals);
     assert.equal(WEAPONS.length, 9);
     assert.equal(new Set(WEAPONS.map(modelKey)).size, 9);

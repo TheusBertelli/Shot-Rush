@@ -1,3 +1,4 @@
+import { isFacade } from './district.js';
 import { exposedFaces } from './surfaces.js';
 // Ember Tactical — closed, inward-built components. CPU-only, deterministic.
 // All coordinates are inside the authoritative block; shallow recesses are visual only.
@@ -48,7 +49,8 @@ export function propFamily(b, theme) {
     return null;
 }
 export function selectProps(map) {
-    return REBUILT_ARENAS.has(map.baseId ?? map.id) ? map.blocks.filter(b => propFamily(b, map.theme)) : [];
+    return REBUILT_ARENAS.has(map.baseId ?? map.id) ? map.blocks.filter(b =>
+        !(map.arenaDesign?.edition && isFacade(b)) && propFamily(b, map.theme)) : [];
 }
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lin = v => {

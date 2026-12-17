@@ -74,6 +74,14 @@ Reservar a trama, a escovação, os veios e o pontilhado da borracha para a câm
 
 No comparador, a referência `1i` mantém o mesmo modelo à esquerda. Pause na inspeção da AK e gire a luz. Confira a luneta, os punhos e a lâmina contra o fundo, depois examine as placas do operador em **3ª pessoa** nas três iluminações. Em FFA e TDM, confira se a identificação se distingue das guarnições. Use `?reference=1h` para rever os equipamentos remotos anteriores.
 
+## Movimento e poses · Etapa 7
+
+Usar a velocidade e a altura reais, o contato com o chão e o estado atual do equipamento. Na câmera local, amortecer as transições, reduzir o deslocamento ao mirar e respeitar a opção de movimento reduzido. Manter os pulsos nos pontos de pegada durante a transferência do carregador. Avaliar a recarga da RPG-7 a 25% de velocidade, inclusive ao interrompê-la.
+
+No operador, alternar apoio e avanço do pé no sentido do deslocamento. Contrapor a rotação do quadril à do tronco sem deslocar os centros vivos da cabeça e do tórax. Conferir a flexão de joelhos e cotovelos ao mover a mira até os extremos em pé e agachado.
+
+Para a queda, usar a diferença entre o prazo da partida e o tempo restante. Nos primeiros 500 ms, flexionar os joelhos, recolher a arma e apoiar o conjunto no plano dos pés. Manter a pose até o retorno definido pela simulação. No [comparador](../../public/labs/animation-preview.html), conferir 1, 2, 3 e 5 segundos e verificar também o quadro de reaparecimento. A referência `1j` mantém o movimento anterior e os mesmos materiais.
+
 ## Orçamento de partida a verificar
 
 As metas de protótipo para a opção B são até 3.000 triângulos na câmera local e 20.000 no teste remoto com oito equipamentos variados. Buscar no máximo 18 chamadas em cada uma dessas vistas isoladas em repouso. Comparar cada item com a própria referência. A maquete isolada tem 2.330 triângulos só no busto e não deve ser usada integralmente em todos os bots. A qualidade de personagens no menu só deve aparecer após evidência de benefício mensurável.

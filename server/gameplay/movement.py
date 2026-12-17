@@ -36,6 +36,11 @@ def blocked(m, x, z, y, h):
         return True
     return any(y < top-EPS and y+h > 0 for r in nearby(m, 'ramps', x, z) if (top := ramp_support(r, x, z)) is not None)
 
+def obstructed(p, m, x, z):
+    fl = floor(m, x, z, p['y']+R['step'])
+    y = fl if fl >= p['y']-R['step'] else p['y']
+    return blocked(m, x, z, y, p['height'])
+
 def recover(p, m):
     finite = all(math.isfinite(p[k]) for k in ('x', 'y', 'z', 'vx', 'vy', 'vz', 'height'))
     if finite and p['y'] >= -EPS and inside_bounds(m, p['x'], p['z']) and not blocked(m, p['x'], p['z'], p['y'], p['height']):
@@ -105,7 +110,8 @@ def move(p, a, m, speed):
     vel = math.hypot(p['vx'], p['vz'])
     if p['grounded']:
         p['jumpStamina'] = min(1, p['jumpStamina']+DT*R['jumpStaminaRecovery'])
-        reversing = bool(length) and vel > EPS and (p['vx']*dx+p['vz']*dz)/vel < R['counterDot']
+        alignment = (p['vx']*dx+p['vz']*dz)/vel if length and vel > EPS else 1
+        reversing = alignment < R['counterDot']
         drop = R['friction']*max(vel, R['stopSpeed'])*DT
         ratio = max(0, vel-drop)/vel if vel else 0
         p['vx'] *= ratio
@@ -120,9 +126,17 @@ def move(p, a, m, speed):
                 else:
                     p['vx'] = p['vz'] = 0
             else:
-                ex, ez = dx*speed-p['vx'], dz*speed-p['vz']
+                # Keep the requested tangent along cover and brake before reversing.
+                budget = (R['accel']+R['turnAccel']*max(0, 1-abs(alignment)))*DT
+                tx, tz = dx*speed, dz*speed
+                if abs(tx) > EPS and abs(tz) > EPS:
+                    if abs(p['vx']) <= budget and obstructed(p, m, p['x']+tx*DT, p['z']):
+                        tx = 0
+                    if abs(p['vz']) <= budget and obstructed(p, m, p['x'], p['z']+tz*DT):
+                        tz = 0
+                ex, ez = tx-p['vx'], tz-p['vz']
                 n = math.hypot(ex, ez)
-                gain = min(1, R['accel']*DT/n) if n else 0
+                gain = min(1, budget/n) if n else 0
                 p['vx'] += ex*gain
                 p['vz'] += ez*gain
         vel = math.hypot(p['vx'], p['vz'])

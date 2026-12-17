@@ -1,5 +1,7 @@
 # Arena Afterglow — Ember Tactical
 
+> A [etapa 8.5](../releases/1.6.x/1.6.2-competitive-arenas.md) redesenha as plantas, as superfícies e o entorno das nove arenas. As seções abaixo registram a direção artística da série 1.5.x.
+
 **Guia oficial de direção artística | Série 1.5.x | Base técnica 1.4.5**  
 Direção 05 escolhida pelo autor. Revisão 1 do guia — 14/12/2026.
 

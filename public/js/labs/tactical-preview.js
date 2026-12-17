@@ -50,7 +50,7 @@ function draw() {
     for (const r of m.ramps) {
         rect(r.x, (r.z0 + r.z1) / 2, r.w, r.z1 - r.z0, '#426f7c', '#96b6bd');
     }
-    const mode = $('mode').value, sp = mode === 'tdm' ? (m.tdmSpawns ?? []) : mode === 'ffa' ? m.spawns : [];
+    const mode = m.layoutMode, sp = !$('spawns').checked ? [] : mode === 'tdm' ? m.tdmSpawns : m.spawns;
     for (const a of sp) {
         ctx.beginPath();
         ctx.arc(x(a.x), z(a.z), 4, 0, Math.PI * 2);
@@ -79,7 +79,21 @@ function draw() {
     }
     $('note').textContent = `${m.name} · ${m.width} × ${m.depth} m · ${l.concept} · ${m.blocks.length} blocos físicos · ${m.layoutMode === 'ffa' ? 'FFA' : 'TDM'}`;
     const r = audit?.results?.find(v => v.map === m.id);
-    $('stats').replaceChildren(...(r ? [card('Visada mediana no chão', `${r.groundSightlineMedianMetres} m`), card('Visada p90 no chão', `${r.groundSightlineP90Metres} m`), card('Nós elevados acessíveis', String(r.raisedNodes)), card('Pares FFA visíveis até 24 m', `${r.ffaVisiblePairsWithin24m}/${r.ffaPairsWithin24m}`), card(mode === 'ffa' ? 'Pontos de respawn' : 'Visada direta entre bases', String(mode === 'ffa' ? m.spawns.length : r.opposingTdmSpawnVisiblePairs))] : []));
+    const stats = $('stats');
+    stats.replaceChildren();
+    if (!r) return;
+    stats.append(card('Visada mediana no chão', r.groundSightlineMedianMetres + ' m'),
+        card('Visada p90 no chão', r.groundSightlineP90Metres + ' m'),
+        card('Nós elevados acessíveis', String(r.raisedNodes)));
+    if (mode === 'ffa') {
+        stats.append(card('Pares FFA visíveis até 24 m', r.ffaVisiblePairsWithin24m + '/' + r.ffaPairsWithin24m),
+            card('Pontos de respawn', String(m.spawns.length)));
+    } else {
+        stats.append(card('Pares rivais com visão direta na base', String(r.opposingTdmSpawnVisiblePairs)));
+        const decimal = v => v.toFixed(2).replace('.', ',');
+        for (const p of r.landmarks.slice(0, 3))
+            stats.append(card(p.name, decimal(p.blueSeconds) + ' / ' + decimal(p.redSeconds) + ' s'));
+    }
 }
 async function select() {
     const id = ++serial;
@@ -97,7 +111,7 @@ async function select() {
 }
 $('arena').addEventListener('change', select);
 $('mode').addEventListener('change', select);
-for (const id of ['roof', 'nav'])
+for (const id of ['roof', 'nav', 'spawns'])
     $(id).addEventListener('change', draw);
 fetch('/data/maps/tactical-audit.json').then(r => {
     if (!r.ok)

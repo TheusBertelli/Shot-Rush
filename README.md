@@ -1,16 +1,28 @@
 # Arena Afterglow
 
-**Motor 1.6.2-hotfix.1j · Desktop 1.6.2-hotfix.1j · Protocolo LAN 1 · Licença MIT · Windows / navegador**
+**Motor 1.6.2-hotfix.1l · Desktop 1.6.2-hotfix.1l · Protocolo LAN 1 · Licença MIT · Windows / navegador**
 
 **FPS tático 3D para navegador, em português, com partidas offline e multiplayer em rede local.**
 
 Arena Afterglow combina movimentação responsiva, combate de arena e uma estética industrial low-poly. Jogue sozinho, treine sua mira ou reúna amigos na mesma rede, sem contas, serviços externos ou servidor de internet. O projeto usa JavaScript modular, Three.js e um servidor Python autoritativo.
 
+## 1.6.2-hotfix.1l — Arenas competitivas · Etapa 8.5
+
+As nove arenas ganharam plantas de equipes e de mata-mata livre. O Treino usa a variante livre. Na Foundry, atravesse sob a ponte para escapar da linha de tiro superior. Na Oasis, alterne entre a arcada e as vielas. No Metro, use as aberturas entre os trens para trocar de plataforma. As placas A, Meio e B identificam regiões para as chamadas da equipe. O movimento responde mais cedo ao soltar as teclas e conserva a componente lateral ao deslizar por uma parede.
+
+Com o servidor da edição Developer ligado, abra o [laboratório tático](http://127.0.0.1:3000/labs/tactical-preview.html) para ver as plantas, os nascimentos e os tempos estimados até os setores. Veja [como aplicar o patch](INSTALACAO.md) e o [relatório da etapa 8.5](docs/releases/1.6.x/1.6.2-competitive-arenas.md). Atualize o host e os clientes antes de jogar em LAN.
+
+## 1.6.2-hotfix.1k — Vanguarda · Etapa 7 (Movimento e poses)
+
+Ao correr, o equipamento acompanha os passos. Ao saltar, o operador recolhe as pernas e flexiona os joelhos na aterrissagem. A recarga da RPG-7 deixa mais espaço para o cotovelo. A queda começa na eliminação, inclusive em salas com 1, 3 ou 5 segundos de respawn.
+
+Na edição Developer, execute `iniciar.bat` e abra o [comparador de animações](http://127.0.0.1:3000/labs/animation-preview.html). Compare a 1j à esquerda e a 1k à direita. Escolha **Respawn → 5 s** para observar a queda e o retorno. Experimente **Recarga em ângulo** e **Cancelar recarga** com a RPG-7. Consulte o [relatório da etapa 7](docs/releases/1.6.x/1.6.2-vanguard-motion.md).
+
 ## 1.6.2-hotfix.1j — Vanguarda · Etapa 6 (Materiais e superfícies)
 
 Na câmera local, as mangas têm trama, a madeira tem veios e as peças de aço e borracha refletem a luz de formas diferentes. Nos operadores do Solo e da LAN, o contraste entre as placas, o uniforme e o equipamento preserva a identificação de cada participante.
 
-Para comparar, execute `iniciar.bat` na edição Developer e abra o [laboratório](http://127.0.0.1:3000/labs/animation-preview.html). Escolha **AK-47** e **Inspeção**, pause e mova **Direção da luz**. O lado esquerdo mostra a 1i e o direito mostra a 1j. Troque para **3ª pessoa** para ver os materiais do operador. Consulte o [relatório da etapa 6](docs/releases/1.6.x/1.6.2-vanguard-surfaces.md).
+Para comparar, execute `iniciar.bat` na edição Developer e abra o [laboratório](http://127.0.0.1:3000/labs/animation-preview.html?reference=1i). Escolha **AK-47** e **Inspeção**, pause e mova **Direção da luz**. O lado esquerdo mostra a 1i e o direito mostra a versão atual com os materiais da 1j. Troque para **3ª pessoa** para ver os materiais do operador. Consulte o [relatório da etapa 6](docs/releases/1.6.x/1.6.2-vanguard-surfaces.md).
 
 ## 1.6.2-hotfix.1i — Vanguarda · Etapa 5 (Arsenal em terceira pessoa)
 

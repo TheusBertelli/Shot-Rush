@@ -1,3 +1,4 @@
+import { fallingEye } from '../models/vanguard-motion.js';
 import { matchesVisualRoster } from './visual-roster.js';
 import { currentActorEvent, currentTargetEvent, hasFreshHurt, consumeSnapshotEvents } from './combat-feedback.js';
 import { createDamageFeedback, registerDamage, paintDamage, resetDamage } from '../ui/damage-feedback.js';
@@ -9,7 +10,7 @@ const localRecoil = { recoilPitch: 0, recoilYaw: 0 };
 import { landingDip, RULES } from '../engine/physics.js';
 import { mouseAngles, canAim } from '../entities/mouse-look.js';
 import { outcomeFor } from '../audio/cues.js';
-import { gameConfirm, gameDialog } from '../ui/native-controls.js?v=1.6.2-hotfix.1j';
+import { gameConfirm, gameDialog } from '../ui/native-controls.js?v=1.6.2-hotfix.1l';
 import { presentActorConfirmation, presentAssist, assistDelta } from '../ui/hit-feedback.js';
 import { appendKillFeedWeapon, topScore } from '../ui/score-hud.js';
 import { RoomChat } from '../ui/room-chat.js';
@@ -545,7 +546,7 @@ function ensureRemotes(players) {
     actorGroup = new THREE.Group();
     sceneGroup.add(actorGroup);
     remote = ps.map(p => ({ ...p, id: p.nick, netId: p.id, colorIndex: p.color, number: p.color - 1, arsenal: facade(p), scaleY: p.height / 1.72 }));
-    visuals = new Visuals(actorGroup, remote);
+    visuals = new Visuals(actorGroup, remote, { respawnSeconds: matchSettings?.respawnSeconds ?? 2 });
     visuals.setBloomMode(settings.bloom);
 }
 function acceptSnapshot(s, initial = false) {
@@ -888,7 +889,7 @@ function frame(now) {
         const cameraPlayer = alive && connected ? preview({ ...player, ...aimAngles(player, localRecoil) }, control ? { ...input.movement(settings.sprint), ads: !!input.ads && !arsenal.reloadLeft && !arsenal.drawLeft } : {}, map, player.weapon ?? local.weapon, acc) : player;
         const watching = !alive && local.team && !ended && local.respawn < 1.4 ? ps.find(b => b.id !== myId && b.team === local.team && b.hp > 0 && b.connected) : null;
         spectatorNotice(watching);
-        const renderPlayer = watching ? followAlly(map, watching) : cameraPlayer, renderEye = watching ? 0 : !alive && !ended ? Math.max(.32, eye - (eye - .32) * Math.min(1, Math.max(0, ((matchSettings?.respawnSeconds ?? 2) - local.respawn) / .5))) : cameraPlayer.height - RULES.eyeOffset - (settings.reducedMotion ? 0 : landingDip(cameraPlayer));
+        const renderPlayer = watching ? followAlly(map, watching) : cameraPlayer, renderEye = watching ? 0 : !alive && !ended ? fallingEye(eye, local.respawn, matchSettings?.respawnSeconds) : cameraPlayer.height - RULES.eyeOffset - (settings.reducedMotion ? 0 : landingDip(cameraPlayer));
         const shake = effects.cameraShake(renderPlayer, dt, settings.reducedMotion || !alive);
         const visualCamera = Object.assign(cameraScratch, renderPlayer);
         if (!watching)

@@ -17,20 +17,25 @@ export function rampSupport(r, x, z) {
         return null;
     return rampHeight(r, clamp(z + (r.h1 >= r.h0 ? radius : -radius), r.z0, r.z1));
 }
-function surfaces(map, x, z) {
-    const list = [0];
-    for (const b of nearbyBlocks(map, x, z))
-        if (overlaps(x, z, b))
-            list.push(b.y + b.h);
-    for (const r of nearbyRamps(map, x, z)) {
-        const h = rampSupport(r, x, z);
-        if (h !== null)
-            list.push(h);
-    }
-    return list;
-}
+// Query the highest reachable contact directly. No height list per axis or probe.
 function floorUnder(map, x, z, maxY) {
-    return Math.max(0, ...surfaces(map, x, z).filter(h => h <= maxY + EPS));
+    let floor = 0;
+    for (const b of nearbyBlocks(map, x, z)) {
+        const top = b.y + b.h;
+        if (top > floor && top <= maxY + EPS && overlaps(x, z, b)) floor = top;
+    }
+    for (const r of nearbyRamps(map, x, z)) {
+        const top = rampSupport(r, x, z);
+        if (top !== null && top > floor && top <= maxY + EPS) floor = top;
+    }
+    return floor;
+}
+
+// A diagonal command into a wall must not spend the tangential acceleration
+// budget pushing into that wall. Use the same step and headroom as actual motion.
+function obstructed(p, map, x, z) {
+    const floor = floorUnder(map, x, z, p.y + RULES.step);
+    return blocked(map, x, z, floor >= p.y - RULES.step ? floor : p.y, p.height);
 }
 function insideBounds(map, x, z) {
     return (!Number.isFinite(map.width) || Math.abs(x) <= map.width / 2 - RULES.radius + EPS) && (!Number.isFinite(map.depth) || Math.abs(z) <= map.depth / 2 - RULES.radius + EPS);
@@ -55,7 +60,7 @@ function recover(p, map) {
     if (finite && p.y >= -EPS && insideBounds(map, p.x, p.z) && !blocked(map, p.x, p.z, p.y, p.height))
         return;
     if (finite && insideBounds(map, p.x, p.z)) {
-        const y = Math.max(0, ...surfaces(map, p.x, p.z));
+        const y = floorUnder(map, p.x, p.z, Infinity);
         if (y - p.y <= RULES.step + EPS && y >= p.y - EPS && !blocked(map, p.x, p.z, y, p.height)) {
             Object.assign(p, { y, vy: 0, grounded: true });
             return;
@@ -140,7 +145,8 @@ export function stepPlayer(p, input, map, dt = FIXED_DT) {
     let vel = Math.hypot(p.vx, p.vz);
     if (p.grounded) {
         p.jumpStamina = Math.min(1, p.jumpStamina + dt * RULES.jumpStaminaRecovery);
-        const reversing = !!length && vel > EPS && (p.vx * dx + p.vz * dz) / vel < RULES.counterDot;
+        const alignment = length && vel > EPS ? (p.vx * dx + p.vz * dz) / vel : 1;
+        const reversing = alignment < RULES.counterDot;
         const drop = RULES.friction * Math.max(vel, RULES.stopSpeed) * dt, ratio = vel ? Math.max(0, vel - drop) / vel : 0;
         p.vx *= ratio;
         p.vz *= ratio;
@@ -158,7 +164,15 @@ export function stepPlayer(p, input, map, dt = FIXED_DT) {
                 }
             }
             else {
-                const ex = dx * speed - p.vx, ez = dz * speed - p.vz, n = Math.hypot(ex, ez), a = n ? Math.min(1, RULES.accel * dt / n) : 0;
+                // Extra traction peaks at a right angle. Full reversals still brake to zero.
+                const gain = (RULES.accel + RULES.turnAccel * Math.max(0, 1 - Math.abs(alignment))) * dt;
+                let tx = dx * speed, tz = dz * speed;
+                if (Math.abs(tx) > EPS && Math.abs(tz) > EPS) {
+                    if (Math.abs(p.vx) <= gain && obstructed(p, map, p.x + tx * dt, p.z)) tx = 0;
+                    if (Math.abs(p.vz) <= gain && obstructed(p, map, p.x, p.z + tz * dt)) tz = 0;
+                }
+                const ex = tx - p.vx, ez = tz - p.vz, n = Math.hypot(ex, ez);
+                const a = n ? Math.min(1, gain / n) : 0;
                 p.vx += ex * a;
                 p.vz += ez * a;
             }
@@ -198,7 +212,8 @@ export function stepPlayer(p, input, map, dt = FIXED_DT) {
         p.coyote = 0;
     }
     // The horizontal hull and ramp support use the same footprint as before.
-    for (const axis of ['x', 'z']) {
+    for (let i = 0; i < 2; i++) {
+        const axis = i === 0 ? 'x' : 'z';
         const velocity = axis === 'x' ? 'vx' : 'vz';
         const x = p.x + (axis === 'x' ? p.vx * dt : 0), z = p.z + (axis === 'z' ? p.vz * dt : 0);
         let y = p.y;

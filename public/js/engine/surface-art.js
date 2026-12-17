@@ -179,6 +179,58 @@ function paint(kind, spec, w, h, mode) {
             for (const n of [0, 256, 512])
                 line(n, 0, n, 512, 1.5, 'rgba(16,23,27,.19)');
     }
+    // Small joint-specific details survive mip filtering without raising resolution.
+    // Diffuse weathering never changes the collision silhouette or the steel gloss.
+    if (!relief) {
+        if (pattern === 'metal' || pattern === 'paint') {
+            const pitch = pattern === 'metal' ? 128 : 256;
+            for (let x = 0; x < 512; x += pitch) for (const y of [0, 256]) {
+                rect(x + 5, y + 5, pitch - 10, 9, 'rgba(12,25,32,.16)');
+                rect(x + 6, y + 15, pitch - 12, 2, 'rgba(216,226,219,.15)');
+                rect(x + 8, y + 25, 6, 209, 'rgba(12,24,29,.14)');
+                rect(x + 14, y + 25, 2, 209, 'rgba(235,238,218,.15)');
+                for (let i = 0; i < 6; i++) {
+                    const px = x + 11 + rng() * (pitch - 25);
+                    rect(px, y + 6, 1 + rng() * 4, rng() * 83, 'rgba(66,46,25,.09)');
+                }
+                if ((x / pitch + y / 256) % 3 === 0)
+                    for (let i = 0; i < 5; i++) {
+                        rect(x + 28, y + 161 + i * 10, 67, 6, 'rgba(8,21,24,.52)');
+                        rect(x + 28, y + 167 + i * 10, 67, 2, 'rgba(235,235,221,.22)');
+                    }
+            }
+        } else if (['concrete', 'stone', 'brick', 'plaster', 'asphalt'].includes(pattern)) {
+            // Broken aggregate, worn corners and small repairs along expansion joints.
+            for (let i = 0; i < 64; i++) {
+                const x = rng() * 512, y = Math.floor(rng() * 2) * 256 + rng() * 7;
+                rect(x, y, 2 + rng() * 13, 1 + rng() * 3, 'rgba(44,40,31,.13)');
+            }
+            for (let i = 0; i < 5; i++) {
+                let x = 24 + rng() * 460, y = i % 2 ? 258 : 2;
+                for (let j = 0; j < 7; j++) {
+                    const u = x + (rng() - .5) * 24, v = y + 2 + rng() * 8;
+                    line(x, y, u, v, 1.8 - .18 * j, 'rgba(35,32,27,.25)');
+                    x = u;
+                    y = v;
+                }
+            }
+        } else if (pattern === 'propMetal' || pattern === 'propStone' || pattern === 'propWood') {
+            for (let i = 0; i < 145; i++) {
+                const x = rng() * 512, y = rng() * 512;
+                line(x, y, x + rng() * 22, y + rng() * 3, 1 + rng(), i % 2 ?
+                    'rgba(252,240,210,.25)' : 'rgba(49,43,32,.14)');
+            }
+        } else if (pattern === 'sand' || pattern === 'snow') {
+            for (let j = 0; j < 24; j++) {
+                const phase = rng() * TAU, y = j * 21 + 11;
+                const wave = x => y + 6 * Math.sin(x * TAU / 512 + phase) + 2 * Math.sin(x * TAU / 128);
+                for (let x = 0; x < 512; x += 8) {
+                    line(x, wave(x), x + 8, wave(x + 8), 3, 'rgba(53,46,38,.055)');
+                    line(x, wave(x) - 3, x + 8, wave(x + 8) - 3, 2, 'rgba(255,249,229,.16)');
+                }
+            }
+        }
+    }
     return c;
 }
 export function renderSurface(kind, profile = surfaceProfiles.medium) {

@@ -1,3 +1,4 @@
+import { OperatorMotion, fallProgress, refineHandling, smoothPhase } from '../models/vanguard-motion.js';
 import { OperatorBatch } from '../models/operator-batch.js';
 import { modelKey, OPERATOR_ARM, OPERATOR_CAPACITY, uniformColor } from '../models/contract.js';
 import * as THREE from '/vendor/three.module.js';
@@ -39,7 +40,8 @@ export function operatorPalette(actor) {
     };
 }
 export class BotVisuals {
-    constructor(scene, items, { reference1h = false, reference1i = false } = {}) {
+    constructor(scene, items, { reference1h = false, reference1i = false, reference1j = false, respawnSeconds = 2 } = {}) {
+        this.respawnSeconds = respawnSeconds;
         this.items = items;
         this.scene = scene;
         this.counts = { matte: 0, metal: 0, round: 0, flash: 0, energy: 0 };
@@ -134,6 +136,7 @@ export class BotVisuals {
             label.scale.set(1.15, .29, 1);
             scene.add(label);
             b.visual = { root, body, hips, belt, chest, shell, neck, head, helmet, legs, arms, aim, gun, weapons, weaponGroups, flash, flashPiece, label, ctx, texture, palette, last: '', flashLeft: 0, team, motion: createChoreography(), pose: {}, pelvisPose: {}, magAnchor: new THREE.Vector3(), magTarget: new THREE.Vector3(), magRotation: new THREE.Quaternion(), magEuler: new THREE.Euler(), handTarget: new THREE.Vector3(), mechTarget: new THREE.Vector3() };
+            b.visual.movement = reference1j ? null : new OperatorMotion();
             if (Math.max(...Object.values(weapons).map(w => w.length)) > MAX_PARTS)
                 throw Error('Limite de peças do personagem excedido');
         }
@@ -206,9 +209,18 @@ export class BotVisuals {
                 v.localGlow.energy.visible = false;
             }
             v.label.visible = !dead && b.connected !== false && (!player || Math.hypot(b.x - player.x, b.z - player.z) < 26);
-            if (b.connected === false || (dead && !(b.respawn > 0)))
+            const movement = v.movement;
+            if (b.connected === false || (dead && !(b.respawn > 0))) {
+                v.poseCurrent = false;
+                v.flashLeft = 0;
+                movement?.reset();
                 continue;
+            }
+            if (movement && (v.gen !== (b.gen ?? b.generation) || (v.dead && !dead))) movement.reset();
             const pose = motionPose(v, b, dt);
+            const eased = !dead ? 0 : movement ? fallProgress(b.respawn, b.respawnSeconds ?? this.respawnSeconds) :
+                smoothPhase((2 - b.respawn) / .48);
+            if (movement && !movement.settled) movement.update(b, pose, dt, eased);
             const inView = !camera || this.cullFrustum.intersectsSphere(this.cullSphere.set(this.cullSphere.center.set(b.x, b.y + .9, b.z), 2.2));
             v.label.visible &&= inView;
             v.poseCurrent = inView || v.flashLeft > 0;
@@ -218,39 +230,74 @@ export class BotVisuals {
             }
             this.outlineVisible = inView && (!player || Math.hypot(b.x - player.x, b.z - player.z) < 40);
             const { headY, torsoY, neckY, crouch, speed, phase, breath, flinch } = pose;
-            const fall = dead ? Math.max(0, Math.min(1, (2 - b.respawn) / .48)) : 0, eased = fall * fall * (3 - 2 * fall);
             if (inView) {
-                this.shadowPose.position.set(b.x, b.y + .025, b.z);
+                const center = movement ? -.72 * movement.side * eased : 0;
+                this.shadowPose.position.set(b.x + center * Math.cos(b.yaw), b.y + .025, b.z - center * Math.sin(b.yaw));
                 this.shadowPose.updateMatrix();
                 this.shadows.setMatrixAt(shadowIndex++, this.shadowPose.matrix);
             }
-            v.root.position.set(b.x, b.y + .27 * eased, b.z);
+            if (movement?.settled && dead && eased === 1 && v.kind === modelKey(b.arsenal.weapon)) {
+                if (!inView) continue;
+                this.operators.visible[index] = this.outlineVisible ? 3 : 1;
+                for (const part of v.weapons[v.kind]) {
+                    if (this.equipment ? part.finish === 'energy' : part.move !== 'shell' || v.motion.shell)
+                        this.submit(part);
+                }
+                continue;
+            }
+            v.root.position.set(b.x, b.y + (movement ? 0 : .27 * eased), b.z);
             v.body.rotation.order = 'YXZ';
             v.body.rotation.set(0, b.yaw, dead ? (b.number % 2 === 0 ? 1 : -1) * Math.PI * .5 * eased : 0);
-            const pelvis = legPose(crouch, phase, speed, 1, v.pelvisPose);
-            v.hips.position.set(0, pelvis.pelvisY, pelvis.pelvisZ);
-            v.belt.position.set(0, pelvis.pelvisY + .045, pelvis.pelvisZ * .4);
             v.chest.position.set(0, torsoY, 0);
-            v.shell.rotation.set(-Math.min(.11, speed * .014) - crouch * .075 + breath * .016 - flinch * .10, Math.sin(phase) * Math.min(.105, speed * .017), Math.sin(phase) * Math.min(.065, speed * .009) - Math.max(-.09, Math.min(.09, pose.side * .014)));
             v.neck.position.set(0, neckY, 0);
             v.head.position.set(0, headY, 0);
-            v.head.rotation.set(Math.max(-.11, Math.min(.11, (b.pitch ?? 0) * .15 - flinch * .075)), 0, 0);
-            // The foot trajectory follows smoothed local velocity, but knees face
-            // forward rather than rotating the whole leg sideways on strafe.
-            const strideNorm = Math.max(.001, Math.hypot(pose.side, pose.forward));
-            v.hips.rotation.y = Math.sin(phase) * Math.min(.06, speed * .009);
+            const pelvis = v.pelvisPose;
+            const strideNorm = movement ? 1 : Math.max(.001, Math.hypot(pose.side, pose.forward));
+            if (!movement) {
+                legPose(crouch, phase, speed, 1, pelvis);
+                v.hips.position.set(0, pelvis.pelvisY, pelvis.pelvisZ);
+                v.belt.position.set(0, pelvis.pelvisY + .045, pelvis.pelvisZ * .4);
+                v.shell.rotation.set(-Math.min(.11, speed * .014) - crouch * .075 + breath * .016 - flinch * .10, Math.sin(phase) * Math.min(.105, speed * .017), Math.sin(phase) * Math.min(.065, speed * .009) - Math.max(-.09, Math.min(.09, pose.side * .014)));
+                v.head.rotation.set(Math.max(-.11, Math.min(.11, (b.pitch ?? 0) * .15 - flinch * .075)), 0, 0);
+                v.hips.rotation.y = Math.sin(phase) * Math.min(.06, speed * .009);
+            } else {
+                movement.pelvis(v, crouch);
+                const live = 1 - eased;
+                const pitch = Math.max(-1.5, Math.min(1.5, b.pitch ?? 0));
+                const tuck = movement.buckle;
+                const load = movement.pace;
+                // Only the shell and limbs rotate. Keep living head and chest anchors on corePose.
+                v.shell.rotation.set((pitch * .105 - load * .095 - crouch * .08 + breath * .021
+                    - flinch * .10) * live - movement.dip * 1.3 - .15 * tuck,
+                    -movement.turn * .94 + movement.side * .13 * tuck,
+                    (.052 * movement.contact * movement.gait - Math.max(-.10, Math.min(.10, pose.side * .017)))
+                        * live + movement.side * .11 * tuck);
+                v.head.rotation.set((pitch * .21 - flinch * .08) * live - .16 * tuck,
+                    -.24 * movement.turn, movement.side * .11 * eased);
+                if (dead) {
+                    const sink = (.126 - .071 * crouch) * tuck;
+                    v.chest.position.y -= sink;
+                    v.head.position.y -= sink;
+                    v.neck.position.y -= sink;
+                }
+            }
             for (const limb of v.legs) {
                 const { hip, knee, ankle, sign } = limb;
-                const leg = legPose(crouch, phase, speed, sign, limb.pose);
-                limb.target.set(sign * HIP_X - leg.footZ * pose.side / strideNorm, ANKLE + leg.lift - pelvis.pelvisY, leg.footZ * pose.forward / strideNorm - pelvis.pelvisZ);
+                if (movement) {
+                    movement.foot(limb, v.hips, crouch, HIP_X, ANKLE);
+                } else {
+                    const leg = legPose(crouch, phase, speed, sign, limb.pose);
+                    limb.target.set(sign * HIP_X - leg.footZ * pose.side / strideNorm, ANKLE + leg.lift - pelvis.pelvisY, leg.footZ * pose.forward / strideNorm - pelvis.pelvisZ);
+                    ankle.rotation.set(0, 0, 0);
+                }
                 solveTwoBone(hip.position, limb.target, limb.pole, LEG, LEG, limb.joint, limb.end);
                 knee.position.copy(limb.joint);
                 ankle.position.copy(limb.end);
                 hip.quaternion.setFromUnitVectors(DOWN, delta.subVectors(knee.position, hip.position).multiplyScalar(1 / LEG));
                 knee.quaternion.setFromUnitVectors(DOWN, delta.subVectors(ankle.position, knee.position).multiplyScalar(1 / LEG));
-                ankle.rotation.set(0, 0, 0);
             }
             const a = b.arsenal, w = a.weapon, p = choreography(a, 0, false, v.motion), kind = w.kind, modelKind = modelKey(w), spec = WORLD_WEAPONS[modelKind], knife = kind === 'knife', kick = Math.min(1.5, a.recoil ?? 0), r = p.root, mag = p.mag, mech = p.mechanism;
+            if (movement) refineHandling(p, kind);
             if (v.kind !== modelKind) {
                 if (v.kind)
                     v.gun.remove(v.weaponGroups[v.kind]);
@@ -260,6 +307,15 @@ export class BotVisuals {
             // Keep hitbox-aligned chest and head anchors. Only limbs and held prop move.
             v.aim.position.set(.15 + r[0] * .54, .12 + r[1] * .65, -.16);
             v.aim.rotation.set((b.pitch ?? 0) * .9 + r[3] * .75 - kick * .035 - flinch * .12 + breath * .012, r[4] * .75, r[5] * .8 + Math.sin(phase) * Math.min(.055, speed * .008));
+            if (movement) {
+                const live = 1 - eased;
+                const sway = movement.gait * movement.contact;
+                v.aim.position.x += .021 * sway - .09 * eased;
+                v.aim.position.y -= movement.dip * .74 + .033 * movement.air + .15 * eased;
+                v.aim.rotation.x = v.aim.rotation.x * live - .23 * eased - .07 * movement.air;
+                v.aim.rotation.y = v.aim.rotation.y * live - .22 * movement.turn;
+                v.aim.rotation.z = r[5] * .8 - .048 * sway + .22 * movement.side * eased;
+            }
             v.gun.position.set(0, 0, kick * .045 + r[2] * .6);
             const parts = v.weapons[modelKind], anchor = parts.anchor, mechanism = parts.mechanism;
             v.magEuler.set(mag[3], mag[4], mag[5]);
@@ -325,6 +381,14 @@ export class BotVisuals {
                 arm.hand.quaternion.copy(v.aim.quaternion);
             }
             v.root.updateMatrixWorld(true);
+            if (movement && eased > 0) {
+                const low = Math.min(this.operators.lowestY(index), this.equipment?.lowestY(v) ?? Infinity);
+                if (Number.isFinite(low)) {
+                    v.root.position.y += b.y - low;
+                    v.root.updateMatrixWorld(true);
+                }
+                movement.settled = eased === 1;
+            }
             if (!inView)
                 continue;
             if (this.glowMode === 'local' && !dead && this.outlineVisible && (flashVisible || w.id === 'laser')) {
@@ -384,6 +448,8 @@ export class BotVisuals {
         for (const b of this.items) {
             const v = b.visual;
             v.gait = v.phase = v.flinch = v.flashLeft = 0;
+            v.movement?.reset();
+            v.idle = 0;
             v.lastTotal = undefined;
             v.handlingPose = undefined;
             v.handlingIndex = undefined;

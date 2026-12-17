@@ -2,12 +2,12 @@
 export const ENVIRONMENT_BUDGET = Object.freeze({ off: 0, low: 32, medium: 72, high: 128, ultra: 192 });
 // [kind, weight, anchors (optional)]. Weather is restricted to uncovered space.
 export const ENVIRONMENT_PROFILES = Object.freeze({
-    foundry: [['ember', 2, ['cover_press_w', 'cover_press_e']], ['smoke', 1, ['cover_service_n', 'cover_service_s']], ['dust', 1]],
-    metro: [['steam', 2, ['cover_4', 'cover_5']], ['dust', 1]],
+    foundry: [['ember', 2, ['cover_press_a', 'cover_press_b']], ['smoke', 1, ['cover_kiln_a', 'cover_kiln_b']], ['dust', 1]],
+    metro: [['steam', 2, ['cover_relay_a', 'cover_relay_b']], ['dust', 1]],
     oasis: [['sand', 4]], outpost: [['snow', 4], ['steam', 1, ['utility_duct']]],
     courtyard: [['pollen', 4]], 'industrial-zone': [['dust', 3], ['steam', 1, ['cargo_w', 'cargo_e']]],
-    maze: [['dust', 4]], compound: [['dust', 3], ['steam', 1, ['guard_n', 'guard_s']]],
-    resoforge: [['ember', 3, ['reactor_w', 'reactor_e', 'cover_furnace_n', 'cover_furnace_s']], ['smoke', 1, ['reactor_w', 'reactor_e']]]
+    maze: [['dust', 4]], compound: [['dust', 3], ['steam', 1, ['guard_wall', 'station']]],
+    resoforge: [['ember', 3, ['reactor-1', 'reactor1', 'cyclone_a', 'cyclone_b']], ['smoke', 1, ['reactor-1', 'reactor1']]]
 });
 // color, point diameter (m), opacity, life (s), horizontal drift, vertical travel
 const STYLE = { dust: [0xc5b8a1, .065, .17, 7, 2, .38], sand: [0xd9b77c, .10, .20, 5, 4, .25], snow: [0xe4f0ff, .085, .55, 6, 1.6, -4.2], pollen: [0xd9d5a5, .055, .25, 8, 1.5, .55], steam: [0xbecbd0, .45, .12, 3.6, .7, 1.7], smoke: [0x94918d, .52, .10, 4.5, .8, 1.5], ember: [0xffb66c, .055, .66, 1.8, .65, 1.25] };

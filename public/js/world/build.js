@@ -3,6 +3,7 @@ import { compactStaticGeometry, floorRectangles } from '../engine/static-geometr
 import { arenaAtmosphere, floorLighting, groundContactProps } from '../engine/atmosphere.js';
 import { selectProps, REBUILT_ARENAS } from './prop-models.js';
 import { addPropMeshes } from './prop-render.js';
+import { districtAtlas, sectorPlates } from './district.js';
 import { artBatches, artFor } from './arena-art.js';
 import { makeSurface } from '../engine/textures.js';
 import { exposedFaces, faceVertices, rampFaces, floorKind } from './surfaces.js';
@@ -45,7 +46,8 @@ export function buildWorld(scene, map, profile, { legacy = false, optimize = tru
     for (const cell of floorRectangles(xs, zs, (x, z) => floorKind(map, x, z), underRoof, optimize))
         quad(cell.kind, cell.points, cell.points.map(p => [p[0] / 4, p[2] / 4]), cell.shades);
     // Painted baseboard/frieze bands share the original surface and UVs (no extra collision or z-fighting).
-    const wallFaces = exposedFaces(map.blocks).flatMap(f => {
+    const physicalFaces = exposedFaces(map.blocks);
+    const wallFaces = physicalFaces.flatMap(f => {
         if (f.axis === 1 || f.material === 'crate' || f.material.startsWith('lamp'))
             return [f];
         const k = f.u === 1 ? 0 : 2, lo = f.rect[k], hi = f.rect[k + 1];
@@ -92,12 +94,24 @@ export function buildWorld(scene, map, profile, { legacy = false, optimize = tru
     }
     // Flat markings use a depth offset and sit outside the ground plane. No overlapping trim shells.
     const markerGeo = new THREE.PlaneGeometry(1, 1);
-    const marksList = [[-map.width * .38, 0, .12, map.depth - 6], [map.width * .38, 0, .12, map.depth - 6], [0, -d + 3, map.width - 6, .14], [0, d - 3, map.width - 6, .14]]; // Short route markings set into the floor, not physical obstacles.
-    for (const side of [-1, 1])
-        for (let i = 0; i < 3; i++) {
-            const z = side * (d - 5 - i * 1.1);
-            marksList.push([-map.width * .17, z, .28, .52], [map.width * .17, z, .28, .52]);
+    const marksList = [];
+    // Mark the footprint of each route, leaving the center of the floor readable.
+    for (const landmark of map.arenaDesign?.landmarks ?? []) {
+        if (landmark.y !== 0) continue;
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+            marksList.push([landmark.x + sx * 1.12, landmark.z + sz * 1.45, .72, .09],
+                [landmark.x + sx * 1.43, landmark.z + sz * 1.11, .1, .6]);
         }
+    }
+    for (const ramp of map.ramps) {
+        const sign = ramp.h0 < ramp.h1 ? -1 : 1, low = sign < 0 ? ramp.z0 : ramp.z1;
+        for (let i = 0; i < 3; i++) marksList.push([ramp.x, low + sign * (.28 + i * .39), ramp.w * (.86 - i * .19), .14]);
+    }
+    for (const side of [-1, 1]) {
+        marksList.push([0, side * (d - 4.8), map.width - 5, .1]);
+        for (let i = 0; i < 6; i++)
+            marksList.push([side * (w - 1.7), (i - 2.5) * (map.depth - 5) / 6, .09, (map.depth - 8) / 7]);
+    }
     const dummy = new THREE.Object3D();
     dummy.rotation.x = -Math.PI / 2;
     const markingMat = new THREE.MeshStandardMaterial({ color: theme.mark, roughness: .96, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
@@ -155,56 +169,90 @@ export function buildWorld(scene, map, profile, { legacy = false, optimize = tru
         shadowTex.dispose();
     }
     // Signs offset safely from the inward wall surface.
+    const route = i => (map.arenaDesign?.landmarks[i]?.name?.split(' · ').at(-1) ??
+        ['Oeste', 'Centro', 'Leste'][i]).toUpperCase();
+    // One atlas for the two directional boards and both sector markers.
     const signCanvas = document.createElement('canvas');
     signCanvas.width = 768;
-    signCanvas.height = 192;
-    const sctx = signCanvas.getContext('2d');
-    sctx.fillStyle = '#263537';
-    sctx.fillRect(0, 0, 768, 192);
-    sctx.strokeStyle = '#' + theme.mark.toString(16).padStart(6, '0');
-    sctx.lineWidth = 8;
-    sctx.strokeRect(8, 8, 752, 176);
-    sctx.font = 'bold 58px monospace';
-    sctx.fillStyle = '#f0eee2';
-    sctx.textAlign = 'center';
-    sctx.fillText(map.name, 384, 87);
-    sctx.font = '25px monospace';
-    sctx.fillStyle = '#b3c3bd';
-    sctx.fillText(artFor(map).label, 384, 134);
+    signCanvas.height = 768;
+    const ctxSign = signCanvas.getContext('2d');
     const signTex = new THREE.CanvasTexture(signCanvas);
     signTex.colorSpace = THREE.SRGBColorSpace;
-    signTex.anisotropy = 8;
-    const signMat = new THREE.MeshStandardMaterial({ map: signTex, roughness: .8, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
-    const signGeo = new THREE.PlaneGeometry(6, 1.5);
-    for (const sign of [-1, 1]) {
-        const panel = new THREE.Mesh(signGeo, signMat);
-        panel.position.set(0, 2.8, sign * (d - .54));
-        panel.rotation.y = sign > 0 ? Math.PI : 0;
-        panel.receiveShadow = true;
-        group.add(panel);
-    }
-    // Flush decorative signs and night light strips on the boundary surface.
-    const sectorCanvas = document.createElement('canvas');
-    sectorCanvas.width = 512;
-    sectorCanvas.height = 128;
-    const sc = sectorCanvas.getContext('2d');
-    sc.fillStyle = '#20282b';
-    sc.fillRect(0, 0, 512, 128);
-    sc.fillStyle = '#' + theme.mark.toString(16).padStart(6, '0');
-    sc.fillRect(0, 0, 12, 128);
-    sc.font = 'bold 50px monospace';
-    sc.textAlign = 'center';
-    sc.fillText('A  /  MID  /  B', 256, 80);
-    const st = new THREE.CanvasTexture(sectorCanvas);
-    st.colorSpace = THREE.SRGBColorSpace;
-    const sm = new THREE.MeshBasicMaterial({ map: st, polygonOffset: true, polygonOffsetFactor: -1 });
-    const sectorGeo = new THREE.PlaneGeometry(5, 1.25);
-    for (const side of [-1, 1]) {
+    signTex.anisotropy = 4;
+    const sm = new THREE.MeshBasicMaterial({ map: signTex, polygonOffset: true, polygonOffsetFactor: -1, toneMapped: false });
+    for (let side = 0; side < 4; side++) {
+        const y = side * 192, flank = side % 2, west = side === 3;
+        const ink = flank && !west ? '#86c9d2' : '#edb66a';
+        ctxSign.fillStyle = '#23313a';
+        ctxSign.fillRect(0, y, 768, 192);
+        ctxSign.fillStyle = ink;
+        ctxSign.fillRect(0, y, 14, 192);
+        ctxSign.fillRect(14, y + 160, 754, 5);
+        ctxSign.font = 'bold 27px monospace';
+        ctxSign.textAlign = 'left';
+        ctxSign.fillText(artFor(map).label, 43, y + 51, 680);
+        ctxSign.fillStyle = '#f3efe2';
+        if (flank) {
+            ctxSign.font = 'bold 78px sans-serif';
+            ctxSign.fillText((west ? 'A   ' : 'B   ') + route(west ? 0 : 2), 40, y + 135, 683);
+        } else {
+            ctxSign.font = 'bold 46px sans-serif';
+            ctxSign.fillText(side === 0 ? '← A     ↑ MEIO     B →' : '← B     ↑ MEIO     A →', 41, y + 129, 674);
+        }
+        const sectorGeo = new THREE.PlaneGeometry(6, 1.5);
+        const uv = sectorGeo.attributes.uv;
+        for (let k = 0; k < uv.count; k++) uv.setY(k, (3 - side + .02 + uv.getY(k) * .96) / 4);
         const panel = new THREE.Mesh(sectorGeo, sm);
         panel.userData.decorativeLOD = true;
-        panel.position.set(side * (w - .53), 2.8, 0);
+        panel.position.set(flank ? (side === 1 ? 1 : -1) * (w - .54) : 0, 2.72,
+            flank ? 0 : (side === 0 ? -1 : 1) * (d - .54));
         panel.rotation.y = -side * Math.PI / 2;
         group.add(panel);
+    }
+    const plates = legacy ? [] : sectorPlates(map, physicalFaces);
+    if (plates.length) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 768;
+        canvas.height = 256;
+        const ctx = canvas.getContext('2d');
+        for (let i = 0; i < 3; i++) {
+            const x = i * 256;
+            ctx.fillStyle = ['#cf8448', '#474f54', '#48798a'][i];
+            ctx.fillRect(x, 0, 256, 256);
+            ctx.fillStyle = '#243139';
+            ctx.fillRect(x, 0, 256, 36);
+            ctx.fillRect(x, 216, 256, 40);
+            ctx.fillStyle = '#f7ecd5';
+            ctx.textAlign = 'center';
+            ctx.font = 'bold 18px monospace';
+            ctx.fillText('SETOR   /   0' + (i + 1), x + 128, 25);
+            ctx.font = '900 180px sans-serif';
+            ctx.fillText(['A', 'M', 'B'][i], x + 128, 194, 190);
+            ctx.font = 'bold 23px sans-serif';
+            ctx.fillText(route(i), x + 128, 244, 228);
+            for (let j = 0; j < 48; j++) {
+                ctx.fillStyle = '#36251e28';
+                ctx.fillRect(x + (j * 71) % 232, 40 + (j * 19) % 168, j % 15 + 1, 1);
+            }
+        }
+        const xyz = [], uv = [];
+        for (const plate of plates) for (const i of [0, 1, 2, 0, 2, 3]) {
+            xyz.push(...plate.points[i]);
+            uv.push((plate.zone + (i === 0 || i === 3 ? .01 : .99)) / 3, i < 2 ? .01 : .99);
+        }
+        const geom = new THREE.BufferGeometry();
+        geom.setAttribute('position', new THREE.Float32BufferAttribute(xyz, 3));
+        geom.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+        geom.computeVertexNormals();
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = 4;
+        const board = new THREE.Mesh(geom, new THREE.MeshStandardMaterial({
+            map: tex, roughness: .9, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2
+        }));
+        board.name = 'static-sectors';
+        board.receiveShadow = true;
+        group.add(board);
     }
     if (map.theme === 'neon') {
         const geom = new THREE.PlaneGeometry(3, .12), lightMat = new THREE.MeshBasicMaterial({ color: 0x6bd9e8 });
@@ -219,7 +267,10 @@ export function buildWorld(scene, map, profile, { legacy = false, optimize = tru
     }
     // Shared vertex-colored architectural meshes, bounded by quadrant and detail tier.
     const artMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9, metalness: .08, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
-    const backdropMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 });
+    const district = new THREE.CanvasTexture(districtAtlas(document.createElement('canvas'), map.theme));
+    district.colorSpace = THREE.SRGBColorSpace;
+    const backdropMat = new THREE.MeshBasicMaterial({ vertexColors: true, map: district, toneMapped: false });
+    let usesArt = false;
     addPropMeshes(group, rebuiltProps, map.theme, profile, map.blocks);
     for (const b of artBatches(map, { surfaceKits: legacy || !REBUILT_ARENAS.has(map.baseId ?? map.id) })) {
         const geo = new THREE.BufferGeometry();
@@ -227,6 +278,8 @@ export function buildWorld(scene, map, profile, { legacy = false, optimize = tru
         geo.setAttribute('color', new THREE.Float32BufferAttribute(b.color, 3));
         geo.computeVertexNormals();
         geo.computeBoundingSphere();
+        if (b.uv) geo.setAttribute('uv', new THREE.Float32BufferAttribute(b.uv, 2));
+        else usesArt = true;
         const mesh = new THREE.Mesh(geo, b.kind === 'backdrop' ? backdropMat : artMat);
         mesh.name = 'ember-art-' + b.key;
         mesh.position.set(b.x, 0, b.z);
@@ -238,6 +291,7 @@ export function buildWorld(scene, map, profile, { legacy = false, optimize = tru
         }
         group.add(mesh);
     }
+    if (!usesArt) artMat.dispose();
     // The static meshes do not move; lights are added later by ArenaRenderer.
     if (optimize)
         for (const mesh of group.children) {

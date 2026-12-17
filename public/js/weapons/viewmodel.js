@@ -1,3 +1,4 @@
+import { CameraMotion, refineHandling, smoothPhase } from '../models/vanguard-motion.js';
 import { cameraTile } from '../models/vanguard-surfaces.js';
 import { CAMERA_ARM, FABRIC, modelKey } from '../models/contract.js';
 import { FirstPersonRig, orientFirstPersonArm } from '../models/first-person-forms.js';
@@ -631,7 +632,8 @@ function bindModel(w, g, legacy, rig, slide, magazine, mechanism, support, muzzl
     return { g, flash, slide, magazine, magPose, magInverse: new THREE.Quaternion(), mechanism, support, right, arms, sockets: { grip: right, foregrip: support, magazine: magPose, mechanism: mechanism ?? slide, muzzle: flash } };
 }
 export class ViewModel {
-    constructor({ legacy = false, reference1g = false, reference1i = false } = {}) {
+    constructor({ legacy = false, reference1g = false, reference1i = false, reference1j = false } = {}) {
+        this.movement = legacy || reference1j ? null : new CameraMotion();
         const tile = legacy || reference1g || reference1i ? null : cameraTile();
         this.forms = legacy || reference1g ? null : new ArsenalForms(THREE, tile);
         this.legacy = legacy;
@@ -715,6 +717,7 @@ export class ViewModel {
         this.inspectLeft = this.legacy ? 1.2 : 1.65;
     }
     reset() {
+        this.movement?.reset();
         for (const s of [this.swaySpringX, this.swaySpringY, this.adsSpring, this.bobSpring, this.kickSpring]) {
             s.value = 0;
             s.velocity = 0;
@@ -749,9 +752,10 @@ export class ViewModel {
                 next.rootFrom.fill(0);
                 next.lastMotion = undefined;
                 next.blendTime = .10;
-                next.cancelTime = .10;
+                next.cancelTime = this.movement ? .12 : .10;
                 next.lastMag.fill(0);
                 next.lastHand = 0;
+                next.lastRight = next.lastAction = next.lastTool = 0;
             }
         }
         if (this.shotWeapon !== null && this.shotWeapon !== a.weapon.id) {
@@ -768,7 +772,13 @@ export class ViewModel {
         else
             this.flash = Math.max(0, this.flash - dt);
         this.idleTime += dt;
-        this.runBlend += (Number(Math.hypot(player.vx, player.vz) > 6.5 && !aim && !a.reloadLeft && a.attackAge > .15) - this.runBlend) * (1 - Math.exp(-dt * 10));
+        const handling = aim || a.reloadLeft > 0 || a.drawLeft > 0 || this.inspectLeft > 0 || a.attackAge <= .15;
+        if (this.movement) {
+            this.runBlend = this.movement.update(player, dt, reduced, handling);
+        } else {
+            const running = Math.hypot(player.vx, player.vz) > 6.5 && !aim && !a.reloadLeft && a.attackAge > .15;
+            this.runBlend += (Number(running) - this.runBlend) * (1 - Math.exp(-dt * 10));
+        }
         this.ads = spring(this.adsSpring, Number(aim), dt, 30);
         this.strafe = reduced ? 0 : damp(this.strafe, strafeRoll(player, aim), dt, 14);
         const mouseScale = 1 / (60 * Math.max(dt, 1 / 240));
@@ -779,6 +789,7 @@ export class ViewModel {
         const breath = reduced ? 0 : Math.sin(this.idleTime * 2.1) * .0025, run = this.runBlend;
         bob = this.bobBlend * (a.attackAge < .15 ? .3 : 1);
         const pose = this.legacy ? smoothHandling(this, animationPose(a), a.index, dt) : EMPTY_POSE, knife = a.weapon.kind === 'knife', scoped = isScoped(a.weapon), { reload, draw, mag, chamber, cycle, slash, lift, knifeRoll, shell } = this.legacy ? pose : EMPTY_POSE, motion = this.legacy ? null : choreography(a, this.inspectLeft, aim, this.choreography);
+        if (this.movement) refineHandling(motion, a.weapon.kind);
         for (let i = 0; i < this.models.length; i++) {
             if (!this.models[i] && i === a.index) {
                 this.models[i] = model(a.weapon, this.legacy, this.armRig, this.forms);
@@ -788,7 +799,9 @@ export class ViewModel {
                 this.models[i].blendTime = .10;
                 this.models[i].lastMag = new Float64Array(6);
                 this.models[i].cancelMag = new Float64Array(6);
-                this.models[i].cancelTime = .10;
+                this.models[i].lastMechanism = new Float64Array(6);
+                this.models[i].cancelMechanism = new Float64Array(6);
+                this.models[i].cancelTime = this.movement ? .12 : .10;
             }
             if (!this.models[i])
                 continue;
@@ -803,6 +816,7 @@ export class ViewModel {
                 g.position.x += .035 * (1 - focus);
                 g.position.y -= .065 * (1 - focus);
             }
+            if (!reduced && this.movement) this.movement.apply(g, focus, handling);
             g.rotation.z += inspect * .72 + this.strafe;
             g.rotation.y += inspect * .48;
             g.position.x -= inspect * .08;
@@ -851,27 +865,51 @@ export class ViewModel {
             }
             if (motion) {
                 const r = m.rootBlend;
-                if (m.lastMotion === 'reload' && motion.state === 'idle' && m.lastHand > 0) {
+                // Resolve interruptions in two phases: seat the moving part, then release the grip.
+                const cancelDuration = this.movement ? .12 : .10;
+                const interrupted = m.lastMotion === 'reload' || (this.movement && m.lastMotion === 'inspect');
+                if (interrupted && motion.state === 'idle' && (m.lastHand > 0 ||
+                    (this.movement && (m.lastRight || m.lastAction || m.lastTool)))) {
+                    m.cancelRight = m.lastRight;
+                    m.cancelAction = m.lastAction;
+                    m.cancelTool = m.lastTool;
+                    m.cancelMechanism.set(m.lastMechanism);
                     m.cancelMag.set(m.lastMag);
                     m.cancelTime = 0;
                     m.cancelHand = m.lastHand;
                     m.cancelShell = m.lastShell;
                 }
                 if (motion.state !== 'idle')
-                    m.cancelTime = .10;
-                if (m.cancelTime < .10) {
-                    m.cancelTime = Math.min(.10, m.cancelTime + dt);
-                    const t = m.cancelTime / .10, ret = Math.min(1, t / .72), f = 1 - ret * ret * (3 - 2 * ret);
+                    m.cancelTime = cancelDuration;
+                if (m.cancelTime < cancelDuration) {
+                    m.cancelTime = Math.min(cancelDuration, m.cancelTime + dt);
+                    const t = m.cancelTime / cancelDuration;
+                    const seat = this.movement ? .56 : .72;
+                    const ret = Math.min(1, t / seat), f = 1 - ret * ret * (3 - 2 * ret);
                     for (let k = 0; k < 6; k++)
                         motion.mag[k] = m.cancelMag[k] * f;
-                    motion.hand = t < .72 ? m.cancelHand : m.cancelHand * (1 - (t - .72) / .28);
-                    motion.shell = m.cancelShell && t < .72;
+                    if (this.movement) {
+                        const release = 1 - smoothPhase((t - seat) / (1 - seat));
+                        motion.hand = m.cancelHand * release;
+                        motion.actionHand = m.cancelAction * release;
+                        motion.rightHand = m.cancelRight * release;
+                        motion.knifeTool = m.cancelTool * (1 - smoothPhase(t));
+                        for (let k = 0; k < 6; k++) motion.mechanism[k] = m.cancelMechanism[k] * f;
+                    } else {
+                        motion.hand = t < .72 ? m.cancelHand : m.cancelHand * (1 - (t - .72) / .28);
+                    }
+                    motion.shell = m.cancelShell && t < seat;
                 }
+                m.lastMechanism.set(motion.mechanism);
+                m.lastRight = motion.rightHand;
+                m.lastAction = motion.actionHand;
+                m.lastTool = motion.knifeTool;
                 m.lastMag.set(motion.mag);
                 m.lastHand = motion.hand;
                 m.lastShell = motion.shell;
                 if (m.lastMotion !== motion.state) {
-                    m.rootFrom.set(r);
+                    const entering = this.movement && m.lastMotion === undefined && motion.state === 'equip';
+                    m.rootFrom.set(entering ? motion.root : r);
                     m.blendTime = 0;
                     m.lastMotion = motion.state;
                 }
