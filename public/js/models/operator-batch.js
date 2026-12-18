@@ -1,3 +1,4 @@
+import { DetailPlan, MEDIUM, DISTANT } from './model-detail.js';
 import { packSurface, dressMaterial } from './vanguard-surfaces.js';
 import * as THREE from '../../vendor/three.module.js';
 import { compactStaticGeometry } from '../engine/static-geometry.js';
@@ -64,6 +65,7 @@ function smoothContour(g) {
 class OperatorSurface extends RigidGeometry {
     constructor(edge, accent) {
         super();
+        this.detail = new DetailPlan();
         this.edge = edge;
         this.accent = accent;
     }
@@ -90,6 +92,8 @@ function compileForms() {
         edge.bindPart(index, scale);
     });
     const surface = body.assemble(true);
+    surface.levels = [surface.indices, body.detail.compile(surface.indices, MEDIUM),
+        body.detail.compile(surface.indices, DISTANT)];
     const attributes = {};
     for (const key of ['position', 'normal', 'color']) {
         attributes[key] = new THREE.BufferAttribute(surface[key], 3);
@@ -136,7 +140,7 @@ function rosterGeometry(form, actors) {
     return g;
 }
 
-// Copy precomputed index ranges only when membership of a visible set changes.
+// Copy precomputed index ranges only when membership or detail changes.
 // The vertex buffers, skin indices, palette and scene graph stay fixed for this roster.
 class Layer {
     constructor(scene, actors, profile, material, skeleton, outline) {
@@ -150,14 +154,15 @@ class Layer {
         mesh.renderOrder = outline ? 2 : 0;
         scene.add(mesh);
         this.indices = [];
+        this.profile = profile;
         this.active = new Uint8Array(actors.length);
         for (let i = 0; i < this.active.length; i++)
             this.indices.push(geometry.index.array.slice(i * profile.indices.length, (i+1) * profile.indices.length));
     }
-    update(visible, flag) {
+    update(visible, flag, levels = null) {
         let changed = false;
         for (let i = 0; i < visible.length; i++) {
-            const next = visible[i] & flag;
+            const next = (visible[i] & flag) ? 1 + (levels ? levels[i] : 0) : 0;
             if (this.active[i] !== next) {
                 this.active[i] = next;
                 changed = true;
@@ -167,9 +172,15 @@ class Layer {
         const g = this.mesh.geometry;
         let offset = 0;
         for (let i = 0; i < visible.length; i++) {
-            if (this.active[i]) {
+            const level = this.active[i] - 1;
+            if (level < 0) continue;
+            if (level === 0) {
                 g.index.array.set(this.indices[i], offset);
                 offset += this.indices[i].length;
+            } else {
+                const indices = this.profile.levels[level];
+                const base = i * this.profile.pivot.length;
+                for (let k = 0; k < indices.length; k++) g.index.array[offset++] = base + indices[k];
             }
         }
         g.setDrawRange(0, offset);
@@ -206,6 +217,7 @@ export class OperatorBatch {
         template ??= compileForms();
         const joints = [];
         this.visible = new Uint8Array(actors.length);
+        this.levels = new Uint8Array(actors.length);
         for (const actor of actors)
             for (const select of template.selectors)
                 joints.push(select(actor.visual));
@@ -244,7 +256,7 @@ export class OperatorBatch {
     }
 
     commit(glowMode) {
-        this.body.update(this.visible, 1);
+        this.body.update(this.visible, 1, this.levels);
         this.outline.update(this.visible, 2);
         this.outline.mesh.material.color.setScalar(glowMode === 'full' ? 1.08 : glowMode === 'local' ? .93 : .84);
     }

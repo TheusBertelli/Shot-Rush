@@ -82,6 +82,14 @@ No operador, alternar apoio e avanço do pé no sentido do deslocamento. Contrap
 
 Para a queda, usar a diferença entre o prazo da partida e o tempo restante. Nos primeiros 500 ms, flexionar os joelhos, recolher a arma e apoiar o conjunto no plano dos pés. Manter a pose até o retorno definido pela simulação. No [comparador](../../public/labs/animation-preview.html), conferir 1, 2, 3 e 5 segundos e verificar também o quadro de reaparecimento. A referência `1j` mantém o movimento anterior e os mesmos materiais.
 
+## Níveis de detalhe · Etapa 8
+
+Calcular a altura aparente de um operador em pé no buffer de renderização, usando a projeção já atualizada pela câmera. Usar a mesma referência agachado, durante a queda e ao correr. Uma mudança de postura por si só não deve alternar o nível de detalhe.
+
+Ao afastar, simplificar abaixo de 52 px e novamente abaixo de 26 px. Ao aproximar, recuperar o nível intermediário a partir de 31 px e o completo a partir de 60 px. Uma mudança de lente pode saltar diretamente de um extremo ao outro. Sem informação de projeção, preferir o nível completo.
+
+Reduzir apenas os filetes pintados e as seções de perfil de pequeno desvio. Usar a mesma seleção para o corpo e o equipamento, mantendo contornos, pivôs, apoios, flashes e identificação de equipe. A câmera local e os alvos de treino mantêm o desenho original. Verificar o [comparador ampliado](../../public/labs/animation-preview.html) e repetir as [medições](../releases/1.6.x/1.6.2-vanguard-lod.md) ao mudar uma forma.
+
 ## Orçamento de partida a verificar
 
 As metas de protótipo para a opção B são até 3.000 triângulos na câmera local e 20.000 no teste remoto com oito equipamentos variados. Buscar no máximo 18 chamadas em cada uma dessas vistas isoladas em repouso. Comparar cada item com a própria referência. A maquete isolada tem 2.330 triângulos só no busto e não deve ser usada integralmente em todos os bots. A qualidade de personagens no menu só deve aparecer após evidência de benefício mensurável.

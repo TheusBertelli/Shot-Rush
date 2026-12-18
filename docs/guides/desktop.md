@@ -1,6 +1,6 @@
-# Arena Afterglow 1.6.2-hotfix.1n — Desktop e instalação
+# Arena Afterglow 1.6.2-hotfix.1o — Desktop e instalação
 
-Motor e desktop 1.6.2-hotfix.1n; protocolo LAN 1. A API `/api/status` mantém `version: 1.0.0` como identificação de compatibilidade e `buildVersion: 1.6.2-hotfix.1n` como versão real.
+Motor e desktop 1.6.2-hotfix.1o; protocolo LAN 1. A API `/api/status` mantém `version: 1.0.0` como identificação de compatibilidade e `buildVersion: 1.6.2-hotfix.1o` como versão real.
 
 ## Preparação no Windows x64
 
@@ -20,8 +20,8 @@ F11 alterna fullscreen nativo do Electron. O shell persistente mantém áudio e 
 ## Distribuição
 
 Arquivos esperados após build bem-sucedido:
-- `dist/Arena-Afterglow-1.6.2-hotfix.1n-x64-setup.exe`
-- `dist/Arena-Afterglow-1.6.2-hotfix.1n-x64-portable.exe`
+- `dist/Arena-Afterglow-1.6.2-hotfix.1o-x64-setup.exe`
+- `dist/Arena-Afterglow-1.6.2-hotfix.1o-x64-portable.exe`
 
 A verificação pós-build inspeciona os recursos de `game/public`, 193 WAVs, runtime Python, ícones no `app.asar`, inicialização HTTP/WebSocket e fallback de porta ocupada. Os laboratórios e seus módulos históricos permanecem na Developer Edition, mas não integram os EXEs da etapa 6. A verificação pós-build compara os recursos de jogo com os originais byte a byte e rejeita recursos extras; os laboratórios são conferidos no código-fonte. Pacotes de áudio personalizados ficam excluídos. O instalador é por usuário, não assinado; políticas corporativas podem impedir sua execução. Não contorne essas políticas.
 

@@ -1,3 +1,4 @@
+import { actorPixels, modelDetail, FULL } from '../models/model-detail.js';
 import { OperatorMotion, fallProgress, refineHandling, smoothPhase } from '../models/vanguard-motion.js';
 import { OperatorBatch } from '../models/operator-batch.js';
 import { modelKey, OPERATOR_ARM, OPERATOR_CAPACITY, uniformColor } from '../models/contract.js';
@@ -189,7 +190,7 @@ export class BotVisuals {
         }
         batch.setColorAt(index, color.set(c));
     }
-    tick(dt, player = null, bloom = false, camera = null) {
+    tick(dt, player = null, bloom = false, camera = null, viewportHeight = 0, previewPixels = 0) {
         if (camera) {
             this.cullFrustum ??= new THREE.Frustum();
             this.cullMatrix ??= new THREE.Matrix4();
@@ -201,6 +202,7 @@ export class BotVisuals {
         counts.matte = counts.metal = counts.round = counts.flash = counts.energy = 0;
         let shadowIndex = 0;
         this.operators.visible.fill(0);
+        const levels = this.operators.levels;
         for (let index = 0; index < this.items.length; index++) {
             const b = this.items[index];
             const v = b.visual, dead = b.hp <= 0;
@@ -214,9 +216,13 @@ export class BotVisuals {
                 v.poseCurrent = false;
                 v.flashLeft = 0;
                 movement?.reset();
+                levels[index] = FULL;
                 continue;
             }
-            if (movement && (v.gen !== (b.gen ?? b.generation) || (v.dead && !dead))) movement.reset();
+            if (v.gen !== (b.gen ?? b.generation) || (v.dead && !dead)) {
+                movement?.reset();
+                levels[index] = FULL;
+            }
             const pose = motionPose(v, b, dt);
             const eased = !dead ? 0 : movement ? fallProgress(b.respawn, b.respawnSeconds ?? this.respawnSeconds) :
                 smoothPhase((2 - b.respawn) / .48);
@@ -227,6 +233,10 @@ export class BotVisuals {
             if (!v.poseCurrent) {
                 v.flashLeft = Math.max(0, v.flashLeft - dt);
                 continue;
+            }
+            if (inView) {
+                const pixels = camera ? actorPixels(camera, viewportHeight, b) : previewPixels;
+                levels[index] = modelDetail(pixels, levels[index]);
             }
             this.outlineVisible = inView && (!player || Math.hypot(b.x - player.x, b.z - player.z) < 40);
             const { headY, torsoY, neckY, crouch, speed, phase, breath, flinch } = pose;
@@ -432,7 +442,7 @@ export class BotVisuals {
             }
         }
         this.operators.commit(this.glowMode);
-        this.equipment?.commit(this.operators.visible);
+        this.equipment?.commit(this.operators.visible, levels);
         this.shadows.count = shadowIndex;
         if (shadowIndex)
             this.shadows.instanceMatrix.needsUpdate = true;
@@ -446,6 +456,7 @@ export class BotVisuals {
         }
     }
     reset() {
+        this.operators.levels.fill(FULL);
         for (const b of this.items) {
             const v = b.visual;
             v.gait = v.phase = v.flinch = v.flashLeft = 0;

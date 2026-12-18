@@ -36,6 +36,7 @@ function bands(g, rings, colors, caps = true) {
         return edge === 3 || edge === 5 ? c[1] : c[0];
     };
     if (caps) polygon(g, rings[0], tone(0, -1));
+    g.detail?.bands(g.positions.length / 3, rings);
     for (let k = 1; k < rings.length; k++) {
         const a = rings[k - 1], b = rings[k];
         for (let i = 0; i < a.length; i++) {

@@ -1,12 +1,16 @@
 # Testes — Arena Afterglow
 
-A versão funcional continua 1.6.2-hotfix.1n. Execute os comandos na raiz do projeto.
+A versão funcional continua 1.6.2-hotfix.1o. Execute os comandos na raiz do projeto.
 
 - `javascript/<domínio>/`: testes Node, incluindo simulações locais e verificações estáticas. Alguns arquivos cobrem mais de um subsistema.
 - `python/<domínio>/`: testes unittest de regras, simulação e componentes locais.
 - `integration/javascript/`: testes mistos que executam Python para verificar paridade, ou iniciam o servidor desktop e usam sockets locais.
 - `integration/python/`: arquivos mistos que usam servidor HTTP/WebSocket real; também incluem os testes de simulação associados. Não foram divididas classes nem alteradas asserções nesta etapa.
 - `fixtures/{physics,combat,ai,maps,doubles}/`: dados e substitutos compartilhados pelos testes. Não editar os resultados esperados apenas para aprovar uma regressão.
+
+## Revisão 1o
+
+Execute `node --test tests/javascript/animation/vanguard-detail.test.js` para verificar as transições, o reaparecimento, a troca de equipamento e a recarga da M870. Rode `node tools/validation/check-vanguard-budget.mjs` para contar a geometria em primeira pessoa e repetir a amostragem de Foundry e Metro. As somas das vistas são contagens de cena. Para medir o tempo por quadro, siga o [roteiro da etapa 8](../docs/releases/1.6.x/1.6.2-vanguard-lod.md).
 
 ## Revisão 1n
 

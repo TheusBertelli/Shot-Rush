@@ -1,3 +1,4 @@
+import { DetailPlan, MEDIUM, DISTANT } from './model-detail.js';
 import { ArsenalProfile, finish } from './arsenal-profile.js';
 import { WORLD_WEAPONS } from '../weapons/world-model.js';
 
@@ -13,12 +14,18 @@ const circle = Array.from({ length: 8 }, (_, i) => {
 // Coordinates follow the world grip, independent of the camera lens. Use long
 // facets and broad contrasting planes that still read at the scale of an actor.
 class WorldProfile extends ArsenalProfile {
+    constructor() {
+        super();
+        this.detail = new DetailPlan();
+    }
+
     band(y, rows, colors) {
         this.shell(rows.map(([z,r]) => [z,r,y-r,y+r]), colors, circle);
     }
 
     // Small painted marks follow a flat side. No back, rim or separate material.
-    paint(width, points, color) {
+    paint(width, points, color, level = DISTANT) {
+        const first = this.positions.length / 3;
         this.tint.set(color);
         const area = points.reduce((sum,[z,y],i) => {
             const next = points[(i+1) % points.length];
@@ -29,6 +36,7 @@ class WorldProfile extends ArsenalProfile {
             if (area * sign < 0) face.reverse();
             for (let i = 2; i < face.length; i++) this.triangle(face[0],face[i-1],face[i]);
         }
+        if (color !== ice) this.detail.mark(first, this.positions.length / 3, level);
     }
 
     mark(width, z, y, color = amber) {
@@ -39,7 +47,7 @@ class WorldProfile extends ArsenalProfile {
     streaks(width, z, y, count, span, tone = ink, step = .034, tilt = .022) {
         for (let i = 0; i < count; i++) {
             const a = z - i * step, b = a - step * .54;
-            this.paint(width, [[a,y],[b,y],[b-tilt,y+span],[a-tilt,y+span]], tone);
+            this.paint(width, [[a,y],[b,y],[b-tilt,y+span],[a-tilt,y+span]], tone, MEDIUM);
         }
     }
 

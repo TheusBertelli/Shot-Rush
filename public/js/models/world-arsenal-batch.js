@@ -11,7 +11,9 @@ let library;
 function compile(kind, pivot) {
     const layers = worldArsenalForm(kind, pivot);
     const pieces = [];
-    let count = 0, vertices = 0, baseCount = 0;
+    let vertices = 0;
+    const lists = [[], [], []];
+    const baseCounts = [0, 0, 0];
     for (const name of mounts) {
         const profile = layers[name];
         if (!profile.positions.length) continue;
@@ -27,16 +29,15 @@ function compile(kind, pivot) {
         const index = g.index?.array ?? Uint16Array.from({ length: position.count }, (_, i) => i);
         pieces.push({ finish, position: position.array, normal: normal.array, color: color.array,
             offset: vertices, mount: mounts.indexOf(name), index });
+        for (let level = 0; level < lists.length; level++) {
+            const list = lists[level];
+            for (const id of profile.detail.compile(index, level)) list.push(vertices + id);
+            if (rest?.move !== 'shell') baseCounts[level] = list.length;
+        }
         vertices += position.count;
-        count += index.length;
-        if (rest?.move !== 'shell') baseCount = count;
     }
-    const indices = new Uint16Array(count);
-    let cursor = 0;
-    for (const piece of pieces) {
-        for (const i of piece.index) indices[cursor++] = piece.offset + i;
-    }
-    return { pieces, indices, vertices, baseCount };
+    const levels = lists.map((list, i) => ({ indices: Uint16Array.from(list), baseCount: baseCounts[i] }));
+    return { pieces, vertices, levels, indices: levels[0].indices, baseCount: levels[0].baseCount };
 }
 
 function compileLibrary() {
@@ -58,6 +59,7 @@ export class WorldArsenalBatch {
         this.actors = actors;
         const n = actors.length;
         this.forms = new Array(n).fill(null);
+        this.ranges = new Array(n).fill(null);
         this.counts = new Uint16Array(n);
         const capacity = n * library.stride;
         const geometry = new THREE.BufferGeometry();
@@ -132,7 +134,7 @@ export class WorldArsenalBatch {
         return low;
     }
 
-    commit(visible) {
+    commit(visible, levels = null) {
         const geometry = this.mesh.geometry;
         let changed = false, switched = false;
         for (let i = 0; i < visible.length; i++) {
@@ -144,7 +146,12 @@ export class WorldArsenalBatch {
                     this.equip(i, visual, form);
                     switched = true;
                 }
-                count = visual.motion.shell ? form.indices.length : form.baseCount;
+                const range = form.levels[levels ? levels[i] : 0];
+                if (this.ranges[i] !== range) {
+                    this.ranges[i] = range;
+                    changed = true;
+                }
+                count = visual.motion.shell ? range.indices.length : range.baseCount;
             }
             if (count !== this.counts[i]) {
                 this.counts[i] = count;
@@ -161,7 +168,7 @@ export class WorldArsenalBatch {
         let cursor = 0;
         for (let i = 0; i < visible.length; i++) {
             if (!this.counts[i]) continue;
-            const src = this.forms[i].indices, base = i * library.stride;
+            const src = this.ranges[i].indices, base = i * library.stride;
             for (let j = 0; j < this.counts[i]; j++) geometry.index.array[cursor++] = base + src[j];
         }
         if (cursor) geometry.index.needsUpdate = true;

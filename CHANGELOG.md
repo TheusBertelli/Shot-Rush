@@ -1,3 +1,9 @@
+# 1.6.2-hotfix.1o — Vanguarda · Níveis de detalhe
+
+- Ajusta o detalhe dos operadores e dos nove equipamentos em terceira pessoa no Solo e na LAN. Considera a lente e a resolução efetiva, com margens diferentes para afastar e aproximar.
+- Preserva a malha completa em primeira pessoa, os contornos de equipe, os pontos de pegada e as regras de combate.
+- Inclui comparação ampliada de três níveis no laboratório de animações e medição reproduzível em Foundry e Metro. Veja o [relatório da etapa 8](docs/releases/1.6.x/1.6.2-vanguard-lod.md).
+
 # 1.6.2-hotfix.1n — Caminhada, spray e colunas
 
 - Retira o balanço duplicado da arma e sincroniza o ritmo da passada nas duas perspectivas.

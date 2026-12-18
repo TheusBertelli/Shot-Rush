@@ -11,34 +11,35 @@ import { WEAPONS } from '../weapons/config.js';
 import { drawTime } from '../weapons/arsenal.js';
 import { DECAL_TYPES, TILE, decalPixels } from '../weapons/impact-decals.js';
 const $ = id => document.getElementById(id), weapon = $('weapon'), action = $('action'), time = $('time'), status = $('status');
-const reference = new URLSearchParams(location.search).get('reference');
+const reference = new URLSearchParams(location.search).get('reference') || '1n';
+const comparingDetail = reference === '1n';
 const historical = reference === '132';
 const earlyArms = ['1f', '1e', '1c'].includes(reference);
 const olderFinish = ['1i', '1h', '1g', '1f', '1e', '1c'].includes(reference);
 const BaselineViewModel = historical ? (await import('./baseline132/weapons/viewmodel.js')).ViewModel :
     earlyArms ? (await import('./baseline1c/weapons/viewmodel.js')).ViewModel :
     class extends ViewModel {
-        constructor() { super({ reference1g: reference === '1g', reference1i: olderFinish, reference1j: true }); }
+        constructor() { super({ reference1g: reference === '1g', reference1i: olderFinish, reference1j: !comparingDetail }); }
     };
 const BaselineBotVisuals = historical ? (await import('./baseline132/entities/bot-visuals.js')).BotVisuals :
     reference === '1c' ? (await import('./baseline1c/entities/bot-visuals.js')).BotVisuals :
     reference === '1e' ? (await import('./baseline1e/entities/bot-visuals.js')).BotVisuals :
     class extends BotVisuals {
         constructor(scene, actors) {
-            super(scene, actors, { reference1h: ['1h', '1g', '1f'].includes(reference), reference1i: olderFinish, reference1j: true });
+            super(scene, actors, { reference1h: ['1h', '1g', '1f'].includes(reference), reference1i: olderFinish, reference1j: !comparingDetail });
         }
     };
 const referenceLabel = historical ? '1.3.2 · histórica' :
-    '1.6.2-hotfix.' + (olderFinish ? reference : '1j') + ' · antes';
+    '1.6.2-hotfix.' + (olderFinish || comparingDetail ? reference : '1j') + ' · antes';
 let itemYaw = .36, itemPitch = .32, heldYaw = 1.21, heldPitch = .16;
 // Older laboratories share their body and prop batches. Only the separate
 // equipment layers from 1f onward can be compared without the operator.
 const separate = !historical && reference !== '1c' && reference !== '1e';
 $('camera').querySelector('[value=remote]').disabled = !separate;
-if (!reference || reference === '1j') {
+if (comparingDetail || reference === '1j') {
     $('perspective').value = 'third';
     $('camera').value = 'three';
-    action.value = reference ? 'run' : 'walk';
+    action.value = comparingDetail ? 'walk' : 'run';
 } else if (['1i', '1g', '1f'].includes(reference)) {
     $('perspective').value = 'first';
     $('camera').value = 'player';
@@ -46,8 +47,8 @@ if (!reference || reference === '1j') {
 if (historical) {
     $('intro').textContent = 'Comparação histórica com 1.3.2. A Helios só aparece na vista atual.';
 }
-else if (olderFinish) {
-    $('intro').textContent = 'Referência ' + reference + ' à esquerda. A 1n aparece à direita. Abra Animações 1j para comparar apenas o movimento.';
+else if (!comparingDetail) {
+    $('intro').textContent = 'Referência ' + reference + ' à esquerda. A 1o aparece à direita em detalhe completo. Abra Detalhe 1n para comparar os três níveis.';
 }
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(1);
@@ -140,7 +141,8 @@ function sample(t, dt) {
         actor.respawn = dead ? Math.max(.001, actor.respawnSeconds - (t - .3)) : 0;
         if (mode === 'fire' && t < .03)
             visuals.fire(actor);
-        visuals.tick(dt, null, glow);
+        const preview = comparingDetail && visuals === worlds[1].visuals ? Number($('model-detail').value) : 0;
+        visuals.tick(dt, null, glow, null, 0, preview);
     }
 }
 function start() {
@@ -313,6 +315,7 @@ function weaponStats(model, camera) {
 function draw() {
     const solo = $('focus').checked, third = $('perspective').value === 'third', width = Math.max(320, Math.min(1400, $('stage').clientWidth)), height = Math.max(268, Math.round(width * (solo ? .5 : .39))), half = solo ? width : Math.floor(width / 2);
     const item = !third && $('camera').value === 'item';
+    $('model-detail').disabled = !comparingDetail || !third;
     $('reference').textContent = referenceLabel;
     if (renderer.domElement.width !== width || renderer.domElement.height !== height)
         renderer.setSize(width, height, false);
@@ -418,12 +421,19 @@ function draw() {
         status.textContent += left > 0 ? '\nRespawn em ' + left.toFixed(2) + ' s' :
             simulated < .3 ? '\nAntes da queda' : '\nOperador de volta';
     }
+    if (third && comparingDetail) {
+        const gearOnly = $('camera').value === 'remote';
+        const tris = worlds.map(({ visuals }) => (visuals.equipment.mesh.geometry.drawRange.count +
+            (gearOnly ? 0 : visuals.operators.body.mesh.geometry.drawRange.count)) / 3);
+        const level = ['completo', 'intermediário', 'distante'][worlds[1].visuals.operators.levels[0]];
+        status.textContent += `\n${gearOnly ? 'Equipamento' : 'Corpo e equipamento'} · ${level} · ${tris[0]} → ${tris[1]} triângulos`;
+    }
     status.textContent += '\n' + counts.join('    /    ') + ' (cena completa do laboratório)';
     $('labels').classList.toggle('single', solo);
     time.value = Math.round(elapsed / duration * 1000);
     $('clock').textContent = `${Math.round(elapsed / duration * 100)}% · ${elapsed.toFixed(2)} s`;
 }
-$('local-glow').onchange = () => {
+$('model-detail').onchange = $('local-glow').onchange = () => {
     sample(simulated, 0);
     draw();
 };

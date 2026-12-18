@@ -1,16 +1,22 @@
 # Arena Afterglow
 
-**Motor 1.6.2-hotfix.1n · Desktop 1.6.2-hotfix.1n · Protocolo LAN 1 · Licença MIT · Windows / navegador**
+**Motor 1.6.2-hotfix.1o · Desktop 1.6.2-hotfix.1o · Protocolo LAN 1 · Licença MIT · Windows / navegador**
 
 **FPS tático 3D para navegador, em português, com partidas offline e multiplayer em rede local.**
 
 Arena Afterglow combina movimentação responsiva, combate de arena e uma estética industrial low-poly. Jogue sozinho, treine sua mira ou reúna amigos na mesma rede, sem contas, serviços externos ou servidor de internet. O projeto usa JavaScript modular, Three.js e um servidor Python autoritativo.
 
+## 1.6.2-hotfix.1o — Vanguarda · Etapa 8 de 8
+
+O jogo ajusta o detalhe do uniforme e do equipamento de cada operador conforme o espaço que ele ocupa na imagem. Aproximar a luneta ou aumentar a resolução preserva mais detalhe. A arma e as mãos na sua câmera mantêm a geometria completa.
+
+No [comparador](http://127.0.0.1:3000/labs/animation-preview.html), pause a caminhada e selecione **Detalhe à direita**. Compare também uma recarga na câmera de equipamento. Veja a [instalação sobre a 1n](INSTALACAO.md) e o [relatório de geometria e validação](docs/releases/1.6.x/1.6.2-vanguard-lod.md).
+
 ## 1.6.2-hotfix.1n — Caminhada, spray e colunas
 
 A arma acompanha a passada com menos oscilação. Os operadores apoiam o peso sobre o pé em contato com o chão. As colunas agora têm a base e o topo fechados. O spray das três automáticas recupera parte do recuo em pausas curtas e deixa a correção manual do mouse chegar à mira.
 
-Confira o [comparador de caminhada](http://127.0.0.1:3000/labs/animation-preview.html) e o [controle de intervalo entre tiros](http://127.0.0.1:3000/labs/tactical-preview.html#spray). Veja a [instalação sobre a 1m](INSTALACAO.md) e o [relatório da 1n](docs/releases/1.6.x/1.6.2-walk-spray-columns.md).
+Confira o [comparador de caminhada](http://127.0.0.1:3000/labs/animation-preview.html?reference=1j) e o [controle de intervalo entre tiros](http://127.0.0.1:3000/labs/tactical-preview.html#spray). Veja o [relatório da 1n](docs/releases/1.6.x/1.6.2-walk-spray-columns.md).
 
 ## 1.6.2-hotfix.1m — Arenas, animações e controle de spray
 

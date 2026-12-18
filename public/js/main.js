@@ -317,7 +317,7 @@ function updateCombatHud(aim) {
 function renderCombat() {
     renderer.prepareCamera({ ...player, ...aimAngles(player, arsenal) }, eye, 0, fov);
     if (squad && targets)
-        targets.tick(0, player, settings.bloom, renderer.camera);
+        targets.tick(0, player, settings.bloom, renderer.camera, renderer.renderer.domElement.height);
     renderer.renderPrepared();
     if (viewmodel) {
         viewmodel.setBloomMode(settings.bloom);
@@ -883,7 +883,7 @@ function frame(now) {
         visualCamera.roll = shake.x + shake.y * .45;
         renderer.prepareCamera(visualCamera, cameraEye, 0, fov);
         if (squad) {
-            targets.tick(dt, player, settings.bloom, renderer.camera);
+            targets.tick(dt, player, settings.bloom, renderer.camera, renderer.renderer.domElement.height);
             effects.flushRemoteTraces(targets);
         }
         viewmodel.setBloomMode(settings.bloom);

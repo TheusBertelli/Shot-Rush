@@ -1,3 +1,4 @@
+import { MEDIUM, DISTANT } from './model-detail.js';
 import { ProfileGeometry } from './profile-geometry.js';
 import { OPERATOR_ARM } from './contract.js';
 import { LEG } from '../entities/leg-pose.js';
@@ -27,6 +28,7 @@ function strip(g, rings, colors, bottom = true, top = true, contour = rings) {
     // Only omit intermediate rings that repeat the profile for a change of color.
     g.trace(contour);
     if (bottom) face(g, colors[0], rings[0]);
+    g.detail?.bands(g.positions.length / 3, rings);
     for (let k = 1; k < rings.length; k++) {
         const lo = rings[k - 1], hi = rings[k];
         for (let i = 0; i < lo.length; i++) {
@@ -39,7 +41,12 @@ function strip(g, rings, colors, bottom = true, top = true, contour = rings) {
 
 // Clockwise as viewed along +Z. Orient the mirrored half outwards too.
 function graphic(g, color, coords, z, s = 1) {
+    const start = g.positions.length / 3;
     face(g, color, coords.map(([x, y]) => [x * s, y, typeof z === 'number' ? z : z(x, y)]), s < 0);
+    // Semantic palette slots and the recessed eye plane always remain.
+    if (typeof color === 'number' && color !== 0xb67954) {
+        g.detail?.mark(start, g.positions.length / 3, color === slate || color === plate ? DISTANT : MEDIUM);
+    }
 }
 
 function helmet(g, { accent, crown, mask, band }) {

@@ -10,7 +10,7 @@ const localRecoil = { recoilPitch: 0, recoilYaw: 0 };
 import { landingDip, RULES } from '../engine/physics.js';
 import { mouseAngles, canAim } from '../entities/mouse-look.js';
 import { outcomeFor } from '../audio/cues.js';
-import { gameConfirm, gameDialog } from '../ui/native-controls.js?v=1.6.2-hotfix.1n';
+import { gameConfirm, gameDialog } from '../ui/native-controls.js?v=1.6.2-hotfix.1o';
 import { presentActorConfirmation, presentAssist, assistDelta } from '../ui/hit-feedback.js';
 import { appendKillFeedWeapon, topScore } from '../ui/score-hud.js';
 import { RoomChat } from '../ui/room-chat.js';
@@ -893,7 +893,7 @@ function frame(now) {
             Object.assign(visualCamera, aimAngles(player, localRecoil));
         visualCamera.roll = shake.x + shake.y * .45;
         renderer.prepareCamera(visualCamera, renderEye, 0, fov);
-        visuals?.tick(dt, player, settings.bloom, renderer.camera);
+        visuals?.tick(dt, player, settings.bloom, renderer.camera, renderer.renderer.domElement.height);
         effects.flushRemoteTraces(visuals);
         viewmodel.setBloomMode(settings.bloom);
         viewmodel.update(Math.min(.25, elapsed), arsenal, cameraPlayer, aim, settings.reducedMotion ? 0 : dx, settings.reducedMotion ? 0 : dy, 0, settings.reducedMotion);
