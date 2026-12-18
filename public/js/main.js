@@ -36,7 +36,7 @@ const show = (id, value) => {
     if (el.hidden !== !value)
         el.hidden = !value;
 };
-let map, renderer, player, active = false, starting = false, accumulator = 0, eye = 1.6, phase = 0, fov = 90, settings = loadSettings(), returnToPause = false;
+let map, renderer, player, active = false, starting = false, accumulator = 0, eye = 1.6, fov = 90, settings = loadSettings(), returnToPause = false;
 let squad = null, solo = null, damageFlash = createDamageFeedback(), feed = [], boardClock = 0, hudClock = 0, boardSignature = '', feedSignature = '';
 let disposeCombatGroup, arsenal, targets, viewmodel, effects, combatAccumulator = 0, pendingAction = {}, wasGrounded = true;
 const audio = sessionAudio();
@@ -236,7 +236,6 @@ function respawnPlayer() {
     player.team = solo.proxy.team;
     eye = player.height - RULES.eyeOffset;
     fov = settings.fov;
-    phase = 0;
     audio.motion = {};
     const stats = [arsenal.kills, arsenal.shots, arsenal.hits, arsenal.damageDone, arsenal.bestStreak];
     arsenal.setLoadout(loadout);
@@ -353,7 +352,7 @@ function syncSettings() {
     if (arsenal)
         arsenal.autoReload = settings.autoReload;
     if (effects) {
-        effects.limit = particleLimit(settings);
+        effects.limit = settings.reducedMotion ? 2 : particleLimit(settings);
         effects.setBloomMode(settings.bloom);
         effects.updateLocalGlow();
     }
@@ -499,7 +498,6 @@ function reset() {
     show('respawn-notice', false);
     updateSoloHud();
     eye = player.height - RULES.eyeOffset;
-    phase = 0;
     fov = settings.fov;
     accumulator = 0;
     combatAccumulator = 0;
@@ -560,7 +558,7 @@ async function start() {
         viewmodel.setBloomMode(settings.bloom);
         viewmodel.setEnvironment(renderer.environment.texture);
         effects = new Effects(combatGroup);
-        effects.limit = particleLimit(settings);
+        effects.limit = settings.reducedMotion ? 2 : particleLimit(settings);
         effects.setBloomMode(settings.bloom);
         arsenal = new Arsenal(map, targets.items, combatEvent, Math.random, loadout);
         arsenal.autoReload = settings.autoReload;
@@ -855,8 +853,6 @@ function frame(now) {
         }
         alive = solo ? solo.hp > 0 : (trainingBody?.hp ?? 100) > 0;
         const velocity = Math.hypot(player.vx, player.vz);
-        phase += velocity * dt * 2.2;
-        const visualBob = !settings.reducedMotion && player.grounded ? Math.sin(phase) * Math.min(.027, velocity * .004) : 0;
         audio.listener({ ...player, ...aimAngles(player, arsenal) }, eye);
         wasGrounded = player.grounded;
         audio.rockets(arsenal.projectiles.length || squad?.items.some(b => b.arsenal.projectiles.length) ? [...arsenal.projectiles.map(q => ({ id: q.id, pos: q.pos })), ...(squad?.items ?? []).flatMap(b => b.arsenal.projectiles.map(q => ({ id: `bot-${b.number}-${b.generation}-${q.id}`, pos: q.pos })))] : emptyRockets);
@@ -891,7 +887,7 @@ function frame(now) {
             effects.flushRemoteTraces(targets);
         }
         viewmodel.setBloomMode(settings.bloom);
-        viewmodel.update(Math.min(.25, elapsed), arsenal, player, aim, settings.reducedMotion ? 0 : dx, settings.reducedMotion ? 0 : dy, visualBob, settings.reducedMotion);
+        viewmodel.update(Math.min(.25, elapsed), arsenal, player, aim, settings.reducedMotion ? 0 : dx, settings.reducedMotion ? 0 : dy, 0, settings.reducedMotion);
         if (effects.localPellets.length || effects.localTraces.length)
             effects.flushLocalPellets(alive && arsenal.weapon.kind !== 'knife' ? viewmodel.muzzleWorld(renderer.camera, arsenal.index) : null, arsenal.weapon.id);
         effects.alignLocalRocket(alive && arsenal.weapon.kind === 'launcher' ? viewmodel.muzzleWorld(renderer.camera, arsenal.index) : null);

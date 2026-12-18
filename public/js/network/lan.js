@@ -10,7 +10,7 @@ const localRecoil = { recoilPitch: 0, recoilYaw: 0 };
 import { landingDip, RULES } from '../engine/physics.js';
 import { mouseAngles, canAim } from '../entities/mouse-look.js';
 import { outcomeFor } from '../audio/cues.js';
-import { gameConfirm, gameDialog } from '../ui/native-controls.js?v=1.6.2-hotfix.1l';
+import { gameConfirm, gameDialog } from '../ui/native-controls.js?v=1.6.2-hotfix.1n';
 import { presentActorConfirmation, presentAssist, assistDelta } from '../ui/hit-feedback.js';
 import { appendKillFeedWeapon, topScore } from '../ui/score-hud.js';
 import { RoomChat } from '../ui/room-chat.js';
@@ -237,7 +237,7 @@ $('retry-connection').onclick = () => {
     else
         connect();
 };
-let map = null, renderer = null, THREE = null, disposeGroup = null, Visuals = null, Effects = null, ViewModel = null, viewmodel = null, effects = null, sceneGroup = null, actorGroup = null, visuals = null, remote = [], roster = [], matchId = null, matchSettings = null, loading = false, epoch = 0, latest = null, buffer = new SnapshotBuffer(), pending = [], seq = 0, player = null, local = null, arsenal = null, acc = 0, last = performance.now(), eye = 1.6, fov = settings.fov, damageFlash = createDamageFeedback(), boardTime = 0, telemetryTime = 0, frames = 0, feed = [], lastBoard = '', generation = null, lastEvent = 0, ended = false, shopping = false, settingsOpen = false, wasGrounded = true, walkPhase = 0;
+let map = null, renderer = null, THREE = null, disposeGroup = null, Visuals = null, Effects = null, ViewModel = null, viewmodel = null, effects = null, sceneGroup = null, actorGroup = null, visuals = null, remote = [], roster = [], matchId = null, matchSettings = null, loading = false, epoch = 0, latest = null, buffer = new SnapshotBuffer(), pending = [], seq = 0, player = null, local = null, arsenal = null, acc = 0, last = performance.now(), eye = 1.6, fov = settings.fov, damageFlash = createDamageFeedback(), boardTime = 0, telemetryTime = 0, frames = 0, feed = [], lastBoard = '', generation = null, lastEvent = 0, ended = false, shopping = false, settingsOpen = false, wasGrounded = true;
 let entryPending = false, resultTimer = 0, goUntil = 0;
 const input = new Input(canvas, locked => {
     if (!locked && chat.active)
@@ -328,7 +328,7 @@ function applySettings() {
     renderer?.apply(settings);
     show('telemetry-display', settings.telemetry);
     if (effects) {
-        effects.limit = particleLimit(settings);
+        effects.limit = settings.reducedMotion ? 2 : particleLimit(settings);
         effects.setBloomMode(settings.bloom);
         effects.updateLocalGlow();
     }
@@ -492,7 +492,7 @@ async function startMatch(m) {
         sceneGroup = new THREE.Group();
         renderer.scene.add(sceneGroup);
         effects = new Effects(sceneGroup);
-        effects.limit = particleLimit(settings);
+        effects.limit = settings.reducedMotion ? 2 : particleLimit(settings);
         effects.setBloomMode(settings.bloom);
         actorGroup = new THREE.Group();
         sceneGroup.add(actorGroup);
@@ -881,9 +881,6 @@ function frame(now) {
         const aim = control && input.ads && arsenal.weapon.kind !== 'knife' && !arsenal.reloadLeft && !arsenal.drawLeft;
         fov += ((aim ? aimFov(arsenal.weapon, settings.fov) : settings.fov) - fov) * (1 - Math.exp(-dt * 14));
         movementCrosshair(shotSpread(arsenal.weapon, player, aim, arsenal.bloom, arsenal.held), dt, settings.reducedMotion);
-        const velocity = Math.hypot(player.vx, player.vz);
-        walkPhase += velocity * dt * 2.2;
-        const bob = !settings.reducedMotion && player.grounded ? Math.sin(walkPhase) * Math.min(.027, velocity * .004) : 0;
         audio.listener({ ...player, ...aimAngles(player, localRecoil) }, eye);
         wasGrounded = player.grounded;
         const cameraPlayer = alive && connected ? preview({ ...player, ...aimAngles(player, localRecoil) }, control ? { ...input.movement(settings.sprint), ads: !!input.ads && !arsenal.reloadLeft && !arsenal.drawLeft } : {}, map, player.weapon ?? local.weapon, acc) : player;
@@ -899,7 +896,7 @@ function frame(now) {
         visuals?.tick(dt, player, settings.bloom, renderer.camera);
         effects.flushRemoteTraces(visuals);
         viewmodel.setBloomMode(settings.bloom);
-        viewmodel.update(Math.min(.25, elapsed), arsenal, cameraPlayer, aim, settings.reducedMotion ? 0 : dx, settings.reducedMotion ? 0 : dy, bob, settings.reducedMotion);
+        viewmodel.update(Math.min(.25, elapsed), arsenal, cameraPlayer, aim, settings.reducedMotion ? 0 : dx, settings.reducedMotion ? 0 : dy, 0, settings.reducedMotion);
         if (effects.localPellets.length || effects.localTraces.length)
             effects.flushLocalPellets(control && arsenal.weapon.kind !== 'knife' ? viewmodel.muzzleWorld(renderer.camera, arsenal.index) : null, arsenal.weapon.id);
         effects.alignLocalRocket(alive && control && arsenal.weapon.kind === 'launcher' ? viewmodel.muzzleWorld(renderer.camera, arsenal.index) : null);

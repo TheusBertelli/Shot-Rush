@@ -48,41 +48,27 @@ export function paintSky(ctx, width, height, p) {
 // Distant relief lives in the existing panorama. Periodic ridges wrap exactly at U=0.
 function paintHorizon(ctx, w, h, p) {
     const polar = p.theme === 'arctic', desert = p.theme === 'desert';
-    const scale = polar ? .206 : desert ? .137 : p.night ? .06 : .106;
-    function poly(color, ...points) {
-        ctx.fillStyle = color;
+    const relief = polar ? .165 : desert ? .092 : p.night ? .035 : .066;
+    // Continuous periodic silhouettes. A single filled path per distance band
+    // avoids vertical seams and the repeating sawteeth of individual facets.
+    const inks = polar ? ['#c4d7e1', '#afc8d7', '#90aabb'] : desert ?
+        ['#e4c9a7', '#d6b690', '#be9a77'] : p.night ?
+        ['#607088', '#4e627a', '#3f5168'] : ['#b7c6cc', '#a7bac1', '#8fa5ad'];
+    const phase = p.theme.length * .81;
+    for (let band = 0; band < 3; band++) {
         ctx.beginPath();
-        ctx.moveTo(...points[0]);
-        for (let i = 1; i < points.length; i++) ctx.lineTo(...points[i]);
-        ctx.closePath();
-        ctx.fill();
-    }
-    // High, broken streaks of cloud, preserving the light direction.
-    for (let i = 0; i < 46; i++) {
-        const x = (i * .618034 % 1) * w, y = (.22 + .124 * Math.sin(11 * i)) * h;
-        const a = (.018 + .039 * (i % 4)) * w, b = h * (.006 + .005 * (i % 3));
-        for (const u of [x, x - w]) poly(p.night ? '#929cb613' : '#fff6e72b',
-            [u, y], [u + a * .28, y - b * .37], [u + a * .44, y - b],
-            [u + a * .62, y - b * .86], [u + a * .7, y - b * .45],
-            [u + a, y - b * .22], [u + a * .72, y], [u + a * .25, y + b * .2]);
-    }
-    for (let layer = 0; layer < 2; layer++) {
-        const count = layer ? 62 : 38;
-        const ridge = t => {
-            const a = t * 2 * Math.PI;
-            return h * (.505 - scale * (layer ? .64 : 1) * (.65 + .22 * Math.cos(6*a) +
-                .158 * Math.sin(9*a + layer) + .116 * Math.sin(17*a)));
-        };
-        const fill = p.night ? ['#43536d', '#34475d'] : polar ? ['#b1c9da', '#849eb4'] :
-            desert ? ['#dac0a6', '#c69e7a'] : ['#adb9bb', '#899ba3'];
-        for (let i = 0; i < count; i++) {
-            const x = i * w / count, X = (i + 1) * w / count;
-            const y = ridge(i / count), Y = ridge((i + 1) / count);
-            const mid = (x + X) / 2, peak = Math.min(y, Y) - scale * h * (.14 + .08 * Math.sin(i));
-            poly(fill[layer], [x, .54*h], [x, y], [mid, peak], [X, Y], [X, .54*h]);
-            poly(polar ? '#eaf6ffda' : '#ffefd33d', [x, y], [mid, peak], [mid + 2, peak + 7], [mid - 4, y + 2]);
-            poly('#24344e1a', [mid, peak], [X, Y], [X, .54*h], [mid - 3, Y + 5]);
+        ctx.moveTo(0, h);
+        for (let i = 0; i <= 128; i++) {
+            const a = Math.PI * i / 64;
+            const rise = .66 + .21 * Math.cos(a * 4 + phase + band) +
+                .13 * Math.sin(a * 7 + band) + .095 * Math.cos(a * 13 + phase) +
+                .045 * Math.sin(a * 27 + band * 2) + .028 * Math.cos(a * 41);
+            ctx.lineTo(i * w / 128, h * (.507 - relief * rise * (1 - band * .24)));
         }
+        ctx.lineTo(w, h);
+        ctx.closePath();
+        ctx.fillStyle = inks[band];
+        ctx.fill();
     }
 }
 const clamp01 = x => Math.max(0, Math.min(1, x));

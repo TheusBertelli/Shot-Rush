@@ -1,6 +1,6 @@
-# Instalação — Arena Afterglow — Desktop 1.6.2-hotfix.1l / Motor 1.6.2-hotfix.1l
+# Instalação — Arena Afterglow — Desktop 1.6.2-hotfix.1n / Motor 1.6.2-hotfix.1n
 
-> Para a versão desktop 1.6.2-hotfix.1l Electron no Windows x64, consulte [docs/guides/desktop.md](docs/guides/desktop.md). Este guia continua sendo o procedimento da versão de navegador.
+> Para a versão desktop 1.6.2-hotfix.1n Electron no Windows x64, consulte [docs/guides/desktop.md](docs/guides/desktop.md). Este guia continua sendo o procedimento da versão de navegador.
 
 ## 1. Preparação
 
@@ -44,7 +44,7 @@ A rede precisa permitir comunicação entre os PCs e acesso TCP à porta 3000. S
 
 ## 4. Atualizar uma instalação existente
 
-Para o **patch da etapa 8.5 (1l)**, feche o jogo e o servidor. Faça uma cópia da edição Developer **1.6.2-hotfix.1k**. Extraia o patch na raiz dessa edição, junto de `iniciar.bat`, e substitua os arquivos. Reinicie o servidor e confira `buildVersion` em `/api/status`. Confirme a versão `1.6.2-hotfix.1l`. O protocolo LAN continua em 1, mas as colisões e a movimentação mudaram. Use a mesma versão no host e nos clientes. Se jogar pelo navegador, recarregue com Ctrl+F5.
+Para o **patch 1n**, feche o jogo e o servidor. Faça uma cópia da edição Developer **1.6.2-hotfix.1m**. Extraia o patch na raiz dessa edição, junto de `iniciar.bat`, e substitua os arquivos. Reinicie o servidor e confira `buildVersion` em `/api/status`. Confirme a versão `1.6.2-hotfix.1n`. O protocolo LAN continua em 1. O cliente e o servidor precisam usar o mesmo padrão de recuo. Use a mesma versão no host e nos clientes. Se jogar pelo navegador, recarregue com Ctrl+F5.
 
 As instruções a seguir tratam de migrações estruturais antigas. Para migrar de uma versão anterior à reorganização, extraia a Developer Edition completa em uma pasta nova; não sobrescreva arquivos antigos que foram realocados. O patch estrutural da etapa 6 é apenas para a etapa 5.5. Para jogar por navegador, use a Player Edition e suas instruções próprias. Não aplique patches diretamente sobre um EXE instalado. Consulte [distribuição](docs/guides/distribution.md).
 

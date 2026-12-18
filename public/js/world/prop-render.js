@@ -2,7 +2,7 @@ import * as THREE from '/vendor/three.module.js';
 import { propBatches } from './prop-models.js';
 import { makeSurface } from '../engine/textures.js';
 export function addPropMeshes(group, blocks, theme, profile, allBlocks = blocks) {
-    for (const b of propBatches(blocks, theme, allBlocks)) {
+    for (const b of propBatches(blocks, theme, allBlocks, true)) {
         const geo = new THREE.BufferGeometry();
         for (const [k, v, n] of [['position', b.position, 3], ['color', b.color, 3], ['uv', b.uv, 2]])
             geo.setAttribute(k, new THREE.Float32BufferAttribute(v, n));

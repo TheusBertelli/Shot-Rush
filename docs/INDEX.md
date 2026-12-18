@@ -58,6 +58,8 @@ Organização da base 1.6.2-hotfix.1a. Relatórios históricos não substituem o
 
 ## Histórico de versões
 
+- [1.6.2-hotfix.1n — Caminhada, spray e colunas](releases/1.6.x/1.6.2-walk-spray-columns.md)
+- [1.6.2-hotfix.1m — Arenas, animações e controle de spray](releases/1.6.x/1.6.2-arenas-spray.md)
 - [1.6.2-hotfix.1l — Arenas competitivas · Etapa 8.5](releases/1.6.x/1.6.2-competitive-arenas.md)
 - [1.6.2-hotfix.1k — Movimento e poses, etapa 7](releases/1.6.x/1.6.2-vanguard-motion.md)
 - [1.6.2-hotfix.1j — Materiais e superfícies, etapa 6](releases/1.6.x/1.6.2-vanguard-surfaces.md)

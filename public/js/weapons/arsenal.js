@@ -1,9 +1,9 @@
 import { ffaDeath } from '../entities/ffa-performance.js';
 import { advanceShellReload, reloadDuration } from './shell-reload.js';
 import { aimAngles, weaponKick, recoverAim, resetAim } from './camera-recoil.js';
-import { decayBloom, addBloom, expireChain } from './handling.js';
+import { applySpray, decayBloom, addBloom, expireChain, resumeChain } from './handling.js';
 import { applyTag } from '../engine/physics.js';
-import { WEAPONS, shotSpread, KNIFE, DEFAULT_LOADOUT, validLoadout, KNIFE_KEY } from './config.js';
+import { WEAPONS, recoilStance, shotSpread, KNIFE, DEFAULT_LOADOUT, validLoadout, KNIFE_KEY } from './config.js';
 import { absorb, cadence, impulse, eliminationAmmo } from './survival.js';
 import { cast, castShot, shotDirection, damageFor, splashDamage, pelletDirections, ROCKET_RADIUS } from './ballistics.js';
 export const drawTime = w => ({ knife: .20, pistol: .19, smg: .22, rifle: .24, dmr: .27, shotgun: .27, sniper: .30, lmg: .34, launcher: .34 })[w.kind] ?? .26;
@@ -260,9 +260,10 @@ export class Arsenal {
             s.ammo--;
         s.cooldown = (w.kind === 'lmg' ? Math.min(0, s.cooldown) : 0) + cadence(w, this.held, action.ads);
         this.shots++;
+        this.chain = resumeChain(w, this.chain, this.attackAge);
         this.attackAge = 0;
         this.attackVariant = (this.attackVariant + 1) % 2;
-        const { yaw, pitch } = aimAngles(p, this);
+        const { yaw, pitch } = applySpray(aimAngles(p, this), w, this.chain, recoilStance(p), action.ads);
         const spread = shotSpread(w, p, action.ads, this.bloom, this.held), direction = shotDirection(yaw, pitch, w.kind === 'shotgun' ? 0 : spread, this.rng);
         let hit = castShot(this.map, this.targets, origin, direction, w), killed = false, damage = 0;
         if (w.blast) {

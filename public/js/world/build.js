@@ -1,6 +1,7 @@
 import * as THREE from '/vendor/three.module.js';
 import { compactStaticGeometry, floorRectangles } from '../engine/static-geometry.js';
-import { arenaAtmosphere, floorLighting, groundContactProps } from '../engine/atmosphere.js';
+import { contactGeometry } from './contact.js';
+import { arenaAtmosphere, floorLighting } from '../engine/atmosphere.js';
 import { selectProps, REBUILT_ARENAS } from './prop-models.js';
 import { addPropMeshes } from './prop-render.js';
 import { districtAtlas, sectorPlates } from './district.js';
@@ -138,35 +139,18 @@ export function buildWorld(scene, map, profile, { legacy = false, optimize = tru
         pads.receiveShadow = true;
         group.add(pads);
     }
-    // Baked soft contact shadow, visually grounding props even on Low. No depth writing.
-    const c = document.createElement('canvas');
-    c.width = c.height = 64;
-    const ctx = c.getContext('2d');
-    const gradient = ctx.createRadialGradient(32, 32, 5, 32, 32, 32);
-    gradient.addColorStop(0, 'rgba(0,0,0,.24)');
-    gradient.addColorStop(.6, 'rgba(0,0,0,.14)');
-    gradient.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, 64, 64);
-    const shadowTex = new THREE.CanvasTexture(c);
-    const shadowMat = new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
-    const shadowGeo = new THREE.PlaneGeometry(1, 1);
-    const props = groundContactProps(map);
-    if (props.length) {
-        const shadows = new THREE.InstancedMesh(shadowGeo, shadowMat, props.length);
-        for (const [i, b] of props.entries()) {
-            dummy.rotation.x = -Math.PI / 2;
-            dummy.position.set(b.x, b.y + .008, b.z);
-            dummy.scale.set(b.w + 1.25, b.d + 1.25, 1);
-            dummy.updateMatrix();
-            shadows.setMatrixAt(i, dummy.matrix);
-        }
+    // One shallow penumbra batch, including objects standing on platforms.
+    const contacts = contactGeometry(map, map.blocks.filter(b => b.h >= .55 && !b.walkable &&
+        !['north', 'south', 'east', 'west'].includes(b.id)));
+    if (contacts.position.length) {
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(contacts.position, 3));
+        geo.setAttribute('color', new THREE.Float32BufferAttribute(contacts.color, 4));
+        const mat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true,
+            depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+        const shadows = new THREE.Mesh(geo, mat);
+        shadows.name = 'contact-shadows';
         group.add(shadows);
-    }
-    else {
-        shadowGeo.dispose();
-        shadowMat.dispose();
-        shadowTex.dispose();
     }
     // Signs offset safely from the inward wall surface.
     const route = i => (map.arenaDesign?.landmarks[i]?.name?.split(' · ').at(-1) ??
@@ -268,6 +252,7 @@ export function buildWorld(scene, map, profile, { legacy = false, optimize = tru
     // Shared vertex-colored architectural meshes, bounded by quadrant and detail tier.
     const artMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9, metalness: .08, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
     const district = new THREE.CanvasTexture(districtAtlas(document.createElement('canvas'), map.theme));
+    district.anisotropy = 4;
     district.colorSpace = THREE.SRGBColorSpace;
     const backdropMat = new THREE.MeshBasicMaterial({ vertexColors: true, map: district, toneMapped: false });
     let usesArt = false;

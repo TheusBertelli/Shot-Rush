@@ -9,14 +9,14 @@ const before=read('../../fixtures/combat/damage-balance-baseline.json'), fixture
 const by=id=>WEAPONS.find(w=>w.id===id);
 const damage=(w,d,mult=1)=>damageFor(w,{distance:d,part:{mult}});
 test('only the documented virtual balance attributes change',()=>{
- const expected={smg:{falloff:.4},ak:{falloffStart:16,falloff:.6},laser:{damage:38}};
+ const expected={"smg": {"spread": 0.0058, "description": "Leve e ágil. Spray curto, com pouca subida.", "falloff": 0.4}, "pistol": {"spread": 0.0039}, "atlas": {"cost": 4, "spread": 0.009, "description": "Fogo contínuo. A mira estabiliza o spray prolongado."}, "ak": {"cost": 5, "description": "Rajadas precisas. Puxe para baixo e compense o arco lateral.", "falloffStart": 16, "falloff": 0.6}, "laser": {"cost": 4, "damage": 38}};
  assert.deepEqual(WEAPONS,before.map(w=>({...w,...expected[w.id]})));
  assert.deepEqual(WEAPONS,read('../../../server/data/rules.json').weapons);
 });
-test('all inventory choices and armor budgets remain identical',()=>{
+test('all inventory choices and armor use the revised prices within eight credits',()=>{
  assert.equal(BUDGET,8);assert.equal(MAX_SLOTS,2);
  for(let a=0;a<WEAPONS.length;a++)for(let b=0;b<WEAPONS.length;b++)for(let vest=0;vest<=2;vest++){
-  assert.equal(validLoadout([a,b],vest),a!==KNIFE&&b!==KNIFE&&a!==b&&before[a].cost+before[b].cost+vest<=8);
+  assert.equal(validLoadout([a,b],vest),a!==KNIFE&&b!==KNIFE&&a!==b&&WEAPONS[a].cost+WEAPONS[b].cost+vest<=8);
  }
 });
 test('calibration preserves close-range game thresholds and makes distinct range curves',()=>{

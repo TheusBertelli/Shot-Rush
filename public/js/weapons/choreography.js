@@ -35,7 +35,7 @@ const profiles = {
     launcher: { root: [.035, .035, -.13, .12, .12, -.20], mag: [-.065, -.04, .25, .12, .25, -.12], grip: [-.06, -.04, .025], timing: [.12, .24, .46, .58, .76, .85], inspect: [-.035, .075, -.15, .12, -.28, -.51], kick: [.105, .20], equip: [.06, -.18, -.02, .30, .12, .10] },
     knife: { root: zero, mag: zero, grip: [0, 0, 0], timing: [.1, .2, .4, .55, .73, .83], inspect: [-.14, .15, -.12, -.22, .63, 1.0], kick: [0, 0], equip: [.10, -.20, .08, .75, -.40, .70] }
 };
-for (const p of Object.values(profiles)) {
+for (const [kind, p] of Object.entries(profiles)) {
     const [reach, grasp, extract, exchange, , release] = p.timing;
     const seat = .68;
     // Smaller rotation and clearer staging than 1.3.1. Track shape differs by mass.
@@ -49,8 +49,39 @@ for (const p of Object.values(profiles)) {
     exchangePose[2] += .035;
     // The hand has completed its approach before the prop leaves the receiver.
     p.magTrack = [key(0, ...zero), key(.28, ...zero), key(extract, ...extraction), key(exchange, ...exchangePose), key(seat, ...zero), key(1, ...zero)];
-    const inspection = p.inspect.map((v, i) => v * (i === 2 ? .20 : i === 5 ? .70 : .68));
-    p.inspectTrack = [key(0, ...zero), key(.25, ...inspection), key(.58, ...inspection), key(.80, ...inspection.map(v => v * .42)), key(1, ...zero)];
+    // Lead with the wrist, display the broad face, roll over the spine and recover.
+    // Long barrels stay forward. Compact tools pivot closer to the eye.
+    const blade = kind === 'knife', short = kind === 'pistol' || kind === 'smg';
+    const heavy = kind === 'launcher' || kind === 'lmg' || kind === 'sniper';
+    const turn = heavy ? 1.00 : short ? 1.23 : 1.13;
+    const lift = (heavy ? .106 : short ? .143 : .122) + p.inspect[1] * .2;
+    const offset = kind === 'pistol' ? -.163 : short ? -.103 : -.066;
+    const depth = (heavy ? -.033 : short ? -.027 : -.048) + p.inspect[2] * .2;
+    const show = p.inspect.map((v, j) => v * (j === 2 ? .14 : j === 5 ? .82 : .78));
+    const previous = p.inspect.map((v, i) => v * (i === 2 ? .20 : i === 5 ? .70 : .68));
+    p.previousInspect = [key(0, ...zero), key(.25, ...previous), key(.58, ...previous),
+        key(.80, ...previous.map(v => v * .42)), key(1, ...zero)];
+    p.inspectTrack = blade ? [
+        key(0, ...zero),
+        key(.085, .013, -.027, -.012, -.073, -.046, -.086),
+        key(.285, ...show),
+        key(.455, -.139, .105, -.014, .071, .44, .92),
+        key(.60, -.155, .123, -.028, .22, .16, .074),
+        key(.735, -.094, .085, -.015, .104, -.18, -.49),
+        key(.83, -.063, .061, -.008, .034, -.11, -.32),
+        key(.955, .004, -.009, -.005, -.018, .015, .028),
+        key(1, ...zero)
+    ] : [
+        key(0, ...zero),
+        key(.085, .013, -.027, -.012, -.073, -.046, .086),
+        key(heavy ? .325 : .285, offset, lift, depth, .25, turn * .91, -.23),
+        key(.455, offset - .024, lift + .012, depth, .32, turn, -.59),
+        key(.60, offset - .04, lift, depth + .01, .07, turn * .93, .30),
+        key(.735, offset - .02, lift * .86, depth + .018, .13, turn * .77, .84),
+        key(.83, offset * .62, lift * .61, depth * .5, .096, turn * .53, .56),
+        key(.955, .004, -.009, -.005, -.018, -.015, -.028),
+        key(1, ...zero)
+    ];
     p.equipTrack = [key(0, ...p.equip), key(.74, 0, .018, -.016, -.065, 0, 0), key(1, ...zero)];
     p.reach = reach;
     p.grasp = grasp;
@@ -69,7 +100,7 @@ export function createChoreography() {
     return { root: new Float64Array(6), mag: new Float64Array(6), mechanism: new Float64Array(6), grip: profiles.rifle.grip, hand: 0, actionHand: 0, rightHand: 0, shell: false, knifeTool: 0, state: 'idle', progress: 0 };
 }
 // No per-frame track allocation; state is reset on every sample, so cancellation is immediate.
-export function choreography(a, inspectLeft = 0, aim = false, out = createChoreography()) {
+export function choreography(a, inspectLeft = 0, aim = false, out = createChoreography(), previousInspect = false) {
     const w = a.weapon, p = profiles[w.id] ?? profiles[w.kind] ?? profiles.rifle, kind = w.kind;
     out.root.fill(0);
     out.mag.fill(0);
@@ -156,7 +187,7 @@ export function choreography(a, inspectLeft = 0, aim = false, out = createChoreo
         const t = clamp(1 - inspectLeft / 1.65);
         out.state = 'inspect';
         out.progress = t;
-        track(t, p.inspectTrack, out.root);
+        track(t, previousInspect ? p.previousInspect : p.inspectTrack, out.root);
         out.knifeTool = kind === 'knife' ? Math.sin(Math.PI * t) : 0;
         return out;
     }

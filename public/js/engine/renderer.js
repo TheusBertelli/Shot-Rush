@@ -20,6 +20,7 @@ function skyTexture(atmosphere) {
     c.height = 512;
     paintSky(c.getContext('2d'), c.width, c.height, atmosphere);
     const t = new THREE.CanvasTexture(c);
+    t.wrapS = THREE.RepeatWrapping;
     t.mapping = THREE.EquirectangularReflectionMapping;
     t.colorSpace = THREE.SRGBColorSpace;
     return t;
@@ -41,7 +42,7 @@ export class ArenaRenderer {
         this.pmrem = new THREE.PMREMGenerator(this.renderer);
         this.scene = new THREE.Scene();
         this.scene.fog = new THREE.Fog(0xa8bac5, 42, 95);
-        this.camera = new THREE.PerspectiveCamera(settings.fov, 1, .12, 105);
+        this.camera = new THREE.PerspectiveCamera(settings.fov, 1, .12, 156);
         this.camera.rotation.order = 'YXZ';
         this.hemi = new THREE.HemisphereLight(0xd8edff, 0x8d8273, 1.35);
         this.ambient = new THREE.AmbientLight(0xbacbe3, 0);

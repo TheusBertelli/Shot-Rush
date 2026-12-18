@@ -1,10 +1,10 @@
 # Arena Afterglow — Player Edition (navegador)
 
-Motor 1.6.2-hotfix.1l · Arenas competitivas · etapa 8.5 · protocolo LAN 1.
+Motor 1.6.2-hotfix.1n · Caminhada, spray e colunas · protocolo LAN 1.
 
 Este ZIP é a edição para jogadores por navegador, não um executável Electron. Inclui o servidor Python, Three.js local, os 193 WAVs oficiais e as arenas. Não inclui ferramentas de desenvolvimento, laboratórios, backups ou runtime Python. Não requer npm ou pip para jogar.
 
-Os operadores em terceira pessoa (1f) e os braços, punhos e luvas em primeira pessoa (1g) seguem a identidade Vanguarda em Solo, Treino e LAN. Os nove equipamentos da câmera local foram remodelados na 1h. A 1i remodela os nove itens vistos nas mãos dos bots e demais jogadores. A 1j diferencia os materiais dos personagens e do equipamento nas duas perspectivas. A 1k ajusta as animações durante o movimento, a recarga e a queda conforme o tempo de respawn. A 1l redesenha as arenas, reposiciona os alvos e ajusta o deslocamento. Use a mesma versão em todos os computadores da sala. O comparador de modelos está na edição Developer.
+Os operadores em terceira pessoa (1f) e os braços, punhos e luvas em primeira pessoa (1g) seguem a identidade Vanguarda em Solo, Treino e LAN. Os nove equipamentos da câmera local foram remodelados na 1h. A 1i remodela os nove itens vistos nas mãos dos bots e demais jogadores. A 1j diferencia os materiais dos personagens e do equipamento nas duas perspectivas. A 1k ajusta as animações durante o movimento, a recarga e a queda conforme o tempo de respawn. A 1l redesenha as arenas, reposiciona os alvos e ajusta o deslocamento. A 1m ajusta as coberturas e as animações, diferencia os impactos e traz padrões de spray para as três armas automáticas. A 1n suaviza a caminhada, fecha as junções das colunas e permite recuperar parte do recuo entre rajadas. Use a mesma versão em todos os computadores da sala. O comparador de modelos está na edição Developer.
 
 ## Como jogar no Windows
 

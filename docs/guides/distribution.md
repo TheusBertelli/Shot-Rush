@@ -1,4 +1,4 @@
-# Distribuição — Arena Afterglow 1.6.2-hotfix.1l
+# Distribuição — Arena Afterglow 1.6.2-hotfix.1n
 
 | Edição | Conteúdo e requisitos |
 |---|---|
@@ -6,7 +6,7 @@
 | Player Edition — navegador | Apenas servidor, cliente, recursos ativos, licenças, diagnóstico e quatro atalhos de execução. Python 3.10+ no host. Sem npm/pip. |
 | Player Edition — Electron | Setup e portátil x64, gerados em Windows com runtime incorporado. Não é o ZIP de navegador. |
 
-A versão `1.6.2-hotfix.1l` usa o protocolo LAN 1. Esta entrega contém apenas o patch da edição Developer para a base `1.6.2-hotfix.1k`. Feche o jogo e o servidor, preserve uma cópia da base e extraia o patch na pasta que contém `package.json` e `iniciar.bat`. Substitua os arquivos correspondentes e reinicie o servidor. O patch exige a edição Developer. Atualize o host e os clientes em conjunto para manter colisões e predição em sincronia.
+A versão `1.6.2-hotfix.1n` usa o protocolo LAN 1. Esta entrega contém apenas o patch da edição Developer para a base `1.6.2-hotfix.1m`. Feche o jogo e o servidor, preserve uma cópia da base e extraia o patch na pasta que contém `package.json` e `iniciar.bat`. Substitua os arquivos correspondentes e reinicie o servidor. O patch exige a edição Developer. Atualize o host e os clientes em conjunto para manter colisões e predição em sincronia.
 
 ## Gerar os pacotes
 

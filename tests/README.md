@@ -1,12 +1,20 @@
 # Testes — Arena Afterglow
 
-A versão funcional continua 1.6.2-hotfix.1l. Execute os comandos na raiz do projeto.
+A versão funcional continua 1.6.2-hotfix.1n. Execute os comandos na raiz do projeto.
 
 - `javascript/<domínio>/`: testes Node, incluindo simulações locais e verificações estáticas. Alguns arquivos cobrem mais de um subsistema.
 - `python/<domínio>/`: testes unittest de regras, simulação e componentes locais.
 - `integration/javascript/`: testes mistos que executam Python para verificar paridade, ou iniciam o servidor desktop e usam sockets locais.
 - `integration/python/`: arquivos mistos que usam servidor HTTP/WebSocket real; também incluem os testes de simulação associados. Não foram divididas classes nem alteradas asserções nesta etapa.
 - `fixtures/{physics,combat,ai,maps,doubles}/`: dados e substitutos compartilhados pelos testes. Não editar os resultados esperados apenas para aprovar uma regressão.
+
+## Revisão 1n
+
+Execute `node --test tests/integration/javascript/spray-control-1n.test.js tests/javascript/graphics/column-walk-1n.test.js` com Python disponível. As duas cópias de `weapon-handling-trace.json` refletem a dispersão acumulada da AK. A verificação exige os mesmos valores no servidor, na previsão e no Solo. No laboratório tático, confira o disparo 10 da AK a 100, 215 e 300 ms. No laboratório de animações, compare a caminhada em primeira pessoa e de perfil.
+
+## Revisão 1m
+
+Execute `node --test tests/integration/javascript/spray-1m.test.js tests/javascript/graphics/contact-response-1m.test.js` com Python disponível. Verifique também a inspeção em primeira pessoa nos dois lados do comparador. No laboratório tático, alterne entre as três automáticas e confira a retomada do padrão da M249 no disparo 33. O gráfico isola os deslocamentos angulares antes da dispersão e do movimento da câmera.
 
 ## Etapa 8.5
 

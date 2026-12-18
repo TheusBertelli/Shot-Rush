@@ -37,16 +37,28 @@ export function refineHandling(pose, kind) {
             pose.root[5] += .078 * pull - .043 * seat;
         }
     } else if (pose.state === 'inspect') {
-        const roll = smoothPhase((t - .24) / .28) * smoothPhase((.86 - t) / .34);
-        const side = kind === 'knife' ? -1 : 1;
-        pose.root[0] += .048 * side * roll;
-        pose.root[4] += .23 * side * roll;
-        pose.root[5] += .32 * side * roll;
+        const sweep = smoothPhase((t - .30) / .18) * smoothPhase((.70 - t) / .22);
+        pose.root[1] += .009 * sweep;
+        pose.root[3] -= .055 * sweep;
+        pose.root[4] += (kind === 'knife' ? -.09 : .065) * sweep;
     }
+}
+
+// One phase for both views. A half cycle is a step. At full speed and when
+// crouched the distance matches the sound system. Quiet steps shorten gradually.
+function strideRate(speed, crouch) {
+    const run = smoothPhase((speed - RULES.slow) / (RULES.sprint - RULES.slow));
+    const walk = .87 + .38 * unit(speed / RULES.slow);
+    const length = walk + (RULES.runStride - walk) * run;
+    const distance = length + (RULES.crouchStride - length) * crouch;
+    return Math.PI * speed / distance;
 }
 
 export class CameraMotion {
     constructor() {
+        this.stride = springState();
+        this.lateral = springState();
+        this.drive = springState();
         this.pace = springState();
         this.stance = springState();
         this.vertical = springState();
@@ -54,6 +66,9 @@ export class CameraMotion {
     }
 
     reset() {
+        this.stride.value = this.stride.velocity = 0;
+        this.drive.value = this.drive.velocity = 0;
+        this.lateral.value = this.lateral.velocity = 0;
         this.pace.value = this.pace.velocity = 0;
         this.stance.value = this.stance.velocity = 0;
         this.vertical.value = this.vertical.velocity = 0;
@@ -74,21 +89,38 @@ export class CameraMotion {
         }
         this.grounded = grounded;
         this.fallSpeed = grounded ? 0 : unit(-vy / RULES.jump);
-        if (grounded) this.phase = (this.phase + speed * dt * 2.2) % (2 * Math.PI);
+        const yaw = player.yaw ?? 0;
+        const right = (player.vx ?? 0) * Math.cos(yaw) - (player.vz ?? 0) * Math.sin(yaw);
+        const ahead = -(player.vz ?? 0) * Math.cos(yaw) - (player.vx ?? 0) * Math.sin(yaw);
+        const moving = !reduced && grounded;
+        const drive = moving ? ahead / RULES.sprint : 0;
+        spring(this.drive, drive, dt, 19);
+        spring(this.lateral, moving ? right / RULES.sprint : 0, dt, 21);
+        spring(this.stride, moving && !handling ? unit(speed / RULES.sprint) : 0, dt, 19);
+        if (grounded) this.phase = (this.phase + dt * strideRate(speed, crouch)) % (2 * Math.PI);
         spring(this.vertical, reduced || grounded ? 0 : -.029 * Math.max(-1, Math.min(1, vy / RULES.jump)), dt, 24);
         spring(this.stance, reduced ? 0 : crouch, dt, 24);
         spring(this.pace, !reduced && !handling && grounded ? stride : 0, dt, 25);
         return reduced ? 0 : this.pace.value;
     }
 
-    apply(group, focus, handling) {
-        const influence = (1 - focus) * (handling ? .32 : 1);
-        const shift = Math.cos(this.phase) * this.pace.value;
-        group.position.x += (.019 * shift - .014 * this.stance.value) * influence;
-        group.position.y += (this.vertical.value + .018 * this.stance.value) * influence;
-        group.rotation.x += (this.vertical.value * 1.9 - .044 * this.pace.value) * influence;
-        group.rotation.y += (.058 * this.pace.value + .025 * shift) * influence;
-        group.rotation.z += (.042 * shift + .052 * this.stance.value) * influence;
+    apply(group, focus) {
+        const influence = 1 - focus;
+        const weight = this.stride.value * (1 - .44 * this.stance.value);
+        const lean = this.lateral.value;
+        const shift = Math.sin(this.phase) * weight;
+        const load = Math.cos(this.phase * 2 - .34) * weight;
+        const brake = Math.max(-1, Math.min(1, this.drive.velocity * .11));
+        const dip = Math.max(-1, Math.min(1, this.stance.velocity * .12));
+        group.position.x += (.014 * shift - .017 * lean - .023 * this.stance.value) * influence;
+        group.position.y += (this.vertical.value + .024 * this.stance.value + .008 * load
+            - .017 * dip) * influence;
+        group.position.z += (.005 * weight * Math.sin(this.phase * 2 - .62) + .012 * brake
+            - .018 * this.stance.value) * influence;
+        group.rotation.x += (this.vertical.value * 1.9 - .072 * this.pace.value +
+            .009 * load - .031 * brake + .038 * this.stance.value) * influence;
+        group.rotation.y += (.105 * this.pace.value + .018 * shift - .032 * lean) * influence;
+        group.rotation.z += (.026 * shift + .105 * this.stance.value - .06 * lean - .062 * dip) * influence;
     }
 }
 
@@ -97,12 +129,14 @@ export class CameraMotion {
 // pelvis rotation below keeps a planted target independent of the hip twist.
 export class OperatorMotion {
     constructor() {
+        this.support = springState();
         this.flight = springState();
         this.impact = springState();
         this.reset();
     }
 
     reset() {
+        this.support.value = this.support.velocity = 0;
         this.flight.value = this.flight.velocity = 0;
         this.impact.value = this.impact.velocity = 0;
         this.grounded = true;
@@ -121,13 +155,21 @@ export class OperatorMotion {
         this.dip = spring(this.impact, 0, dt, 22) * weight;
         const speed = Math.hypot(pose.side, pose.forward);
         this.pace = unit(speed / RULES.sprint);
-        if (ground) this.phase = (this.phase + dt * Math.min(18, speed * 4.5)) % (2 * Math.PI);
-        this.gait = Math.sqrt(this.pace) * (1 - this.air) * weight;
-        this.swing = Math.sin(this.phase);
+        const low = unit((RULES.height - (actor.height ?? RULES.height)) / (RULES.height - RULES.crouchHeight));
+        const rate = strideRate(speed, low);
+        if (ground) this.phase = (this.phase + dt * rate) % (2 * Math.PI);
+        const travel = .32 * (1 - .32 * low);
+        this.gait = spring(this.support, Math.sqrt(this.pace), dt, 24) * (1 - this.air) * weight;
+        // A nearly constant backward velocity near mid-stance reduces foot skating.
+        // Ease out near toe-off. The other boot recovers clear of the floor.
+        const wave = Math.sin(this.phase);
         this.contact = Math.cos(this.phase);
-        this.lateral = pose.side / Math.max(.001, speed);
-        this.forward = pose.forward / Math.max(.001, speed);
-        this.turn = .102 * this.gait * this.swing;
+        const ratio = Math.max(.45, Math.min(1, travel * this.gait * rate / Math.max(.001, speed)));
+        this.swing = wave / Math.sqrt(ratio * ratio + (1 - ratio * ratio) * wave * wave);
+        this.lateral = pose.side / Math.max(.35, speed);
+        this.forward = pose.forward / Math.max(.35, speed);
+        this.step = travel * this.gait * this.swing;
+        this.turn = (.117 - low * .049) * this.gait * wave;
         this.fall = fall;
         this.side = actor.number % 2 === 0 ? 1 : -1;
         this.buckle = smoothPhase(fall * 2.5);
@@ -137,9 +179,9 @@ export class OperatorMotion {
         const load = this.gait * this.contact;
         const compression = this.dip + .11 * this.buckle * (1 - crouch * .65);
         const y = .795 - .455 * crouch - compression - .032 * this.air
-            + .012 * this.gait - .034 * this.swing * this.swing * this.gait;
+            + .006 * this.gait - .046 * this.step * this.step / (.32 * .32);
         const z = .12 * crouch + .055 * this.buckle + .35 * this.dip;
-        const x = -.024 * load;
+        const x = (.026 + .015 * crouch) * load;
         v.hips.position.set(x, y, z);
         v.hips.rotation.y = this.turn;
         v.belt.position.set(x, y + .045, z * .4);
@@ -150,14 +192,17 @@ export class OperatorMotion {
 
     foot(limb, hips, crouch, hipX, ankle) {
         const sign = limb.sign;
-        const step = this.swing * sign * .225 * this.gait * (1 - .46 * crouch);
+        const step = this.step * sign;
         const flight = Math.max(0, -this.contact * sign);
-        const lift = flight * flight * .112 * this.gait * (1 - .48 * crouch);
-        const x = sign * hipX - step * this.lateral - hips.position.x;
+        const lift = flight * flight * (.035 + .093 * this.pace * this.pace) * this.gait * (1 - .52 * crouch);
+        const stance = hipX + .042 * crouch + .045 * Math.abs(this.lateral) * this.gait;
+        const x = sign * (stance + .021 * flight * this.gait)
+            - .074 * Math.tanh(step * this.lateral / .074) - hips.position.x;
         const z = step * this.forward - hips.position.z - sign * this.air * .136
             + this.buckle * (.052 + sign * this.side * .105);
         const y = ankle + lift + this.air * (.123 + .044 * sign) - hips.position.y;
         limb.target.set(x * this.cos - z * this.sin, y, x * this.sin + z * this.cos);
-        limb.ankle.rotation.set(-lift * 1.25 - this.air * .31, -this.turn, sign * this.buckle * .24);
+        limb.ankle.rotation.set(lift * (-sign * this.swing * 3.6 - .72) - this.air * .31,
+            -this.turn - sign * (.048 + crouch * .13), sign * this.buckle * .24);
     }
 }

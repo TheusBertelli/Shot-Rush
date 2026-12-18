@@ -6,6 +6,7 @@ import { BotVisuals } from '../entities/bot-visuals.js';
 
 import { modelKey } from '../models/contract.js';
 import { WORLD_WEAPONS } from '../weapons/world-model.js';
+import { RULES } from '../engine/movement-rules.js';
 import { WEAPONS } from '../weapons/config.js';
 import { drawTime } from '../weapons/arsenal.js';
 import { DECAL_TYPES, TILE, decalPixels } from '../weapons/impact-decals.js';
@@ -37,7 +38,7 @@ $('camera').querySelector('[value=remote]').disabled = !separate;
 if (!reference || reference === '1j') {
     $('perspective').value = 'third';
     $('camera').value = 'three';
-    action.value = 'run';
+    action.value = reference ? 'run' : 'walk';
 } else if (['1i', '1g', '1f'].includes(reference)) {
     $('perspective').value = 'first';
     $('camera').value = 'player';
@@ -46,7 +47,7 @@ if (historical) {
     $('intro').textContent = 'Comparação histórica com 1.3.2. A Helios só aparece na vista atual.';
 }
 else if (olderFinish) {
-    $('intro').textContent = 'Referência ' + reference + ' à esquerda. A 1k aparece à direita. Abra Animações 1j para comparar apenas o movimento.';
+    $('intro').textContent = 'Referência ' + reference + ' à esquerda. A 1n aparece à direita. Abra Animações 1j para comparar apenas o movimento.';
 }
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(1);
@@ -109,11 +110,17 @@ function sample(t, dt) {
     models[0].setBloomMode?.(glow);
     models[1].setBloomMode(glow);
     player.vx = mode === 'strafe' ? 4 : 0;
-    player.vz = mode === 'walk' ? -2 : mode === 'run' ? -5.8 : mode === 'crouch' ? -1.6 : 0;
+    player.vz = mode === 'walk' ? -RULES.slow : mode === 'run' ? -RULES.sprint : mode === 'crouch' ? -RULES.crouch : 0;
     const air = mode === 'jump' ? Math.max(0, 1 - ((t - .85) / .49) ** 2) : 0;
     player.grounded = air === 0;
     player.vy = air ? -1.04 * (t - .85) / (.49 ** 2) : 0;
     player.height = mode === 'crouch' || mode === 'extreme' ? 1.12 : 1.72;
+    if (mode === 'transition') {
+        const low = Math.max(0, Math.min(1, (t - 1.38) / .24, (3.04 - t) / .24));
+        player.vz = -5.8 * Math.max(0, Math.min(1, t / .21, (1.28 - t) / .175));
+        player.vx = 1.6 * Math.max(0, Math.min(1, (t - 1.72) / .16, (2.73 - t) / .18));
+        player.height = 1.72 - .60 * low;
+    }
     for (const v of models)
         v.update(dt, a, player, false, 0, 0, 0);
     for (const { actor, visuals } of worlds) {
@@ -175,7 +182,7 @@ function reset() {
     for (const choice of reloadModes)
         action.querySelector('[value=' + choice + ']').disabled = w.kind === 'knife';
     mode = action.value;
-    duration = mode === 'death' ? respawnTime() + .85 :
+    duration = mode === 'transition' ? 3.45 : mode === 'death' ? respawnTime() + .85 :
         mode === 'cancel' ? .57 * w.reload + .4 :
         mode === 'reload' || mode === 'extreme' ? w.reload + .3 : mode === 'equip' ? drawTime(w) + .3 : mode === 'inspect' ? 1.95 : mode === 'fire' ? Math.max(.8, w.interval + .2) : 2.3;
     elapsed = 0;

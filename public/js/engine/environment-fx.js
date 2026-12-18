@@ -57,11 +57,49 @@ export function planEnvironment(map) {
     return out;
 }
 // Single transparent point batch. GPU animates immutable attributes; CPU updates uniforms only.
+// Phase offsets stay within the validated swept AABB. Lift and wind
+// progress independently so weather never drifts through a covered route.
 const vertex = `attribute vec3 travel; attribute vec3 tint; attribute vec4 params; attribute float phase;
 uniform float clock; uniform float pixels; uniform float maxDistance; varying vec3 vTint; varying float vAlpha;
-void main(){float t=fract(clock/params.y+phase);vec3 p=position+travel*t;vec4 mv=modelViewMatrix*vec4(p,1.0);float d=length(mv.xyz);float fade=smoothstep(2.5,5.0,d)*(1.0-smoothstep(maxDistance*.72,maxDistance,d));vAlpha=params.z*fade*smoothstep(0.0,.16,t)*(1.0-smoothstep(.72,1.0,t));vTint=tint;gl_Position=projectionMatrix*mv;gl_PointSize=clamp(params.x*(1.0+params.w*t)*pixels/max(1.0,-mv.z),1.0,24.0);if(vAlpha<.002||mv.z>=0.0){gl_Position=vec4(2.0,2.0,2.0,1.0);gl_PointSize=1.0;}}`;
-const fragment = `varying vec3 vTint; varying float vAlpha;
-void main(){float r=length(gl_PointCoord-vec2(.5))*2.0;float a=(1.0-smoothstep(.12,1.0,r))*vAlpha;if(a<.006)discard;gl_FragColor=vec4(vTint,a);
+attribute float family;
+varying float vFamily;
+varying float vTime;
+void main(){
+    float t = fract(clock / params.y + phase);
+    float gust = sin(6.283185 * (t + phase)) * t * (1.0 - t);
+    vec3 progress = vec3(t + .55 * gust, t, t - .84 * gust);
+    if (family > 2.5) progress.y = t * (1.38 - .38 * t);
+    vec4 mv = modelViewMatrix * vec4(position + travel * progress, 1.0);
+    float d = length(mv.xyz);
+    float fade = smoothstep(2.5,5.0,d) * (1.0 - smoothstep(maxDistance * .72,maxDistance,d));
+    vAlpha = params.z * fade * smoothstep(0.0,.16,t) * (1.0 - smoothstep(.72,1.0,t));
+    vTint = tint;
+    vTime = t;
+    vFamily = family;
+    if (family > 2.5) {
+        vTint *= vec3(1.24, 1.0 - .6*t, .83 - .7*t);
+        vAlpha *= .82 + .18 * sin(23.0 * t + 9.0 * phase);
+    }
+    gl_Position = projectionMatrix * mv;
+    gl_PointSize = clamp(params.x * (1.0 + params.w*t) * pixels / max(1.0,-mv.z),1.0,24.0);
+    if (vAlpha < .002 || mv.z >= 0.0) {
+        gl_Position = vec4(2.0,2.0,2.0,1.0);
+        gl_PointSize = 1.0;
+    }
+}`;
+const fragment = `varying vec3 vTint;
+varying float vAlpha;
+varying float vFamily;
+varying float vTime;
+void main(){
+    vec2 xy = gl_PointCoord * 2.0 - 1.0;
+    float r = length(xy);
+    if (vFamily > 2.5) r = length(vec2(2.1 * xy.x + .39 * xy.y, xy.y));
+    else if (vFamily > 1.5) r *= 1.07 + .09 * sin(8.0 * xy.x + 5.0 * vTime) * cos(9.0 * xy.y);
+    else if (vFamily > .5) r = length(xy * vec2(1.28, 1.0));
+    float a = (1.0 - smoothstep(vFamily > 1.5 && vFamily < 2.5 ? .0 : .2,1.0,r)) * vAlpha;
+    if (a < .006) discard;
+    gl_FragColor = vec4(vTint,a);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }`;
@@ -79,8 +117,11 @@ export class EnvironmentFX {
     build() {
         const T = this.THREE, plan = planEnvironment(this.map), g = new T.BufferGeometry(), n = plan.length;
         const p = new Float32Array(n * 3), v = new Float32Array(n * 3), c = new Float32Array(n * 3), params = new Float32Array(n * 4), phase = new Float32Array(n), color = new T.Color();
+        const family = new Float32Array(n);
         for (let i = 0; i < n; i++) {
             const a = plan[i];
+            family[i] = a.kind === 'ember' ? 3 : (a.kind === 'smoke' || a.kind === 'steam') ? 2 :
+                a.kind === 'snow' ? 1 : 0;
             p.set(a.p, i * 3);
             v.set(a.v, i * 3);
             color.setHex(a.color);
@@ -88,7 +129,7 @@ export class EnvironmentFX {
             params.set([a.size, a.life, a.alpha, (a.kind === 'steam' || a.kind === 'smoke') ? .65 : 0], i * 4);
             phase[i] = a.phase;
         }
-        for (const [key, array, size] of [['position', p, 3], ['travel', v, 3], ['tint', c, 3], ['params', params, 4], ['phase', phase, 1]])
+        for (const [key, array, size] of [['position', p, 3], ['travel', v, 3], ['tint', c, 3], ['params', params, 4], ['phase', phase, 1], ['family', family, 1]])
             g.setAttribute(key, new T.BufferAttribute(array, size));
         this.capacity = n;
         this.uniforms = { clock: { value: 0 }, pixels: { value: 1 }, maxDistance: { value: 32 } };

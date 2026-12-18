@@ -92,7 +92,8 @@ export function districtGeometry(map, sites, emit) {
             emit([l, r, R, L], color, tile);
             emit([point(a, y, z), l, L, left], dark);
             emit([r, point(b, y, z), right, R], wall);
-            if (y > 0) emit([L, R, right, left], top);
+            // Close the crowns on low buildings too, visible from the upper lanes.
+            emit([L, R, right, left], top);
         }
         function strut(x, y, X, Y, d, width, color) {
             const k = width / (2 * Math.hypot(X - x, Y - y));
@@ -103,18 +104,19 @@ export function districtGeometry(map, sites, emit) {
         // Two staggered rows. The closer row has roofline details and real parallax.
         for (let i = 0; i < 4; i++) {
             const site = sites[side % 2 ? -1 : side === 0 ? i : 4 + i];
-            const seed = (side * 7 + i * 3) % 5;
+            const seed = (side * 7 + i * 3 + theme.length) % 5;
             const x = site ? (side ? -site.x : site.x) : (i - 1.5) * length / 4;
             const h = (site?.h ?? 6.5 + seed * 1.3) + (night ? seed * 1.7 : 0);
             const w = (site?.w ?? length / 5) * 1.21;
-            const d = site ? Math.abs(site.z) - distance - 2 : 8 + seed;
+            // Leave room for the near landmarks. Stagger depths to avoid coincident walls.
+            const d = (site ? Math.abs(site.z) - distance + 3.25 : 12.25 + seed) + i * .17;
             const rear = night ? 16 + seed * 4 : theme === 'arctic' ? 5 + seed : 8 + seed * 1.7;
-            volume(x + (i % 2 ? 5 : -6), 0, 21 + seed, w * 1.4, rear, 5, 0xc7d6e0, (seed + 1) % 4);
+            volume(x + (i % 2 ? 5 : -6), 0, 21 + seed, w * 1.4, rear, 5, 0xa3b4be, (seed + 1) % 4);
             volume(x, 0, d, w, h, 5, 0xffffff, (i + side) % 4);
             volume(x, h, d - .16, w + .3, .37, 5.3, i % 2 ? dark : top);
             if (i % 2) volume(x - 1, h + .37, d + 1.2, w * .48, 1.6, 2, wall);
         }
-        const x = (side % 2 ? -.21 : .19) * length, z = 6.5;
+        const x = [.19, -.21, .04, -.06][side] * length, z = 6.5;
         if (theme === 'industrial' || theme === 'forge') {
             // Blast furnaces, ringed flues and a suspended process line.
             for (let i = 0; i < 2; i++) {
@@ -140,7 +142,7 @@ export function districtGeometry(map, sites, emit) {
             for (const u of [-8, 16]) strut(x + u, 15, x, 20, z, .19, dark);
             volume(x, 15.25, z, 1.1, 5, 2, accent);
             volume(x - 6.5, 12.5, z - .5, 4, 1.5, 2, dark);
-            for (const u of [10, 12]) plane(x + u, 9, z, .14, 5, dark);
+            for (const u of [10, 12]) plane(x + u, 9, z - .05, .14, 5, dark);
             plane(x + 11, 8.5, z, 5, .52, accent);
         } else if (theme === 'desert') {
             volume(x, 0, z, 5, 14, 4.2, wall, -1, .48);
@@ -164,13 +166,13 @@ export function districtGeometry(map, sites, emit) {
             } else {
                 for (const u of [-11, -8, 7, 11]) {
                     const h = 8 + Math.abs(u) % 4;
-                    volume(x + u, 2, 6, 3.1, h, 2, u > 0 ? 0x54705f : 0x73886b, -1, 1.48);
+                    volume(x + u, 0, 6.2 + .04 * (u + 11), 3.1, h + 2, 2, u > 0 ? 0x54705f : 0x73886b, -1, 1.48);
                 }
             }
         } else {
             const polar = theme === 'arctic';
             volume(x, 0, z, 4, 11.5, 3.7, wall, -1, .5);
-            volume(x, 11.5, 6, 6.2, 2.7, 4.7, 0xffffff, 0);
+            volume(x, 11.5, 6.08, 6.2, 2.7, 4.7, 0xffffff, 0);
             volume(x, 14.2, 5.8, 6.8, .55, 5.2, accent);
             plane(x, 12.4, 5.96, 5.8, .96, dark);
             if (polar) {

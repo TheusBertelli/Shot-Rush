@@ -4,6 +4,65 @@ import { blastVisual } from './blast-visual.js';
 import { impactStyle, impactNormal } from './impact-style.js';
 import { makeDecalBatch, decalIndex, decalDiameter, ATLAS_COLUMNS, ATLAS_ROWS } from './impact-decals.js';
 const UP = new THREE.Vector3(0, 1, 0), normalVector = new THREE.Vector3(), DECAL_NORMAL = new THREE.Vector3(0, 0, 1), decalRoll = new THREE.Quaternion();
+// One soft, irregular density field shared by all 24 smoke sprites of this scene.
+function smokeTexture() {
+    const n = 64, data = new Uint8Array(n * n * 4);
+    for (let i = 0; i < n * n; i++) {
+        const x = (i % n - 31.5) / 32, y = (Math.floor(i / n) - 31.5) / 32;
+        const density = .78 + .12 * Math.cos(9 * x + Math.sin(y * 7)) + .10 * Math.sin(13 * y - 5 * x);
+        data[4 * i] = data[4 * i + 1] = data[4 * i + 2] = 255;
+        data[4 * i + 3] = 255 * density * Math.max(0, 1 - x * x - y * y) ** 2;
+    }
+    const texture = new THREE.DataTexture(data, n, n);
+    texture.magFilter = texture.minFilter = THREE.LinearFilter;
+    texture.needsUpdate = true;
+    return texture;
+}
+
+function launchFragment(p, kind, size, normal, point) {
+    p.duration = p.life;
+    p.kind = kind;
+    p.size = size;
+    p.spin = (Math.random() - .5) * 31;
+    p.m.rotation.set(0, 0, 0);
+    p.m.visible = true;
+    p.m.scale.setScalar(size);
+    // Keep debris on the air side of its source plane, including sloped ramps.
+    p.normal.set(normal[0], normal[1], normal[2]);
+    p.plane = normal[0] * point[0] + normal[1] * point[1] + normal[2] * point[2];
+    const speed = p.v.dot(p.normal);
+    if (speed < .12) p.v.addScaledVector(p.normal, .12 - speed);
+}
+
+function advanceFragment(p, dt, dir) {
+    p.life -= dt;
+    if (p.life <= 0) {
+        p.m.visible = false;
+        return;
+    }
+    const streak = p.kind === 'spark' || p.kind === 'energy';
+    const soft = p.kind === 'powder';
+    const f = p.life / p.duration;
+    const radius = p.size * Math.min(1, f * 2.8);
+    p.v.multiplyScalar(Math.exp(-dt * (soft ? 6.2 : streak ? 3.1 : 1.1)));
+    p.v.y -= (soft ? 2.1 : streak ? 5.2 : 9.8) * dt;
+    p.m.position.addScaledVector(p.v, dt);
+    if (p.m.position.y < 0 || p.m.position.dot(p.normal) < p.plane - .001) {
+        p.life = 0;
+        p.m.visible = false;
+    } else if (streak) {
+        const width = radius * (p.kind === 'energy' ? .46 : .32);
+        p.m.quaternion.setFromUnitVectors(UP, dir.copy(p.v).normalize());
+        p.m.scale.set(width, radius * Math.min(4.7, .6 + .89 * p.v.length()), width);
+    } else {
+        p.m.rotation.z += p.spin * dt;
+        p.m.rotation.x += p.spin * dt * .63;
+        p.m.scale.set(radius * (soft ? .55 : .76), radius * (p.kind === 'splinter' ? 1.96 : .82), radius * .48);
+    }
+}
+
+const floorNormal = [0, 1, 0], floorOrigin = [0, 0, 0];
+
 export class Effects {
     constructor(scene) {
         this.localPellets = [];
@@ -35,10 +94,12 @@ export class Effects {
         this.metalSparkColor = new THREE.Color(0xffe2ab);
         this.stoneChipColor = new THREE.Color(0xb2aaa1);
         this.impactColors = new Map([[0xffc675, this.sparkColor], [0xc19a68, this.woodChipColor], [0xffe2ab, this.metalSparkColor], [0xb2aaa1, this.stoneChipColor], [0xd9b77c, new THREE.Color(0xd9b77c)], [0xdcecf5, new THREE.Color(0xdcecf5)]]);
+        this.fragmentAxis = new THREE.Vector3();
+        this.energyColor = new THREE.Color(0x78edff).multiplyScalar(1.4);
         this.particles = Array.from({ length: 96 }, () => {
             const m = new THREE.Object3D();
             m.visible = false;
-            return { m, life: 0, v: new THREE.Vector3() };
+            return { m, life: 0, v: new THREE.Vector3(), normal: new THREE.Vector3(), duration: 0, plane: 0, size: 1, spin: 0, kind: null };
         });
         this.decals = Array.from({ length: 48 }, () => {
             const m = new THREE.Object3D();
@@ -83,8 +144,10 @@ export class Effects {
         });
         this.rc = 0;
         this.ringCursor = 0;
-        this.smoke = Array.from({ length: 24 }, () => {
-            const m = new THREE.Mesh(new THREE.SphereGeometry(1, 7, 5), new THREE.MeshBasicMaterial({ color: 0x545052, transparent: true, opacity: 0, depthWrite: false }));
+        const puff = smokeTexture();
+        this.smoke = Array.from({ length: 24 }, (_, i) => {
+            const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: puff, rotation: i * 2.4,
+                color: 0x545052, transparent: true, opacity: 0, depthWrite: false }));
             m.visible = false;
             scene.add(m);
             return { m, life: 0, v: new THREE.Vector3(), duration: 1 };
@@ -291,7 +354,7 @@ export class Effects {
             ring.life = .42;
             ring.radius = e.weapon.blast;
             ring.m.position.set(...center);
-            ring.m.rotation.set(-Math.PI / 2, 0, 0);
+            ring.m.quaternion.setFromUnitVectors(DECAL_NORMAL, normalVector.set(...n).normalize());
             ring.m.scale.setScalar(ring.radius * .04);
             ring.m.visible = true;
             for (let j = 0; j < this.limit * 2; j++) {
@@ -301,7 +364,7 @@ export class Effects {
                 p.life = .22 + Math.random() * .35;
                 p.m.position.set(...center);
                 p.v.set((Math.random() - .5) * 10 + n[0] * 4, Math.random() * 5 + n[1] * 3, (Math.random() - .5) * 10 + n[2] * 4);
-                p.m.visible = true;
+                launchFragment(p, j % 3 ? 'spark' : 'chip', j % 3 ? 1 : 1.6, n, center);
             }
             return;
         }
@@ -351,35 +414,47 @@ export class Effects {
             flash.m.visible = true;
             flash.m.scale.setScalar(.045);
             flash.m.material.opacity = 1;
-            flash.m.material.color.setHex(0xffba64).multiplyScalar(2.5);
+            flash.m.material.color.setHex(0x64eaff).multiplyScalar(2.5);
         }
         if (hit.world) {
             this.markSurface(hit.point, normal, decalDiameter(e.weapon.kind) * (e.weapon.id === 'laser' ? .68 : .86), e.weapon.id === 'laser' ? 'laser' : hit.material);
             if (!e.pellet && this.limit >= 4) {
                 const s = this.smoke.find(p => p.life <= 0);
                 if (s) {
-                    s.duration = .32;
+                    s.duration = style.life * 1.65;
                     s.life = s.duration;
-                    s.m.position.set(...hit.point.map((v, i) => v - direction[i] * .045));
+                    s.m.position.set(hit.point[0] + normal[0] * .045, hit.point[1] + normal[1] * .045,
+                        hit.point[2] + normal[2] * .045);
                     s.m.visible = true;
                     s.m.scale.setScalar(.045);
                     s.puffAlpha = style.puffAlpha;
                     s.m.material.opacity = s.puffAlpha;
-                    s.v.set(normal[0] * .24, .40 + normal[1] * .12, normal[2] * .24);
+                    s.v.set(normal[0] * .38, .25 + normal[1] * .38, normal[2] * .38);
                     s.small = true;
                     s.trail = false;
                     s.m.material.color.setHex(style.puff);
                 }
             }
         }
-        for (let i = 0; i < (e.pellet ? Math.min(2, this.limit) : this.limit); i++) {
+        // Confirmed target hits already emitted a small burst, even for multiple pellets.
+        if (!hit.world && e.confirmedImpacts?.length) return;
+        const energy = e.weapon.id === 'laser';
+        const kind = energy ? 'energy' : style.kind;
+        const count = e.pellet ? Math.min(2, this.limit) : hit.world ? this.limit : Math.min(3, this.limit);
+        const dot = direction[0] * normal[0] + direction[1] * normal[1] + direction[2] * normal[2];
+        const glance = kind === 'spark' || energy ? .78 : .22;
+        for (let i = 0; i < count; i++) {
             const p = this.particles[this.pc++ % this.particles.length];
-            p.color = this.impactColors.get(style.color) ?? this.sparkColor;
-            p.m.scale.setScalar(style.size);
-            p.life = style.life + Math.random() * .10;
-            p.m.position.set(...hit.point.map((v, j) => v + normal[j] * .04));
-            p.v.set((Math.random() - .5) * 2.6 + normal[0] * style.speed, Math.random() * 1.6 + normal[1] * style.speed, (Math.random() - .5) * 2.6 + normal[2] * style.speed);
-            p.m.visible = true;
+            p.color = energy ? this.energyColor : this.impactColors.get(style.color) ?? this.sparkColor;
+            p.life = (energy ? .125 : style.life) * (.78 + Math.random() * .56);
+            p.m.position.set(hit.point[0] + normal[0] * .026, hit.point[1] + normal[1] * .026,
+                hit.point[2] + normal[2] * .026);
+            const speed = style.speed * (.61 + .57 * Math.random());
+            const outward = .55 - dot * glance;
+            p.v.set(direction[0] * glance + normal[0] * outward + Math.random() - .5,
+                direction[1] * glance + normal[1] * outward + Math.random() - .26,
+                direction[2] * glance + normal[2] * outward + Math.random() - .5).multiplyScalar(speed);
+            launchFragment(p, kind, style.size, normal, hit.point);
         }
     }
     markSurface(point, n, size, material) {
@@ -400,12 +475,14 @@ export class Effects {
         this.markSurface(point, n, exit ? .125 : .10, material);
         for (let i = 0; i < Math.min(exit ? 4 : 2, this.limit); i++) {
             const p = this.particles[this.pc++ % this.particles.length];
-            p.color = material === 'crate' || material === 'wood' ? this.woodChipColor : ['metal', 'deck', 'orange'].includes(material) ? this.metalSparkColor : this.stoneChipColor;
-            p.life = exit ? .22 : .14;
-            p.m.position.set(...point.map((v, j) => v + n[j] * .035));
-            p.m.scale.setScalar(exit ? 1.5 : 1);
-            p.v.set(...n.map(v => v * (exit ? 3 : 1.5) + (Math.random() - .5) * 2));
-            p.m.visible = true;
+            const style = impactStyle({ world: true, material });
+            p.color = this.impactColors.get(style.color) ?? this.stoneChipColor;
+            p.life = style.life * (exit ? 1.15 : .79);
+            p.m.position.set(point[0] + n[0] * .023, point[1] + n[1] * .023, point[2] + n[2] * .023);
+            const speed = style.speed * (exit ? 1.12 : .61);
+            p.v.set(n[0] * speed + Math.random() * 2 - 1, n[1] * speed + Math.random() * 2 - 1,
+                n[2] * speed + Math.random() * 2 - 1);
+            launchFragment(p, style.kind, style.size * (exit ? 1.15 : .85), n, point);
         }
     }
     targetSpark(point) {
@@ -416,7 +493,7 @@ export class Effects {
             p.m.position.set(...point);
             p.m.scale.setScalar(i === 0 ? 2 : 1.25);
             p.v.set((Math.random() - .5) * 1.8, .5 + Math.random(), (Math.random() - .5) * 1.8);
-            p.m.visible = true;
+            launchFragment(p, 'spark', i === 0 ? 1.2 : .88, floorNormal, floorOrigin);
         }
     }
     flush() {
@@ -483,8 +560,10 @@ export class Effects {
             if (s.life > 0) {
                 s.life -= dt;
                 s.m.visible = s.life > 0;
+                s.v.multiplyScalar(Math.exp(-dt * (s.trail ? .7 : 1.55)));
                 s.m.position.addScaledVector(s.v, dt);
-                s.m.scale.setScalar(s.trail ? .06 + .22 * (1 - s.life / s.duration) : s.small ? .045 + .15 * (1 - s.life / s.duration) : (.18 + 1.15 * (1 - s.life / s.duration)) * (s.size ?? 1));
+                s.m.material.rotation += dt * .42;
+                s.m.scale.setScalar(s.trail ? .16 + .58 * (1 - s.life / s.duration) : s.small ? .14 + .48 * (1 - s.life / s.duration) : (.55 + 2.8 * (1 - s.life / s.duration)) * (s.size ?? 1));
                 s.m.material.opacity = (s.trail ? .22 : s.small ? (s.puffAlpha ?? .13) : .32) * Math.max(0, s.life / s.duration);
             }
         for (const f of this.flashes)
@@ -557,12 +636,7 @@ export class Effects {
                 }
             }
         for (const p of this.particles)
-            if (p.life > 0) {
-                p.life -= dt;
-                p.v.y -= 8 * dt;
-                p.m.position.addScaledVector(p.v, dt);
-                p.m.visible = p.life > 0;
-            }
+            if (p.life > 0) advanceFragment(p, dt, this.fragmentAxis);
         for (const d of this.decals)
             if (d.life > 0) {
                 d.life -= dt;

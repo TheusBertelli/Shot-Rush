@@ -16,7 +16,7 @@ from .gameplay.config import DATA, CONFIG, W, R, PARTS, PEN, KNIFE, SURVIVAL, DT
 from .gameplay.common import clamp, approach, num, dist
 from .gameplay.inventory import valid_kit, draw
 from .gameplay.survival import equip_armor, regenerate, elimination_ammo, knock
-from .gameplay.weapon_handling import mobility, interval, steady, handling, decay_bloom, add_bloom, expire_chain, movement_penalty, crouch_ratio, dispersion, direction
+from .gameplay.weapon_handling import spray_angles, resume_chain, mobility, interval, steady, handling, decay_bloom, add_bloom, expire_chain, movement_penalty, crouch_ratio, dispersion, direction
 from .gameplay.movement import eye, ramp, overlap, ramp_support, surfaces, floor, inside_bounds, blocked, recover, movement_state, is_walking, tag_factor, apply_tag, move
 from .gameplay.geometry import clip, boxplanes, part_pose, ai_visible
 from .gameplay.arena import map_key, world, navigation, nav_surface, nav_traversable, physical_connector, tactical_navigation, floor_kind
@@ -278,6 +278,8 @@ class Match:
             return
         shot_yaw = a['yaw']
         shot_pitch_angle = a['pitch']
+        chain = resume_chain(w, a['chain'], a['attackAge'])
+        shot_yaw, shot_pitch_angle = spray_angles(shot_yaw, shot_pitch_angle, w, a, cmd.get('ads', False), chain)
         if a['bot'] and 'aiYaw' in cmd:
             shot_yaw += cmd['aiYaw']
             shot_pitch_angle = clamp(shot_pitch_angle+cmd['aiPitch'], -1.48, 1.48)
@@ -292,7 +294,7 @@ class Match:
         if i != KNIFE:
             s['ammo'] -= 1
         a['shots'] += 1
-        a['chain'] += 1
+        a['chain'] = chain + 1
         s['cooldown'] = (min(0, s['cooldown']) if w['kind'] == 'lmg' else 0)+interval(w, a['held'], cmd.get('ads', False))
         a.update(protect = 0, attackAge = 0, attackVariant = 1-a['attackVariant'], recoil = min(1, a['recoil']+.6))
         ads = cmd.get('ads', False)

@@ -1,3 +1,4 @@
+import { bearing } from './contact.js';
 import { isFacade } from './district.js';
 import { exposedFaces } from './surfaces.js';
 // Ember Tactical — closed, inward-built components. CPU-only, deterministic.
@@ -268,20 +269,67 @@ export function modelProp(b, theme = 'industrial', family = propFamily(b, theme)
     }
     return parts;
 }
-export function propBatches(blocks, theme, allBlocks = blocks) {
+// One closed shaft per support. Each transition reuses the exact perimeter of
+// the previous row, including at the two planes that touch deck and ceiling.
+// The historical modelProp path remains available for the old prop comparator.
+function fittedColumn(b, theme) {
+    const palette = palettes[theme] ?? palettes.industrial;
+    const stone = masonryMaterials.has(b.material);
+    const material = stone ? 'stone' : 'metal';
+    const body = stone ? palette.stone ?? 0xa2a29a : palette.body;
+    const collar = stone ? palette.cap ?? palette.light : palette.trim;
+    const edge = Math.min(.145, b.h * .10, b.w * .15, b.d * .15);
+    const parts = [];
+    function ring(y, inset) {
+        const x = b.w * .5 - inset;
+        const z = b.d * .5 - inset;
+        return [[b.x - x, y, b.z - z], [b.x - x, y, b.z + z],
+            [b.x + x, y, b.z + z], [b.x + x, y, b.z - z]];
+    }
+    let lower = ring(b.y, 0);
+    function band(y, inset, tint) {
+        const upper = ring(y, inset);
+        const faces = [];
+        for (let j = 0; j < 4; j++) {
+            const k = (j + 1) % 4;
+            faces.push([lower[j], lower[k], upper[k], upper[j]]);
+        }
+        parts.push({ material, tint, faces });
+        lower = upper;
+    }
+    const top = b.y + b.h;
+    const shoulder = edge * .11;
+    parts.push({ material, tint: collar, faces: [[...lower].reverse()] });
+    band(b.y + edge, 0, collar);
+    band(b.y + 1.17 * edge, shoulder, palette.light);
+    band(top - 1.17 * edge, shoulder, body);
+    band(top - edge, 0, collar);
+    band(top, 0, collar);
+    parts.push({ material, tint: collar, faces: [lower] });
+    return parts;
+}
+
+export function propBatches(blocks, theme, allBlocks = blocks, seat = false) {
     const batches = new Map(), visible = new Set(exposedFaces(allBlocks).map(f => `${f.id}:${f.axis}:${f.sign}`));
     for (const b of blocks) {
-        for (const part of modelProp(b, theme, propFamily(b, theme), [...b.id].reduce((n, c) => n + c.charCodeAt(0), 0) % 5)) {
-            const axis = axes[part.faceIndex].n.findIndex(v => v !== 0), sign = axes[part.faceIndex].n[axis];
-            if (part.kind !== 'core' && !visible.has(`${b.id}:${axis}:${sign}`))
-                continue;
+        const family = propFamily(b, theme);
+        const fitted = seat && family === 'column';
+        const grounded = !fitted && seat && bearing(b, allBlocks);
+        const parts = fitted ? fittedColumn(b, theme) :
+            modelProp(b, theme, family, [...b.id].reduce((n, c) => n + c.charCodeAt(0), 0) % 5);
+        for (const part of parts) {
+            if (!fitted && part.kind !== 'core') {
+                const normal = axes[part.faceIndex].n;
+                const axis = normal.findIndex(v => v !== 0);
+                if (!visible.has(`${b.id}:${axis}:${normal[axis]}`)) continue;
+            }
             let batch = batches.get(part.material);
             if (!batch) {
                 batch = { kind: part.material, position: [], color: [], uv: [] };
                 batches.set(part.material, batch);
             }
             const c = color(part.tint);
-            for (const f of part.kind === 'core' ? part.faces : part.faces.slice(part.backCount ?? 1)) {
+            for (const f of fitted || part.kind === 'core' ? part.faces : part.faces.slice(part.backCount ?? 1)) {
                 const a = f[0], d = f[1].map((v, i) => v - a[i]), e = f[2].map((v, i) => v - a[i]);
                 const n = [d[1] * e[2] - d[2] * e[1], d[2] * e[0] - d[0] * e[2], d[0] * e[1] - d[1] * e[0]];
                 if (Math.hypot(...n) < 1e-10)
@@ -290,7 +338,11 @@ export function propBatches(blocks, theme, allBlocks = blocks) {
                 for (let t = 1; t < f.length - 1; t++)
                     for (const j of [0, t, t + 1]) {
                         const v = f[j];
-                        batch.position.push(...v);
+                        // The recessed core used to stop up to 55 mm above its support.
+                        // Close its lower edge inside the collision footprint, under the bevel.
+                        if (grounded && part.kind === 'core' && v[1] < b.y + b.h * .5) {
+                            batch.position.push(v[0], b.y, v[2]);
+                        } else batch.position.push(...v);
                         batch.color.push(...c);
                         const u = axis === 0 ? v[2] : v[0], vv = axis === 1 ? v[2] : v[1];
                         batch.uv.push(...(part.kind === 'upright' ? [vv, u] : [u, vv]));

@@ -1,5 +1,5 @@
 import { recoilStance } from './config.js';
-import { handling } from './handling.js';
+import { handling, patternIndex } from './handling.js';
 import { steady } from './survival.js';
 // Mouse angles are the base; weapon recoil is a transient offset, never a permanent aim change.
 const limit = p => Math.max(-1.48, Math.min(1.48, p));
@@ -20,12 +20,14 @@ export function recoverAim(r, dt) {
 export function resetAim(r) {
     r.recoilPitch = r.recoilYaw = 0;
     r.recoilRecovery = 8;
+    r.patternKick = false;
 }
-// Opposing mouse movement cancels the offset first. Recovery cannot undo manual correction.
+// Preserve all mouse travel for pattern compensation. With single shots
+// the opposing movement still consumes the transient offset first.
 export function moveAim(p, r, dyaw, dpitch) {
     for (const [axis, delta, key] of [['yaw', dyaw, 'recoilYaw'], ['pitch', dpitch, 'recoilPitch']]) {
         let offset = r[key] || 0, remaining = delta;
-        if (offset * delta < 0) {
+        if (!r.patternKick && offset * delta < 0) {
             const cancel = Math.sign(delta) * Math.min(Math.abs(delta), Math.abs(offset));
             r[key] = offset + cancel;
             remaining -= cancel;
@@ -39,6 +41,17 @@ export function weaponKick(p, r, w, ads, chain, held) {
     const h = handling(w), stance = recoilStance(p), lmg = w.kind === 'lmg', stability = lmg ? steady(w, held) : 1;
     const index = Math.max(0, Math.floor(chain || 1) - 1);
     r.recoilRecovery = h.cameraRecovery;
-    const vertical = h.vertical[index % h.vertical.length], horizontal = lmg ? (chain < 7 ? .65 : Math.sin(chain * .48)) * stability : h.horizontal[index % h.horizontal.length];
-    kickAim(p, r, w.kick * (ads ? h.adsKick : 1) * stability * stance * vertical, horizontal * w.side * stance);
+    r.patternKick = !!h.spray;
+    const vertical = h.vertical[index % h.vertical.length];
+    const pitch = w.kick * (ads ? h.adsKick : 1) * stability * stance * vertical;
+    if (h.spray) {
+        // Follow the lateral direction of the next round instead of applying
+        // an unrelated, alternating kick on top of the ballistic pattern.
+        const next = h.spray[patternIndex(h, index + 1)];
+        const current = h.spray[patternIndex(h, index)];
+        const side = (next[0] - current[0]) * .001 * stance * (ads ? h.sprayADS : 1);
+        kickAim(p, r, pitch * h.sprayImpulse, side * h.sprayImpulse);
+    } else {
+        kickAim(p, r, pitch, h.horizontal[index % h.horizontal.length] * w.side * stance);
+    }
 }

@@ -267,10 +267,10 @@ export class BotVisuals {
                 const tuck = movement.buckle;
                 const load = movement.pace;
                 // Only the shell and limbs rotate. Keep living head and chest anchors on corePose.
-                v.shell.rotation.set((pitch * .105 - load * .095 - crouch * .08 + breath * .021
+                v.shell.rotation.set((pitch * .105 - load * .151 - crouch * .132 + breath * .021
                     - flinch * .10) * live - movement.dip * 1.3 - .15 * tuck,
                     -movement.turn * .94 + movement.side * .13 * tuck,
-                    (.052 * movement.contact * movement.gait - Math.max(-.10, Math.min(.10, pose.side * .017)))
+                    (-.033 * movement.contact * movement.gait - Math.max(-.103, Math.min(.103, pose.side * .019)))
                         * live + movement.side * .11 * tuck);
                 v.head.rotation.set((pitch * .21 - flinch * .08) * live - .16 * tuck,
                     -.24 * movement.turn, movement.side * .11 * eased);
@@ -311,7 +311,8 @@ export class BotVisuals {
                 const live = 1 - eased;
                 const sway = movement.gait * movement.contact;
                 v.aim.position.x += .021 * sway - .09 * eased;
-                v.aim.position.y -= movement.dip * .74 + .033 * movement.air + .15 * eased;
+                v.aim.position.y -= .016 * movement.swing * movement.swing * movement.gait * live
+                    + movement.dip * .74 + .033 * movement.air + .15 * eased;
                 v.aim.rotation.x = v.aim.rotation.x * live - .23 * eased - .07 * movement.air;
                 v.aim.rotation.y = v.aim.rotation.y * live - .22 * movement.turn;
                 v.aim.rotation.z = r[5] * .8 - .048 * sway + .22 * movement.side * eased;

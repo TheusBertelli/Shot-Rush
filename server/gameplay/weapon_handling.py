@@ -49,3 +49,38 @@ def direction(y, p, spread = 0):
     y += math.cos(a)*r
     p += math.sin(a)*r
     return [-math.sin(y)*math.cos(p), math.sin(p), -math.cos(y)*math.cos(p)]
+
+
+def pattern_index(profile, chain):
+    count = len(profile['spray'])
+    if chain < count:
+        return chain
+    start = profile.get('sprayLoop')
+    return count - 1 if start is None else start + (chain - start) % (count - start)
+
+
+def resume_chain(w, chain, age):
+    """Apply recovery once when a shot is accepted, as in handling.js."""
+    profile = handling(w)
+    if not chain or age + 1e-9 >= profile['reset']:
+        return 0
+    if 'spray' not in profile or age <= profile['sprayHold']:
+        return chain
+    t = (age - profile['sprayHold']) / (profile['reset'] - profile['sprayHold'])
+    remaining = 1 - t * t * (3 - 2 * t)
+    return math.floor(pattern_index(profile, chain) * remaining + .5 + 1e-9)
+
+
+def spray_angles(yaw, pitch, w, actor, ads, chain=None):
+    """Apply the ballistic offset without writing to the player's view."""
+    profile = handling(w)
+    pattern = profile.get('spray')
+    if chain is None:
+        chain = actor['chain']
+    if not pattern or not chain:
+        return yaw, pitch
+    index = pattern_index(profile, chain)
+    x, y = pattern[index]
+    stance = 1 - (1 - R['crouchRecoil']) * crouch_ratio(actor)
+    scale = .001 * stance * (profile['sprayADS'] if ads else 1)
+    return yaw + x * scale, clamp(pitch + y * scale, -1.48, 1.48)

@@ -1,3 +1,18 @@
+# 1.6.2-hotfix.1n — Caminhada, spray e colunas
+
+- Retira o balanço duplicado da arma e sincroniza o ritmo da passada nas duas perspectivas.
+- Fecha os vãos nas junções das 60 colunas das variantes de equipes e livre, preservando os volumes de colisão.
+- Suaviza o recuo da câmera, limita a dispersão acumulada da AK e ajusta as sequências da MP5, AK-47 e M249.
+- Recupera parte do padrão após uma pausa curta no Solo, no Treino e na LAN. O laboratório tático mostra a posição do próximo tiro. Veja o [relatório](docs/releases/1.6.x/1.6.2-walk-spray-columns.md).
+
+# 1.6.2-hotfix.1m — Arenas, animações e controle de spray
+
+- Revê acessos, coberturas e nascimentos nas nove arenas. Ajusta bases de objetos, sombras de contato e continuidade da paisagem.
+- Reenquadra a inspeção dos nove equipamentos e ajusta passos, corrida, deslocamento lateral, frenagem, agachamento e pouso nas duas perspectivas.
+- Diferencia impactos por superfície e ajusta a trajetória e a dissipação das partículas ambientais e de combate.
+- Introduz padrões de spray da MP5, AK-47 e M249 no Solo, no Treino e na LAN. Adiciona o gráfico por disparo ao laboratório tático.
+- Ajusta preços e dispersão de base. Consulte os valores e os limites de validação no [relatório da 1m](docs/releases/1.6.x/1.6.2-arenas-spray.md).
+
 # 1.6.2-hotfix.1l — Arenas competitivas · Etapa 8.5
 
 - Redesenha as nove arenas e suas 18 plantas, com coberturas entre bases, acessos laterais, posições de Treino e grafos de navegação novos.

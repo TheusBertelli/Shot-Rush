@@ -2,7 +2,7 @@
 import { advanceShellReload, reloadDuration } from '../weapons/shell-reload.js';
 import { WEAPONS, KNIFE } from '../weapons/config.js';
 import { drawTime } from '../weapons/arsenal.js';
-import { decayBloom, addBloom, expireChain } from '../weapons/handling.js';
+import { decayBloom, addBloom, expireChain, resumeChain } from '../weapons/handling.js';
 import { cadence } from '../weapons/survival.js';
 import { FIXED_DT as dt } from '../engine/physics.js';
 export class FireFeedback {
@@ -75,7 +75,7 @@ export class FireFeedback {
             if (i !== KNIFE)
                 s.ammo--;
             const shotBloom = a.bloom;
-            a.chain++;
+            a.chain = resumeChain(w, a.chain, a.attackAge) + 1;
             s.cooldown = (w.kind === 'lmg' ? Math.min(0, s.cooldown) : 0) + cadence(w, a.held, c.ads);
             a.attackAge = 0;
             a.attackVariant = 1 - a.attackVariant;

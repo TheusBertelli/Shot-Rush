@@ -1,10 +1,22 @@
 # Arena Afterglow
 
-**Motor 1.6.2-hotfix.1l · Desktop 1.6.2-hotfix.1l · Protocolo LAN 1 · Licença MIT · Windows / navegador**
+**Motor 1.6.2-hotfix.1n · Desktop 1.6.2-hotfix.1n · Protocolo LAN 1 · Licença MIT · Windows / navegador**
 
 **FPS tático 3D para navegador, em português, com partidas offline e multiplayer em rede local.**
 
 Arena Afterglow combina movimentação responsiva, combate de arena e uma estética industrial low-poly. Jogue sozinho, treine sua mira ou reúna amigos na mesma rede, sem contas, serviços externos ou servidor de internet. O projeto usa JavaScript modular, Three.js e um servidor Python autoritativo.
+
+## 1.6.2-hotfix.1n — Caminhada, spray e colunas
+
+A arma acompanha a passada com menos oscilação. Os operadores apoiam o peso sobre o pé em contato com o chão. As colunas agora têm a base e o topo fechados. O spray das três automáticas recupera parte do recuo em pausas curtas e deixa a correção manual do mouse chegar à mira.
+
+Confira o [comparador de caminhada](http://127.0.0.1:3000/labs/animation-preview.html) e o [controle de intervalo entre tiros](http://127.0.0.1:3000/labs/tactical-preview.html#spray). Veja a [instalação sobre a 1m](INSTALACAO.md) e o [relatório da 1n](docs/releases/1.6.x/1.6.2-walk-spray-columns.md).
+
+## 1.6.2-hotfix.1m — Arenas, animações e controle de spray
+
+Experimente a MP5, a AK-47 e a M249 contra uma parede do Treino. Mantenha a mira parada na primeira rajada. Na segunda, puxe para baixo e corrija o desvio lateral. Compare os padrões por disparo no [laboratório tático](http://127.0.0.1:3000/labs/tactical-preview.html#spray). A AK-47 custa 5 créditos. A M249 e a Helios custam 4 cada.
+
+As 18 plantas receberam ajustes de cobertura e circulação. As caixas assentam sobre o apoio, o horizonte tem novas silhuetas e os impactos reagem ao material atingido. No [comparador de animações](http://127.0.0.1:3000/labs/animation-preview.html), escolha **Inspeção** ou **Correr, frear e agachar**. Veja [como aplicar o patch sobre a 1l](INSTALACAO.md) e o [relatório da 1m](docs/releases/1.6.x/1.6.2-arenas-spray.md).
 
 ## 1.6.2-hotfix.1l — Arenas competitivas · Etapa 8.5
 

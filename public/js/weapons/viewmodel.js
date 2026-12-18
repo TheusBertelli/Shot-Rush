@@ -714,7 +714,7 @@ export class ViewModel {
         this.scene.environment = texture;
     }
     inspect() {
-        this.inspectLeft = this.legacy ? 1.2 : 1.65;
+        if (!(this.inspectLeft > 0)) this.inspectLeft = this.legacy ? 1.2 : 1.65;
     }
     reset() {
         this.movement?.reset();
@@ -780,15 +780,15 @@ export class ViewModel {
             this.runBlend += (Number(running) - this.runBlend) * (1 - Math.exp(-dt * 10));
         }
         this.ads = spring(this.adsSpring, Number(aim), dt, 30);
-        this.strafe = reduced ? 0 : damp(this.strafe, strafeRoll(player, aim), dt, 14);
+        this.strafe = reduced || this.movement ? 0 : damp(this.strafe, strafeRoll(player, aim), dt, 14);
         const mouseScale = 1 / (60 * Math.max(dt, 1 / 240));
         this.swayX = spring(this.swaySpringX, reduced ? 0 : Math.max(-.035, Math.min(.035, -dx * .002 * mouseScale)), dt, 34);
         this.swayY = spring(this.swaySpringY, reduced ? 0 : Math.max(-.028, Math.min(.028, dy * .002 * mouseScale)), dt, 34);
         this.visualKick = spring(this.kickSpring, 0, dt, shotPresentation(a.weapon).decay * 2);
-        this.bobBlend = spring(this.bobSpring, reduced ? 0 : bob, dt, 35);
+        this.bobBlend = spring(this.bobSpring, reduced || this.movement ? 0 : bob, dt, 35);
         const breath = reduced ? 0 : Math.sin(this.idleTime * 2.1) * .0025, run = this.runBlend;
         bob = this.bobBlend * (a.attackAge < .15 ? .3 : 1);
-        const pose = this.legacy ? smoothHandling(this, animationPose(a), a.index, dt) : EMPTY_POSE, knife = a.weapon.kind === 'knife', scoped = isScoped(a.weapon), { reload, draw, mag, chamber, cycle, slash, lift, knifeRoll, shell } = this.legacy ? pose : EMPTY_POSE, motion = this.legacy ? null : choreography(a, this.inspectLeft, aim, this.choreography);
+        const pose = this.legacy ? smoothHandling(this, animationPose(a), a.index, dt) : EMPTY_POSE, knife = a.weapon.kind === 'knife', scoped = isScoped(a.weapon), { reload, draw, mag, chamber, cycle, slash, lift, knifeRoll, shell } = this.legacy ? pose : EMPTY_POSE, motion = this.legacy ? null : choreography(a, this.inspectLeft, aim, this.choreography, !this.movement);
         if (this.movement) refineHandling(motion, a.weapon.kind);
         for (let i = 0; i < this.models.length; i++) {
             if (!this.models[i] && i === a.index) {
@@ -816,7 +816,7 @@ export class ViewModel {
                 g.position.x += .035 * (1 - focus);
                 g.position.y -= .065 * (1 - focus);
             }
-            if (!reduced && this.movement) this.movement.apply(g, focus, handling);
+            if (!reduced && this.movement) this.movement.apply(g, focus);
             g.rotation.z += inspect * .72 + this.strafe;
             g.rotation.y += inspect * .48;
             g.position.x -= inspect * .08;
@@ -916,7 +916,8 @@ export class ViewModel {
                 m.blendTime = Math.min(.10, m.blendTime + dt);
                 const blendT = m.blendTime / .10, blendF = blendT * blendT * (3 - 2 * blendT);
                 for (let k = 0; k < 6; k++) {
-                    const target = motion.root[k] * (reduced && motion.state === 'fire' && (k === 2 || k === 3) ? .35 : 1);
+                    const amplitude = reduced && motion.state === 'inspect' ? (k < 3 ? .72 : .52) : 1;
+                    const target = amplitude * motion.root[k] * (reduced && motion.state === 'fire' && (k === 2 || k === 3) ? .35 : 1);
                     r[k] = m.rootFrom[k] + (target - m.rootFrom[k]) * blendF;
                 }
                 g.position.x += r[0];
