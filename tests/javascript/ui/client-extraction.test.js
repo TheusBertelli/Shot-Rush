@@ -31,16 +31,16 @@ test('LAN ranking keeps stable ordering, FFA overtime ties and input unchanged',
 });
 
 test('scoreboard adapters retain mode-specific columns and update cache on LAN ping', () => {
-    const headers = [element('th'), element('th'), element('th')];
+    const headers = [element('th'), element('th')];
     const root = element('tbody'); root.closest = () => ({ querySelectorAll: () => headers });
     const p = { id: 'a', nick: 'A', player: true, rank: 1, kills: 3, deaths: 1, assists: 2, ffa: { points: 400, bestStreak: 3 } };
     withDocument({ 'score-rows': root }, () => {
         renderRows('score-rows', [p]);
-        assert.equal(root.children[0].children.length, 8);
+        assert.equal(root.children[0].children.length, 7);
         assert.ok(headers.every(h => !h.hidden));
         const original = root.children[0]; renderRows('score-rows', [p]); assert.equal(root.children[0], original);
         tableRows('score-rows', [p], 'a', 12, () => '#aaa');
-        assert.equal(root.children[0].children.length, 10);
+        assert.equal(root.children[0].children.length, 9);
         assert.equal(root.children[0].children.at(-1).textContent, '12 ms');
         tableRows('score-rows', [p], 'a', 24, () => '#aaa');
         assert.equal(root.children[0].children.at(-1).textContent, '24 ms');

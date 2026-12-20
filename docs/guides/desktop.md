@@ -1,6 +1,6 @@
-# Arena Afterglow 1.6.2-hotfix.1o — Desktop e instalação
+# Arena Afterglow 1.6.2-hotfix.1p — Desktop e instalação
 
-Motor e desktop 1.6.2-hotfix.1o; protocolo LAN 1. A API `/api/status` mantém `version: 1.0.0` como identificação de compatibilidade e `buildVersion: 1.6.2-hotfix.1o` como versão real.
+Motor e desktop 1.6.2-hotfix.1p; protocolo LAN 1. A API `/api/status` mantém `version: 1.0.0` como identificação de compatibilidade e `buildVersion: 1.6.2-hotfix.1p` como versão real.
 
 ## Preparação no Windows x64
 
@@ -20,12 +20,20 @@ F11 alterna fullscreen nativo do Electron. O shell persistente mantém áudio e 
 ## Distribuição
 
 Arquivos esperados após build bem-sucedido:
-- `dist/Arena-Afterglow-1.6.2-hotfix.1o-x64-setup.exe`
-- `dist/Arena-Afterglow-1.6.2-hotfix.1o-x64-portable.exe`
+- `dist/Arena-Afterglow-1.6.2-hotfix.1p-x64-setup.exe`
+- `dist/Arena-Afterglow-1.6.2-hotfix.1p-x64-portable.exe`
 
 A verificação pós-build inspeciona os recursos de `game/public`, 193 WAVs, runtime Python, ícones no `app.asar`, inicialização HTTP/WebSocket e fallback de porta ocupada. Os laboratórios e seus módulos históricos permanecem na Developer Edition, mas não integram os EXEs da etapa 6. A verificação pós-build compara os recursos de jogo com os originais byte a byte e rejeita recursos extras; os laboratórios são conferidos no código-fonte. Pacotes de áudio personalizados ficam excluídos. O instalador é por usuário, não assinado; políticas corporativas podem impedir sua execução. Não contorne essas políticas.
 
-O GitHub Actions é manual e usa a versão de `package.json` no nome do artefato. Executa testes JS e Python com servidor de teste antes do build e publica os EXEs e o ZIP de navegador como artefatos separados. Não publica releases automaticamente. O workflow ainda precisa ser executado em Windows para certificação. O lockfile existente permite usar npm ci em ambiente autorizado.
+## GitHub Actions
+
+O arquivo `.github/workflows/desktop-windows.yml` precisa estar no repositório. Um push na `main`, o envio de uma tag que comece com `v` ou **Actions → Arena Afterglow - Windows desktop → Run workflow** inicia a compilação. Uma nova execução da main cancela a anterior se ela ainda estiver em andamento.
+
+O runner Windows x64 instala as dependências pelo lockfile, prepara o Three.js local, roda os testes JavaScript e Python com servidor local e chama `npm run dist:win`. A etapa de verificação confere os arquivos empacotados, o servidor, os ícones e o áudio. O fluxo exige os dois EXEs e gera `SHA256SUMS.txt`.
+
+Abra a execução bem-sucedida em **Actions → Artifacts** e baixe o artefato com o sufixo `windows-x64-<número da execução>`. Ele fica disponível por 14 dias, sujeito às regras do repositório. Após extrair, compare os valores com `Get-FileHash -Algorithm SHA256 *.exe` no PowerShell. Use o instalador ou o portátil. Ambos são gerados sem assinatura digital.
+
+A opção de incluir o pacote de navegador só aparece na execução manual e vem desligada. O fluxo tem acesso de leitura ao conteúdo e guarda os arquivos como artefatos. A publicação de uma Release continua manual. O primeiro build real no GitHub permanece pendente.
 
 ## Segurança e diagnóstico
 

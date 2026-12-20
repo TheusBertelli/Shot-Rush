@@ -10,7 +10,7 @@ const localRecoil = { recoilPitch: 0, recoilYaw: 0 };
 import { landingDip, RULES } from '../engine/physics.js';
 import { mouseAngles, canAim } from '../entities/mouse-look.js';
 import { outcomeFor } from '../audio/cues.js';
-import { gameConfirm, gameDialog } from '../ui/native-controls.js?v=1.6.2-hotfix.1o';
+import { gameConfirm, gameDialog } from '../ui/native-controls.js?v=1.6.2-hotfix.1p';
 import { presentActorConfirmation, presentAssist, assistDelta } from '../ui/hit-feedback.js';
 import { appendKillFeedWeapon, topScore } from '../ui/score-hud.js';
 import { RoomChat } from '../ui/room-chat.js';
@@ -22,7 +22,7 @@ import { frameProfile, profileText, bindProfileExport, prepareProfile } from '..
 import { aimFov } from '../weapons/survival.js';
 import { validLoadout } from '../weapons/config.js';
 import { movementCrosshair, damageDirection, presentFFAMedal, followAlly, resetCombatHUD, clearLifeFeedback, spectatorNotice } from '../ui/combat-hud.js';
-import { Input } from '../entities/input.js';
+import { Input, bindAction } from '../entities/input.js';
 import { ShopUI } from '../ui/shop.js';
 import { loadSettings, bindSettings, applyHUDSettings, particleLimit } from '../ui/settings.js';
 import { loadMap } from '../world/map.js';
@@ -268,8 +268,9 @@ chat.onClose = () => {
     input.suspended = false;
     input.clear();
 };
-document.addEventListener('keydown', e => {
+bindAction(e => {
     if (chat.active) {
+        if (e.type !== 'keydown') return;
         if (e.code === 'Tab' || e.altKey || e.metaKey || (e.ctrlKey && !['KeyA', 'KeyC', 'KeyV', 'KeyX', 'KeyZ', 'KeyY', 'ArrowLeft', 'ArrowRight', 'Backspace', 'Delete', 'ControlLeft', 'ControlRight'].includes(e.code))) {
             if (e.cancelable)
                 e.preventDefault();
@@ -289,7 +290,7 @@ document.addEventListener('keydown', e => {
         }
         return;
     }
-    if (e.code === 'Enter' && !e.repeat && input.locked && matchId && !ended && !shopping && !settingsOpen && connected) {
+    if (input.action(e) === 'chat' && !e.repeat && input.locked && matchId && !ended && !shopping && !settingsOpen && connected) {
         e.preventDefault();
         e.stopImmediatePropagation();
         input.clear();
@@ -376,10 +377,10 @@ function closeShop() {
 $('lan-arsenal').onclick = openShop;
 $('lobby-shop').onclick = openShop;
 $('pause-shop').onclick = openShop;
-document.addEventListener('keydown', e => {
+bindAction(e => {
     if (e.repeat || chat.active || ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target?.tagName))
         return;
-    if (e.code === 'KeyB' && (input.locked || shopping)) {
+    if (input.action(e) === 'shop' && (input.locked || (shopping && e.code))) {
         e.preventDefault();
         shopping ? closeShop() : openShop();
     }
@@ -661,7 +662,7 @@ function acceptSnapshot(s, initial = false) {
         const win = s.winner || [];
         $('result-title').textContent = outcomeFor(win, matchSettings.mode === 'tdm' ? me.team : myId);
         $('result-note').textContent = `${s.reason} · Nova partida em ${Math.max(0, Math.ceil(s.restart))} s`;
-        resultMetrics('result-metrics', [['Eliminações', me.kills], ['Mortes', me.deaths], ['Dano', Math.round(me.damageDone ?? 0)], ['Assistências', me.assists ?? 0], ...(me.ffa ? [['Pontos FFA', me.ffa.points]] : []), ['Melhor sequência', me.ffa?.bestStreak ?? me.bestStreak ?? 0], ['Precisão', `${me.shots ? Math.round(100 * me.hits / me.shots) : 0}%`]]);
+        resultMetrics('result-metrics', [['Eliminações', me.kills], ['Mortes', me.deaths], ['Dano', Math.round(me.damageDone ?? 0)], ['Assistências', me.assists ?? 0], ['Melhor sequência', me.ffa?.bestStreak ?? me.bestStreak ?? 0], ['Precisão', `${me.shots ? Math.round(100 * me.hits / me.shots) : 0}%`]]);
     }
 }
 function presentShot(s) {
@@ -753,12 +754,12 @@ function hud() {
     if (!local || !latest)
         return;
     paintLanStatus(local, latest, map, player, myId, arsenal, input, ended, connected, waitingResume);
-    const rows = rankPlayers(latest.players, matchSettings), clock = `${Math.floor(Math.ceil(latest.left) / 60)}:${String(Math.ceil(latest.left) % 60).padStart(2, '0')}`, tdm = matchSettings.mode === 'tdm', sig = JSON.stringify([clock, latest.overtime, rows.map(p => [p.id, p.kills, p.deaths, p.assists, p.ffa]), latest.scores, tdm]);
+    const rows = rankPlayers(latest.players, matchSettings), clock = `${Math.floor(Math.ceil(latest.left) / 60)}:${String(Math.ceil(latest.left) % 60).padStart(2, '0')}`, tdm = matchSettings.mode === 'tdm', sig = JSON.stringify([clock, latest.overtime, rows.map(p => [p.id, p.nick, p.team, p.connected, p.kills, p.deaths, p.assists, p.ffa]), latest.scores, tdm]);
     if (sig !== lastBoard) {
         lastBoard = sig;
         topScore({ rows, isSelf: p => p.id === myId, color, clock: latest.overtime ? `PRORR. ${clock}` : clock, limit: matchSettings.limit, tdm, scores: latest.scores });
     }
-    const tab = input.locked && input.keys.has('Tab') && !ended;
+    const tab = input.locked && input.held('board') && !ended;
     show('scoreboard', tab);
     if (tab)
         tableRows('score-rows', rows, myId, ping, color);
@@ -1193,8 +1194,8 @@ document.addEventListener('arena-render-error', e => {
     show('lan-error', true);
     $('error-text').textContent = e.detail;
 });
-document.addEventListener('keydown', e => {
-    if (!chat.active && !e.repeat && e.code === 'KeyF' && input.locked && viewmodel)
+bindAction(e => {
+    if (!chat.active && !e.repeat && input.action(e) === 'inspect' && input.locked && viewmodel)
         viewmodel.inspect();
 });
 bindFullscreen(window, () => input.lockGameKeyboard());

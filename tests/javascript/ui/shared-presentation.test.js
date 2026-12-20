@@ -56,8 +56,8 @@ test('shared table helpers retain FFA defaults, K/D, self and cache semantics', 
         assert.ok(headers.every(h => !h.hidden));
         assert.equal(showFFAColumns(root, [{}]), false);
         assert.ok(headers.every(h => h.hidden));
-        assert.deepEqual(ffaColumns({}, true), [0, 0, 0]);
-        assert.deepEqual(ffaColumns({ assists: 2, ffa: { points: 250, bestStreak: 4 } }, true), [2, 250, 4]);
+        assert.deepEqual(ffaColumns({}, true), [0, 0]);
+        assert.deepEqual(ffaColumns({ assists: 2, ffa: { points: 250, bestStreak: 4 } }, true), [2, 4]);
         assert.deepEqual(ffaColumns({ assists: 2 }, false), []);
         assert.equal(killDeathRatio({ kills: 5, deaths: 0 }), '5.00');
         assert.equal(killDeathRatio({ kills: 5, deaths: 2 }), '2.50');

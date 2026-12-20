@@ -13,7 +13,7 @@ def module(page,name,code):
 def no_imports(s):return re.sub(r'^import .*?;\s*','',s,flags=re.M)
 NATIVE="const uiCue=()=>{};\n"+no_imports(source('js/ui/native-controls.js'))
 MENU="const insideGameHost=()=>false, publicGameURL=()=>null, navigateGame=()=>{}, syncGameRoute=()=>{};\n"+no_imports(source('js/ui/menu.js'))
-SETTINGS=source('js/engine/bloom-mode.js')+'\n'+source('js/ui/hardware-graphics.js')+'\n'+source('js/entities/mouse-look.js')+'\n'+no_imports(source('js/ui/settings.js'))
+SETTINGS=source('js/engine/bloom-mode.js')+'\n'+source('js/ui/hardware-graphics.js')+'\n'+source('js/entities/mouse-look.js')+'\n'+source('js/entities/bindings.js')+'\n'+no_imports(source('js/ui/score-hud.js'))+'\n'+no_imports(source('js/ui/key-editor.js'))+'\n'+no_imports(source('js/ui/settings.js'))
 CONFIG=no_imports(source('js/network/lobby/room-config.js')).replace('export ', '')
 PREVIEW=no_imports(source('js/ui/arena-preview.js'))
 MAPS={p.stem:json.loads(p.read_text(encoding='utf-8')) for p in (ROOT/'data/maps').glob('*.json') if p.stem in ('foundry','oasis','metro','outpost','courtyard','industrial-zone','maze','compound','resoforge')}
@@ -68,6 +68,16 @@ with sync_playwright() as p:
      page.locator('#fpsLimit + .game-select').click();page.get_by_role('option',name='120 FPS',exact=True).click();assert page.locator('#fpsLimit').input_value()=='120';controls(page)
      assert page.locator('#desktop-vsync').is_disabled();assert page.locator('#bloom + .game-select').is_visible();page.locator('#bloom + .game-select').click();page.get_by_role('option',name='Completo — HDR',exact=True).click();assert page.locator('#bloom').input_value()=='full';page.locator('#bloom + .game-select').click();page.get_by_role('option',name='Leve — localizado',exact=True).click();assert page.locator('#bloom').input_value()=='local';detail=page.locator('#surfaceDetail').input_value();page.locator('#decorationDistance + .game-select').click();page.get_by_role('option',name='Máxima · sem corte extra',exact=True).click();assert page.locator('#decorationDistance').input_value()=='ultra';page.locator('#localLighting + .game-select').click();page.get_by_role('option',name='Fixa · todas as luzes (maior custo)',exact=True).click();assert page.locator('#localLighting').input_value()=='fixed';assert page.locator('#surfaceDetail').input_value()==detail;page.locator('#auto-graphics').click();assert page.locator('#bloom').input_value() in ('off','local');assert page.locator('#quality').input_value()=='custom';assert page.locator('#quality option[value=competitive]').count()==0
      if w>=1000:viewport_fit(page,'#fpsLimit + .game-select',w,h);viewport_fit(page,'#auto-graphics',w,h)
+    if tab.get_attribute('data-settings-tab')=='controls':
+     page.locator('#binding-toggle').click()
+     reload_button=page.locator('[data-bind=reload]')
+     reload_button.click()
+     page.keyboard.press('j')
+     assert reload_button.inner_text()=='J'
+     page.locator('#binding-defaults').click()
+     assert reload_button.inner_text()=='R'
+     page.locator('#binding-toggle').click()
+     assert not page.locator('#binding-editor').is_visible()
     if tab.get_attribute('data-settings-tab')=='hud':
      assert not page.locator('#fpsLimit + .game-select').is_visible()
      page.locator('#profileSeconds + .game-select').click();page.get_by_role('option',name='120 segundos',exact=True).click();assert page.locator('#profileSeconds').input_value()=='120';controls(page)

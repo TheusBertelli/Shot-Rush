@@ -42,6 +42,11 @@ async function verifyPackage() {
         if (wav.length < 44 || wav.toString('ascii', 0, 4) !== 'RIFF' || wav.toString('ascii', 8, 12) !== 'WAVE')
             throw Error(`WAV invalido: ${name}`);
     }
+    for (const variant of ['win', 'loss', 'tie']) {
+        const wav = readFileSync(join(resources, 'game/public/music', 'board-' + variant + '.wav'));
+        if (wav.toString('ascii', 8, 12) !== 'WAVE' || wav.readUInt32LE(40) !== wav.length - 44)
+            throw Error('Trilha de placar inválida: ' + variant);
+    }
     const socket = await reservePort('127.0.0.1');
     const port = socket.port;
     await socket.close();

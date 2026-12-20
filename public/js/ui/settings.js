@@ -1,10 +1,12 @@
+import { defaultBindings, normalizeBindings } from '../entities/bindings.js';
+import { setupKeys } from './key-editor.js';
 import { bloomMode } from '../engine/bloom-mode.js';
 import { recommendGraphics, detectHardware } from './hardware-graphics.js';
 import { mouseDefaults, mouseRanges } from '../entities/mouse-look.js';
 // Individual graphics settings; older saved presets migrate to explicit values.
 export const graphicPresets = Object.freeze({ low: { renderScale: 70, shadows: 'off', surfaceDetail: 'low', decorationDistance: 'low', localLighting: 'low', particles: 'low', environmentEffects: 'off', antialias: true }, medium: { renderScale: 100, shadows: 'medium', surfaceDetail: 'medium', decorationDistance: 'medium', localLighting: 'medium', particles: 'medium', environmentEffects: 'low', antialias: true }, high: { renderScale: 125, shadows: 'high', surfaceDetail: 'high', decorationDistance: 'high', localLighting: 'high', particles: 'high', environmentEffects: 'medium', antialias: true }, ultra: { renderScale: 150, shadows: 'high', surfaceDetail: 'ultra', decorationDistance: 'ultra', localLighting: 'high', particles: 'ultra', environmentEffects: 'high', antialias: true } });
 const legacyCompetitive = { renderScale: 100, shadows: 'low', surfaceDetail: 'medium', decorationDistance: 'medium', localLighting: 'medium', particles: 'low', environmentEffects: 'off', antialias: false };
-export const defaults = Object.freeze({ ...mouseDefaults, fov: 90, quality: 'medium', fpsLimit: '0', bloom: 'off', profileSeconds: '60', sprint: false, crossColor: '#e8f5e8', crossSize: 8, telemetry: true, volume: .55, musicVolume: .22, effectsVolume: 1, uiVolume: 1, autoReload: true, adaptiveResolution: true, crossStyle: 'dynamic', crossGap: 5, crossThickness: 2, radarVisible: true, radarSize: 'normal', reducedMotion: false, crouchKey: 'both', ...graphicPresets.medium });
+export const defaults = Object.freeze({ ...mouseDefaults, bindings: defaultBindings, fov: 90, quality: 'medium', fpsLimit: '0', bloom: 'off', profileSeconds: '60', sprint: false, crossColor: '#e8f5e8', crossSize: 8, telemetry: true, volume: .55, musicVolume: .22, effectsVolume: 1, uiVolume: 1, autoReload: true, adaptiveResolution: true, crossStyle: 'dynamic', crossGap: 5, crossThickness: 2, radarVisible: true, radarSize: 'normal', reducedMotion: false, crouchKey: 'both', ...graphicPresets.medium });
 export function normalizeSettings(raw) {
     const v = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
     const preset = v.quality === 'competitive' ? legacyCompetitive : Object.hasOwn(graphicPresets, v.quality) ? graphicPresets[v.quality] : graphicPresets.medium, out = { ...defaults, ...preset };
@@ -27,6 +29,7 @@ export function normalizeSettings(raw) {
         out.decorationDistance = out.surfaceDetail;
     if (!['off', 'low', 'medium', 'high', 'fixed'].includes(v.localLighting))
         out.localLighting = out.surfaceDetail === 'ultra' ? 'high' : out.surfaceDetail;
+    out.bindings = normalizeBindings(v.bindings);
     out.bloom = bloomMode(v.bloom);
     if (typeof v.crossColor === 'string' && /^#[0-9a-f]{6}$/i.test(v.crossColor))
         out.crossColor = v.crossColor;
@@ -73,6 +76,10 @@ export function parseMouseNumber(text) {
 export function bindSettings(s, onChange) {
     const elements = [], numbers = [];
     let pending = 0, feedbackTimer = 0;
+    const syncKeys = setupKeys(s, () => {
+        refresh();
+        commit();
+    });
     function reflect(el, id) {
         if (el.type === 'checkbox')
             el.checked = s[id];
@@ -88,6 +95,7 @@ export function bindSettings(s, onChange) {
         for (const [el, id] of numbers)
             if (el !== editing)
                 el.value = s[id].toFixed(2);
+        syncKeys();
         const axis = document.querySelector('[data-mouse-axis]');
         if (axis)
             axis.hidden = !s.separateAxes;
@@ -115,6 +123,7 @@ export function bindSettings(s, onChange) {
             commit();
     }
     for (const id of Object.keys(defaults)) {
+        if (id === 'bindings') continue;
         const el = document.getElementById(id);
         if (!el)
             continue;
@@ -185,8 +194,10 @@ export function bindSettings(s, onChange) {
         b.addEventListener('click', () => {
             for (const t of tabs)
                 t.setAttribute('aria-pressed', String(t === b));
-            for (const p of document.querySelectorAll('[data-settings-category]'))
+            for (const p of document.querySelectorAll('[data-settings-category]')) {
                 p.hidden = p.dataset.settingsCategory !== b.dataset.settingsTab;
+                if (!p.hidden) p.scrollTop = 0;
+            }
             const panel = b.closest('.panel');
             if (panel)
                 panel.scrollTop = 0;

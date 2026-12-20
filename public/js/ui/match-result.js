@@ -1,7 +1,7 @@
 // Presentation only: derives labels from the final authoritative/local scoreboard.
 export const RESULT_SECONDS = 3.8;
 export function resultModel({ mode, map, rows = [], scores = {}, self, team, outcome }) {
-    const me = rows.find(p => p.id === self || p.player), other = rows.find(p => p !== me);
+    const me = rows.find(p => (self != null && p.id === self) || p.player), other = rows.find(p => p !== me);
     return { context: `${mode === 'tdm' ? 'TDM' : 'FFA'} · ${map || 'ARENA'}`.toUpperCase(), outcome,
         leftLabel: mode === 'tdm' ? 'ALIADOS' : `SEU PLACAR · #${me?.rank ?? '—'}`,
         left: mode === 'tdm' ? scores[team] ?? 0 : me?.kills ?? 0,
@@ -27,17 +27,10 @@ export function presentResult(model, { audio, finish, root = document, reduced =
     scene.dataset.outcome = model.outcome === 'VITÓRIA' ? 'win' : model.outcome === 'EMPATE' ? 'tie' : 'loss';
     if (reduced)
         scene.classList.add('result-reduced');
-    const frame = el('div', 'result-frame');
-    frame.setAttribute('aria-hidden', 'true');
-    const emblem = el('div', 'result-emblem', '');
-    emblem.setAttribute('aria-hidden', 'true');
-    const atmosphere = el('div', 'result-atmosphere');
-    atmosphere.setAttribute('aria-hidden', 'true');
-    for (let i = 0; i < 7; i++) {
-        const line = el('i', 'result-beam');
-        line.style.setProperty('--i', i);
-        atmosphere.append(line);
-    }
+    const banner = el('div', 'result-banner');
+    const insignia = el('div', 'result-insignia');
+    insignia.setAttribute('aria-hidden', 'true');
+    insignia.append(el('i', 'wing'), el('i', 'blade'), el('i', 'wing'));
     const side = (cls, label, value) => {
         const n = el('div', 'result-side ' + cls);
         n.append(el('small', '', label), el('b', '', String(value)));
@@ -47,7 +40,8 @@ export function presentResult(model, { audio, finish, root = document, reduced =
     row.append(side('result-left', model.leftLabel, model.left), title, side('result-right', model.rightLabel, model.right));
     const skip = el('button', 'result-skip', 'AVANÇAR  /  ENTER');
     skip.type = 'button';
-    scene.append(atmosphere, frame, emblem, el('p', 'result-context', model.context), row, skip);
+    banner.append(insignia, el('p', 'result-context', model.context), row);
+    scene.append(banner, skip);
     inner.hidden = true;
     overlay.append(scene);
     overlay.dataset.kind = 'cinema';
@@ -66,8 +60,10 @@ export function presentResult(model, { audio, finish, root = document, reduced =
         cue();
         cancelResult();
         finish?.();
+        audio?.showBoard?.();
     };
     const key = e => {
+        if (done) return;
         if (['Enter', 'Escape', 'Space'].includes(e.code) && !e.repeat) {
             e.preventDefault();
             e.stopImmediatePropagation();
@@ -76,12 +72,12 @@ export function presentResult(model, { audio, finish, root = document, reduced =
     };
     root.addEventListener('keydown', key, true);
     skip.addEventListener('click', complete);
-    const soundTimer = setTimeout(cue, reduced ? 0 : 900), endTimer = setTimeout(complete, reduced ? 1250 : RESULT_SECONDS * 1000);
+    const soundTimer = setTimeout(cue, reduced ? 0 : 320), endTimer = setTimeout(complete, reduced ? 1250 : RESULT_SECONDS * 1000);
     cleanup = () => {
         done = true;
         clearTimeout(soundTimer);
         clearTimeout(endTimer);
-        root.removeEventListener('keydown', key, true);
+        root.removeEventListener('keydown', key, { capture: true });
         scene.remove();
         inner.hidden = false;
         overlay.hidden = true;

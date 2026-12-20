@@ -25,7 +25,7 @@ import { drawArena } from './ui/arena-preview.js';
 import { createPlayer, stepPlayer, FIXED_DT, landingDip, RULES } from './engine/physics.js';
 import { BotSquad } from './entities/bot-ai.js';
 import { SoloMatch, standings, actorColor, teamScores } from './entities/solo.js';
-import { Input } from './entities/input.js';
+import { Input, bindAction } from './entities/input.js';
 import { loadSettings, bindSettings, applyHUDSettings, particleLimit } from './ui/settings.js';
 import { renderRows } from './ui/hud/solo-scoreboard.js';
 import { paintSoloHealth, paintSoloWeapon } from './ui/hud/solo-status.js';
@@ -61,8 +61,8 @@ try {
 catch {
 }
 let shopping = false, preparing = 0, entryPending = false, resultTimer = 0, goUntil = 0;
-document.addEventListener('keydown', e => {
-    if (e.code === 'Tab' && active && solo && input.locked) {
+bindAction(e => {
+    if (input.action(e) === 'board' && active && solo && input.locked) {
         e.preventDefault();
         boardClock = 0;
     }
@@ -122,14 +122,14 @@ function closeShop() {
 }
 $('shop-open').onclick = openShop;
 $('pause-shop').onclick = openShop;
-document.addEventListener('keydown', e => {
+bindAction(e => {
     if (e.repeat)
         return;
-    if (shopping && (e.code === 'KeyB' || e.code === 'Escape')) {
+    if (shopping && ((e.code && input.action(e) === 'shop') || e.code === 'Escape')) {
         e.preventDefault();
         closeShop();
     }
-    else if (active && input.locked && e.code === 'KeyB') {
+    else if (active && input.locked && input.action(e) === 'shop') {
         e.preventDefault();
         openShop();
     }
@@ -272,14 +272,14 @@ function endSolo() {
     renderRows('final-rows', solo.results);
     updateBoard(true);
     $('match-result').textContent = 'Seu desempenho';
-    resultMetrics('result-metrics', [['Eliminações', arsenal.kills], ['Mortes', solo.deaths], ['Dano', Math.round(arsenal.damageDone)], ['Assistências', solo.proxy.assists ?? 0], ...(solo.proxy.ffa ? [['Pontos FFA', solo.proxy.ffa.points]] : []), ['Melhor sequência', solo.proxy.ffa?.bestStreak ?? arsenal.bestStreak], ['Precisão', `${arsenal.shots ? Math.round(100 * arsenal.hits / arsenal.shots) : 0}%`]]);
+    resultMetrics('result-metrics', [['Eliminações', arsenal.kills], ['Mortes', solo.deaths], ['Dano', Math.round(arsenal.damageDone)], ['Assistências', solo.proxy.assists ?? 0], ['Melhor sequência', solo.proxy.ffa?.bestStreak ?? arsenal.bestStreak], ['Precisão', `${arsenal.shots ? Math.round(100 * arsenal.hits / arsenal.shots) : 0}%`]]);
     if (input.locked)
         document.exitPointerLock();
 }
 function updateBoard(force = false) {
     if (!solo)
         return;
-    const open = input.locked && input.keys.has('Tab') && !solo.ended;
+    const open = input.locked && input.held('board') && !solo.ended;
     if ($('scoreboard').hidden === open)
         show('scoreboard', open);
     if (!force && boardClock > 0)
@@ -939,8 +939,8 @@ function frame(now) {
     }
 }
 requestAnimationFrame(frame);
-document.addEventListener('keydown', e => {
-    if (!e.repeat && e.code === 'KeyF' && input.locked && viewmodel)
+bindAction(e => {
+    if (!e.repeat && input.action(e) === 'inspect' && input.locked && viewmodel)
         viewmodel.inspect();
 });
 bindFullscreen(window, () => input.lockGameKeyboard());
@@ -1006,10 +1006,10 @@ $('pause-training').onclick = openTrainingMenu;
 $('training-apply').onclick = () => closeTrainingMenu(true);
 $('training-restart').onclick = () => closeTrainingMenu(false, true);
 $('training-cancel').onclick = () => closeTrainingMenu(false);
-document.addEventListener('keydown', e => {
+bindAction(e => {
     if (e.repeat || e.ctrlKey || e.altKey || e.metaKey || !active || solo)
         return;
-    if (e.code === 'F3' && (input.locked || trainingMenuOpen || !$('pause').hidden)) {
+    if (input.action(e) === 'training' && (input.locked || (e.code && (trainingMenuOpen || !$('pause').hidden)))) {
         e.preventDefault();
         if (trainingMenuOpen)
             closeTrainingMenu(false);

@@ -16,6 +16,9 @@ def main():
         resources.extend((('/labs/' + file.name, file), ('/' + file.name, file)))
     for file in sorted((PUBLIC / 'js/labs').rglob('*.js')):
         resources.append(('/' + file.relative_to(PUBLIC).as_posix(), file))
+    for path in ('music/board-*.wav', 'css/arena-session.css', 'js/entities/bindings.js', 'js/ui/key-editor.js'):
+        for file in sorted(PUBLIC.glob(path)):
+            resources.append(('/' + file.relative_to(PUBLIC).as_posix(), file))
     if not resources:
         raise RuntimeError('No resources found')
     for path, file in resources:

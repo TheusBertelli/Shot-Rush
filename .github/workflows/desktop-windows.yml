@@ -1,25 +1,41 @@
 name: Arena Afterglow - Windows desktop
 on:
+  push:
+    branches: [main]
+    tags: ['v*']
   workflow_dispatch:
+    inputs:
+      player_browser:
+        description: Incluir também o pacote para navegador
+        type: boolean
+        required: false
+        default: false
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref == 'refs/heads/main' }}
 permissions:
   contents: read
 jobs:
   build:
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
-      - uses: actions/setup-python@v5
+          cache: npm
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
       - name: Install desktop build dependencies
-        shell: pwsh
-        run: |
-          if (Test-Path package-lock.json) { npm ci --no-audit --no-fund } else { npm install --no-audit --no-fund }
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        run: npm ci --no-audit --no-fund
       - name: Prepare local Three.js
         run: npm run prepare:desktop
       - name: Read package version
@@ -44,17 +60,38 @@ jobs:
             python -B -m unittest discover -s tests -t . -v
             if ($LASTEXITCODE -ne 0) { throw 'Falha nos testes Python' }
           } finally { if (-not $server.HasExited) { Stop-Process -Id $server.Id } }
-      - name: Build browser Player Edition
-        run: python -B tools/desktop/package-player.py --output release-browser/Arena-Afterglow-${{ steps.meta.outputs.version }}-Structural-Player-Browser.zip
-      - uses: actions/upload-artifact@v4
+      - name: Build and verify Windows x64 packages
+        run: npm run dist:win
+      - name: Verify installer and portable filenames and create checksums
+        shell: pwsh
+        env:
+          APP_VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $hashes = foreach ($kind in 'setup','portable') {
+            $file = Get-Item -LiteralPath "dist/Arena-Afterglow-$env:APP_VERSION-x64-$kind.exe"
+            if ($file.Length -lt 1MB) { throw "Executável incompleto $file" }
+            $hash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $($file.Name)"
+          }
+          $hashes | Set-Content -Path dist/SHA256SUMS.txt -Encoding ascii
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Arena-Afterglow-${{ steps.meta.outputs.version }}-windows-x64-${{ github.run_number }}
+          path: |
+            dist/*-x64-setup.exe
+            dist/*-x64-portable.exe
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      - name: Optional browser package
+        if: github.event_name == 'workflow_dispatch' && inputs.player_browser
+        run: python -B tools/desktop/package-player.py --output release-browser/Arena-Afterglow-${{ steps.meta.outputs.version }}-Player-Browser.zip
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'workflow_dispatch' && inputs.player_browser
         with:
           name: Arena-Afterglow-${{ steps.meta.outputs.version }}-player-browser
           path: release-browser/*.zip
           if-no-files-found: error
-      - name: Build and verify Windows x64 packages
-        run: npm run dist:win
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Arena-Afterglow-${{ steps.meta.outputs.version }}-desktop-windows-x64
-          path: dist/*.exe
-          if-no-files-found: error
+          retention-days: 14

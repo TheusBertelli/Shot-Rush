@@ -6,16 +6,16 @@
     "combat": {
       "files": 37,
       "peakMaxDbfs": -3.3553744464963424,
-      "medianRmsDbfs": -25.2419404276486,
-      "minRmsDbfs": -30.221451834195513,
-      "maxRmsDbfs": -16.61429817158513
+      "medianRmsDbfs": -24.4847551765083,
+      "minRmsDbfs": -28.728103930432507,
+      "maxRmsDbfs": -15.320624455375802
     },
     "cue": {
       "files": 16,
       "peakMaxDbfs": -3.3553744464963424,
       "medianRmsDbfs": -19.364130740841816,
       "minRmsDbfs": -23.327186716784745,
-      "maxRmsDbfs": -15.564769432029316
+      "maxRmsDbfs": -13.598652466342767
     },
     "foley": {
       "files": 127,
@@ -33,10 +33,10 @@
     },
     "music": {
       "files": 1,
-      "peakMaxDbfs": -6.588528836845434,
-      "medianRmsDbfs": -20.720854592797178,
-      "minRmsDbfs": -20.720854592797178,
-      "maxRmsDbfs": -20.720854592797178
+      "peakMaxDbfs": -6.563661935608472,
+      "medianRmsDbfs": -18.722993677981073,
+      "minRmsDbfs": -18.722993677981073,
+      "maxRmsDbfs": -18.722993677981073
     },
     "ui": {
       "files": 11,

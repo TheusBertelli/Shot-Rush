@@ -33,6 +33,9 @@ export class AudioManager extends ProceduralAudio {
         this.boundRoots = new WeakSet();
         this.musicTarget = null;
         this.resultEpoch = 0;
+        this.boardKey = null;
+        this.boardOpen = false;
+        this.boardLoad = null;
         this.lastConfirm = { body: -Infinity, head: -Infinity };
     }
     bindGestures(root = document) {
@@ -216,7 +219,7 @@ export class AudioManager extends ProceduralAudio {
     updatePolyphony() {
         if (!this.combatGain)
             return;
-        const loops = [...this.loops.keys()].filter(k => k !== 'menu').length;
+        const loops = [...this.loops.keys()].filter(k => k !== 'menu' && k !== 'board').length;
         const target = polyphonyGain(this.voices + loops);
         if (this.polyTarget !== target) {
             this.polyTarget = target;
@@ -238,7 +241,8 @@ export class AudioManager extends ProceduralAudio {
             const duration = this.samples.get(key)?.[0]?.duration ?? 3.3;
             this.resultUntil = (this.ctx?.currentTime ?? 0) + duration + .12;
             this.applyMix();
-            this.playCue(key, .96);
+            this.playCue(key, .87);
+            this.prepareBoard(key.slice(7));
             clearTimeout(this.resultTimer);
             const epoch = ++this.resultEpoch;
             this.resultTimer = setTimeout(() => {
@@ -318,10 +322,45 @@ export class AudioManager extends ProceduralAudio {
         this.smooth(this.music?.gain, this.musicVolume, .05);
         this.syncMusic();
     }
+    // Decode only this match's score. A navigation or restart invalidates pending work.
+    async prepareBoard(outcome) {
+        if (!this.ctx || !['win', 'loss', 'tie'].includes(outcome)) return;
+        const ticket = this.boardLoad = new AbortController();
+        const key = this.boardKey = 'board-' + outcome;
+        try {
+            const response = await fetch('./music/' + key + '.wav?v=1.6.2-hotfix.1p', { signal: ticket.signal });
+            if (!response.ok) return;
+            const buffer = await decodeSample(this.ctx, await response.arrayBuffer());
+            if (this.boardLoad !== ticket || this.menu) return;
+            this.samples.set(key, [buffer]);
+            this.syncMusic();
+        } catch {
+            // The result and the next round remain usable if the optional loop is unavailable.
+        }
+    }
+    showBoard() {
+        if (!this.boardKey || this.menu || this.boardOpen) return;
+        this.boardOpen = true;
+        // On skip, let the stinger tail fade instead of playing over the next phrase.
+        for (const voice of this.activeSamples.values()) {
+            if (voice.key.startsWith('result-')) this.smooth(voice.gain?.gain, 0, .12);
+        }
+        this.syncMusic();
+    }
+    clearBoard() {
+        this.boardLoad?.abort();
+        this.boardLoad = null;
+        if (this.loops.has('board')) this.stopLoop('board');
+        if (this.boardKey) this.samples.delete(this.boardKey);
+        this.boardKey = null;
+        this.boardOpen = false;
+    }
     // Keep a single looping source alive, even while muted in a match. No delayed stop callbacks.
     syncMusic() {
         if (this.ctx?.state !== 'running')
             return;
+        if (!this.menu && this.boardOpen && this.samples.has(this.boardKey) && !this.loops.has('board'))
+            this.startLoop('board', this.boardKey, null, .71, this.music);
         const wanted = this.menu && this.resultUntil <= this.ctx.currentTime;
         if (!this.loops.has('menu') && wanted && this.samples.has('menu')) {
             this.startLoop('menu', 'menu', null, 0, this.music);
@@ -334,6 +373,7 @@ export class AudioManager extends ProceduralAudio {
         }
     }
     stopAll(preserveResult = false) {
+        this.clearBoard();
         for (const id of [...this.loops.keys()])
             if (id !== 'menu')
                 this.stopLoop(id);
@@ -476,7 +516,7 @@ export class AudioManager extends ProceduralAudio {
             for (const n of route.nodes)
                 n.disconnect();
         };
-        this.activeSamples.set(src, { key, priority: pri, spatial: !!pos, distance: d, stop: () => {
+        this.activeSamples.set(src, { key, gain, priority: pri, spatial: !!pos, distance: d, stop: () => {
                 try {
                     src.stop();
                 }
@@ -495,7 +535,7 @@ export class AudioManager extends ProceduralAudio {
         src.buffer = this.samples.get(key)[0];
         src.loop = true;
         gain.gain.value = 0;
-        gain.gain.setTargetAtTime(volume, c.currentTime, id === 'menu' ? .18 : .035);
+        gain.gain.setTargetAtTime(volume, c.currentTime, id === 'menu' || id === 'board' ? .18 : .035);
         src.connect(gain);
         const route = this.route(key, pos, gain, bus);
         this.loops.set(id, { src, gain, ...route, spatial: !!pos });

@@ -1,3 +1,11 @@
+# 1.6.2-hotfix.1p — Placar, áudio e controles
+
+- Relógio central e retratos compactos em Solo e LAN. Saem os pontos individuais da faixa, da tabela e do resultado. Permanecem os totais por equipe e os critérios de classificação.
+- Vitória, derrota e empate têm animações, vinhetas e músicas de placar distintas. A trilha do menu e os 27 efeitos dos nove equipamentos foram retrabalhados.
+- Configurações com 20 ações remapeáveis, troca de atalhos ocupados e restauração de teclas independente da sensibilidade.
+- GitHub Actions para gerar e verificar o instalador e o portátil Windows x64 em cada envio à main, em tags v* e por acionamento manual.
+- [Prévia local](http://127.0.0.1:3000/labs/session-preview.html) e [relatório de validação](docs/releases/1.6.x/1.6.2-interface-audio.md).
+
 # 1.6.2-hotfix.1o — Vanguarda · Níveis de detalhe
 
 - Ajusta o detalhe dos operadores e dos nove equipamentos em terceira pessoa no Solo e na LAN. Considera a lente e a resolução efetiva, com margens diferentes para afastar e aproximar.

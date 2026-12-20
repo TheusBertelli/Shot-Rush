@@ -1,6 +1,6 @@
-# Instalação — Arena Afterglow — Desktop 1.6.2-hotfix.1o / Motor 1.6.2-hotfix.1o
+# Instalação — Arena Afterglow — Desktop 1.6.2-hotfix.1p / Motor 1.6.2-hotfix.1p
 
-> Para a versão desktop 1.6.2-hotfix.1o Electron no Windows x64, consulte [docs/guides/desktop.md](docs/guides/desktop.md). Este guia continua sendo o procedimento da versão de navegador.
+> Para a versão desktop 1.6.2-hotfix.1p Electron no Windows x64, consulte [docs/guides/desktop.md](docs/guides/desktop.md). Este guia continua sendo o procedimento da versão de navegador.
 
 ## 1. Preparação
 
@@ -44,7 +44,7 @@ A rede precisa permitir comunicação entre os PCs e acesso TCP à porta 3000. S
 
 ## 4. Atualizar uma instalação existente
 
-Para o **patch 1o**, feche o jogo e o servidor. Faça uma cópia da edição Developer **1.6.2-hotfix.1n**. Extraia o patch na raiz dessa edição, junto de `iniciar.bat`, e substitua os arquivos. Reinicie o servidor e confira `buildVersion` em `/api/status`. Confirme a versão `1.6.2-hotfix.1o`. O protocolo LAN continua em 1. Use a mesma versão no host e nos clientes. Se jogar pelo navegador, recarregue com Ctrl+F5.
+Para o **patch 1p**, feche o jogo e o servidor. Faça uma cópia da edição Developer **1.6.2-hotfix.1o**. Extraia o patch na raiz dessa edição, junto de `iniciar.bat`, e substitua os arquivos. Inclua a pasta `.github` para instalar o [workflow do Windows](docs/guides/desktop.md#github-actions). Reinicie o servidor e confira `buildVersion` em `/api/status`. Confirme a versão `1.6.2-hotfix.1p`. O protocolo LAN continua em 1. Use a mesma versão no host e nos clientes. Se jogar pelo navegador, recarregue com Ctrl+F5.
 
 As instruções a seguir tratam de migrações estruturais antigas. Para migrar de uma versão anterior à reorganização, extraia a Developer Edition completa em uma pasta nova; não sobrescreva arquivos antigos que foram realocados. O patch estrutural da etapa 6 é apenas para a etapa 5.5. Para jogar por navegador, use a Player Edition e suas instruções próprias. Não aplique patches diretamente sobre um EXE instalado. Consulte [distribuição](docs/guides/distribution.md).
 

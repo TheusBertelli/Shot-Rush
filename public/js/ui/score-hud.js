@@ -1,4 +1,5 @@
-import { WEAPONS, KNIFE, KNIFE_KEY } from '../weapons/config.js';
+import { defaultBindings, keyName } from '../entities/bindings.js';
+import { WEAPONS, KNIFE } from '../weapons/config.js';
 const $ = id => document.getElementById(id);
 let observedHeader = null, scoreObserver = null;
 // Measure only when layout changes (roster, resolution, mode or visibility).
@@ -33,6 +34,12 @@ function icon(kind) {
     svg.append(p);
     return svg;
 }
+let slotLabels = ['1', '2', '3'];
+export function setSlotBindings(keys = defaultBindings) {
+    slotLabels = [keys.primary, keys.secondary, keys.knife].map(keyName);
+    const slots = $('weapon-slots');
+    if (slots) slots.dataset.key = '';
+}
 export function equipmentSlots(equipped, index) {
     const root = $('weapon-slots'), key = `${equipped.join(',')}:${index}`;
     if (root.dataset.key === key)
@@ -45,67 +52,100 @@ export function equipmentSlots(equipped, index) {
             continue;
         const el = node('div', '', `weapon-slot${selected ? ' selected' : ''}`);
         el.dataset.weapon = id;
-        el.title = `${id === KNIFE ? KNIFE_KEY : n + 1} · ${w.name}`;
+        el.title = `${slotLabels[id === KNIFE ? 2 : n]} · ${w.name}`;
         el.setAttribute('aria-label', `${el.title}${selected ? ' · equipado' : ''}`);
-        el.append(node('kbd', id === KNIFE ? KNIFE_KEY : n + 1, 'slot-key keycap'), icon(w.id === 'laser' ? 'laser' : w.kind), node('b', w.name, 'slot-name'));
+        el.append(node('kbd', slotLabels[id === KNIFE ? 2 : n], 'slot-key keycap'), icon(w.id === 'laser' ? 'laser' : w.kind), node('b', w.name, 'slot-name'));
         root.append(el);
     }
 }
 export function scoreboardModel(rows, isSelf) {
     return rows.map(p => ({ id: p.id, name: isSelf(p) ? 'VOCÊ' : (p.nick ?? p.id), rank: p.rank, kills: p.kills, deaths: p.deaths, team: p.team, self: isSelf(p), connected: p.connected !== false }));
 }
+// Fixed vector art. No markup comes from participant names or network data.
+const helmet = [
+    'M5 18 6 9 12 4 24 3 31 9 32 19 26 17 10 17Z',
+    'M3 19 7 8 14 3 22 3 30 8 34 20 26 16 9 16Z',
+    'M5 18 5 11 10 7 13 2 23 2 26 7 31 11 31 18Z'
+];
+const visor = [
+    'M8 16 28 16 25 21 11 21Z',
+    'M8 15 16 16 17 20 11 20Z M28 15 20 16 19 20 25 20Z',
+    'M9 16 27 16 24 19 20 19 18 21 16 19 12 19Z'
+];
+function portrait(id) {
+    let seed = 0;
+    for (const c of String(id)) seed = (seed * 31 + c.charCodeAt(0)) >>> 0;
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 36 36');
+    svg.setAttribute('aria-hidden', 'true');
+    const layer = (d, fill) => {
+        const path = document.createElementNS(ns, 'path');
+        path.setAttribute('d', d);
+        path.setAttribute('fill', fill);
+        svg.append(path);
+    };
+    layer('M0 36 2 31 10 27 6 20 7 11 30 11 30 20 26 27 34 31 36 36Z', '#111a22');
+    layer('M0 36 3 32 10 29 15 36Z M36 36 33 32 26 29 21 36Z', 'currentColor');
+    layer(helmet[seed % 3], '#83909a');
+    layer('M18 4 26 6 31 11 31 16 18 14Z M9 22 18 20 27 22 22 30 14 30Z', '#414d58');
+    layer('M6 14 18 12 30 14 27 21 18 19 9 21Z', '#131c23');
+    layer(visor[Math.floor(seed / 3) % 3], 'currentColor');
+    layer('M11 9 14 5 18 5 16 10Z M12 23 17 22 17 27Z', '#d9e3e9');
+    if (seed % 2) layer('M19 4 21 4 24 12 21 11Z', 'currentColor');
+    return svg;
+}
+
 export function topScore({ rows, isSelf, color, clock, limit, tdm, scores }) {
     const strip = $('match-strip'), mini = $('participant-strip'), me = rows.find(isSelf);
-    const list = scoreboardModel(rows, isSelf);
-    strip.className = tdm ? 'command-team' : 'command-ffa';
-    mini.className = tdm ? 'command-team-grid' : 'command-ffa-grid';
-    strip.replaceChildren();
-    mini.replaceChildren();
     const extra = clock.startsWith('PRORR.');
-    const time = node('div', '', `command-time${extra ? ' overtime' : ''}`);
-    time.append(node('small', extra ? 'MORTE SÚBITA' : `META ${limit}`), node('strong', extra ? clock.slice(7) : clock));
-    const team = (name, score, c, own) => {
-        const el = node('div', '', `command-team-score${own ? ' own-team' : ''}`);
-        el.style.setProperty('--side', c);
-        el.append(node('small', name + (own ? ' · SUA EQUIPE' : '')), node('b', score));
-        return el;
-    };
-    if (tdm)
-        strip.append(team('AZUL', scores.blue, '#83bff1', me?.team === 'blue'), time, team('VERMELHO', scores.red, '#f18a84', me?.team === 'red'));
-    else {
-        const pos = node('div', '', 'command-position');
-        pos.append(node('small', 'SUA POSIÇÃO'), node('b', `${me?.rank ?? '—'}º / ${rows.length}`));
-        strip.append(pos, time);
-        if (me?.ffa) {
-            const stats = node('div', '', 'command-ffa-stats');
-            stats.setAttribute('aria-label', 'Desempenho FFA');
-            stats.append(node('small', 'PONTOS DE DESEMPENHO'), node('b', `${me.ffa.points} PTS`, 'ffa-points'), node('small', `ASS. ${me.assists ?? 0} · SEQ. ${me.ffa.streak ?? 0} · REC. ${me.ffa.bestStreak ?? 0}`, 'ffa-detail'));
-            strip.append(stats);
+    const mode = tdm ? 'team' : 'free';
+    const key = JSON.stringify([mode, me?.id, rows.map(p => [p.id, p.nick, p.team, color(p), p.connected])]);
+    if (mini.dataset.lineup !== key) {
+        mini.dataset.lineup = key;
+        strip.className = 'arena-clock';
+        mini.className = 'arena-lineup';
+        strip.replaceChildren();
+        mini.replaceChildren();
+        const side = (team, value) => {
+            const el = node('b', value, 'team-total ' + team);
+            const title = team === 'blue' ? 'Azul' : 'Vermelho';
+            el.title = title + (me?.team === team ? ' · Sua equipe' : '');
+            return el;
+        };
+        if (tdm) strip.append(side('blue', scores.blue));
+        strip.append(node('time'));
+        if (tdm) strip.append(side('red', scores.red));
+        const half = Math.ceil(rows.length / 2);
+        const groups = [node('div', '', 'lineup-left'), node('div', '', 'lineup-right')];
+        for (const [i, p] of rows.entries()) {
+            const self = isSelf(p), name = self ? 'VOCÊ' : p.nick ?? p.id;
+            const index = tdm ? Number(p.team === 'red') : Number(i >= half);
+            const card = node('div', '', 'pilot' + (self ? ' self' : '') + (p.connected === false ? ' offline' : ''));
+            const tint = tdm ? (index ? '#ff8882' : '#8ed5ff') : color(p);
+            card.style.setProperty('--tint', tint || '#d3c9bc');
+            card.setAttribute('aria-label', String(name) + (p.connected === false ? ' desconectado' : ''));
+            card.append(portrait(p.id), node('small', name));
+            groups[index].append(card);
         }
+        mini.append(...groups);
+        updateScoreBounds();
     }
-    const make = (p) => {
-        const orig = rows.find(r => r.id === p.id), card = node('div', '', `command-player${p.self ? ' you' : ''}${p.connected ? '' : ' offline'}`);
-        card.style.setProperty('--side', color(orig) || '#d0c5bc');
-        card.title = `${orig.nick ?? orig.id} · ${p.rank}º · ${p.kills} eliminações · ${p.deaths} mortes`;
-        card.append(node('small', `#${p.rank}${p.self ? ' · VOCÊ' : ''}`, 'command-rank'), node('strong', p.name, 'command-name'), node('b', p.kills, 'command-kills'));
-        return card;
-    };
+    const time = strip.querySelector('time');
+    time.textContent = extra ? clock.slice(7) : clock;
+    time.classList.toggle('overtime', extra);
+    time.setAttribute('aria-label', extra ? 'Prorrogação ' + time.textContent : clock);
     if (tdm) {
-        for (const t of ['blue', 'red']) {
-            const g = node('div', '', 'command-team-group');
-            for (const p of list.filter(p => p.team === t))
-                g.append(make(p));
-            mini.append(g);
-        }
+        strip.firstElementChild.textContent = scores.blue;
+        strip.lastElementChild.textContent = scores.red;
     }
-    else
-        for (const p of list)
-            mini.append(make(p));
     const context = $('score-context');
-    if (context)
-        context.textContent = `${tdm ? 'MATA-MATA EM EQUIPE · ' + scores.blue + ' × ' + scores.red : 'TODOS CONTRA TODOS'} · ${clock} · META ${limit} · SUA POSIÇÃO GERAL ${me?.rank ?? '—'}º DE ${rows.length}${!tdm && me?.ffa ? ` · ${me.ffa.points} PTS · ${me.assists ?? 0} ASS. · ${Math.max(0, (rows[0]?.kills ?? 0) - me.kills)} ABATES ATRÁS DO LÍDER` : ''}`;
-    updateScoreBounds();
+    if (context) {
+        const label = tdm ? 'EQUIPES · ' + scores.blue + ' × ' + scores.red : 'TODOS CONTRA TODOS';
+        context.textContent = label + ' · ' + clock + ' · META ' + limit + ' · ' + (me?.rank ?? '—') + 'º DE ' + rows.length;
+    }
 }
+
 export function appendKillFeedWeapon(line, attacker, w, victim, wallbang = false) {
     line.append(document.createTextNode(attacker + ' › '));
     if (w) {

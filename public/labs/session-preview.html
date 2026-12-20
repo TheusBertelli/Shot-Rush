@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <base href="/">
+    <title>Arena Afterglow · Placar e áudio</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/identity.css">
+    <link rel="stylesheet" href="css/release.css">
+    <link rel="stylesheet" href="css/ember-vector.css">
+    <link rel="stylesheet" href="css/command-hud.css">
+    <link rel="stylesheet" href="css/flow-polish.css">
+    <link rel="stylesheet" href="css/nightfall.css">
+    <link rel="stylesheet" href="css/native-interface.css">
+    <link rel="stylesheet" href="css/centered-interface.css">
+    <link rel="stylesheet" href="css/match-result.css">
+    <link rel="stylesheet" href="css/arena-session.css">
+    <style>
+        html,body { min-height:100%; height:auto; overflow:auto; background:#10141a; color:#f2eee8; }
+        #hud { position:relative; display:block; height:118px; background:linear-gradient(152deg,#536373,#a18e79); }
+        #console { width:min(680px,92vw); margin:clamp(24px,6vh,66px) auto; font:15px/1.5 system-ui; }
+        #console h1 { font:750 clamp(28px,5vw,46px)/1.2 system-ui; letter-spacing:-.04em; margin:5px 0 24px; }
+        #console small { color:#f6ab62; font:700 12px system-ui; letter-spacing:.14em; }
+        #console section { border-top:1px solid #39414b; padding:16px 0; display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+        #console h3 { margin:0 auto 0 0; font:600 15px system-ui; width:115px; }
+        #console button,#console select { margin:0; border:1px solid #4b535f; border-radius:3px; background:#242c36; color:inherit; min-height:40px; width:auto; padding:8px 13px; font:600 14px system-ui; cursor:pointer; }
+        #console button:hover,#console button[aria-pressed=true] { color:#12171b; background:#ffb46b; }
+        #console p { color:#bdc8d3; margin:12px 0; font-size:14px; }
+        #console input { accent-color:#ffb46b; width:130px; }
+        @media(max-width:600px) { #console h3 { width:100%; margin-bottom:5px; } }
+    </style>
+</head>
+<body>
+    <div id="hud"><div id="match-header"><div id="match-strip"></div><div id="participant-strip"></div></div></div>
+    <main id="console">
+        <small>ARENA AFTERGLOW &nbsp; / &nbsp; LABORATÓRIO</small>
+        <h1>Placar e áudio</h1>
+        <section><h3>Modo</h3><button data-mode="ffa">Todos contra todos</button><button data-mode="tdm">Mata-mata em equipe</button></section>
+        <section><h3>Fim da partida</h3><button data-outcome>Vitória</button><button data-outcome>Derrota</button><button data-outcome>Empate</button></section>
+        <section><h3>Arsenal</h3><select id="weapon" aria-label="Equipamento"></select><button id="shot">Ouvir efeito</button></section>
+        <section><h3>Volume geral</h3><input id="gain" aria-label="Volume geral" type="range" min="0" max="100" value="48"><button id="music">Ouvir menu</button><button id="stop">Parar</button></section>
+        <p id="status" role="status">Escolha um resultado para ver a animação e ouvir a trilha do placar. Os jogadores são simulados.</p>
+    </main>
+    <div id="match-phase" hidden><div class="phase-inner"></div></div>
+    <section class="overlay final-result" id="match-end" hidden>
+        <div class="panel">
+            <div class="eyebrow">RESULTADO DA PARTIDA</div>
+            <h2 id="match-reason"></h2><p id="match-summary"></p>
+            <div class="result-metrics" id="result-metrics"></div>
+            <div class="final-board">
+                <table class="score-table">
+                    <thead><tr><th>#</th><th>JOGADOR</th><th>ELIM.</th><th>MORTES</th><th data-ffa hidden>ASS.</th><th data-ffa hidden>SEQ.</th><th>K/D</th></tr></thead>
+                    <tbody id="final-rows"></tbody>
+                </table>
+            </div>
+            <button id="close" class="primary">VOLTAR À PRÉVIA</button>
+        </div>
+    </section>
+    <script type="module" src="js/labs/session-preview.js?v=1.6.2-hotfix.1p"></script>
+</body>
+</html>

@@ -16,7 +16,7 @@ export function showFFAColumns(root, rows) {
 }
 
 export function ffaColumns(p, enabled) {
-    return enabled ? [p.assists ?? 0, p.ffa?.points ?? 0, p.ffa?.bestStreak ?? 0] : [];
+    return enabled ? [p.assists ?? 0, p.ffa?.bestStreak ?? 0] : [];
 }
 
 export function killDeathRatio(p) {

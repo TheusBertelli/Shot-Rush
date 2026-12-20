@@ -62,22 +62,24 @@ with sync_playwright() as p:
             page.evaluate("()=>{document.getElementById('match-header').hidden=false;document.getElementById('scoreboard').hidden=true;}")
             module=without_imports(read('js/ui/score-hud.js'))
             page.evaluate("""async code=>{window.score=await import('data:text/javascript;charset=utf-8,'+encodeURIComponent(code))}""",module)
-            for key,points,assists,streak in [('initial',0,0,0),('afterKills',300,0,3),('afterAssist',350,1,3)]:
+            for key in ('initial','afterKills','afterAssist'):
                 page.evaluate("""({rows,name})=>score.topScore({rows,isSelf:p=>name==='index'?p.player:p.id==='a',color:()=> '#db9358',clock:'9:00',limit:50,tdm:false,scores:{blue:0,red:0}})""",dict(rows=fixture[key],name=name))
-                stats=page.locator('#match-strip .command-ffa-stats');assert stats.is_visible()
-                assert stats.locator('.ffa-points').inner_text()==f'{points} PTS'
-                assert f'ASS. {assists} · SEQ. {streak}' in stats.inner_text()
-                rect=stats.bounding_box();assert rect and rect['x']>=0 and rect['x']+rect['width']<=width
+                assert page.locator('#participant-strip .pilot').count()==len(fixture[key])
+                assert page.locator('#participant-strip .pilot.self').count()==1
+                assert page.locator('#match-strip time').inner_text()=='9:00'
+                assert 'PTS' not in page.locator('#match-header').inner_text()
+                rect=page.locator('#match-header').bounding_box()
+                assert rect and rect['x']>=0 and rect['x']+rect['width']<=width
             page.evaluate("""()=>score.topScore({rows:[{id:'a',nick:'A',team:'blue',player:true,rank:1,kills:1,deaths:0}],isSelf:p=>p.id==='a',color:()=> '#db9358',clock:'9:00',limit:75,tdm:true,scores:{blue:1,red:0}})""")
-            assert page.locator('#match-strip .command-ffa-stats').count()==0
+            assert page.locator('#match-strip .team-total').all_text_contents()==['1','0']
             page.evaluate("()=>document.getElementById('scoreboard').hidden=false")
             code="const $=id=>document.getElementById(id),myId='a',ping=0,actorColor=()=> '#db9358',color=actorColor,text=(tag,value)=>{const e=document.createElement(tag);e.textContent=value;return e;};\n"+line+'\nwindow.renderTest='+('renderRows' if name=='index' else '(id,rows)=>tableRows(id,rows,myId,ping,color)')+';'
             page.add_script_tag(content=code)
             page.evaluate('''()=>renderTest('score-rows',Array.from({length:8},(_,i)=>({id:i?'b'+i:'a',nick:'Jogador '+i,player:!i,rank:i+1,kills:8-i,deaths:i,assists:2,ffa:{points:800,streak:1,bestStreak:5}})))''')
             assert page.locator('#score-rows tr').count()==8
-            assert page.locator('#scoreboard th[data-ffa]:visible').count()==3
-            assert page.locator('#score-rows tr').first.locator('td').count()==(8 if name=='index' else 10)
-            assert page.locator('#score-rows tr').first.inner_text().find('800')>=0
+            assert page.locator('#scoreboard th[data-ffa]:visible').count()==2
+            assert page.locator('#score-rows tr').first.locator('td').count()==(7 if name=='index' else 9)
+            assert page.locator('#score-rows tr').first.inner_text().find('800')<0
             page.evaluate("()=>renderTest('score-rows',[{id:'a',nick:'A',team:'blue',player:true,rank:1,kills:2,deaths:1}])")
             assert page.locator('#scoreboard th[data-ffa]:visible').count()==0
             assert page.locator('#score-rows tr').first.locator('td').count()==(5 if name=='index' else 7)
@@ -114,6 +116,6 @@ with sync_playwright() as p:
             page.clock.run_for(10000)
             assert not any(row.is_visible() for row in (banner, award, assist))
             page.evaluate("""()=>score.topScore({rows:[{id:'a',player:true,rank:1,kills:1,deaths:0}],isSelf:p=>p.id==='a',color:()=> '#db9358',clock:'PRORR. 0:59',limit:50,tdm:false,scores:{blue:0,red:0}})""")
-            assert page.locator('.command-time.overtime').is_visible();assert 'MORTE SÚBITA' in page.locator('.command-time.overtime').inner_text()
+            assert page.locator('#match-strip time.overtime').get_attribute('aria-label')=='Prorrogação 0:59'
             print(f'{name} {width}x{height} OK');page.close()
     browser.close()

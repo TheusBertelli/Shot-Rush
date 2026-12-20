@@ -1,3 +1,4 @@
+import { actionMap, defaultBindings } from './bindings.js';
 import { fullscreenHost, enterGameFullscreen } from '../audio/session.js';
 import { MouseMotion, requestMouseLock } from './mouse-look.js';
 // Keyboard Lock is a top-level capability. Keep it working with the persistent audio host.
@@ -29,46 +30,67 @@ export function keyPolicy(e, crouchKey = 'both') {
         return 'block';
     return 'pass';
 }
+const movementActions = new Set(['forward', 'back', 'left', 'right', 'shift', 'crouch', 'jump']);
+const mouseButtons = ['Mouse0', 'Mouse1', 'Mouse2', 'Mouse3', 'Mouse4'];
+function eventCode(e) {
+    return e.code || mouseButtons[e.button] || '';
+}
+export function bindAction(handler, capture = false) {
+    document.addEventListener('keydown', handler, capture);
+    document.addEventListener('mousedown', handler, capture);
+}
 export class Input {
     constructor(canvas, onLock) {
         this.canvas = canvas;
         this.crouchKey = 'both';
         this.keys = new Set();
+        this.bindings = defaultBindings;
+        this.mapping = actionMap(this.bindings, this.crouchKey);
         this.mouse = new MouseMotion();
         this.rawMouse = true;
         this.mouseSmoothing = 0;
         this.jump = false;
         this.ads = false;
         this.onLock = onLock;
-        document.addEventListener('keydown', e => {
-            if (!this.locked || this.suspended)
-                return;
-            const policy = keyPolicy(e, this.crouchKey);
-            if (policy === 'pass')
-                return;
-            if (e.cancelable)
-                e.preventDefault();
-            if (policy === 'block') {
-                if (e.metaKey || e.altKey || /^(Alt|Meta)/.test(e.code))
-                    this.clear();
+        const down = e => {
+            if (!this.locked || this.suspended) return;
+            const code = eventCode(e);
+            const action = this.mapping.get(code);
+            const modifier = code === 'ControlLeft' || code === 'ControlRight';
+            const blocked = e.metaKey || e.altKey || (e.ctrlKey && !code.startsWith('Mouse') &&
+                !modifier && ((this.crouchKey === 'c' && !this.held('crouch')) || !movementActions.has(action)));
+            if (blocked || (!action && keyPolicy(e, this.crouchKey) !== 'pass')) {
+                if (e.cancelable) e.preventDefault();
+                if (e.metaKey || e.altKey) this.clear();
                 e.stopImmediatePropagation();
                 return;
             }
-            if (e.code === 'Space' && !e.repeat)
-                this.jump = true;
-            if (!e.repeat) {
-                if (/^Digit[1-4]$/.test(e.code))
-                    this.selection = Number(e.code.at(-1)) - 1;
-                if (e.code === 'KeyR')
-                    this.reload = true;
-            }
-            this.keys.add(e.code);
-        }, true);
-        document.addEventListener('keyup', e => {
-            this.keys.delete(e.code);
-            if (this.locked && !this.suspended && keyPolicy(e, this.crouchKey) !== 'pass' && e.cancelable)
-                e.preventDefault();
-        }, true);
+            if (!action) return;
+            if (e.cancelable) e.preventDefault();
+            if (e.repeat) return;
+            this.keys.add(code);
+            if (action === 'jump') this.jump = true;
+            if (action === 'fire') this.fire = this.press = true;
+            if (action === 'ads') this.ads = true;
+            if (action === 'reload') this.reload = true;
+            if (action === 'primary') this.selection = 0;
+            if (action === 'secondary') this.selection = 1;
+            if (action === 'knife') this.selection = 2;
+            if (action === 'next') this.cycle = 1;
+            if (action === 'previous') this.cycle = -1;
+        };
+        const up = e => {
+            const code = eventCode(e);
+            this.keys.delete(code);
+            if (this.mapping.get(code) === 'ads') this.ads = false;
+            if (this.mapping.get(code) === 'fire') this.fire = false;
+            if (this.locked && !this.suspended && e.cancelable &&
+                (this.mapping.has(code) || keyPolicy(e, this.crouchKey) !== 'pass')) e.preventDefault();
+        };
+        document.addEventListener('keydown', down, true);
+        document.addEventListener('keyup', up, true);
+        document.addEventListener('mousedown', down, true);
+        document.addEventListener('mouseup', up, true);
         const host = fullscreenHost();
         const fsChange = () => {
             if (!host.document.fullscreenElement && host.document.documentElement.dataset.desktopFullscreen !== 'true') {
@@ -86,22 +108,6 @@ export class Input {
             if (this.locked && !this.suspended) {
                 this.mouse.push(e.movementX, e.movementY, performance.now());
             }
-        });
-        document.addEventListener('mousedown', e => {
-            if (!this.locked || this.suspended)
-                return;
-            if (e.button === 2)
-                this.ads = true;
-            if (e.button === 0) {
-                this.fire = true;
-                this.press = true;
-            }
-        });
-        document.addEventListener('mouseup', e => {
-            if (e.button === 2)
-                this.ads = false;
-            if (e.button === 0)
-                this.fire = false;
         });
         document.addEventListener('wheel', e => {
             if (this.locked) {
@@ -157,7 +163,17 @@ export class Input {
         });
         return this.lockRequest;
     }
+    action(e) {
+        return this.mapping.get(eventCode(e));
+    }
+    held(action) {
+        return this.keys.has((this.bindings || defaultBindings)[action]);
+    }
     configureMouse(s) {
+        this.crouchKey = s.crouchKey ?? 'both';
+        this.bindings = s.bindings || defaultBindings;
+        this.mapping = actionMap(this.bindings, s.crouchKey);
+        this.clear();
         this.rawMouse = s.rawMouse;
         this.mouseSmoothing = s.mouseSmoothing;
     }
@@ -179,8 +195,12 @@ export class Input {
         return this.mouse.consume(dt, this.mouseSmoothing);
     }
     movement(sprint) {
-        const has = (...a) => a.some(x => this.keys.has(x));
-        return { forward: has('KeyW'), back: has('KeyS'), left: has('KeyA'), right: has('KeyD'), shift: has('ShiftLeft', 'ShiftRight'), crouch: has(...(this.crouchKey === 'c' ? ['KeyC'] : CROUCH_KEYS)), sprint };
+        const ctrl = (this.keys.has('ControlLeft') && this.mapping?.get('ControlLeft') === 'crouch') ||
+            (this.keys.has('ControlRight') && this.mapping?.get('ControlRight') === 'crouch');
+        const shift = this.held('shift') || (this.keys.has('ShiftRight') && this.mapping?.get('ShiftRight') === 'shift');
+        return { forward: this.held('forward'), back: this.held('back'), left: this.held('left'),
+            right: this.held('right'), shift, crouch: this.held('crouch') ||
+                (this.crouchKey !== 'c' && ctrl), sprint };
     }
     sample(sprint) {
         const s = { ...this.movement(sprint), jump: this.jump };

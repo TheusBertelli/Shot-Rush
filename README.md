@@ -1,10 +1,18 @@
 # Arena Afterglow
 
-**Motor 1.6.2-hotfix.1o · Desktop 1.6.2-hotfix.1o · Protocolo LAN 1 · Licença MIT · Windows / navegador**
+**Motor 1.6.2-hotfix.1p · Desktop 1.6.2-hotfix.1p · Protocolo LAN 1 · Licença MIT · Windows / navegador**
 
 **FPS tático 3D para navegador, em português, com partidas offline e multiplayer em rede local.**
 
 Arena Afterglow combina movimentação responsiva, combate de arena e uma estética industrial low-poly. Jogue sozinho, treine sua mira ou reúna amigos na mesma rede, sem contas, serviços externos ou servidor de internet. O projeto usa JavaScript modular, Three.js e um servidor Python autoritativo.
+
+## 1.6.2-hotfix.1p — Placar, áudio e controles
+
+O relógio fica entre os retratos dos jogadores. No mata-mata em equipe, os totais azul e vermelho aparecem ao lado do tempo. Abra o placar para conferir eliminações, mortes e outras estatísticas. O fim da partida ganhou animações e músicas próprias para vitória, derrota e empate. O menu e os nove equipamentos também têm novos sons.
+
+Em **Configurações → Controles → Configurar teclas**, clique em uma ação e pressione a tecla desejada. Para atribuir um botão do mouse, clique novamente sobre a mesma ação com esse botão. Esc cancela. Se a tecla já estiver ocupada, as duas ações trocam de atalho.
+
+Na edição Developer, abra a [prévia de placar e áudio](http://127.0.0.1:3000/labs/session-preview.html) com o servidor em execução. Consulte o [relatório da 1p](docs/releases/1.6.x/1.6.2-interface-audio.md) e o [guia do build automático para Windows](docs/guides/desktop.md#github-actions).
 
 ## 1.6.2-hotfix.1o — Vanguarda · Etapa 8 de 8
 
