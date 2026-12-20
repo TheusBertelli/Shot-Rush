@@ -29,3 +29,26 @@ test('short ramp contacts do not emit land and real landings have a cooldown',()
  motionAudio(s,p,dt);for(let i=0;i<10;i++){p.grounded=false;p.vy=-2.1;assert.deepEqual(motionAudio(s,p,dt),[]);p.grounded=true;p.vy=0;assert.deepEqual(motionAudio(s,p,dt),[]);}
  p.grounded=false;p.vy=-6;motionAudio(s,p,dt);p.grounded=true;p.vy=0;assert.equal(motionAudio(s,p,dt)[0].type,'land');p.grounded=false;p.vy=-6;motionAudio(s,p,dt);p.grounded=true;p.vy=0;assert.deepEqual(motionAudio(s,p,dt),[]);
 });
+
+test('wooden crate contacts use the wood bank, with distinct dry steps and heavier landings', async () => {
+    const { footMaterial } = await import('../../../public/js/world/surfaces.js');
+    const map = { blocks: [{ x: 0, y: 0, z: 0, h: 1, w: 2, d: 2, material: 'crate' }], ramps: [] };
+    assert.equal(footMaterial(map, { x: 0, y: 1, z: 0 }), 'wood');
+    assert.equal(footMaterial(map, { x: 2, y: 0, z: 0 }), 'stone');
+    const sounds = manifest.filter(n => /^ag-(step|land)-wood-/.test(n));
+    assert.equal(sounds.length, 6);
+    const buffers = sounds.map(name => fs.readFileSync(new URL(name, dir)));
+    for (const [i, pcm] of buffers.entries()) {
+        assert.ok(!buffers.slice(0, i).some(b => b.equals(pcm)));
+        let energy = 0, tail = 0;
+        for (let j = 44; j < pcm.length; j += 2) {
+            const power = (pcm.readInt16LE(j) / 32768) ** 2;
+            energy += power;
+            if (j >= 44 + .10 * 48000 * 2) tail += power;
+        }
+        const rms = Math.sqrt(2 * energy / (pcm.length - 44));
+        const step = sounds[i].startsWith('ag-step-');
+        assert.ok(step ? rms > .03 && rms < .063 : rms > .134 && rms < .15, sounds[i]);
+        assert.ok(tail / energy < (step ? .035 : .15), sounds[i]);
+    }
+});

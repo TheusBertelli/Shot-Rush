@@ -107,6 +107,12 @@
   background: #11151bee;
   padding-inline: 2px;
 }
+#hud .arena-lineup small.pilot-kills {
+  display: block;
+  font: 800 clamp(12px,1vw,15px)/1.2 system-ui;
+  font-variant-numeric: tabular-nums;
+  padding: 1px 0 2px;
+}
 #hud .pilot.self small {
   background: #ffb354;
   color: #191717;
@@ -128,7 +134,8 @@
 }
 @media(max-width:630px) {
   #hud #match-header { width: 83vw; }
-  #hud .arena-lineup small { display: none; }
+  #hud .arena-lineup small:not(.pilot-kills) { display: none; }
+  #hud .arena-lineup small.pilot-kills { font-size: 11px; }
   .arena-lineup>div { gap: 1px; }
   .pilot.self::after {
     content: "";

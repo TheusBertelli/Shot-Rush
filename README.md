@@ -1,10 +1,16 @@
 # Arena Afterglow
 
-**Motor 1.6.2-hotfix.1p · Desktop 1.6.2-hotfix.1p · Protocolo LAN 1 · Licença MIT · Windows / navegador**
+**Motor 1.6.2-hotfix.1q · Desktop 1.6.2-hotfix.1q · Protocolo LAN 1 · Licença MIT · Windows / navegador**
 
 **FPS tático 3D para navegador, em português, com partidas offline e multiplayer em rede local.**
 
 Arena Afterglow combina movimentação responsiva, combate de arena e uma estética industrial low-poly. Jogue sozinho, treine sua mira ou reúna amigos na mesma rede, sem contas, serviços externos ou servidor de internet. O projeto usa JavaScript modular, Three.js e um servidor Python autoritativo.
+
+## 1.6.2-hotfix.1q — Abates no FFA, rosto, AWP e caixas
+
+No FFA, cada retrato mostra o total de abates. Segure a tecla do placar para consultar os nomes. O mata-mata em equipe mantém os nomes na faixa. A atualização também ajusta o encaixe da máscara com os olhos, corrige a sobreposição na lateral da AWP e renova o som dos passos e das aterrissagens sobre caixas de madeira.
+
+Veja as [notas da 1q](docs/releases/1.6.x/1.6.2-ffa-face-awp.md). Com o servidor Developer em execução, confira o [rosto ampliado](http://127.0.0.1:3000/labs/animation-preview.html?inspect=face), a [AWP em movimento](http://127.0.0.1:3000/labs/animation-preview.html?inspect=sniper) e a opção **Madeira · caixas** no [laboratório de áudio](http://127.0.0.1:3000/labs/audio-preview.html).
 
 ## 1.6.2-hotfix.1p — Placar, áudio e controles
 

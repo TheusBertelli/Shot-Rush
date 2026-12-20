@@ -66,6 +66,9 @@ with sync_playwright() as p:
                 page.evaluate("""({rows,name})=>score.topScore({rows,isSelf:p=>name==='index'?p.player:p.id==='a',color:()=> '#db9358',clock:'9:00',limit:50,tdm:false,scores:{blue:0,red:0}})""",dict(rows=fixture[key],name=name))
                 assert page.locator('#participant-strip .pilot').count()==len(fixture[key])
                 assert page.locator('#participant-strip .pilot.self').count()==1
+                scores = page.locator('#participant-strip .pilot-kills')
+                assert scores.all_text_contents() == [str(row['kills']) for row in fixture[key]]
+                assert scores.first.is_visible()
                 assert page.locator('#match-strip time').inner_text()=='9:00'
                 assert 'PTS' not in page.locator('#match-header').inner_text()
                 rect=page.locator('#match-header').bounding_box()

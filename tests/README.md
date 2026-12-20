@@ -1,12 +1,16 @@
 # Testes — Arena Afterglow
 
-A versão funcional continua 1.6.2-hotfix.1p. Execute os comandos na raiz do projeto.
+A versão funcional continua 1.6.2-hotfix.1q. Execute os comandos na raiz do projeto.
 
 - `javascript/<domínio>/`: testes Node, incluindo simulações locais e verificações estáticas. Alguns arquivos cobrem mais de um subsistema.
 - `python/<domínio>/`: testes unittest de regras, simulação e componentes locais.
 - `integration/javascript/`: testes mistos que executam Python para verificar paridade, ou iniciam o servidor desktop e usam sockets locais.
 - `integration/python/`: arquivos mistos que usam servidor HTTP/WebSocket real; também incluem os testes de simulação associados. Não foram divididas classes nem alteradas asserções nesta etapa.
 - `fixtures/{physics,combat,ai,maps,doubles}/`: dados e substitutos compartilhados pelos testes. Não editar os resultados esperados apenas para aprovar uma regressão.
+
+## Revisão 1q
+
+Execute `node --test tests/javascript/animation/vanguard-operators.test.js tests/javascript/animation/vanguard-arsenal.test.js tests/javascript/audio/audio-bank.test.js tests/javascript/ui/arena-session.test.js`. Os testes verificam a visibilidade dos olhos e das têmporas, a profundidade das peças da AWP em 24 poses, os seis sons de madeira e os números do HUD sem mudança de classificação. Veja o [roteiro de conferência](../docs/releases/1.6.x/1.6.2-ffa-face-awp.md).
 
 ## Revisão 1p
 

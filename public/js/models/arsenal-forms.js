@@ -106,14 +106,17 @@ function dart({ body: b, trim: t, part: p, insert: i }) {
 }
 
 function glacier({ body: b, trim: t, part: p, insert: i }) {
+    // Recess the stock inside the receiver. Sharing x = ±.043 made the
+    // two side walls compete for the same depth as the camera moved.
+    const stock = .040;
     t.shell([[.216,.039,-.11,.022],[.176,.044,-.12,.035],[.08,.044,-.111,.043],
-        [-.010,.042,-.092,.042],[-.12,.043,-.067,.035],[-.413,.043,-.061,.035],
+        [-.010,.042,-.092,.042],[-.12,stock,-.067,.035],[-.413,stock,-.061,.035],
         [-.484,.032,-.048,.004]], [rubber,moss,sage,graphite,[moss,sage],graphite]);
     b.shell([[.049,.033,-.03,.047],[.022,.043,-.041,.059],[-.264,.043,-.041,.059],
         [-.323,.038,-.028,.045]], [graphite,[gunmetal,glint],slate]);
     b.sides(.043,[[.017,.026],[-.155,.026],[-.117,-.018],[.013,-.018]],steel,ink,.005);
     insignia(b,.048,-.025,.004);
-    notches(b,.043,-.303,-.038,4,.025,.033,.011);
+    notches(b,stock,-.303,-.038,4,.025,.033,.011);
     spine(b,.034,-.29,-.85,.023);
     t.drum(.034,[[-.455,.037],[-.48,.042],[-.52,.040],[-.55,.026]],[steel,graphite,slate]);
     for (const z of [-.112,-.293]) {

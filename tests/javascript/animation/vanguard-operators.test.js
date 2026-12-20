@@ -286,3 +286,33 @@ test('outline offset is in viewport pixels after skinning and uses a shared unif
         assert.ok(!mesh.visible && rig.operators.body.mesh.visible);
     }
 });
+
+test('mask clears the eyes and temple seals cover the skin on both sides', () => {
+    const { mesh, actors: [actor] } = setup([2], ['red']);
+    const helmet = mesh.skeleton.bones.indexOf(actor.visual.helmet);
+    const { position, color, skinIndex } = mesh.geometry.attributes;
+    const index = mesh.geometry.index;
+    const point = i => new THREE.Vector3().fromBufferAttribute(position, i);
+    function visibleColor(x, y) {
+        const ray = new THREE.Ray(new THREE.Vector3(x * .82, y * .905, -.4), new THREE.Vector3(0, 0, 1));
+        const hit = new THREE.Vector3();
+        let closest = Infinity, tone;
+        for (let i = 0; i < mesh.geometry.drawRange.count; i += 3) {
+            const a = index.getX(i);
+            if (skinIndex.getX(a) !== helmet) continue;
+            if (ray.intersectTriangle(point(a), point(index.getX(i+1)), point(index.getX(i+2)), true, hit) &&
+                hit.z < closest) {
+                closest = hit.z;
+                tone = new THREE.Color().fromBufferAttribute(color, a).getHex();
+            }
+        }
+        return tone;
+    }
+    for (const side of [-1, 1]) {
+        assert.equal(visibleColor(side * .035, .015), 0x10171e);
+        assert.equal(visibleColor(side * .022, .014), 0xead6bd);
+        assert.equal(visibleColor(side * .052, .016), 0xead6bd);
+        assert.equal(visibleColor(side * .035, .029), 0xb67954);
+        for (const x of [.078, .086, .093]) assert.equal(visibleColor(side * x, .031), 0x171e26);
+    }
+});

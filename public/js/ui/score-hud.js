@@ -101,6 +101,7 @@ export function topScore({ rows, isSelf, color, clock, limit, tdm, scores }) {
     const extra = clock.startsWith('PRORR.');
     const mode = tdm ? 'team' : 'free';
     const key = JSON.stringify([mode, me?.id, rows.map(p => [p.id, p.nick, p.team, color(p), p.connected])]);
+    const half = Math.ceil(rows.length / 2);
     if (mini.dataset.lineup !== key) {
         mini.dataset.lineup = key;
         strip.className = 'arena-clock';
@@ -116,7 +117,6 @@ export function topScore({ rows, isSelf, color, clock, limit, tdm, scores }) {
         if (tdm) strip.append(side('blue', scores.blue));
         strip.append(node('time'));
         if (tdm) strip.append(side('red', scores.red));
-        const half = Math.ceil(rows.length / 2);
         const groups = [node('div', '', 'lineup-left'), node('div', '', 'lineup-right')];
         for (const [i, p] of rows.entries()) {
             const self = isSelf(p), name = self ? 'VOCÊ' : p.nick ?? p.id;
@@ -124,8 +124,8 @@ export function topScore({ rows, isSelf, color, clock, limit, tdm, scores }) {
             const card = node('div', '', 'pilot' + (self ? ' self' : '') + (p.connected === false ? ' offline' : ''));
             const tint = tdm ? (index ? '#ff8882' : '#8ed5ff') : color(p);
             card.style.setProperty('--tint', tint || '#d3c9bc');
-            card.setAttribute('aria-label', String(name) + (p.connected === false ? ' desconectado' : ''));
-            card.append(portrait(p.id), node('small', name));
+            if (tdm) card.setAttribute('aria-label', String(name) + (p.connected === false ? ' desconectado' : ''));
+            card.append(portrait(p.id), tdm ? node('small', name) : node('small', '', 'pilot-kills'));
             groups[index].append(card);
         }
         mini.append(...groups);
@@ -138,6 +138,18 @@ export function topScore({ rows, isSelf, color, clock, limit, tdm, scores }) {
     if (tdm) {
         strip.firstElementChild.textContent = scores.blue;
         strip.lastElementChild.textContent = scores.red;
+    } else {
+        // A kill can leave the order unchanged. Keep the SVG and update just its counter.
+        for (let i = 0; i < rows.length; i++) {
+            const p = rows[i], side = i < half ? 0 : 1;
+            const card = mini.children[side].children[i - side * half];
+            const total = String(p.kills ?? 0);
+            if (card.lastElementChild.textContent === total) continue;
+            card.lastElementChild.textContent = total;
+            const name = isSelf(p) ? 'VOCÊ' : p.nick ?? p.id;
+            const label = total === '1' ? ' abate' : ' abates';
+            card.setAttribute('aria-label', name + ' · ' + total + label + (p.connected === false ? ' · desconectado' : ''));
+        }
     }
     const context = $('score-context');
     if (context) {

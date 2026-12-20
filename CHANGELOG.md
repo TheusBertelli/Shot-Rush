@@ -1,3 +1,11 @@
+# 1.6.2-hotfix.1q — Ajustes de partida
+
+- A faixa do FFA mostra os abates por jogador, inclusive em telas estreitas. A tabela completa conserva os nomes.
+- A máscara e as laterais do capacete se ajustam ao rosto. As pupilas ficam dentro da abertura dos olhos.
+- O corpo metálico e a coronha da AWP têm profundidades distintas na vista em primeira pessoa.
+- Quatro novos passos e duas aterrissagens nas caixas de madeira. A caminhada silenciosa continua sem emitir passos.
+- [Instalação e testes](docs/releases/1.6.x/1.6.2-ffa-face-awp.md).
+
 # 1.6.2-hotfix.1p — Placar, áudio e controles
 
 - Relógio central e retratos compactos em Solo e LAN. Saem os pontos individuais da faixa, da tabela e do resultado. Permanecem os totais por equipe e os critérios de classificação.

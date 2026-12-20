@@ -48,7 +48,7 @@ if (historical) {
     $('intro').textContent = 'Comparação histórica com 1.3.2. A Helios só aparece na vista atual.';
 }
 else if (!comparingDetail) {
-    $('intro').textContent = 'Referência ' + reference + ' à esquerda. A 1o aparece à direita em detalhe completo. Abra Detalhe 1n para comparar os três níveis.';
+    $('intro').textContent = 'Referência ' + reference + ' à esquerda. A versão atual aparece à direita em detalhe completo. Abra Detalhe 1n para comparar os três níveis.';
 }
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(1);
@@ -99,6 +99,20 @@ for (const [i, item] of WEAPONS.entries()) {
     weapon.append(o);
 }
 weapon.value = '6';
+const inspect = new URLSearchParams(location.search).get('inspect');
+if (inspect === 'face' || inspect === 'sniper') {
+    const face = inspect === 'face';
+    $('focus').checked = true;
+    $('model-detail').value = '80';
+    $('perspective').value = face ? 'third' : 'first';
+    $('camera').value = face ? 'face' : 'player';
+    $('light-angle').value = face ? '150' : '0';
+    action.value = face ? 'idle' : 'walk';
+    if (!face) weapon.value = String(WEAPONS.findIndex(item => item.kind === 'sniper'));
+    $('intro').textContent = face ?
+        'Arraste para ver os olhos e o encaixe da máscara de vários ângulos. Use a iluminação para conferir as laterais.' :
+        'Observe a junção da lateral verde com a parte metálica da AWP. Alterne entre andar e correr ou pause o movimento.';
+}
 function respawnTime() {
     return Number($('respawn').value) || 3;
 }
@@ -215,6 +229,19 @@ function equipmentCamera(aspect, isolated) {
 }
 function renderWorld(world, aspect) {
     const preset = $('camera').value;
+    if (preset === 'face') {
+        // Follow the head joint as the character breathes or crouches.
+        const head = world.actor.visual.helmet;
+        if (head?.getWorldPosition) head.getWorldPosition(focus);
+        else focus.set(0, world.actor.height - .15, 0);
+        worldCamera.aspect = aspect;
+        direction.set(-Math.sin(orbit), .04, -Math.cos(orbit)).normalize();
+        worldCamera.position.copy(focus).addScaledVector(direction, Math.max(.57, .53 / aspect));
+        worldCamera.lookAt(focus);
+        worldCamera.updateProjectionMatrix();
+        renderer.render(world.scene, worldCamera);
+        return;
+    }
     if (preset !== 'remote') {
         renderer.render(world.scene, preset === 'held' ? equipmentCamera(aspect, false) : cameraFor(true, aspect));
         return;
@@ -465,12 +492,19 @@ action.onchange = () => {
 };
 $('perspective').onchange = () => {
     exitItem();
-    if ($('perspective').value === 'first' && $('camera').value === 'held') $('camera').value = 'player';
+    if ($('perspective').value === 'first' && ['held', 'face'].includes($('camera').value)) $('camera').value = 'player';
     draw();
 };
 $('camera').onchange = () => {
     const preset = $('camera').value;
-    if (preset === 'held' || preset === 'remote') {
+    if (preset === 'face') {
+        $('perspective').value = 'third';
+        $('model-detail').value = '80';
+        $('light-angle').value = '150';
+        orbit = 0;
+        action.value = 'idle';
+        reset();
+    } else if (preset === 'held' || preset === 'remote') {
         $('perspective').value = 'third';
         heldYaw = preset === 'held' ? 1.21 : 1.76;
         heldPitch = preset === 'held' ? .16 : .26;
@@ -548,7 +582,7 @@ renderer.domElement.addEventListener('pointermove', e => {
         heldPitch = Math.max(-1.25, Math.min(1.25, heldPitch + e.movementY * .009));
         draw();
     }
-    if (drag && $('camera').value === 'free') {
+    if (drag && ($('camera').value === 'free' || $('camera').value === 'face')) {
         orbit += e.movementX * .012;
         draw();
     }

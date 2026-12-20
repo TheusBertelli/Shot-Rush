@@ -58,6 +58,7 @@ Organização da base 1.6.2-hotfix.1a. Relatórios históricos não substituem o
 
 ## Histórico de versões
 
+- [1.6.2-hotfix.1q — Abates no FFA, rosto, AWP e caixas](releases/1.6.x/1.6.2-ffa-face-awp.md)
 - [1.6.2-hotfix.1p — Placar, áudio, teclas e build Windows](releases/1.6.x/1.6.2-interface-audio.md)
 - [1.6.2-hotfix.1o — Vanguarda, níveis de detalhe e orçamento](releases/1.6.x/1.6.2-vanguard-lod.md)
 - [1.6.2-hotfix.1n — Caminhada, spray e colunas](releases/1.6.x/1.6.2-walk-spray-columns.md)

@@ -130,7 +130,16 @@ test('FFA and TDM share a centred clock, balanced sides and no individual score 
         assert.equal(strip.firstElementChild.textContent, '8:13');
         assert.ok(left.firstElementChild.className.includes('self'));
         assert.deepEqual(left.firstElementChild.children.map(c => c.tagName), ['svg','small']);
+        const self = left.firstElementChild, other = lineup.lastElementChild.firstElementChild;
+        assert.equal(self.lastElementChild.textContent, '10');
+        assert.equal(other.lastElementChild.textContent, '5');
+        assert.equal(self['aria-label'], 'VOCÊ · 10 abates');
+        rows[0].kills++;
+        rows[5].kills = 0;
         topScore({ ...state, clock: '8:12' });
+        assert.equal(self.lastElementChild.textContent, '11');
+        assert.equal(other.lastElementChild.textContent, '0');
+        assert.equal(other['aria-label'], 'Bot 5 · 0 abates');
         assert.equal(lineup.firstElementChild, left);
         topScore({ ...state, tdm: true, clock: 'PRORR. 0:15' });
         assert.deepEqual(strip.children.map(c => c.textContent), [21, '0:15', 23]);

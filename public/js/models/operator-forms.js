@@ -65,21 +65,25 @@ function helmet(g, { accent, crown, mask, band }) {
         face(g, band, [[-x,y,z],[-w,h,d],[w,h,d],[x,y,z]]);
     }
     const chin = [[0,-.13,-.163],[.06,-.092,-.145],[.12,-.072,-.031],[-.12,-.072,-.031],[-.06,-.092,-.145]];
-    const brow = [[0,.008,-.168],[.074,-.019,-.143],[.129,.014,-.048],[-.129,.014,-.048],[-.074,-.019,-.143]];
+    const brow = [[0,.001,-.168],[.074,-.021,-.143],[.129,.014,-.048],[-.129,.014,-.048],[-.074,-.021,-.143]];
     strip(g, [chin,brow], [plate]);
     // The two sides of the visible eye opening meet at the nose bridge.
-    const visor = y => [[0,y,-.146],[.09,y,-.1253],[-.09,y,-.1253]];
-    g.trace([visor(-.018), visor(.06)]);
+    // Skin, eye sockets and pupils share the same slope. The temple seal
+    // starts exactly at the skin edge, so no strip can show through in profile.
+    const plane = x => -.149 + .132 * x;
+    const temple = .073;
+    const visor = y => [[0,y,plane(0)],[temple,y,plane(temple)],[-temple,y,plane(temple)]];
+    g.trace([visor(-.014), visor(.059)]);
     // Recessed eye strip and a folded two-plane half mask.
     for (const s of [-1, 1]) {
-        const eye = (color, points, depth) => graphic(g, color, points, x => -.146 + .23*x - depth, s);
-        eye(0xb67954, [[0,.06],[.097,.047],[.09,-.021],[0,-.026]], 0);
-        eye(0x5c342b, [[.008,.027],[.063,.035],[.08,.016],[.045,.001],[.018,.006]], .002);
-        eye(0xead6bd, [[.016,.017],[.055,.026],[.07,.017],[.045,.008],[.022,.01]], .004);
-        eye(shadow, [[.031,.022],[.05,.025],[.052,.01],[.036,.009]], .006);
-        eye(0x292124, [[.006,.039],[.064,.051],[.081,.036],[.053,.036],[.011,.023]], .007);
-        face(g, mask, [[0,.008,-.169],[s*.074,-.019,-.144],[s*.06,-.092,-.146],[0,-.13,-.164]], s < 0);
-        face(g, rubber, [[0,.008,-.168],[0,.028,-.141],[s*.079,.009,-.126],[s*.074,-.019,-.143]], s < 0);
+        const eye = (color, points, depth) => graphic(g, color, points, x => plane(x) - depth, s);
+        eye(0xb67954, [[0,.059],[temple,.055],[temple,-.014],[0,-.014]], 0);
+        eye(0x5c342b, [[.011,.021],[.052,.027],[.065,.017],[.044,.006],[.016,.009]], .002);
+        eye(0xead6bd, [[.016,.017],[.049,.022],[.059,.016],[.041,.01],[.021,.011]], .004);
+        eye(shadow, [[.026,.021],[.045,.024],[.044,.009],[.028,.009]], .006);
+        eye(0x292124, [[.008,.033],[.054,.041],[.068,.031],[.05,.033],[.011,.023]], .007);
+        face(g, mask, [[0,.001,-.169],[s*.074,-.021,-.144],[s*.06,-.092,-.146],[0,-.13,-.164]], s < 0);
+        face(g, rubber, [[0,.001,-.168],[0,.014,-.152],[s*.078,-.008,-.143],[s*.074,-.021,-.143]], s < 0);
         for (let i = 0; i < 2; i++) {
             const y = -.035 - i*.017;
             graphic(g, shadow, [[.078,y],[.106,y+.013],[.106,y+.005],[.078,y-.008]], x => -.145 + (x-.078)*1.55, s);
@@ -89,7 +93,10 @@ function helmet(g, { accent, crown, mask, band }) {
         g.panel(rubber, ear.map(([y,z]) => [s*.154,y,z]), [-s*.05,0,0]);
         face(g, slate, ear.map(([y,z]) => [s*.156,y*.72,z*.72]), s < 0);
         face(g, accent, [[s*.145,.065,-.061],[s*.145,.045,.047],[s*.145,.028,.045],[s*.145,.046,-.063]], s < 0);
-        face(g, rubber, [[s*.08,.05,-.133],[s*.131,.045,-.072],[s*.126,-.023,-.066],[s*.08,-.016,-.131]], s < 0);
+        face(g, rubber, [
+            [s*temple,.055,plane(temple)], [s*.131,.045,-.072],
+            [s*.126,-.029,-.066], [s*temple,-.014,plane(temple)]
+        ], s < 0);
     }
     graphic(g, steel, [[-.087,.079],[.087,.079],[.08,.063],[-.08,.063]], -.16);
 }

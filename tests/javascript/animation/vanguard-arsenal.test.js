@@ -228,3 +228,29 @@ test('studio orbit fits both versions and restores hand visibility even when ren
         }
     }
 });
+
+test('sniper stock is recessed from both receiver walls throughout the walking cycle', () => {
+    const view = new ViewModel();
+    const index = WEAPONS.findIndex(w => w.kind === 'sniper');
+    const model = update(view, index);
+    const walls = ['body', 'trim'].map(role => model.g.getObjectByName('vanguard-sniper-' + role));
+    const state = { index, weapon: WEAPONS[index], drawLeft: 0, reloadLeft: 0, attackAge: Infinity, recoil: 0 };
+    const walk = { ...player, vz: -3.016, moveMode: 'walk', height: 1.72 };
+    const origin = new THREE.Vector3(), direction = new THREE.Vector3();
+    const probe = new THREE.Raycaster();
+    for (let frame = 0; frame < 144; frame++) {
+        view.update(1/120, state, walk, false, 0, 0, 0);
+        if (frame % 6 !== 5) continue;
+        view.scene.updateMatrixWorld(true);
+        for (const side of [-1, 1]) {
+            for (const z of [-.148, -.18, -.215, -.25]) {
+                origin.set(side * .11, .003, z).applyMatrix4(model.g.matrixWorld);
+                direction.set(-side, 0, 0).transformDirection(model.g.matrixWorld);
+                probe.set(origin, direction);
+                const [receiver, stock] = walls.map(mesh => probe.intersectObject(mesh, false)[0]);
+                assert.ok(receiver && stock);
+                assert.ok(stock.distance - receiver.distance > .002, 'overlapping stock at ' + z);
+            }
+        }
+    }
+});
