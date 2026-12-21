@@ -157,6 +157,9 @@ function sample(t, dt) {
         actor.respawnSeconds = respawnTime();
         const dead = mode === 'death' && t >= .3 && t < .3 + actor.respawnSeconds;
         if (actor.hp === 0 && !dead) actor.gen++;
+        const from = $('fall-direction').value;
+        actor.fallX = dead ? (from === 'left' ? 1 : from === 'right' ? -1 : 0) : 0;
+        actor.fallZ = dead ? (from === 'front' ? 1 : from === 'rear' ? -1 : 0) : 0;
         actor.hp = dead ? 0 : mode === 'damage' && t > .4 ? 70 : 100;
         actor.respawn = dead ? Math.max(.001, actor.respawnSeconds - (t - .3)) : 0;
         if (mode === 'fire' && t < .03)
@@ -249,7 +252,7 @@ function renderWorld(world, aspect) {
         return;
     }
     if (preset !== 'remote') {
-        renderer.render(world.scene, preset === 'held' ? equipmentCamera(aspect, false) : cameraFor(true, aspect));
+        renderer.render(world.scene, preset === 'held' ? equipmentCamera(aspect, false) : cameraFor(true, aspect, world));
         return;
     }
     const { hidden, saved } = world;
@@ -263,16 +266,22 @@ function renderWorld(world, aspect) {
         for (let i = 0; i < hidden.length; i++) hidden[i].visible = !!saved[i];
     }
 }
-function cameraFor(third, aspect) {
+function cameraFor(third, aspect, world) {
     const preset = $('camera').value, angle = preset === 'back' ? Math.PI : preset === 'side' ? Math.PI / 2 : preset === 'three' ? -.43 : preset === 'free' ? orbit : 0;
     if (third) {
         worldCamera.aspect = aspect;
         const jumping = mode === 'jump';
         const distance = Math.max(jumping ? 3.95 : 3.1, (mode === 'death' ? 3.55 : 1.85) / aspect);
-        focus.z = 0;
-        focus.y = jumping ? 1.25 : .98;
-        focus.x = mode === 'death' ? (worlds[1].actor.number % 2 ? .69 : -.69) : 0;
-        worldCamera.position.set(focus.x - distance * Math.sin(angle), focus.y + .52, -distance * Math.cos(angle));
+        const falling = mode === 'death';
+        const actor = world?.actor;
+        const baseline = world === worlds[0];
+        const from = $('fall-direction').value;
+        const horizontal = baseline ? (actor?.number % 2 ? 1 : -1) : from === 'left' ? 1 : from === 'right' ? -1 : 0;
+        focus.z = falling && !baseline ? (from === 'front' ? .65 : from === 'rear' ? -.65 : 0) : 0;
+        focus.y = jumping ? 1.25 : falling ? .72 : .98;
+        focus.x = falling ? horizontal * .63 : 0;
+        worldCamera.position.set(focus.x - distance * Math.sin(angle), focus.y + (falling ? 1.82 : .52),
+            focus.z - distance * Math.cos(angle));
         worldCamera.lookAt(focus);
         worldCamera.updateProjectionMatrix();
         return worldCamera;
@@ -481,7 +490,7 @@ function exitItem() {
     if ($('camera').value === 'remote') $('camera').value = 'held';
 }
 weapon.onchange = reset;
-$('respawn').onchange = () => {
+$('fall-direction').onchange = $('respawn').onchange = () => {
     action.value = 'death';
     action.onchange();
 };

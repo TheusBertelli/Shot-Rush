@@ -23,6 +23,7 @@ class KillProgression(unittest.TestCase):
                     if mode == 'ffa':
                         self.assertEqual(f'streak-{n}' in event['ffaEvents'], n in (3, 5, 7))
                     match.spawn(target)
+                    target['protect'] = 0  # this fixture skips the TDM safe period
                 self.assertEqual(actor['bestStreak'], 7)
 
     def test_posthumous_credit_does_not_seed_the_next_life(self):

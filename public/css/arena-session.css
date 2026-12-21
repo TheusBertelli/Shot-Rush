@@ -480,3 +480,53 @@
 @media(max-width: 540px) {
   #pad-tuning, #pad-buttons { grid-template-columns: minmax(0,1fr); row-gap: 6px; }
 }
+
+/* The ring is decorative. Text and clicks always follow the match clock. */
+#match-phase:is([data-kind=prepare],[data-kind=ready],[data-kind=loading]) {
+  background: radial-gradient(ellipse at center, #0d151eb5, #090e158c 58%, #090f16c7);
+  z-index: 71;
+}
+#match-phase:is([data-kind=loading],[data-kind=ready]) { pointer-events: auto }
+#match-phase .phase-dial { position:relative; display:grid; place-items:center }
+#match-phase .phase-dial svg, #match-phase #phase-note:empty,
+#match-phase:is([data-kind=ready],[data-kind=loading]) .phase-dial,
+#match-phase #phase-enter[hidden], #match-phase[data-kind=go] #phase-kicker { display:none }
+#match-phase[data-kind=prepare] .phase-dial {
+  width:clamp(108px,20vh,168px); aspect-ratio:1; color:#ffac69;
+  background:radial-gradient(circle,#111c28ed 0%,#0c131dc7 62%,transparent 63%);
+}
+#match-phase[data-kind=prepare] svg { position:absolute; inset:0; display:block; width:100% }
+#match-phase[data-kind=prepare] #phase-title {
+  font-size:clamp(56px,10vh,86px); font-variant-numeric:tabular-nums; letter-spacing:0;
+  color:#fff; animation:sr-number 980ms cubic-bezier(.2,.68,.28,1) both;
+}
+#match-phase .phase-track { stroke-dasharray:100; animation:sr-tick 1s linear both }
+#match-phase[data-second="2"] .phase-track { animation-name:sr-tock }
+#match-phase[data-kind=prepare][data-second="2"] #phase-title { animation-name:sr-middle }
+#match-phase[data-kind=ready] .phase-inner { animation:sr-ready .32s ease-out both }
+#match-phase #phase-note { font-size:14px; color:#e3e9f0; letter-spacing:.02em; text-transform:none }
+#match-phase #phase-kicker { color:#ffbb84; font-weight:800; font-size:13px; letter-spacing:.18em }
+#match-phase[data-kind=ready] #phase-enter { background:#ffac69; color:#171a1e; border:none; min-width:216px; cursor:pointer; letter-spacing:.07em; font-weight:900 }
+#match-phase[data-kind=ready] #phase-enter:is(:hover,:focus-visible) { background:#ffca98; outline:2px solid #fff; outline-offset:4px }
+#match-phase[data-kind=loading] { background:#101820 }
+#match-phase[data-kind=loading] .phase-inner:after {
+  content:""; width:180px; height:2px;
+  background:linear-gradient(90deg,#465360,#465360 27%,#ffaf72 50%,#465360 73%) 0 0 / 300% 100%;
+  animation:sr-load 1.3s ease-in-out infinite alternate;
+}
+#match-phase[data-kind=go] .phase-inner { transform:translateY(-20vh); animation:sr-launch .66s ease-out both }
+#match-phase[data-kind=go] #phase-title { color:white; padding:6px 30px; font-size:clamp(24px,5vh,42px); letter-spacing:.06em; background:linear-gradient(90deg,transparent,#101c28b8 20%,#101c28b8 80%,transparent); text-shadow:0 2px 6px #0008 }
+@keyframes sr-number { 0%{opacity:0;transform:translateY(6px) scale(.9)} 20%,83%{opacity:1;transform:none} 100%{opacity:0;transform:translateY(-5px)} }
+@keyframes sr-middle { 0%{opacity:0;transform:translateY(6px) scale(.9)} 20%,83%{opacity:1;transform:none} 100%{opacity:0;transform:translateY(-5px)} }
+@keyframes sr-tick { to { stroke-dashoffset:100 } }
+@keyframes sr-tock { to { stroke-dashoffset:100 } }
+@keyframes sr-load { to { background-position:100% 0 } }
+@keyframes sr-ready { from { opacity:0;transform:translateY(5px) } }
+@keyframes sr-launch { from { opacity:0;transform:translateY(-19vh) scale(.9) } 20%,70%{opacity:1} to{opacity:0;transform:translateY(-22vh)} }
+@media(prefers-reduced-motion:reduce) {
+  #match-phase .phase-inner, #match-phase #phase-title, #match-phase .phase-track, #match-phase .phase-inner:after { animation:none!important }
+}
+.reduced-motion #match-phase .phase-inner, .reduced-motion #match-phase #phase-title,
+.reduced-motion #match-phase .phase-track,.reduced-motion #match-phase .phase-inner:after { animation:none!important }
+html:lang(en) .arena-clock time.overtime::before { content:"OT" }
+html:lang(es) .arena-clock time.overtime::before { content:"PRÓRR." }

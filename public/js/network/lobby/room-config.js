@@ -1,5 +1,5 @@
 import { text } from '../../ui/dom-elements.js';
-import { enhanceControls } from '../../ui/native-controls.js?v=2.0.0';
+import { enhanceControls } from '../../ui/native-controls.js?v=2.1.0';
 
 export const configFields = [['mode', 'Modo', [['ffa', 'Todos contra todos'], ['tdm', 'Equipes 3v3']]], ['map', 'Mapa', [['foundry', 'Foundry'], ['oasis', 'Oasis'], ['metro', 'Metro / Neon'], ['outpost', 'Outpost'], ['courtyard', 'Courtyard'], ['industrial-zone', 'Industrial Zone'], ['maze', 'Maze TDM'], ['compound', 'Compound'], ['resoforge', 'Resoforge']]], ['maxPlayers', 'Vagas', [2, 3, 4, 5, 6, 7, 8, 9]], ['bots', 'Bots (total)', [0, 1, 2, 3, 4, 5, 6, 7, 8]], ['difficulty', 'Dificuldade', [['easy', 'Fácil'], ['medium', 'Médio'], ['hard', 'Difícil'], ['insane', 'Insano']]], ['limit', 'Meta de eliminações', [5, 15, 25, 30, 50, 75, 100, 150, 200]], ['seconds', 'Duração', [['60', '1 minuto'], ['180', '3 minutos'], ['300', '5 minutos'], ['600', '10 minutos'], ['900', '15 minutos'], ['1200', '20 minutos'], ['1800', '30 minutos']]], ['respawnSeconds', 'Respawn (s)', [1, 2, 3, 5]], ['spawnProtection', 'Proteção de respawn', [['true', '1,5 segundo'], ['false', 'Desligada'], ['null', '2 segundos (legado)']]], ['overtime', 'Prorrogação', [['true', 'Morte súbita (até 60 s)'], ['false', 'Desligada']]]];
 const defaults = { mode: 'ffa', map: 'foundry', maxPlayers: 8, bots: 7, difficulty: 'medium', limit: 50, seconds: 600, respawnSeconds: 2, spawnProtection: true, overtime: true };
@@ -26,6 +26,8 @@ export function config(root, s = defaults, disabled = false, humans = 1) {
         root.append(field);
     }
     const mode = root.querySelector('[data-key=mode]'), capacity = root.querySelector('[data-key=maxPlayers]'), bots = root.querySelector('[data-key=bots]');
+    const shield = root.querySelector('[data-key=spawnProtection]');
+    const labels = Array.from(shield.options, o => o.textContent);
     let ffaCapacity = Number(s.maxPlayers) || 8, previous = mode.value;
     const toggle = () => {
         const limit = root.querySelector('[data-key=limit]');
@@ -40,6 +42,9 @@ export function config(root, s = defaults, disabled = false, humans = 1) {
         else if (previous === 'tdm')
             capacity.value = String(ffaCapacity);
         previous = mode.value;
+        shield.disabled = disabled || mode.value === 'tdm';
+        for (const [i, option] of Array.from(shield.options).entries())
+            option.textContent = mode.value === 'tdm' ? '5 s ou até atacar' : labels[i];
         capacity.disabled = disabled || mode.value === 'tdm';
         for (const o of capacity.options)
             o.disabled = Number(o.value) < humans;

@@ -16,7 +16,7 @@ export function paintLanStatus(local, latest, map, player, myId, arsenal, input,
     setTextIfChanged($('hp-value'), Math.ceil(local.hp));
     armorHUD(local, !ended && connected && !waitingResume);
     $('hp-fill').style.width = `${local.hp}%`;
-    spawnProtectionHUD(local.protect, local.hp > 0 && !ended && connected && !waitingResume);
+    spawnProtectionHUD(local.protect, !local.awaitingEntry && local.hp > 0 && !ended && connected && !waitingResume);
     show('respawn-notice', local.hp <= 0);
     document.documentElement.classList.toggle('actor-dead', local.hp <= 0 && !ended);
     deathNotice(local.hp <= 0 && !ended, local.respawn);
@@ -26,6 +26,6 @@ export function paintLanStatus(local, latest, map, player, myId, arsenal, input,
     setTextIfChanged($('stance'), player.height < 1.4 ? 'AGACHADO' : !player.grounded ? 'NO AR' : Math.hypot(player.vx, player.vz) > .45 ? (player.moveMode === 'walk' ? 'CAMINHANDO' : 'CORRENDO') : 'EM PÉ');
     if (local.hp <= 0 || ended)
         clearHitFeedback();
-    $('pause-shop').disabled = false;
+    $('pause-shop').disabled = local.shop === 'locked' || local.shop === 'base';
     equipmentSlots(a.equipped, a.index);
 }

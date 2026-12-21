@@ -9,6 +9,10 @@ def build_shared_snapshot(self):
     players = []
     for actor in self.actors.values():
         player = {key: actor[key] for key in PLAYER_FIELDS}
+        if 'awaitingEntry' in actor:
+            player.update(awaitingEntry=actor['awaitingEntry'], shop=self.loadout_status(actor))
+        if actor['hp'] <= 0:
+            player.update(fallX=actor.get('fallX', 0), fallZ=actor.get('fallZ', 0))
         if actor.get('ffa') is not None:
             player['ffa'] = ffa_stats(actor)
         players.append(player)

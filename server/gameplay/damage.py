@@ -17,13 +17,14 @@ def shot_damage(w, h):
         amount = w['damage']*h['part']['mult']*fall
     return math.floor(amount*h.get('penetrationFactor', 1)+.5)
 
-def apply_damage(self, a, b, n, w, selfhit = False, wallbang = False):
-    if b['hp'] <= 0 or b['protect'] > 0 or n <= 0 or (not selfhit and a['team'] and a['team'] == b['team']):
+def apply_damage(self, a, b, n, w, selfhit = False, wallbang = False, impact = None):
+    if b.get('awaitingEntry') or b['hp'] <= 0 or b['protect'] > 0 or n <= 0 or (not selfhit and a['team'] and a['team'] == b['team']):
         return 0
     old = b['hp']+b['armor']
     damage = max(1, math.floor(n+.5))
     shield = min(b['armor'], damage)
-    b['armor'] -= shield;
+    b['armor'] -= shield
+    b['armorSpent'] = b.get('armorSpent', 0) + shield
     if shield > 0 and b['armor'] == 0:
         self.emit('armor.break', actor = a['id'], target = b['id'], weapon = w['id'])
     b['hp'] = max(0, b['hp']-(damage-shield))
@@ -42,6 +43,14 @@ def apply_damage(self, a, b, n, w, selfhit = False, wallbang = False):
     if a is not b and b['bot']:
         b['scan'] = min(b['scan'], 0) # damage triggers re-evaluation, not omniscience
     if not b['hp']:
+        # Keep only the impulse, never the attacker's identity/position in the pose.
+        x, z = (a['x'], a['z']) if impact is None else (impact[0], impact[2])
+        dx, dz = b['x'] - x, b['z'] - z
+        length = math.hypot(dx, dz)
+        if length > .001:
+            b.update(fallX=dx / length, fallZ=dz / length)
+        else:
+            b.update(fallX=math.sin(b['yaw']), fallZ=math.cos(b['yaw']))
         self.deathSpots.append(dict(x = b['x'], z = b['z'], tick = self.tick))
         self.deathSpots = self.deathSpots[-24:]
         b['deaths'] += 1

@@ -1,10 +1,10 @@
-# Publicar Shot Rush 2.0.0
+# Publicar Shot Rush 2.1.0
 
 A versão do jogo fica em `package.json`. `python -B tools/maintenance/version.py --check` verifica a consistência dos arquivos do produto. Para iniciar uma versão futura, use `--set X.Y.Z` com os três números reais. O comando atualiza apenas os campos de versão do projeto no lockfile. Revise as notas em `RELEASE_NOTES.md`, o changelog e o roadmap antes de criar a tag. Preserve os nomes das tags anteriores.
 
 ## Conferência antes de enviar
 
-Trabalhe na branch main atualizada. Comece com a árvore limpa. Aplique o patch e confira as mudanças, inclusive `.github/workflows/desktop-windows.yml`, os recursos binários, o ícone e as novas músicas. O pacote de som pessoal em `public/audio/custom` permanece local. Mantenha credenciais e certificados fora do Git.
+Trabalhe na branch main atualizada. Comece com a árvore limpa. Aplique o patch e confira as mudanças, inclusive `.github/workflows/desktop-windows.yml`, os recursos binários, a validação dos ícones e os novos efeitos de áudio. O pacote de som pessoal em `public/audio/custom` permanece local. Mantenha credenciais e certificados fora do Git.
 
 ```powershell
 git status --short
@@ -13,14 +13,16 @@ python -B tools/maintenance/check_install.py
 npm test
 ```
 
+O workflow executa `node tools/validation/check-asar.cjs` após instalar as dependências de build. O teste cria um ASAR temporário e relê os ícones usando o separador do sistema. O verificador final compara os bytes de `icon.ico` e `icon.png` com os originais no pacote real. A assinatura Authenticode é independente dessa verificação.
+
 Após conferir os resultados e os arquivos, execute cada comando separadamente. Pare em qualquer erro.
 
 ```powershell
 git add -A
 git diff --cached --stat
-git commit -m "feat: lança Shot Rush 2.0.0 com controles, novas quedas e trilhas de partida"
-git tag -a v2.0.0 -m "Shot Rush 2.0.0"
-git push --atomic origin main refs/tags/v2.0.0
+git commit -m "feat: prepara Shot Rush 2.1.0 com entrada LAN, idiomas e quedas direcionais"
+git tag -a v2.1.0 -m "Shot Rush 2.1.0"
+git push --atomic origin main refs/tags/v2.1.0
 ```
 
 Se a tag já existir, confira a publicação existente. Corrija o código em nova versão quando necessário. Se o remoto avançou, integre a atualização com segurança antes de publicar. Evite sobrescrever o histórico.

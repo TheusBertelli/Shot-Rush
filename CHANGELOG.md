@@ -1,5 +1,12 @@
 # Shot Rush
 
+## 2.1.0 — 21 de dezembro de 2026
+
+- Entrada LAN por confirmação, kit por vida e proteção de cinco segundos no retorno à base do TDM.
+- Interface em português, inglês e espanhol. Preparação da cena antes da contagem animada e quatro chamadas de voz locais.
+- Quedas direcionais, ajustes de proporção e de tecido dos operadores, dez efeitos da faca e bots com previsão limitada e rajadas por distância.
+- Validação dos caminhos de ícones no Windows antes e depois de empacotar o desktop.
+
 ## 2.0.0 — 21 de dezembro de 2026
 
 - Nova identidade com ícone do operador, alvo vetorial e crédito de Estagiario da Silva.

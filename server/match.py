@@ -8,7 +8,7 @@ from .match_rules import match_options, match_decision, OVERTIME_SECONDS
 from .spatial import index_static_map, nearby
 from .ai_foundation import AI, confidence, in_view, hearing_range, sound_position, choose_action
 from .ai_adaptation import new_adaptation, observe_encounter, adaptation_bias
-from .ai_combat import role_for, ideal_distance, profile as combat_profile, aim_step, new_combat, reset_combat, update_combat, record_shot, shot_pitch, accept_radio
+from .ai_combat import role_for, ideal_distance, profile as combat_profile, aim_step, new_combat, reset_combat, update_combat, record_shot, shot_pitch, accept_radio, track_visible, track_time
 from .tactical_navigation import TacticalNavigation, reached, track_progress
 
 # Compatibility exports: existing consumers may still import from server.match.
@@ -47,7 +47,7 @@ def cast(m, actors, o, d, limit, radius = 0):
     if d[1] < -1e-10 and max(0, (radius-o[1])/d[1]) <= hit['distance']:
         hit.update(distance = max(0, (radius-o[1])/d[1]), normal = [0, 1, 0], world = True, material = floor_kind(m, o[0]+d[0]*max(0, (radius-o[1])/d[1]), o[2]+d[2]*max(0, (radius-o[1])/d[1])))
     for a in actors:
-        if a['hp'] <= 0:
+        if a['hp'] <= 0 or a.get('awaitingEntry') or not a.get('connected', True):
             continue
         c, s = math.cos(a['yaw']), math.sin(a['yaw'])
         x, z = o[0]-a['x'], o[2]-a['z']
@@ -163,6 +163,51 @@ class Match:
         self.actors[a['id']] = a
     def spawn(self, a):
         return spawn_actor(self, a, visible)
+    def stage_players(self):
+        for actor in self.actors.values():
+            if not actor['bot']:
+                actor.update(awaitingEntry=True, protect=1.0)
+
+    def enter(self, actor):
+        if self.prepare > 0 or self.ended or not actor.get('awaitingEntry') or not actor['connected']:
+            return False
+        actor['queue'].clear()
+        actor.update(awaitingEntry=False, protect=0)
+        return True
+
+    def loadout_status(self, actor):
+        if self.ended or actor['bot'] or not actor['connected']:
+            return 'locked'
+        if actor['hp'] <= 0:
+            return 'respawn'
+        if actor['fired']:
+            return 'locked'
+        if actor['team']:
+            base_z = actor['spawnHistory'][0]['z']
+            # All official TDM arenas have parallel spawn lines. The back strip
+            # includes the entire width of the team's starting area.
+            if abs(actor['z'] - base_z) > 5:
+                return 'base'
+        return 'open'
+
+    def change_loadout(self, actor, kit, vest):
+        if not valid_kit(kit, vest):
+            return False
+        status = self.loadout_status(actor)
+        if status == 'respawn':
+            actor.update(nextKit=list(kit), nextVest=vest)
+            return True
+        if status != 'open':
+            return False
+        if actor['kit'] != kit:
+            actor['kit'] = list(kit)
+            self.select(actor, kit[0])
+        # Switching gear must never heal, clear damage or refill magazines.
+        if actor['vest'] != vest:
+            missing = max(actor['armorSpent'], actor['armorMax'] - actor['armor'])
+            actor.update(vest=vest, armorMax=25 * vest, armor=max(0, 25 * vest - missing))
+        return True
+
     def emit(self, kind, **data):
         # Generation tags are presentation metadata; protocol and simulation are unchanged.
         source = self.actors.get(data.get('actor'))
@@ -205,13 +250,15 @@ class Match:
                 continue
             b.update(lastKnown = sound_position([origin[0], origin[1] if kind == 'explosion' else source['y'], origin[2]]), memory = duration, memoryTotal = duration, stimulus = kind, arrived = False)
 
-    def hurt(self, a, b, n, w, selfhit = False, wallbang = False):
-        return apply_damage(self, a, b, n, w, selfhit, wallbang)
+    def hurt(self, a, b, n, w, selfhit = False, wallbang = False, impact = None):
+        return apply_damage(self, a, b, n, w, selfhit, wallbang, impact)
     def select(self, a, i):
         if i in a['kit']+[KNIFE] and i != a['weapon']:
             a.update(weapon = i, drawLeft = draw(i), reloadLeft = 0, bloom = 0, buffer = 0, held = 0, chain = 0, recoil = 0, attackAge = 10)
             self.emit('equip', actor = a['id'], weapon = W[i]['id'])
     def combat(self, a, cmd, dt = DT):
+        if a.get('awaitingEntry'):
+            return
         for j, s in enumerate(a['slots']):
             s['cooldown'] = max(-dt if j == a['weapon'] and W[j]['kind'] == 'lmg' and cmd.get('fire') else 0, s['cooldown']-dt)
         a['drawLeft'] = max(0, a['drawLeft']-dt)
@@ -296,7 +343,7 @@ class Match:
         a['shots'] += 1
         a['chain'] = chain + 1
         s['cooldown'] = (min(0, s['cooldown']) if w['kind'] == 'lmg' else 0)+interval(w, a['held'], cmd.get('ads', False))
-        a.update(protect = 0, attackAge = 0, attackVariant = 1-a['attackVariant'], recoil = min(1, a['recoil']+.6))
+        a.update(fired = True, protect = 0, attackAge = 0, attackVariant = 1-a['attackVariant'], recoil = min(1, a['recoil']+.6))
         ads = cmd.get('ads', False)
         spread = dispersion(w, a, ads, a['bloom'])*steady(w, a['held'])
         a['bloom'] = add_bloom(w, a['bloom'])
@@ -372,7 +419,7 @@ class Match:
                 for p in [a, *[b for b in self.actors.values() if b is not a]]:
                     if p['hp'] > 0:
                         amount = splash(self.map, h, p, w)*(.65 if p is a else 1)
-                        got = self.hurt(a, p, amount, w, p is a)
+                        got = self.hurt(a, p, amount, w, p is a, impact=h['point'])
                         if got and p is not a:
                             total += got
                             confirmed.append([p['x'], p['y']+p['height']*.60, p['z']])
@@ -426,6 +473,7 @@ class Match:
         a['weaponThink'] = max(0, a['weaponThink']-TICK)
         a['think'] -= TICK
         a['scan'] -= TICK
+        a['trackAge'] = a.get('trackAge', 0) + TICK
         a['reaction'] -= TICK
         a['memory'] = max(0, a['memory']-TICK)
         a['coverCooldown'] -= TICK
@@ -475,6 +523,8 @@ class Match:
                     a.update(pendingTarget = None, pendingGen = None)
             else:
                 a.update(pendingTarget = None, pendingGen = None)
+            if t:
+                track_visible(a, t, t['id'] == a['target'] and t['gen'] == a['observedGen'])
             if (t['id'] if t else None) != a['target']:
                 a['reaction'] = reaction*random.uniform(.85, 1.15)
                 a['target'] = t['id'] if t else None
@@ -576,7 +626,8 @@ class Match:
                 cp = combat_profile(w)
         if sight and a['brain'] == 'ENGAGE':
             d = dist(a, t)
-            yaw = math.atan2(a['x']-t['x'], a['z']-t['z'])
+            lead = track_time(a['trackAge'], profile['reaction'], w['kind'])
+            yaw = math.atan2(a['x'] - t['x'] - a.get('trackX', 0) * lead, a['z'] - t['z'] - a.get('trackZ', 0) * lead)
             pitch = math.atan2(t['y']+t['height']*(.92 if a['aimHead'] else .65)-o[1], max(.05, d))
             a['yaw'] = aim_step(a['yaw'], yaw, profile['yawRate'], TICK)
             a['pitch'] = aim_step(a['pitch'], pitch, profile['pitchRate'], TICK)
@@ -618,7 +669,7 @@ class Match:
                     cmd.update(forward = f/n > .38, back = f/n < -.38, right = side/n > .38, left = side/n < -.38)
             ready = a['reaction'] <= 0 and d <= w['range'] and not(w.get('blast') and d < 5) and not a['reloadLeft'] and not a['drawLeft']
             aligned = abs(math.atan2(math.sin(yaw-a['yaw']), math.cos(yaw-a['yaw']))) < cp[4] and abs(pitch-a['pitch']) < cp[4]
-            trigger = update_combat(cs, w, a['role'], error, TICK, ready, aligned, random.random, profile)
+            trigger = update_combat(cs, w, a['role'], error, TICK, ready, aligned, random.random, profile, d)
             if trigger and (not cp[5] or stable) and a['slots'][a['weapon']]['cooldown'] <= TICK and (a['weapon'] == KNIFE or a['slots'][a['weapon']]['ammo'] > 0) and see(live):
                 cmd.update(fire = True, press = True, aiYaw = cs['biasYaw'], aiPitch = shot_pitch(cs), aiDistance = d, aiPause = pause)
 
@@ -667,18 +718,21 @@ class Match:
                 while a['queue']:
                     a['ack'] = a['queue'].popleft()['seq']
             return
+        if any(a.get('awaitingEntry') for a in self.actors.values()) and not any(
+                not a['bot'] and a['connected'] and not a.get('awaitingEntry') for a in self.actors.values()):
+            return
         self.left = max(0, self.left-TICK)
         self.aiScans = AI['maxServerScans']
         self.aiPlans = 2
         for a in self.actors.values():
-            if not a['connected']:
+            if not a['connected'] or a.get('awaitingEntry'):
                 continue
             if a['hp'] <= 0:
                 a['respawn'] -= TICK
                 if a['respawn'] <= 0:
                     self.spawn(a)
                 continue
-            a['protect'] = max(0, a['protect']-TICK)
+            a['protect'] = 0 if a['protect'] <= TICK + 1e-8 else a['protect'] - TICK
             regenerate(a, TICK)
             if a['bot']:
                 cmd, scale = self.ai(a)

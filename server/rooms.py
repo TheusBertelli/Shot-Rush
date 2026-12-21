@@ -100,7 +100,7 @@ class Hub:
             m.update(connected = False, until = time.monotonic()+RECONNECT_SECONDS)
             if r.match and id in r.match.actors:
                 a = r.match.actors[id]
-                a.update(connected = False, hp = 0)
+                a.update(connected=False, savedHealth=a['hp'], hp=0)
                 a['queue'].clear()
             if r.host == id:
                 r.host = next((m['id'] for m in r.members.values() if m['connected']), id)
@@ -139,7 +139,12 @@ class Hub:
                 actor['queue'].clear()
                 actor['connected'] = True
                 if not was_connected:
-                    actor['respawn'] = .2
+                    if 'savedHealth' in actor:
+                        actor['hp'] = actor.pop('savedHealth')
+                    elif actor.get('awaitingEntry'):
+                        actor['hp'] = 100
+                    else:
+                        actor['respawn'] = .2
 
             await self.send(ws, dict(t = 'session', id = id, token = self.sessions[id]))
             await self.state(rr)
@@ -240,15 +245,24 @@ class Hub:
                 return id
             r.members[id]['team'] = r.team(msg.get('team'), id)
             await self.state(r)
+        elif t == 'match.enter':
+            if r.match and msg.get('matchId') == r.match_id:
+                actor = r.match.actors.get(id)
+                if actor and msg.get('gen') == actor['gen']:
+                    r.match.enter(actor)
         elif t == 'room.loadout':
             kit = msg.get('kit')
             vest = msg.get('vest', 0)
             if not valid_kit(kit, vest):
                 await err('INVALID_LOADOUT')
                 return id
-            if r.match and (a := r.match.actors.get(id)):
-                a['nextKit'] = list(kit)
-                a['nextVest'] = vest
+            if r.match:
+                a = r.match.actors.get(id)
+                if (not a or msg.get('matchId') != r.match_id or msg.get('gen') != a['gen']
+                        or not r.match.change_loadout(a, kit, vest)):
+                    await err('LOADOUT_LOCKED')
+                    return id
+                await self.send(ws, dict(t='loadout.accepted', matchId=r.match_id, kit=kit, vest=vest))
             r.members[id]['kit'] = list(kit)
             r.members[id]['vest'] = vest
             await self.state(r)
@@ -284,7 +298,7 @@ class Hub:
             last = a['queue'][-1]['seq'] if a['queue'] else a['ack']
             if type(seq) is not int or not last < seq <= last+10000:
                 return id
-            if a['hp'] <= 0:
+            if a['hp'] <= 0 or a.get('awaitingEntry'):
                 a['ack'] = seq
                 return id
             cmd = {k: msg.get(k) is True for k in ('forward', 'back', 'left', 'right', 'shift', 'sprint', 'crouch', 'jump', 'fire', 'press', 'reload', 'ads')}
@@ -303,6 +317,7 @@ class Hub:
             return
         s = {**r.settings, 'bots': r.bot_count()}
         r.match = Match(s, members, prepare = 3)
+        r.match.stage_players()
         r.match_id = secrets.token_hex(4)
         match = r.match
         for m in members:

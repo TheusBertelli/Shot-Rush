@@ -1,8 +1,10 @@
-# Shot Rush 2.0.0
+# Shot Rush 2.1.0
 
 [Instalação](../INSTALACAO.md) · [Notas da versão](../RELEASE_NOTES.md) · [Roadmap](../ROADMAP.md) · [Changelog](../CHANGELOG.md)
 
 Os relatórios de versões antigas preservam sua numeração de origem. Use os guias abaixo para instalar, testar ou publicar o jogo.
+
+[Validação da entrada na arena e do combate](releases/2.1.0.md)
 
 ## Guias
 

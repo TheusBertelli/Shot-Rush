@@ -1,4 +1,4 @@
-# Shot Rush 2.0.0 para navegador
+# Shot Rush 2.1.0 para navegador
 
 **Estagiario da Silva** · Solo, Treino e Multiplayer LAN
 

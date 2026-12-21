@@ -7,7 +7,7 @@ import { LEG } from '../entities/leg-pose.js';
 // Use a continuous strip for fabric, hems and protective edges instead of stacking
 // closed solids at every change of color. Leave only buried ends uncapped.
 const plate = 0x29323c, rubber = 0x171e26, steel = 0x6c7a85, shadow = 0x10171e;
-const slate = 0x465362, pants = 0x34404b, amber = 0xf4a34e;
+const slate = 0x465362, pants = 0x374450, weave = 0x2e3945, amber = 0xf4a34e;
 const oct = [[-.54,-1],[.54,-1],[1,-.49],[1,.52],[.55,1],[-.55,1],[-1,.52],[-1,-.49]];
 const hex = [[-.59,-1],[.59,-1],[1,0],[.59,1],[-.59,1],[-1,0]];
 const crest = [[0,-1],[.67,-.88],[1,-.32],[.93,.57],[.48,1],[-.48,1],[-.93,.57],[-1,-.32],[-.67,-.88]];
@@ -103,8 +103,8 @@ function helmet(g, { accent, crown, mask, band }) {
 
 function vest(g, { accent, shirt, panel, band }) {
     strip(g, [
-        ring(-.267,.198,.132,oct),ring(-.117,.222,.144,oct),
-        ring(.201,.257,.144,oct),ring(.292,.161,.11,oct)
+        ring(-.267,.19,.132,oct),ring(-.117,.216,.143,oct),
+        ring(.201,.266,.144,oct),ring(.292,.161,.11,oct)
     ], [rubber,shirt,shirt], false);
     strip(g, [ring(.22,.165,.137),ring(.35,.119,.109)], [slate], false);
     const chest = [[-.116,.162],[.116,.162],[.204,.044],[.178,-.109],[.096,-.16],[-.096,-.16],[-.178,-.109],[-.204,.044]];
@@ -122,7 +122,7 @@ function vest(g, { accent, shirt, panel, band }) {
             [.136,.29,.059],[.163,.205,.143],[.153,.089,.149]];
         for (let j = 1; j < strap.length; j++) {
             const [x,y,z] = strap[j-1], [u,v,w] = strap[j];
-            face(g, plate, [[s*(x-.03),y,z],[s*(u-.03),v,w],[s*(u+.036),v,w],[s*(x+.036),y,z]], s < 0);
+            face(g, j === 2 || j === 4 ? weave : plate, [[s*(x-.03),y,z],[s*(u-.03),v,w],[s*(u+.036),v,w],[s*(x+.036),y,z]], s < 0);
         }
         graphic(g, steel, [[.139,.183],[.189,.164],[.185,.143],[.135,.162]], -.149, s);
         graphic(g, accent, [[.01,.045],[.01,.002],[.132,.058],[.111,.091]], .165, s);
@@ -139,8 +139,8 @@ function arm(emit, index, { accent, shirt, band }) {
     const u = OPERATOR_ARM.upper / 2, l = OPERATOR_ARM.lower / 2, s = index === 0 ? -1 : 1;
     emit(v => v.arms[index].upper, g => {
         const sleeve = [
-            ring(-u-.078,.049,.053), ring(-u+.004,.096,.103),ring(-u+.086,.087,.093),
-            ring(-u+.111,.084,.09),ring(u+.036,.055,.057)
+            ring(-u-.078,.049,.053), ring(-u+.004,.092,.099),ring(-u+.086,.086,.09),
+            ring(-u+.111,.084,.09),ring(u+.036,.06,.061)
         ];
         strip(g, sleeve, [accent,accent,plate,shirt], true, true,
             [sleeve[0],sleeve[1],sleeve[3],sleeve[4]]);
@@ -166,14 +166,14 @@ function arm(emit, index, { accent, shirt, band }) {
 function leg(emit, index, { accent, band }) {
     const s = index === 0 ? -1 : 1;
     emit(v => v.legs[index].hip, g => {
-        strip(g, [ring(-LEG-.036,.067,.071),ring(-.12,.096,.109),ring(.071,.096,.109)], [pants,pants]);
+        strip(g, [ring(-LEG-.036,.067,.071),ring(-.12,.095,.104),ring(.071,.099,.113)], [weave,pants]);
         const pocket = [[-.056,-.071],[-.077,.071],[-.207,.064],[-.192,-.075]];
         g.panel(plate, pocket.map(([y,z]) => [s*.103,y,z]), [-s*.056,0,0]);
         face(g, accent, [[s*.105,-.069,-.067],[s*.105,-.09,.07],[s*.105,-.119,.068],[s*.105,-.097,-.069]], s < 0);
     });
     emit(v => v.legs[index].knee, g => {
-        strip(g, [ring(-LEG+.045,.054,.062),ring(-.12,.076,.086,hex,.012),
-            ring(.052,.066,.073)], [pants,pants], false);
+        strip(g, [ring(-LEG+.045,.059,.064),ring(-.12,.078,.089,hex,.012),
+            ring(.052,.066,.073)], [weave,pants], false);
         const guard = [[-.059,.046],[.059,.046],[.071,-.02],[.043,-.096],[-.043,-.096],[-.071,-.02]];
         g.panel(rubber, guard.map(([x,y]) => [x,y,-.106]), [0,0,.066]);
         graphic(g, slate, guard.map(([x,y]) => [x*.78,y*.78]), -.109);

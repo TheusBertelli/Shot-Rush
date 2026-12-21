@@ -125,7 +125,9 @@ export function topScore({ rows, isSelf, color, clock, limit, tdm, scores }) {
             const tint = tdm ? (index ? '#ff8882' : '#8ed5ff') : color(p);
             card.style.setProperty('--tint', tint || '#d3c9bc');
             if (tdm) card.setAttribute('aria-label', String(name) + (p.connected === false ? ' desconectado' : ''));
-            card.append(portrait(p.id), tdm ? node('small', name) : node('small', '', 'pilot-kills'));
+            const label = tdm ? node('small', name) : node('small', '', 'pilot-kills');
+            if (tdm && !self) label.setAttribute('translate', 'no');
+            card.append(portrait(p.id), label);
             groups[index].append(card);
         }
         mini.append(...groups);

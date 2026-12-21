@@ -43,6 +43,9 @@ def spawn_actor(self, a, visible):
     a['spawnHistory'] = [s, *history][: 3]
     a.update(x = s['x'], y = s['y'], z = s['z'], yaw = s.get('yaw', 0), pitch = 0, vx = 0, vy = 0, vz = 0, height = R['height'], grounded = True, coyote = R['coyote'], hp = 100, protect = self.options['spawnProtection'], respawn = 0, weapon = a['kit'][0], slots = [dict(ammo = w['mag'], reserve = w['reserve'], cooldown = 0) for w in W], drawLeft = draw(a['kit'][0]), reloadLeft = 0, reloadTotal = 0, recoil = 0, attackAge = 10, attackVariant = 0, bloom = 0, buffer = 0, held = 0, chain = 0, contrib = {}, gen = a['gen']+1, think = 0, path = [], reaction = 0, target = None, brain = 'PATROL', lastKnown = None, memory = 0, coverLeft = 0, coverCooldown = 0, step = 0, audioFall = 0, audioLandCooldown = 0, stepCooldown = 0, stepMode = None)
     # An elimination credited after death belongs to the score, never to the next life.
+    if a['team'] and a['gen'] > 1:
+        a['protect'] = 5.0
+    a.update(fired=False, armorSpent=0, fallX=0, fallZ=0)
     a.update(streak=0, multi=0, lastKill=-999)
     a.update(movement_state())
     a['queue'].clear()

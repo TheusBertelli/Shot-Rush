@@ -13,7 +13,9 @@ FIELDS = 'id nick team color bot x y z vx vy vz yaw pitch height grounded coyote
 
 def previous_snapshot(m):
     fields = FIELDS.split()
-    players = [{**{k: a[k] for k in fields}, **({'ffa': ffa_stats(a)} if a.get('ffa') is not None else {})} for a in m.actors.values()]
+    players = [{**{k: a[k] for k in fields},
+                **({k: a[k] for k in ('fallX', 'fallZ')} if a['hp'] <= 0 else {}),
+                **({'ffa': ffa_stats(a)} if a.get('ffa') is not None else {})} for a in m.actors.values()]
     return dict(t='snapshot', tick=m.tick, left=m.left, overtime=m.extra, prepare=m.prepare,
                 prepareSecond=max(0, math.ceil(m.prepare-1e-8)), players=players, scores=m.scores,
                 ended=m.ended, winner=m.winner, reason=getattr(m, 'reason', ''), restart=m.restart,

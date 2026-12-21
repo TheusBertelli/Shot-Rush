@@ -9,7 +9,7 @@ import { verifyGameResources } from './resource-profile.mjs';
 async function verifyPackage() {
     const resources = fileURLToPath(new URL('../dist/win-unpacked/resources/', import.meta.url));
     const source = fileURLToPath(new URL('../', import.meta.url));
-    for (const relative of ['game/public/js/entities/gamepad.js', 'game/public/js/ui/gamepad.js', 'game/public/music/board-win.wav',
+    for (const relative of ['game/public/js/ui/strings.js', 'game/public/js/ui/locale.js', 'game/public/js/entities/gamepad.js', 'game/public/js/ui/gamepad.js', 'game/public/music/board-win.wav',
         'game/public/music/board-loss.wav', 'game/public/music/board-tie.wav', 'game/public/vendor/three.module.js', 'game/public/vendor/THREE-LICENSE.txt', 'game/public/favicon.png', 'game/public/player-shell.html', 'game/public/css/desktop-modal.css', 'game/public/css/menu-experience.css', 'game/public/css/match-result.css', 'game/public/js/world/prop-models.js', 'game/public/js/world/prop-render.js', 'game/public/js/engine/surface-library.js', 'game/public/js/engine/surface-art.js', 'game/public/js/engine/textures.js', 'game/public/js/engine/world-resources.js', 'game/public/js/engine/decoration-lod.js', 'game/public/js/entities/ai-foundation.js', 'game/public/js/entities/ai-config.js', 'game/server/ai_foundation.py', 'game/server/ai_combat.py', 'game/server/ai_adaptation.py', 'game/public/js/entities/ai-adaptation.js', 'game/public/js/entities/ai-combat.js', 'game/server/tactical_navigation.py', 'game/public/js/world/tactical-navigation.js', 'game/server/data/ai-foundation.json', 'game/public/audio/manifest.json', 'game/server/data/rules.json', 'game/public/data/maps/foundry.json', 'game/public/data/maps/foundry-ffa.json', 'game/server/data/navigation/foundry.json', 'game/server/data/navigation/foundry-ffa.json', 'python/LICENSE.txt', 'python/python.exe'])
         if (!existsSync(join(resources, relative)))
             throw Error(`Recurso ausente: ${relative}`);
@@ -35,7 +35,15 @@ async function verifyPackage() {
         throw Error('Identidade incorreta no app.asar.');
     if (!existsSync(join(resources, '..', expected.productName + '.exe')))
         throw Error('Executável principal ausente.');
-    const ico = asar.extractFile(archive, 'desktop/assets/icon.ico'), png = asar.extractFile(archive, 'desktop/assets/icon.png');
+    // @electron/asar traverses each directory by path.sep (backslash on Windows).
+    const resource = name => {
+        const relative = join('desktop', 'assets', name);
+        const bytes = asar.extractFile(archive, relative);
+        if (!bytes.equals(readFileSync(join(source, relative))))
+            throw Error('Ícone divergente no app.asar: ' + name);
+        return bytes;
+    };
+    const ico = resource('icon.ico'), png = resource('icon.png');
     if (ico.readUInt16LE(2) !== 1 || ico.readUInt16LE(4) < 7 || png.toString('hex', 0, 8) !== '89504e470d0a1a0a')
         throw Error('Icones oficiais invalidos no app.asar.');
     const bank = join(resources, 'game/public/audio');

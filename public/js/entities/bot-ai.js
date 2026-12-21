@@ -2,7 +2,7 @@ import { newFFA } from './ffa-performance.js';
 import { matchOptions } from './match-rules.js';
 import { AI } from './ai-config.js';
 import { newAdaptation, observeEncounter, adaptationBias } from './ai-adaptation.js';
-import { roleFor, idealDistance, combatProfile, aimStep, newCombat, resetCombat, updateCombat, recordShot, shotPitch, acceptRadio } from './ai-combat.js';
+import { roleFor, idealDistance, combatProfile, aimStep, newCombat, resetCombat, updateCombat, recordShot, shotPitch, acceptRadio, trackVisible, trackTime } from './ai-combat.js';
 import { ACTIONS, confidence, inView, hearingRange, soundPosition, chooseAction } from './ai-foundation.js';
 import { createPlayer, stepPlayer, RULES } from '../engine/physics.js';
 import { navigationFor, traversable, navSurface } from '../world/navigation.js';
@@ -104,7 +104,7 @@ export class BotSquad {
         const s = this.spawnPoint(occupied, b.team, b);
         if (b.generation)
             b.kit = kits[(b.number + b.generation * 3) % kits.length];
-        Object.assign(b, createPlayer(s), { hp: 100, scaleY: 1, role: roleFor(b.number), adaptation: newAdaptation(), adaptWait: 0, adaptDistance: 1, adaptCover: 0, combatState: newCombat(), radioWait: 0, radioPoint: { x: 0, y: 0, z: 0 }, radioGoal: { x: 0, y: 0, z: 0 }, radioReceived: 0, respawn: 0, respawnSeconds: this.options.respawnSeconds, brain: 'PATROL', think: .05 + b.number * .035, scan: .03 + b.number * .019, reaction: 0, aimHead: false, seen: false, target: null, memory: 0, memoryTotal: 0, lastKnown: null, lastThreat: null, observed: null, observedGen: null, pendingTarget: null, pendingGen: null, observation: { x: 0, y: 0, z: 0, height: RULES.height }, heardPoint: { x: 0, y: 0, z: 0 }, stimulus: null, arrived: false, held: 0, threats: 0, utility: new Float64Array(ACTIONS.length), decision: {}, planWait: 0, path: [], goal: null, burst: 0, pause: 0, strafe: this.rng() < .5 ? -1 : 1, navProgress: { id: -1, elapsed: 0, best: Infinity }, navAvoid: null, navAvoidLeft: 0, navRecoveries: 0, navExpansions: 0, navCover: null, navRecent: [], navShortcut: 0, navDestination: null, stepSound: 0, audioMotion: {}, protect: this.options.spawnProtection, investigate: 0, coverLeft: 0, coverCooldown: 0, shotWait: 0, repath: 0, weaponThink: .35 + b.number * .08, moveThink: 0, cachedMove: null, movePoint: { x: 0, y: 0, z: 0 }, adjustedPoint: { x: 0, y: 0, z: 0 }, beforePoint: [0, 0], moveCommand: {}, attackCommand: {} });
+        Object.assign(b, createPlayer(s), { hp: 100, fallX: 0, fallZ: 0, scaleY: 1, role: roleFor(b.number), adaptation: newAdaptation(), adaptWait: 0, adaptDistance: 1, adaptCover: 0, combatState: newCombat(), radioWait: 0, radioPoint: { x: 0, y: 0, z: 0 }, radioGoal: { x: 0, y: 0, z: 0 }, radioReceived: 0, respawn: 0, respawnSeconds: this.options.respawnSeconds, brain: 'PATROL', think: .05 + b.number * .035, scan: .03 + b.number * .019, reaction: 0, aimHead: false, seen: false, target: null, memory: 0, memoryTotal: 0, lastKnown: null, lastThreat: null, observed: null, observedGen: null, pendingTarget: null, pendingGen: null, observation: { x: 0, y: 0, z: 0, height: RULES.height }, heardPoint: { x: 0, y: 0, z: 0 }, stimulus: null, arrived: false, held: 0, threats: 0, utility: new Float64Array(ACTIONS.length), decision: {}, planWait: 0, path: [], goal: null, burst: 0, pause: 0, strafe: this.rng() < .5 ? -1 : 1, navProgress: { id: -1, elapsed: 0, best: Infinity }, navAvoid: null, navAvoidLeft: 0, navRecoveries: 0, navExpansions: 0, navCover: null, navRecent: [], navShortcut: 0, navDestination: null, stepSound: 0, audioMotion: {}, protect: this.options.spawnProtection, investigate: 0, coverLeft: 0, coverCooldown: 0, shotWait: 0, repath: 0, weaponThink: .35 + b.number * .08, moveThink: 0, cachedMove: null, movePoint: { x: 0, y: 0, z: 0 }, adjustedPoint: { x: 0, y: 0, z: 0 }, beforePoint: [0, 0], moveCommand: {}, attackCommand: {} });
         equipArmor(b, Math.min(2, 8 - b.kit.reduce((n, i) => n + WEAPONS[i].cost, 0)));
         b.generation = (b.generation ?? 0) + 1;
         b.arsenal = new Arsenal(this.map, [], e => {
@@ -297,6 +297,7 @@ export class BotSquad {
                 b[k] = Math.max(0, b[k] - dt);
             b.think -= dt;
             b.scan -= dt;
+            b.trackAge = (b.trackAge ?? 0) + dt;
             b.held += dt;
             if (b.target && (b.target.hp <= 0 || b.target.protect > 0 || b.target.generation !== b.observedGen)) {
                 b.target = null;
@@ -348,6 +349,7 @@ export class BotSquad {
                     b.pause = 0;
                     b.think = 0;
                 }
+                if (next) trackVisible(b, next, next === b.target && next.generation === b.observedGen);
                 b.target = next;
                 if (next) {
                     if (b.adaptWait <= 0) {
@@ -452,7 +454,8 @@ export class BotSquad {
                 else if (old !== b.brain || this.rng() < .35)
                     b.strafe *= -1;
             }
-            const dir = sight ? look(b, target) : b.yaw;
+            const lead = sight ? trackTime(b.trackAge, this.rules.reaction, w.kind) : 0;
+            const dir = sight ? Math.atan2(b.x - target.x - (b.trackX ?? 0) * lead, b.z - target.z - (b.trackZ ?? 0) * lead) : b.yaw;
             if (sight) {
                 const y = target.y + height(target) * (b.aimHead ? .92 : .65);
                 b.yaw = aimStep(b.yaw, dir, this.rules.yawRate, dt);
@@ -545,7 +548,7 @@ export class BotSquad {
             const desiredPitch = sight ? Math.atan2(target.y + height(target) * (b.aimHead ? .92 : .65) - eye(b)[1], Math.max(.05, d)) : 0;
             const aligned = sight && Math.abs(angle(b.yaw, dir)) < cp[4] && Math.abs(b.pitch - desiredPitch) < cp[4];
             const ready = combat && b.reaction <= 0 && d <= w.range && !(w.kind === 'launcher' && d < 5) && !a.reloadLeft && !a.drawLeft;
-            const trigger = updateCombat(cs, w, b.role, this.rules, dt, ready, aligned, this.rng);
+            const trigger = updateCombat(cs, w, b.role, this.rules, dt, ready, aligned, this.rng, d);
             let fire = trigger && a.slot.cooldown <= dt + 1e-8 && (w.kind === 'knife' || a.slot.ammo > 0) && (!cp[5] || Math.hypot(b.vx, b.vz) <= RULES.accuracyThreshold * RULES.sprint * mobility(w, true, b.vest)) && inView(b.yaw, liveTarget.x - b.x, liveTarget.z - b.z, this.perception.fov) && visible(this.map, eye(b), torso(liveTarget));
             const baseYaw = b.yaw, basePitch = b.pitch;
             if (fire) {

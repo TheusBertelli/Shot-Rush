@@ -224,3 +224,24 @@ test('impact, leg collapse, shoulder contact and recovery are continuous across 
         }
     }
 });
+
+test('2.1 world impulse sets fall direction regardless of actor facing and reaches the floor', () => {
+    const p = new THREE.Vector3();
+    for (const [dx, dz] of [[0,1],[0,-1],[1,0],[-1,0],[.6,.8]]) {
+        for (const yaw of [0, .74, Math.PI * .5]) {
+            const { actor, v, rig } = setup(0, 1, false);
+            Object.assign(actor, { hp:0, fallX:dx, fallZ:dz, yaw });
+            for (const age of [.12,.38,.57,.64,.79,.97]) {
+                actor.respawn = 1 - age;
+                rig.tick(dt);
+                const low = Math.min(floor(rig.operators.body.mesh), floor(rig.equipment.mesh));
+                assert.ok(Math.abs(low - actor.y) < 3e-6);
+                assert.ok(v.arms.every(a => Number.isFinite(a.reachError)));
+                if (age < .79) continue;
+                p.set(0,1,0).applyQuaternion(v.body.quaternion);
+                assert.ok(Math.hypot(p.x-dx, p.z-dz, p.y) < 1e-6);
+                assert.ok(v.movement.settled);
+            }
+        }
+    }
+});

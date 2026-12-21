@@ -10,14 +10,14 @@ const localRecoil = { recoilPitch: 0, recoilYaw: 0 };
 import { landingDip, RULES } from '../engine/physics.js';
 import { mouseAngles, canAim } from '../entities/mouse-look.js';
 import { outcomeFor } from '../audio/cues.js';
-import { gameConfirm, gameDialog } from '../ui/native-controls.js?v=2.0.0';
+import { gameConfirm, gameDialog } from '../ui/native-controls.js?v=2.1.0';
 import { presentActorConfirmation, presentAssist, assistDelta } from '../ui/hit-feedback.js';
 import { appendKillFeedWeapon, topScore } from '../ui/score-hud.js';
 import { RoomChat } from '../ui/room-chat.js';
 import { bindArenaPreview } from '../ui/arena-preview.js';
 import { FireFeedback } from './fire-feedback.js';
 import { castShot, pelletDirections } from '../weapons/ballistics.js';
-import { bindPhaseAudio, phaseView, resultStyle, resultMetrics } from '../ui/match-phase.js';
+import { bindPhaseAudio, paintBarrier, phaseView, resultStyle, resultMetrics } from '../ui/match-phase.js';
 import { frameProfile, profileText, bindProfileExport, prepareProfile } from '../engine/profile.js';
 import { aimFov } from '../weapons/survival.js';
 import { validLoadout } from '../weapons/config.js';
@@ -95,7 +95,7 @@ const chat = new RoomChat(send, () => {
 const notice = t => {
     $('lan-notice').textContent = t;
 };
-const errors = { ROOM_UNAVAILABLE: 'Sala cheia, indisponível ou em partida.', ALREADY_IN_ROOM: 'Você já está em uma sala.', HOST_ONLY: 'Apenas o anfitrião pode fazer isso.', ROOM_FULL: 'A capacidade é menor que o número de jogadores.', NEED_PARTICIPANTS: 'Adicione outro jogador ou um bot. No TDM, é necessário ter adversários.', INVALID_LOADOUT: 'Equipamento inválido.', LOADOUT_NEXT_RESPAWN: 'Altere as armas durante a espera do respawn.', RESUME_EXPIRED: 'A reconexão expirou. Entre novamente na sala.', MATCH_RUNNING: 'A partida já começou.', ROOM_LIMIT: 'Limite de salas atingido.' };
+const errors = { LOADOUT_LOCKED: 'Troca indisponível nesta vida ou fora da base.', ROOM_UNAVAILABLE: 'Sala cheia, indisponível ou em partida.', ALREADY_IN_ROOM: 'Você já está em uma sala.', HOST_ONLY: 'Apenas o anfitrião pode fazer isso.', ROOM_FULL: 'A capacidade é menor que o número de jogadores.', NEED_PARTICIPANTS: 'Adicione outro jogador ou um bot. No TDM, é necessário ter adversários.', INVALID_LOADOUT: 'Equipamento inválido.', LOADOUT_NEXT_RESPAWN: 'Altere as armas durante a espera do respawn.', RESUME_EXPIRED: 'A reconexão expirou. Entre novamente na sala.', MATCH_RUNNING: 'A partida já começou.', ROOM_LIMIT: 'Limite de salas atingido.' };
 config($('room-config'));
 const updateCreatePreview = bindArenaPreview($('create-preview'), $('room-config'));
 const updateLobbyPreview = bindArenaPreview($('lobby-preview'), $('lobby-config'));
@@ -239,7 +239,11 @@ $('retry-connection').onclick = () => {
         connect();
 };
 let map = null, renderer = null, THREE = null, disposeGroup = null, Visuals = null, Effects = null, ViewModel = null, viewmodel = null, effects = null, sceneGroup = null, actorGroup = null, visuals = null, remote = [], roster = [], matchId = null, matchSettings = null, loading = false, epoch = 0, latest = null, buffer = new SnapshotBuffer(), pending = [], seq = 0, player = null, local = null, arsenal = null, acc = 0, last = performance.now(), eye = 1.6, fov = settings.fov, damageFlash = createDamageFeedback(), boardTime = 0, telemetryTime = 0, frames = 0, feed = [], lastBoard = '', generation = null, lastEvent = 0, ended = false, shopping = false, settingsOpen = false, wasGrounded = true;
-let entryPending = false, resultTimer = 0, goUntil = 0;
+// Keep a single staged view until entry. It cannot reveal subsequent enemy
+// movement or spend the GPU budget behind a stationary entry prompt.
+let stagedFrame = false;
+window.addEventListener('resize', () => { stagedFrame = false; });
+let entryAt = 0, entryPending = false, resultTimer = 0, goUntil = 0;
 const input = new Input(canvas, locked => {
     if (!locked && chat.active)
         chat.close(true);
@@ -248,11 +252,19 @@ const input = new Input(canvas, locked => {
     if (locked) {
         const entering = entryPending;
         entryPending = false;
+        if (entering && local?.awaitingEntry && !send('match.enter', { matchId, gen: local.gen })) {
+            entryPending = true;
+            input.release();
+            return;
+        }
         show('pause', false);
         if (latest?.prepare > 0)
             phaseView('prepare', latest.prepareSecond ?? latest.prepare);
         else if (entering && !goUntil) {
-            phaseView(null);
+            if (local?.awaitingEntry) {
+                goUntil = performance.now() + 680;
+                phaseView('go');
+            } else phaseView(null);
         }
     }
     else if (entryPending || latest?.prepare > 0) {
@@ -300,7 +312,7 @@ bindAction(e => {
     }
 }, true);
 function lock() {
-    if (!player || ended || !connected || waitingResume)
+    if (!player || ended || !connected || waitingResume || latest?.prepare > 0 || performance.now() < entryAt)
         return;
     audio.unlock();
     input.lock().catch(() => {
@@ -343,10 +355,22 @@ const controller = setupGamepad(input, action => {
 applySettings();
 bindProfileExport(settings, 'lan');
 const shop = new ShopUI((ids, v) => {
-    if (room && !send('room.loadout', { kit: ids, vest: v })) {
+    if (matchId && local && !['open','respawn'].includes(local.shop)) {
+        $('shop-note').textContent = shopMessage(local.shop);
+        return;
+    }
+    if (room && !send('room.loadout', { kit: ids, vest: v, matchId, gen: local?.gen })) {
         $('shop-note').textContent = 'Sem conexão. Tente novamente.';
         return;
     }
+    if (matchId) {
+        shop.setLocked(true);
+        return;
+    }
+    saveKit(ids, v);
+    closeShop();
+}, () => closeShop());
+function saveKit(ids, v) {
     kit = ids;
     vest = v;
     try {
@@ -359,16 +383,22 @@ const shop = new ShopUI((ids, v) => {
     }
     catch {
     }
-    closeShop();
-}, () => closeShop());
+}
+function shopMessage(status) {
+    if (status === 'locked') return 'Você já atacou. Troca disponível ao morrer.';
+    if (status === 'base') return 'Volte à base para trocar de equipamento.';
+    if (status === 'respawn') return 'Equipamento para o próximo renascimento.';
+    return local?.team ? 'Na base até o primeiro ataque.' : 'Troca imediata até o primeiro ataque.';
+}
 function openShop() {
-    if (shopping || loading || ended)
+    if (shopping || loading || ended || (matchId && (entryPending || local?.awaitingEntry)))
         return;
     shopping = true;
     show('pause', false);
     shop.open(kit, false, vest);
     $('shop-context').textContent = 'LAN / EQUIPAMENTO';
-    $('shop-note').textContent = matchId ? 'Alterações entram em vigor no próximo respawn. A partida continua.' : 'Escolha até duas armas, com oito créditos.';
+    $('shop-note').textContent = matchId ? shopMessage(local?.shop) : 'Escolha até duas armas, com oito créditos.';
+    if (matchId) shop.setLocked(!['open','respawn'].includes(local?.shop));
     show('shop', true);
     if (input.locked)
         input.release();
@@ -467,6 +497,9 @@ async function startMatch(m) {
     $('result-rows').dataset.rows = '';
     ended = false;
     notice('Carregando arena…');
+    phaseView('loading');
+    entryAt = 0;
+    stagedFrame = false;
     try {
         const next = await loadMap(m.settings.map, m.settings.mode);
         if (!renderer) {
@@ -482,6 +515,8 @@ async function startMatch(m) {
             Visuals = v.BotVisuals;
             Effects = e.Effects;
             ViewModel = w.ViewModel;
+            await paintBarrier();
+            if (run !== epoch) return;
             show('game', true);
             renderer = new r.ArenaRenderer(canvas, next, settings);
             viewmodel = new ViewModel();
@@ -493,6 +528,8 @@ async function startMatch(m) {
         }
         if (run !== epoch)
             return;
+        await paintBarrier();
+        if (run !== epoch) return;
         map = next;
         audio.setMode(false, map);
         sceneGroup = new THREE.Group();
@@ -515,21 +552,22 @@ async function startMatch(m) {
         show('lan-menu', false);
         show('hud', true);
         document.body.classList.add('lan-match');
-        loading = false;
         shopping = settingsOpen = false;
         renderer.resize();
-        if (latest)
-            acceptSnapshot(latest, true);
-        show('pause', false);
-        if (!ended) {
-            entryPending = !input.locked;
-            if (latest?.prepare > 0)
-                phaseView('prepare', latest.prepareSecond ?? latest.prepare, input.locked);
-            else if (entryPending)
-                phaseView('ready', 0, false);
-            if (!input.locked)
-                lock();
+        await renderer.warmLevel();
+        if (run !== epoch) return;
+        // Kick the first world upload before starting the local three seconds.
+        const spawn = latest?.players.find(p => p.id === myId);
+        if (spawn) {
+            renderer.render(spawn, spawn.height - RULES.eyeOffset, 0, settings.fov);
+            renderer.present();
         }
+        await paintBarrier();
+        if (run !== epoch) return;
+        loading = false;
+        entryPending = true;
+        show('pause', false);
+        if (latest) acceptSnapshot(latest, true);
         notice('');
     }
     catch (e) {
@@ -558,7 +596,6 @@ function ensureRemotes(players) {
 function acceptSnapshot(s, initial = false) {
     if (s.matchId !== matchId)
         return;
-    const wasPreparing = latest?.prepare > 0;
     latest = s;
     if (loading || !sceneGroup)
         return;
@@ -624,18 +661,15 @@ function acceptSnapshot(s, initial = false) {
     lastEvent = consumeSnapshotEvents(s.events || [], lastEvent, initial || recovering, e => onEvent(e, s));
     if (!initial && !recovering && !spawned && previous?.hp > 0 && me.hp > 0 && !s.ended && matchSettings.mode === 'ffa')
         presentAssist(assistDelta(previous.assists, me.assists), audio);
-    if (!s.ended) {
-        if (s.prepare > 0) {
-            show('pause', false);
-            phaseView('prepare', s.prepareSecond ?? s.prepare, input.locked);
-        }
-        else if (wasPreparing) {
-            goUntil = performance.now() + 650;
-            phaseView('go');
-        }
-        else if (entryPending && !goUntil) {
-            phaseView('ready', 0, false);
-        }
+    if (!s.ended && !previous && me.awaitingEntry) entryAt = performance.now() + 3000;
+    if (!s.ended && entryPending) {
+        const seconds = Math.max(s.prepare || 0, (entryAt - performance.now()) / 1000);
+        show('pause', false);
+        phaseView(seconds > 0 ? 'prepare' : 'ready', seconds, false);
+    }
+    if (!s.ended && shopping && previous?.shop !== me.shop) {
+        $('shop-note').textContent = shopMessage(me.shop);
+        shop.setLocked(!['open', 'respawn'].includes(me.shop));
     }
     if (s.ended && !ended) {
         clearLifeFeedback();
@@ -795,7 +829,8 @@ document.addEventListener('visibilitychange', () => {
 });
 function frame(now) {
     controller.poll();
-    if (!player || !local || loading || !matchId || !renderer) {
+    if (!player || !local || loading || !matchId || !renderer ||
+        (entryPending && local.awaitingEntry && stagedFrame && !ended)) {
         last = now;
         pacer.reset();
         profileContinuous = false;
@@ -823,7 +858,7 @@ function frame(now) {
             else
                 phaseView(null);
         }
-        const alive = local.hp > 0 && !ended, control = !(latest?.prepare > 0) && connected && !waitingResume && alive && input.locked && !chat.active && !shopping && !settingsOpen && !!fireFeedback.state;
+        const alive = local.hp > 0 && !ended, control = !local.awaitingEntry && !entryPending && !(latest?.prepare > 0) && connected && !waitingResume && alive && input.locked && !chat.active && !shopping && !settingsOpen && !!fireFeedback.state;
         const [dx, dy] = input.consumeMouse(elapsed), w = arsenal.weapon, [yawDelta, pitchDelta] = mouseAngles(dx, dy, settings, w, canAim(w, input, arsenal), fov);
         recoverAim(localRecoil, dt);
         if (!control)
@@ -835,7 +870,7 @@ function frame(now) {
         }
         else
             input.mouse.reset();
-        if (!ended && !(latest?.prepare > 0) && connected && !waitingResume) {
+        if (!ended && !local.awaitingEntry && !(latest?.prepare > 0) && connected && !waitingResume) {
             acc = Math.min(.075, acc + dt);
             while (acc >= NET_DT) {
                 const cmd = { matchId, seq: ++seq, ...aimAngles(player, localRecoil), auto: settings.autoReload, ...(control ? { ...input.sample(settings.sprint), ...input.consumeCombat(), ads: !!input.ads && !arsenal.reloadLeft && !arsenal.drawLeft } : {}) };
@@ -896,7 +931,7 @@ function frame(now) {
         audio.listener({ ...player, ...aimAngles(player, localRecoil) }, eye);
         wasGrounded = player.grounded;
         const cameraPlayer = alive && connected ? preview({ ...player, ...aimAngles(player, localRecoil) }, control ? { ...input.movement(settings.sprint), ads: !!input.ads && !arsenal.reloadLeft && !arsenal.drawLeft } : {}, map, player.weapon ?? local.weapon, acc) : player;
-        const watching = !alive && local.team && !ended && local.respawn < 1.4 ? ps.find(b => b.id !== myId && b.team === local.team && b.hp > 0 && b.connected) : null;
+        const watching = !alive && local.team && !ended && local.respawn < 1.4 ? ps.find(b => b.id !== myId && b.team === local.team && !b.awaitingEntry && b.hp > 0 && b.connected) : null;
         spectatorNotice(watching);
         const renderPlayer = watching ? followAlly(map, watching) : cameraPlayer, renderEye = watching ? 0 : !alive && !ended ? fallingEye(eye, local.respawn, matchSettings?.respawnSeconds) : cameraPlayer.height - RULES.eyeOffset - (settings.reducedMotion ? 0 : landingDip(cameraPlayer));
         const shake = effects.cameraShake(renderPlayer, dt, settings.reducedMotion || !alive);
@@ -933,6 +968,7 @@ function frame(now) {
             if (alive)
                 viewmodel.render(renderer.renderer, renderer.camera.aspect);
             renderer.present();
+            stagedFrame = entryPending && !!local.awaitingEntry;
         }
         finally {
             renderer.gpuTimer.end();
@@ -1019,6 +1055,12 @@ function connect() {
             case 'chat.message':
                 chat.receive(m, true);
                 break;
+            case 'loadout.accepted':
+                if (matchId && m.matchId === matchId) {
+                    saveKit(m.kit, m.vest);
+                    if (shopping) closeShop();
+                }
+                break;
             case 'room.state':
                 if (leaveRequested || !m.players?.some(p => p.id === myId))
                     break;
@@ -1083,6 +1125,10 @@ function connect() {
                         break;
                     }
                     const message = errors[m.code] || `Erro: ${m.code}`;
+                    if (shopping) {
+                        $('shop-note').textContent = message;
+                        shop.setLocked(!!matchId && !['open', 'respawn'].includes(local?.shop));
+                    }
                     notice(message);
                     if (matchId)
                         $('lock-error').textContent = message;

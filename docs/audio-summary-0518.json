@@ -8,19 +8,19 @@
       "peakMaxDbfs": -3.3553744464963424,
       "medianRmsDbfs": -24.4847551765083,
       "minRmsDbfs": -28.728103930432507,
-      "maxRmsDbfs": -15.320624455375802
+      "maxRmsDbfs": -13.532561778921952
     },
     "cue": {
       "files": 16,
       "peakMaxDbfs": -3.3553744464963424,
-      "medianRmsDbfs": -19.364130740841816,
+      "medianRmsDbfs": -19.114996669472948,
       "minRmsDbfs": -23.327186716784745,
-      "maxRmsDbfs": -16.21610127530168
+      "maxRmsDbfs": -16.304192785360925
     },
     "foley": {
       "files": 127,
       "peakMaxDbfs": -3.3553744464963424,
-      "medianRmsDbfs": -19.150110806790874,
+      "medianRmsDbfs": -19.30162220137445,
       "minRmsDbfs": -31.873161654811813,
       "maxRmsDbfs": -13.366206864075789
     },

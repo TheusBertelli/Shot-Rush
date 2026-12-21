@@ -82,7 +82,7 @@ export class Arsenal {
         this.onEvent({ type: 'reload', weapon: this.weapon });
         return true;
     }
-    hurt(target, damage, weapon = this.weapon, self = false, wallbang = false) {
+    hurt(target, damage, weapon = this.weapon, self = false, wallbang = false, impact = null) {
         if (target.hp <= 0 || target.protect > 0 || damage <= 0 || (!self && this.owner?.team && this.owner.team === target.team))
             return false;
         const before = target.hp, shield = target.armor ?? 0;
@@ -104,6 +104,12 @@ export class Arsenal {
             target.lastThreat = { id: this.owner.id, x: this.owner.x, y: this.owner.y, z: this.owner.z };
         let ffaEvents = [];
         if (killed) {
+            // Record the lethal origin once. Rockets push away from the explosion.
+            const dx = target.x - (impact?.[0] ?? this.owner?.x ?? target.x);
+            const dz = target.z - (impact?.[2] ?? this.owner?.z ?? target.z);
+            const d = Math.hypot(dx, dz);
+            target.fallX = d > .001 ? dx / d : Math.sin(target.yaw || 0);
+            target.fallZ = d > .001 ? dz / d : Math.cos(target.yaw || 0);
             target.respawn = target.respawnSeconds ?? 2;
             if (Number.isFinite(target.deaths))
                 target.deaths++;
@@ -156,7 +162,7 @@ export class Arsenal {
         if (this.owner?.hp > 0 && this.selfSplash) {
             const amount = splashDamage(this.map, { ...hit, target: null }, this.owner, w) * this.selfSplash;
             const before = this.owner.hp + (this.owner.armor ?? 0);
-            this.hurt(this.owner, amount, w, true);
+            this.hurt(this.owner, amount, w, true, false, hit.point);
             if (before > this.owner.hp + (this.owner.armor ?? 0))
                 impulse(this.owner, hit.point, amount, w);
         }
@@ -166,7 +172,7 @@ export class Arsenal {
             const amount = splashDamage(this.map, hit, t, w);
             if (amount <= 0)
                 continue;
-            const before = t.hp + (t.armor ?? 0), dead = this.hurt(t, amount, w), actual = before - t.hp - (t.armor ?? 0);
+            const before = t.hp + (t.armor ?? 0), dead = this.hurt(t, amount, w, false, false, hit.point), actual = before - t.hp - (t.armor ?? 0);
             if (actual)
                 impulse(t, hit.point, amount, w);
             if (!actual)

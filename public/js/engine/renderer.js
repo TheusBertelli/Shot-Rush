@@ -70,7 +70,17 @@ export class ArenaRenderer {
         };
         canvas.addEventListener('webglcontextlost', this.contextLost);
     }
+    // Warm the level once. Let the driver link programs in parallel while
+    // the loading view is visible instead of compiling on a countdown frame.
+    async warmLevel() {
+        if (this.compiledLevel === this.world) return;
+        const level = this.world;
+        if (this.renderer.extensions.has('KHR_parallel_shader_compile'))
+            await this.renderer.compileAsync(this.scene, this.camera);
+        if (level === this.world) this.compiledLevel = level;
+    }
     setMap(map) {
+        this.compiledLevel = null;
         this.environmentFX?.dispose();
         if (this.world) {
             this.scene.remove(this.world);

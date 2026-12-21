@@ -95,6 +95,8 @@ jobs:
       - name: Install desktop build dependencies
         id: dependencies
         run: npm ci --no-audit --no-fund
+      - name: Verify native ASAR icon paths
+        run: node tools/validation/check-asar.cjs
       - name: Diagnose registry integrity without changing the lockfile
         if: failure() && steps.dependencies.outcome == 'failure'
         run: |

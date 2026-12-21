@@ -10,7 +10,7 @@ import { aimAngles, moveAim, resetAim } from './weapons/camera-recoil.js';
 import { mouseAngles, canAim } from './entities/mouse-look.js';
 import { presentActorConfirmation, clearHitFeedback, presentAssist, assistDelta } from './ui/hit-feedback.js';
 import { appendKillFeedWeapon, equipmentSlots, topScore } from './ui/score-hud.js';
-import { bindPhaseAudio, phaseView, resultStyle, resultMetrics, PREP_SECONDS } from './ui/match-phase.js';
+import { bindPhaseAudio, paintBarrier, phaseView, resultStyle, resultMetrics, PREP_SECONDS } from './ui/match-phase.js';
 import { frameProfile, profileText, bindProfileExport, prepareProfile } from './engine/profile.js';
 import { equipArmor, recoverHealth, mobility, aimFov } from './weapons/survival.js';
 import { movementCrosshair, radar, damageDirection, presentFFAMedal, followAlly, resetCombatHUD, clearLifeFeedback, spectatorNotice } from './ui/combat-hud.js';
@@ -529,19 +529,25 @@ async function start() {
     audio.unlock();
     $('play').disabled = true;
     try {
+        phaseView('loading');
+        const modules = Promise.all([import('./engine/renderer.js'), import('./entities/targets.js'),
+            import('./entities/bot-visuals.js'), import('./weapons/viewmodel.js'), import('./weapons/effects.js'),
+            import('/vendor/three.module.js')]);
         const selectedMode = $('mode-choice').value;
+        const [engine, { Targets }, { BotVisuals }, { ViewModel }, { Effects }, THREE] = await modules;
+        const { ArenaRenderer, disposeGroup } = engine;
+        await paintBarrier();
         if (!map || map.id !== mapKey($('map-choice').value, selectedMode))
             map = await loadMap($('map-choice').value, selectedMode);
         if (!renderer) {
             const status = await fetch('/api/status').then(r => r.json());
             if (!status.threeReady)
                 throw new Error('Three.js não instalado. Consulte INSTALACAO.md.');
-            const { ArenaRenderer } = await import('./engine/renderer.js');
             show('game', true);
             renderer = new ArenaRenderer(canvas, map, settings);
             renderedMap = map.id;
         }
-        const [{ Targets }, { BotVisuals }, { ViewModel }, { Effects }, { disposeGroup }, THREE] = await Promise.all([import('./entities/targets.js'), import('./entities/bot-visuals.js'), import('./weapons/viewmodel.js'), import('./weapons/effects.js'), import('./engine/renderer.js'), import('/vendor/three.module.js')]);
+        await paintBarrier();
         if (renderedMap !== map.id) {
             renderer.setMap(map);
             renderedMap = map.id;
@@ -578,12 +584,16 @@ async function start() {
         show('pause', false);
         entryPending = true;
         preparing = 0;
-        phaseView('ready', 0, false);
         renderer.resize();
+        await renderer.warmLevel();
         renderCombat();
+        await paintBarrier();
+        last = performance.now();
+        phaseView('ready', 0, false);
         await lock();
     }
     catch (e) {
+        phaseView(null);
         audio.setMode(true);
         show('game', false);
         fatal(e.message || 'WebGL não disponível.');

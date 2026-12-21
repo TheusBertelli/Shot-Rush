@@ -98,12 +98,22 @@ export class ShopUI {
             this.render();
         };
         $('shop-confirm').onclick = () => {
-            if (validLoadout(this.draft, this.vest))
+            if (!this.locked && validLoadout(this.draft, this.vest))
                 this.onConfirm([...this.draft], this.vest);
         };
         $('shop-cancel').onclick = () => this.onCancel();
     }
+    setLocked(locked) {
+        this.locked = locked;
+        $('shop-confirm').disabled = locked || !validLoadout(this.draft, this.vest);
+        $('shop-default').disabled = locked;
+        for (const id of ['shop-list', 'shop-equipment', 'shop-armor']) {
+            const panel = $(id);
+            if (panel) panel.inert = locked;
+        }
+    }
     open(ids, inMatch, vest = 0) {
+        this.locked = false;
         this.vest = validLoadout(ids, vest) ? vest : 0;
         this.draft = validLoadout(ids) ? [...ids] : [...DEFAULT_LOADOUT];
         $('shop-context').textContent = inMatch ? 'PARTIDA / LOJA DE CAMPO' : 'PREPARAÇÃO / ARSENAL';
@@ -195,6 +205,6 @@ export class ShopUI {
                 panel.append(b);
             }
         }
-        $('shop-confirm').disabled = !validLoadout(this.draft, this.vest);
+        this.setLocked(this.locked);
     }
 }

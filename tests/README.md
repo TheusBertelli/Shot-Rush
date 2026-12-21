@@ -1,6 +1,6 @@
 # Testes — Shot Rush
 
-Versão atual 2.0.0. Use Node 22.23.5 para reproduzir os testes geométricos. Execute os comandos na raiz do projeto.
+Versão atual 2.1.0. Use Node 22.23.5 para reproduzir os testes geométricos. Execute os comandos na raiz do projeto.
 
 - `javascript/<domínio>/`: testes Node, incluindo simulações locais e verificações estáticas. Alguns arquivos cobrem mais de um subsistema.
 - `python/<domínio>/`: testes unittest de regras, simulação e componentes locais.
@@ -9,6 +9,10 @@ Versão atual 2.0.0. Use Node 22.23.5 para reproduzir os testes geométricos. Ex
 - `fixtures/{physics,combat,ai,maps,doubles}/`: dados e substitutos compartilhados pelos testes. Não editar os resultados esperados apenas para aprovar uma regressão.
 
 ## Verificações da série 2.x
+
+- `python -B -m unittest tests.python.network.test_arena_entry -v` cobre entrada, compra, retorno e reconexão.
+- `node --test tests/javascript/animation/vanguard-motion.test.js tests/javascript/ui/arena-locale.test.js` cobre quedas, localização e combate.
+- `node tools/validation/check-asar.cjs` verifica a leitura dos ícones na plataforma de build após instalar as dependências desktop.
 
 Execute `python -B tools/maintenance/version.py --check`, `npm test` e `node tools/validation/check-vanguard-budget.mjs`. Com o servidor no endereço local, rode também `python -B tools/validation/check-gamepad.py`. O script usa Chromium via Playwright e dispositivos simulados. Para validar a experiência, confira Xbox, DualShock 4 e DualSense em equipamento físico, incluindo reconexão, pausa e remapeamento. No laboratório de áudio, ouça os três finais e seus loops até a segunda passagem. Confira os passos da Foundry com fones e caixas.
 

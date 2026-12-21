@@ -1,6 +1,8 @@
-# Protocolo LAN — versão 1 (Arena Afterglow 1.0.0)
+# Protocolo LAN — versão 1 (Shot Rush)
 
-A numeração do protocolo de rede permanece 1; a release não modifica o formato das mensagens.
+Desde a 2.1.0, a entrada na arena exige confirmação do cliente. Use a mesma versão do jogo no host e nos clientes. A negociação continua em 1. Clientes antigos não enviam a confirmação necessária.
+
+O servidor recusa a entrada durante a preparação e ignora confirmações de outra partida ou vida. A pessoa em espera permanece fora da simulação de combate. Em `snapshot.players`, `awaitingEntry` indica espera. O campo `shop` distingue `open` (troca imediata), `base` (fora da base), `locked` (bloqueada) e `respawn` (kit do próximo retorno). Nos abatidos, `fallX` e `fallZ` descrevem a direção horizontal da queda no mundo.
 
 Endpoint `/ws` no mesmo host/porta HTTP. JSON UTF-8. O servidor fornece `welcome` com `phase:5`, `tickRate:30`, `id` temporário. O cliente inicia com `hello`, `v:1`. O antigo diagnóstico de ping continua compatível. O servidor limita mensagens de entrada a 4096 bytes e 60 mensagens/segundo por conexão. O limite não se aplica a snapshots de saída.
 
@@ -19,7 +21,9 @@ Endpoint `/ws` no mesmo host/porta HTTP. JSON UTF-8. O servidor fornece `welcome
 | S→C | room.state | roomId, name, hostId, settings, phase, players, botsEffective, canStart |
 | C→S | room.configure | settings; apenas host, lobby |
 | C→S | room.team | team; somente lobby |
-| C→S | room.loadout | kit (índices válidos); em jogo aplica no próximo respawn |
+| C→S | match.enter | matchId, gen após a contagem e a confirmação local |
+| C→S | room.loadout | kit, vest e, em partida, matchId e gen |
+| S→C | loadout.accepted | matchId, kit e vest aceitos em partida. Erros possíveis incluem INVALID_LOADOUT e LOADOUT_LOCKED |
 | C→S | room.start | —; apenas host |
 | S→C | room.start | roomId, settings efetivas, matchId |
 | C→S | input | matchId, seq, yaw, pitch, forward/back/left/right, shift/sprint/crouch/jump, fire/press/reload/ads, select/cycle, auto |

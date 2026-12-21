@@ -1,17 +1,17 @@
 # Roadmap do Shot Rush
 
-Cada versão pública corresponde a uma tag Git no formato `vX.Y.Z`. O primeiro número indica uma nova geração do produto, o segundo agrupa funcionalidades compatíveis e o terceiro identifica correções. A série 2.x substitui as letras de hotfix. Uma correção após 2.0.0 recebe 2.0.1. A próxima entrega de funcionalidades recebe 2.1.0. A numeração de etapas de arte fica restrita aos registros de produção.
+Cada versão pública corresponde a uma tag Git no formato `vX.Y.Z`. A série 2.x usa versões menores para novas funções e o último número para correções. As etapas de arte permanecem nos relatórios de produção.
 
 ## Linha atual e próximos marcos
 
 | Versão | Escopo | Critério de saída |
 | --- | --- | --- |
-| 2.0.0 | Transição para Shot Rush, controles, queda e som. Build e publicação por tag | Validar o instalador e o portátil Windows, o pacote de navegador, a integridade dos downloads e a primeira partida |
-| 2.0.1 | Correções identificadas na distribuição | Revisar instalação e atualização, partida na Intel UHD a 1366×768 com VSync, LAN física e controles USB e Bluetooth |
-| 2.1.0 | Estabilização do todos contra todos | Conferir respawns, proteção, visibilidade, classificação, empates, bots e feedback de eliminações em todas as arenas |
-| 2.2.0 | Evolução do mata-mata em equipe, condicionada à aprovação do autor após estabilizar o FFA | Validar composição das equipes, rotas, HUD e reconexão em salas 3v3 |
+| 2.0.0 | Transição para Shot Rush, gamepad, trilhas e publicação por tag | Base da atualização atual. A verificação do ícone no Windows falhou após a compilação |
+| 2.1.0 | Entrada na arena, equipamento por vida, idiomas, contagem, operadores, faca, bots e validação ASAR | Validar a entrada e a loja em FFA e TDM, as quedas e os pacotes da versão |
+| 2.1.1 | Estabilização e correções após testes em hardware | Conferir respawns, visibilidade, abates e classificação do FFA nas nove arenas, Intel UHD a 1366×768, VSync, LAN entre PCs e controles |
+| 2.2.0 | Evolução mais ampla do mata-mata em equipe, condicionada à aprovação do autor após estabilizar o FFA | Validar equipes, rotas, HUD e reconexão em salas 3v3 |
 
-As versões posteriores à 2.0.0 são propostas de planejamento. Não há alteração automática de dano, economia, protocolo ou frequência da simulação.
+A versão em preparação é a 2.1.0. Os marcos seguintes são propostas.
 
 ## Como localizar as entregas antigas
 

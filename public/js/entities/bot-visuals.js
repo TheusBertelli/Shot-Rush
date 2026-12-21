@@ -211,9 +211,9 @@ export class BotVisuals {
                 v.localGlow.flash.visible = false;
                 v.localGlow.energy.visible = false;
             }
-            v.label.visible = !dead && b.connected !== false && (!player || Math.hypot(b.x - player.x, b.z - player.z) < 26);
+            v.label.visible = !b.awaitingEntry && !dead && b.connected !== false && (!player || Math.hypot(b.x - player.x, b.z - player.z) < 26);
             const movement = v.movement;
-            if (b.connected === false || (dead && !(b.respawn > 0))) {
+            if (b.awaitingEntry || b.connected === false || (dead && !(b.respawn > 0))) {
                 v.poseCurrent = false;
                 v.flashLeft = 0;
                 movement?.reset();
@@ -225,7 +225,8 @@ export class BotVisuals {
                 levels[index] = FULL;
             }
             const pose = motionPose(v, b, dt);
-            const eased = !dead ? 0 : movement ? fallProgress(b.respawn, b.respawnSeconds ?? this.respawnSeconds) :
+            const directed = dead && movement && !this.legacyFall && (b.fallX || b.fallZ);
+            const eased = !dead ? 0 : directed ? smoothPhase(((b.respawnSeconds ?? this.respawnSeconds) - b.respawn) / .78) : movement ? fallProgress(b.respawn, b.respawnSeconds ?? this.respawnSeconds) :
                 smoothPhase((2 - b.respawn) / .48);
             if (movement && !movement.settled) movement.update(b, pose, dt, eased);
             const inView = !camera || this.cullFrustum.intersectsSphere(this.cullSphere.set(this.cullSphere.center.set(b.x, b.y + .9, b.z), 2.2));
@@ -243,9 +244,11 @@ export class BotVisuals {
             const { headY, torsoY, neckY, crouch, speed, phase, breath, flinch } = pose;
             if (inView) {
                 const center = movement ? -.72 * movement.side * eased : 0;
-                this.shadowPose.position.set(b.x + center * Math.cos(b.yaw), b.y + .025, b.z - center * Math.sin(b.yaw));
+                if (directed)
+                    this.shadowPose.position.set(b.x + .77 * eased * b.fallX, b.y + .025, b.z + .77 * eased * b.fallZ);
+                else this.shadowPose.position.set(b.x + center * Math.cos(b.yaw), b.y + .025, b.z - center * Math.sin(b.yaw));
                 this.shadowPose.scale.set(1 + .62 * eased, 1 - .24 * eased, 1);
-                this.shadowPose.rotation.z = b.yaw + (movement?.turnOut ?? 0) * .21;
+                this.shadowPose.rotation.z = directed ? Math.atan2(-b.fallZ, b.fallX) : b.yaw + (movement?.turnOut ?? 0) * .21;
                 this.shadowPose.updateMatrix();
                 this.shadows.setMatrixAt(shadowIndex++, this.shadowPose.matrix);
             }
@@ -340,6 +343,22 @@ export class BotVisuals {
                 v.aim.position.x += movement.side * (.077 * brace - .032 * movement.contactPulse);
                 v.aim.rotation.x += .19 * movement.shock - .32 * brace + .086 * movement.contactPulse;
                 v.aim.rotation.z -= .41 * movement.turnOut;
+                if (directed) {
+                    // The support hand lets go. Fold the barrel across the chest
+                    // on a back fall, or outside the shoulder on a forward fall.
+                    const swing = smoothPhase((eased - .23) / .69);
+                    const front = Math.abs(movement.downZ);
+                    v.aim.rotation.y += (movement.axis.x < 0 ? -1 : 1) * 1.55 * swing * front;
+                    v.aim.position.x += (movement.axis.x < 0 ? .25 : .11) * swing * front;
+                    v.aim.position.z += (movement.axis.x < 0 ? .14 : -.04) * swing * front;
+                    const rest = movement.rest;
+                    const x = movement.downZ < 0 ? .34 : movement.downZ > 0 ? .16 : .025;
+                    const z = movement.downZ < 0 ? -.025 : -.205;
+                    v.aim.position.lerp(v.handTarget.set(x, -.17, z), rest);
+                    v.aim.rotation.z *= 1 - rest;
+                    v.aim.rotation.y += ((movement.downZ * Math.PI / 2) - v.aim.rotation.y) * rest;
+                    v.aim.rotation.x -= .52 * swing * (1 - front);
+                }
             }
             v.gun.position.set(0, 0, kick * .045 + r[2] * .6);
             const parts = v.weapons[modelKind], anchor = parts.anchor, mechanism = parts.mechanism;
@@ -391,6 +410,11 @@ export class BotVisuals {
                 }
                 grip.add(v.gun.position).applyQuaternion(v.aim.quaternion).add(v.aim.position);
                 start.copy(arm.shoulder).applyQuaternion(v.shell.quaternion);
+                if (directed && sign === -1) {
+                    const release = smoothPhase((eased - .16) / .66);
+                    const x = movement.downX ? -.105 : -.43;
+                    grip.lerp(v.handTarget.set(x, -.32 + movement.contactPulse * .07, movement.downX ? -.32 : -.04), release);
+                }
                 // A small clavicle glide keeps the upper arm seated in the shoulder
                 // through long reaches. The wrist target and segment lengths stay fixed.
                 const distance = delta.subVectors(grip, start).length();
@@ -399,6 +423,8 @@ export class BotVisuals {
                     const glide = Math.min(OPERATOR_ARM.clavicle, excess * excess / (excess + .032));
                     start.add(delta.multiplyScalar(glide / distance));
                 }
+                const relaxed = directed ? movement.rest : 0;
+                arm.pole.set(sign * .49 * (1 - relaxed), -1, .08 - relaxed * (movement?.downX ? .61 : .08));
                 arm.reachError = solveTwoBone(start, grip, arm.pole, OPERATOR_ARM.upper, OPERATOR_ARM.lower, elbow, arm.end);
                 segment(arm.upper, start, elbow);
                 segment(arm.lower, elbow, arm.end);

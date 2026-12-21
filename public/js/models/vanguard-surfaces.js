@@ -30,7 +30,7 @@ function recipe(hex, group, kind) {
     if (hex === finish.ink || hex === 0x10171e) return recess;
     if (group === 'operator') {
         if (facial.has(hex)) return face;
-        if (hex === 0x34404b || hex === finish.textile) return cloth;
+        if (hex === 0x34404b || hex === 0x374450 || hex === 0x2e3945 || hex === finish.textile) return cloth;
         return hex === 0x29323c ? paint : ceramic;
     }
     if (group === 'forearm') {

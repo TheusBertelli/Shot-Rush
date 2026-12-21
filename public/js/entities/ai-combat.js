@@ -17,7 +17,7 @@ export function resetCombat(c) {
     c.phase = 'ACQUIRE';
 }
 // Burst timing is independent of the physics frequency. Consume only actual shots.
-export function updateCombat(c, w, role, rules, dt, ready, aligned, rng) {
+export function updateCombat(c, w, role, rules, dt, ready, aligned, rng, distance = 0) {
     const p = combatProfile(w), r = roleProfile(role);
     if (c.weapon !== w.id) {
         resetCombat(c);
@@ -47,6 +47,8 @@ export function updateCombat(c, w, role, rules, dt, ready, aligned, rng) {
     }
     if (!c.remaining) {
         c.remaining = Math.max(1, Math.round(p[1] * r.burst * (rules.burstScale ?? 1) * (.8 + rng() * .4)));
+        if (w.auto && distance > Math.max(14, p[0] * 1.1))
+            c.remaining = Math.min(c.remaining, distance >= 26 ? 2 : 3);
         c.window = Math.max(p[2], w.interval * c.remaining + .12);
         c.biasYaw = (rng() * 2 - 1) * rules.error;
         c.biasPitch = (rng() * 2 - 1) * rules.error * .65;
@@ -89,4 +91,20 @@ export function acceptRadio(b, p, sender, duration = C.radioMemory) {
     b.stimulus = 'radio';
     b.arrived = false;
     return true;
+}
+
+// Two visible samples, never the target's actual velocity. Discard implausible
+// jumps and stale tracks. This also bounds the work to one update per scan.
+export function trackVisible(observer, target, continuous) {
+    const last = observer.observed, elapsed = observer.trackAge;
+    const dx = continuous && last ? target.x - last.x : 0;
+    const dz = continuous && last ? target.z - last.z : 0;
+    const scale = elapsed >= .025 && elapsed <= .25 && Math.hypot(dx, dz) <= 9 * elapsed ? 1 / elapsed : 0;
+    observer.trackX = dx * scale;
+    observer.trackZ = dz * scale;
+    observer.trackAge = 0;
+}
+export function trackTime(age, reaction, kind) {
+    if (kind === 'knife' || age > .18) return 0;
+    return Math.min(.12, age + (kind === 'launcher' ? .065 : 0)) * Math.max(.22, 1 - reaction);
 }

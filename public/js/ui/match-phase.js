@@ -11,20 +11,36 @@ export function bindPhaseAudio(audio) {
     phaseAudio = audio;
 }
 export const PREP_SECONDS = 3;
+// Let the browser paint feedback before building textures or uploading the map.
+export function paintBarrier() {
+    return new Promise(resolve => {
+        if (document.hidden) return resolve();
+        let timer = setTimeout(resolve, 120);
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+            clearTimeout(timer);
+            resolve();
+        }));
+    });
+}
 export function phaseView(kind, value = 0, locked = true) {
-    cancelResult();
     const p = $('match-phase');
-    if (!p)
-        return;
+    if (!p) return;
+    const seconds = kind === 'prepare' ? Math.max(1, Math.min(3, Math.ceil(value - 1e-8))) : 0;
+    if (kind && !p.hidden && p.dataset.kind === kind && p.dataset.second === String(seconds) &&
+        (kind === 'prepare' || kind === 'ready' || kind === 'loading')) return;
+    cancelResult();
     p.hidden = !kind;
-    if (!kind)
-        return;
-    phaseAudio?.phase(kind, value);
+    if (!kind) return;
+    if (kind !== 'loading') phaseAudio?.phase(kind, value);
     p.dataset.kind = kind;
-    write('phase-kicker', kind === 'end' ? 'PARTIDA ENCERRADA' : kind === 'go' ? 'PARTIDA INICIADA' : 'PREPARE-SE');
-    write('phase-title', kind === 'end' ? value : kind === 'go' ? 'VAI!' : kind === 'prepare' ? String(Math.max(1, Math.ceil(value - 1e-8))) : 'PRONTO?');
-    write('phase-note', kind === 'end' ? 'Calculando resultados…' : kind === 'go' ? 'Bom jogo.' : locked ? 'Prepare-se para jogar.' : 'Clique para entrar na partida.');
-    $('phase-enter').hidden = locked || kind === 'end';
+    p.dataset.second = seconds;
+    const label = kind === 'loading' ? 'PREPARANDO ARENA' : kind === 'ready' ? 'ARENA PRONTA' :
+        kind === 'end' ? 'PARTIDA ENCERRADA' : kind === 'go' ? 'PARTIDA INICIADA' : 'PREPARE-SE';
+    write('phase-kicker', label);
+    write('phase-title', kind === 'end' ? value : kind === 'go' ? 'VAI!' : seconds ? String(seconds) : '');
+    write('phase-note', kind === 'ready' ? (location.pathname.includes('lan') ?
+        'Você está protegido até entrar.' : 'Clique para entrar na partida.') : kind === 'end' ? 'Calculando resultados…' : '');
+    $('phase-enter').hidden = kind !== 'ready' || locked;
 }
 export function resultStyle(id, outcome) {
     const el = $(id);
