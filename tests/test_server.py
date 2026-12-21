@@ -22,7 +22,7 @@ class ServerTest(unittest.IsolatedAsyncioTestCase):
         with urlopen(BASE + '/api/map') as response:
             self.assertEqual(json.load(response)['id'],'foundry')
         with urlopen(BASE + '/') as response:
-            self.assertIn(b'Arena Afterglow',response.read())
+            self.assertIn(b'Shot Rush',response.read())
     def test_persistent_audio_host_and_internal_views(self):
         for route in ('/', '/?view=solo', '/lan.html'):
             with urlopen(BASE+route) as r:

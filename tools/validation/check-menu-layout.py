@@ -63,7 +63,11 @@ with sync_playwright() as p:
    page.locator(nav).click();assert page.locator('#settings').is_visible()
    for tab in page.locator('[data-settings-tab]').all():
     tab.click();controls(page)
-    if w>=1000 and tab.get_attribute('data-settings-tab')=='graphics':viewport_fit(page,'.settings-actions+p',w,h)
+    if w>=1000 and tab.get_attribute('data-settings-tab')=='graphics':
+     viewport_fit(page,'.settings-actions',w,h)
+     viewport_fit(page,'#export-profile',w,h)
+     if h>800: viewport_fit(page,'.settings-actions+p',w,h)
+     else: assert page.locator('.settings-actions+p').is_hidden()
     if tab.get_attribute('data-settings-tab')=='graphics':
      page.locator('#fpsLimit + .game-select').click();page.get_by_role('option',name='120 FPS',exact=True).click();assert page.locator('#fpsLimit').input_value()=='120';controls(page)
      assert page.locator('#desktop-vsync').is_disabled();assert page.locator('#bloom + .game-select').is_visible();page.locator('#bloom + .game-select').click();page.get_by_role('option',name='Completo — HDR',exact=True).click();assert page.locator('#bloom').input_value()=='full';page.locator('#bloom + .game-select').click();page.get_by_role('option',name='Leve — localizado',exact=True).click();assert page.locator('#bloom').input_value()=='local';detail=page.locator('#surfaceDetail').input_value();page.locator('#decorationDistance + .game-select').click();page.get_by_role('option',name='Máxima · sem corte extra',exact=True).click();assert page.locator('#decorationDistance').input_value()=='ultra';page.locator('#localLighting + .game-select').click();page.get_by_role('option',name='Fixa · todas as luzes (maior custo)',exact=True).click();assert page.locator('#localLighting').input_value()=='fixed';assert page.locator('#surfaceDetail').input_value()==detail;page.locator('#auto-graphics').click();assert page.locator('#bloom').input_value() in ('off','local');assert page.locator('#quality').input_value()=='custom';assert page.locator('#quality option[value=competitive]').count()==0

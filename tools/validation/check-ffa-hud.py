@@ -72,7 +72,7 @@ with sync_playwright() as p:
                 assert page.locator('#match-strip time').inner_text()=='9:00'
                 assert 'PTS' not in page.locator('#match-header').inner_text()
                 rect=page.locator('#match-header').bounding_box()
-                assert rect and rect['x']>=0 and rect['x']+rect['width']<=width
+                assert rect and rect['x']>=0 and rect['x']+rect['width']<=width, (name,width,rect)
             page.evaluate("""()=>score.topScore({rows:[{id:'a',nick:'A',team:'blue',player:true,rank:1,kills:1,deaths:0}],isSelf:p=>p.id==='a',color:()=> '#db9358',clock:'9:00',limit:75,tdm:true,scores:{blue:1,red:0}})""")
             assert page.locator('#match-strip .team-total').all_text_contents()==['1','0']
             page.evaluate("()=>document.getElementById('scoreboard').hidden=false")

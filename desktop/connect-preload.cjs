@@ -33,7 +33,7 @@ ipcRenderer.on?.('desktop:modal', (_event, opts) => {
     panel.setAttribute('aria-modal', 'true');
     panel.setAttribute('aria-labelledby', heading.id);
     panel.setAttribute('aria-describedby', body.id);
-    panel.append(make('div', 'ag-desktop-modal-tag', '◇ AFTERGLOW / SISTEMA'), heading, body);
+    panel.append(make('div', 'ag-desktop-modal-tag', '◇ SHOT RUSH / SISTEMA'), heading, body);
     if (opts.detail)
         panel.append(make('p', '', opts.detail));
     if (opts.kind === 'confirm')

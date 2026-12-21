@@ -10,7 +10,7 @@ test('player profile keeps runtime assets and excludes development paths', () =>
     const filters = pkg.build.extraResources.find(x => x.from === 'public').filter;
     for (const pattern of ['!labs/**', '!js/labs/**', '!audio/custom/**']) assert.ok(filters.includes(pattern));
     for (const path of ['public/index.html', 'public/js/main.js', 'public/js/network/lan.js', 'public/audio/ag-ui-click.wav', 'public/data/maps/foundry-ffa.json', 'server/gameplay/snapshot.py', 'server/data/navigation/foundry-ffa.json']) assert.equal(isPlayerResource(path), true, path);
-    for (const path of ['public/labs/animation-preview.html', 'public/js/labs/baseline132/viewmodel.js', 'public/audio/custom/foo.wav', 'server/__pycache__/app.cpython.pyc', 'server/a.pyc', 'docs/audit.md', 'workspace/archive/audio/audio.zip']) assert.equal(isPlayerResource(path), false, path);
+    for (const path of ['public/audio.zip', 'public/animation-preview.html', 'public/js/tools/ai-preview.js', 'public/labs/animation-preview.html', 'public/js/labs/baseline132/viewmodel.js', 'public/audio/custom/foo.wav', 'server/__pycache__/app.cpython.pyc', 'server/a.pyc', 'docs/audit.md', 'workspace/archive/audio/audio.zip']) assert.equal(isPlayerResource(path), false, path);
 });
 
 test('post-build profile rejects missing, modified or extra game resources', () => {

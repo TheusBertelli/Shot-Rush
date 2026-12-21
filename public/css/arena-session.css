@@ -133,7 +133,7 @@
   .arena-clock time,.arena-clock .team-total { font-size: 14px; }
 }
 @media(max-width:630px) {
-  #hud #match-header { width: 83vw; }
+  #hud #match-header { width: 83vw; margin-left: 0; }
   #hud .arena-lineup small:not(.pilot-kills) { display: none; }
   #hud .arena-lineup small.pilot-kills { font-size: 11px; }
   .arena-lineup>div { gap: 1px; }
@@ -456,4 +456,27 @@
   #settings .panel.wide .settings-grid { gap: 4px 14px; }
   #settings .panel.wide .settings-grid label { padding: 3px 0; }
   #settings .panel.wide .settings-actions { padding-top: 6px; }
+}
+
+#settings .binding-head { flex-wrap: wrap; }
+#settings .binding-head h3 { margin-right: auto; }
+#settings .binding-head button[aria-pressed=true] { background: #ffab68; color: #241a13; }
+#settings .editing-pad :is(.mouse-grid,.mouse-reset), #pad-editor[hidden] { display: none!important; }
+#settings .panel.wide:has(.editing-pad:not([hidden])) { overflow-y: auto!important; max-height: 90vh!important; }
+#settings .panel.wide .settings-category.editing-pad:not([hidden]) { display: block; overflow: visible; flex: none; }
+#pad-editor .pad-bar { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; }
+#settings .pad-bar label, #settings #pad-tuning label { font: 600 12px system-ui; color: #e8dfd7; }
+#settings #pad-state { font: 500 12px/1.4 system-ui; color: #c5bcc0; margin: 8px 0; }
+#settings #pad-labels { padding: 6px 10px; margin: 0 0 0 auto; min-height: 28px; background: #332a23; color: #ffbf82; border: 1px solid #b77b46; font: 600 12px system-ui; }
+#pad-tuning, #pad-buttons { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 0 18px; }
+#pad-tuning { background: #13171b; padding: 12px; margin-bottom: 8px; }
+#pad-tuning output { float: right; color: #ffa05e; }
+#pad-tuning input { display: block; width: 100%; margin: 8px 0 0; }
+#settings #pad-buttons button { min-width: 48px; }
+#settings #pad-editor button:focus-visible, #settings #pad-editor input:focus-visible { outline: 2px solid #ffb678; }
+@media(max-width: 960px) {
+  #pad-tuning, #pad-buttons { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media(max-width: 540px) {
+  #pad-tuning, #pad-buttons { grid-template-columns: minmax(0,1fr); row-gap: 6px; }
 }

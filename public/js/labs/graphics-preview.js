@@ -80,7 +80,7 @@ function configure() {
     $('status').textContent = 'Prévia ativa · câmera fixa';
 }
 function snapshot() {
-    return { version: '1.6.2-hotfix.1q', scenario: 'graphics-lab-static', map: map.id, atmosphere: { name: atmosphere.name, fogNear: atmosphere.near, fogFar: atmosphere.far, sunPosition: atmosphere.position }, view: Number($('view').value), settings: { surfaceDetail: settings.surfaceDetail, decorationDistance: settings.decorationDistance, localLighting: settings.localLighting, environmentEffects: settings.environmentEffects, shadows: settings.shadows, bloom: settings.bloom, antialias: settings.antialias, renderScale: settings.renderScale, adaptiveResolution: false }, gpu: arena.graphicsIdentity, viewport: { width: canvas.clientWidth, height: canvas.clientHeight }, drawingBuffer: { width: canvas.width, height: canvas.height }, loadMs, ownedWorld: arena.resourceSnapshot(), metrics: profile.summary(), extended: profile.extended(), detail: profile.detail() };
+    return { version: '2.0.0', scenario: 'graphics-lab-static', map: map.id, atmosphere: { name: atmosphere.name, fogNear: atmosphere.near, fogFar: atmosphere.far, sunPosition: atmosphere.position }, view: Number($('view').value), settings: { surfaceDetail: settings.surfaceDetail, decorationDistance: settings.decorationDistance, localLighting: settings.localLighting, environmentEffects: settings.environmentEffects, shadows: settings.shadows, bloom: settings.bloom, antialias: settings.antialias, renderScale: settings.renderScale, adaptiveResolution: false }, gpu: arena.graphicsIdentity, viewport: { width: canvas.clientWidth, height: canvas.clientHeight }, drawingBuffer: { width: canvas.width, height: canvas.height }, loadMs, ownedWorld: arena.resourceSnapshot(), metrics: profile.summary(), extended: profile.extended(), detail: profile.detail() };
 }
 const recordGPU = (ms, stage) => profile.recordGPU(ms, stage);
 function frame(now) {
@@ -133,7 +133,7 @@ $('export').addEventListener('click', () => {
     const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }));
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'afterglow-graphics-lab.json';
+    a.download = 'shot-rush-graficos.json';
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
 });

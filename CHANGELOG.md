@@ -1,3 +1,16 @@
+# Shot Rush
+
+## 2.0.0 — 21 de dezembro de 2026
+
+- Nova identidade com ícone do operador, alvo vetorial e crédito de Estagiario da Silva.
+- Suporte a gamepads padrão, 16 botões remapeáveis e ajustes dos analógicos.
+- Queda em fases com apoio no solo e recuperação no respawn.
+- Seis trilhas para desfechos e placar. Doze gravações sintetizadas de passos e aterrissagens em piso duro e metal.
+- Correção de integridade do sax no lockfile, validação de versão, artefatos Windows e Player Browser e publicação por tag.
+- [Notas](RELEASE_NOTES.md) e [correspondência das revisões anteriores](ROADMAP.md).
+
+---
+
 # 1.6.2-hotfix.1q — Ajustes de partida
 
 - A faixa do FFA mostra os abates por jogador, inclusive em telas estreitas. A tabela completa conserva os nomes.

@@ -1,6 +1,8 @@
-# Índice de documentação — Arena Afterglow
+# Shot Rush 2.0.0
 
-Organização da base 1.6.2-hotfix.1a. Relatórios históricos não substituem o código atual. O [guia de instalação](../INSTALACAO.md) e o [changelog](../CHANGELOG.md) continuam na raiz.
+[Instalação](../INSTALACAO.md) · [Notas da versão](../RELEASE_NOTES.md) · [Roadmap](../ROADMAP.md) · [Changelog](../CHANGELOG.md)
+
+Os relatórios de versões antigas preservam sua numeração de origem. Use os guias abaixo para instalar, testar ou publicar o jogo.
 
 ## Guias
 

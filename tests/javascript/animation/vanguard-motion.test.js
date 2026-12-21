@@ -206,3 +206,21 @@ test('1k uses match speed, attenuates motion on ADS and honors reduced motion an
     assert.equal(view.movement.vertical.value, 0);
     assert.equal(view.movement.phase, 0);
 });
+
+test('impact, leg collapse, shoulder contact and recovery are continuous across both teams and every weapon', () => {
+    for (const solo of [false, true]) for (let index = 0; index < WEAPONS.length; index++) {
+        const { actor, rig, v } = setup(index, 3, solo);
+        actor.hp = 0;
+        for (const age of [.073, .2, .41, .5, .7]) {
+            actor.respawn = 3 - age;
+            rig.tick(dt);
+            const m = v.movement;
+            if (age === .073) assert.ok(m.shock > .99);
+            if (age === .2) assert.ok(m.fold > .05 && m.collapse > .5);
+            if (age === .41) assert.ok(m.contactPulse > .99);
+            if (age >= .5) assert.ok(m.shock === 0 && m.contactPulse < 1e-9 && m.settled);
+            const y = Math.min(floor(rig.operators.body.mesh), floor(rig.equipment.mesh));
+            assert.ok(Math.abs(y - actor.y) < 2e-6, WEAPONS[index].id + ' at ' + age);
+        }
+    }
+});

@@ -41,8 +41,9 @@ export function operatorPalette(actor) {
     };
 }
 export class BotVisuals {
-    constructor(scene, items, { reference1h = false, reference1i = false, reference1j = false, respawnSeconds = 2 } = {}) {
+    constructor(scene, items, { reference1h = false, reference1i = false, reference1j = false, legacyFall = false, respawnSeconds = 2 } = {}) {
         this.respawnSeconds = respawnSeconds;
+        this.legacyFall = legacyFall;
         this.items = items;
         this.scene = scene;
         this.counts = { matte: 0, metal: 0, round: 0, flash: 0, energy: 0 };
@@ -243,6 +244,8 @@ export class BotVisuals {
             if (inView) {
                 const center = movement ? -.72 * movement.side * eased : 0;
                 this.shadowPose.position.set(b.x + center * Math.cos(b.yaw), b.y + .025, b.z - center * Math.sin(b.yaw));
+                this.shadowPose.scale.set(1 + .62 * eased, 1 - .24 * eased, 1);
+                this.shadowPose.rotation.z = b.yaw + (movement?.turnOut ?? 0) * .21;
                 this.shadowPose.updateMatrix();
                 this.shadows.setMatrixAt(shadowIndex++, this.shadowPose.matrix);
             }
@@ -289,6 +292,9 @@ export class BotVisuals {
                     v.chest.position.y -= sink;
                     v.head.position.y -= sink;
                     v.neck.position.y -= sink;
+                    if (!this.legacyFall) {
+                        movement.collapsePose(v, b, b.respawnSeconds ?? this.respawnSeconds, crouch);
+                    }
                 }
             }
             for (const limb of v.legs) {
@@ -326,6 +332,14 @@ export class BotVisuals {
                 v.aim.rotation.x = v.aim.rotation.x * live - .23 * eased - .07 * movement.air;
                 v.aim.rotation.y = v.aim.rotation.y * live - .22 * movement.turn;
                 v.aim.rotation.z = r[5] * .8 - .048 * sway + .22 * movement.side * eased;
+            }
+            if (dead && movement && !this.legacyFall) {
+                const brace = movement.collapse;
+                v.aim.position.y += .045 * movement.shock - .113 * brace;
+                v.aim.position.z += .038 * brace;
+                v.aim.position.x += movement.side * (.077 * brace - .032 * movement.contactPulse);
+                v.aim.rotation.x += .19 * movement.shock - .32 * brace + .086 * movement.contactPulse;
+                v.aim.rotation.z -= .41 * movement.turnOut;
             }
             v.gun.position.set(0, 0, kick * .045 + r[2] * .6);
             const parts = v.weapons[modelKind], anchor = parts.anchor, mechanism = parts.mechanism;

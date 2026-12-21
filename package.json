@@ -1,6 +1,7 @@
 {
-  "name": "arena-afterglow",
-  "version": "1.6.2-hotfix.1q",
+  "name": "shot-rush",
+  "version": "2.0.0",
+  "productName": "Shot Rush",
   "private": true,
   "type": "module",
   "scripts": {
@@ -15,7 +16,7 @@
   },
   "license": "MIT",
   "description": "FPS tático 3D offline e LAN",
-  "author": "Matheus Bert",
+  "author": "Estagiario da Silva",
   "main": "desktop/main.mjs",
   "devDependencies": {
     "electron": "45.7.0",
@@ -23,8 +24,9 @@
     "three": "0.160.1"
   },
   "build": {
+    "copyright": "Copyright © 2026 Estagiario da Silva",
     "appId": "com.arenaafterglow.desktop",
-    "productName": "Arena Afterglow",
+    "productName": "Shot Rush",
     "directories": {
       "output": "dist"
     },
@@ -47,6 +49,9 @@
           "**/*",
           "!audio/custom/**",
           "!labs/**",
+          "!audio.zip",
+          "!*-preview.html",
+          "!js/tools/**",
           "!js/labs/**"
         ]
       },
@@ -96,12 +101,12 @@
       "allowElevation": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "artifactName": "Arena-Afterglow-${version}-${arch}-setup.${ext}",
+      "artifactName": "Shot-Rush-${version}-${arch}-setup.${ext}",
       "installerIcon": "desktop/assets/icon.ico",
       "uninstallerIcon": "desktop/assets/icon.ico"
     },
     "portable": {
-      "artifactName": "Arena-Afterglow-${version}-${arch}-portable.${ext}"
+      "artifactName": "Shot-Rush-${version}-${arch}-portable.${ext}"
     }
   }
 }

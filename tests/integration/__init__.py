@@ -1,1 +1,1 @@
-"""Arena Afterglow test discovery package."""
+"""Shot Rush test discovery package."""

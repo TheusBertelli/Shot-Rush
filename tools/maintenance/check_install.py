@@ -30,7 +30,8 @@ def check(root=ROOT):
             detail=f"{len(m['spawns'])} pontos de respawn"
         except (OSError,ValueError,KeyError,TypeError):good=False;detail='Mapa ausente ou inválido'
         add(name,good,detail)
-    for file in ['public/index.html','public/lan.html','server/data/rules.json','public/data/maps/foundry.json','public/data/maps/foundry-ffa.json','server/data/navigation/foundry.json','server/data/navigation/foundry-ffa.json','public/labs/tactical-preview.html','public/favicon.png','public/player-shell.html','public/css/desktop-modal.css','public/css/menu-experience.css','public/css/match-result.css','public/labs/audio-preview.html','public/labs/animation-preview.html','public/labs/ai-preview.html','public/labs/graphics-preview.html','public/labs/materials-preview.html','public/js/labs/materials-preview.js','public/js/engine/surface-library.js','public/js/engine/surface-art.js','public/js/engine/textures.js','public/js/labs/graphics-preview.js','public/js/engine/world-resources.js','public/js/engine/decoration-lod.js','public/js/entities/ai-foundation.js','public/js/entities/ai-config.js','public/js/labs/ai-preview.js','server/ai_foundation.py','server/ai_combat.py','server/ai_adaptation.py','public/js/entities/ai-adaptation.js','public/js/entities/ai-combat.js','server/tactical_navigation.py','public/js/world/tactical-navigation.js','server/data/ai-foundation.json','desktop/assets/icon.ico','desktop/assets/icon.png']:
+    for file in ['public/js/entities/gamepad.js', 'public/js/ui/gamepad.js', 'public/music/board-win.wav',
+                 'public/music/board-loss.wav', 'public/music/board-tie.wav', 'public/index.html','public/lan.html','server/data/rules.json','public/data/maps/foundry.json','public/data/maps/foundry-ffa.json','server/data/navigation/foundry.json','server/data/navigation/foundry-ffa.json','public/labs/tactical-preview.html','public/favicon.png','public/player-shell.html','public/css/desktop-modal.css','public/css/menu-experience.css','public/css/match-result.css','public/labs/audio-preview.html','public/labs/animation-preview.html','public/labs/ai-preview.html','public/labs/graphics-preview.html','public/labs/materials-preview.html','public/js/labs/materials-preview.js','public/js/engine/surface-library.js','public/js/engine/surface-art.js','public/js/engine/textures.js','public/js/labs/graphics-preview.js','public/js/engine/world-resources.js','public/js/engine/decoration-lod.js','public/js/entities/ai-foundation.js','public/js/entities/ai-config.js','public/js/labs/ai-preview.js','server/ai_foundation.py','server/ai_combat.py','server/ai_adaptation.py','public/js/entities/ai-adaptation.js','public/js/entities/ai-combat.js','server/tactical_navigation.py','public/js/world/tactical-navigation.js','server/data/ai-foundation.json','desktop/assets/icon.ico','desktop/assets/icon.png']:
         developer_only = file.startswith(('public/labs/', 'public/js/labs/', 'desktop/assets/'))
         if not (player and developer_only):
             add(file,(root/file).is_file(),'arquivo essencial')
@@ -51,7 +52,7 @@ def check(root=ROOT):
 if __name__=='__main__':
     meta = ROOT/'distribution.json' if (ROOT/'distribution.json').is_file() else ROOT/'package.json'
     version=json.loads(meta.read_text(encoding='utf-8'))['version']
-    print(f'ARENA AFTERGLOW {version} — DIAGNÓSTICO OFFLINE')
+    print(f'SHOT RUSH {version} — DIAGNÓSTICO OFFLINE')
     results=check()
     for r in results: print(f"[{'OK' if r['ok'] else 'FALTA' if r['required'] else 'OPCIONAL'}] {r['item']}: {r['detail']}")
     print('Instalação básica pronta.' if all(r['ok'] or not r['required'] for r in results) else 'Verifique os itens obrigatórios acima e INSTALACAO.md.')

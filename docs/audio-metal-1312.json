@@ -6,9 +6,9 @@
       "band2to7kFraction": 0.15396291087019245
     },
     "after": {
-      "rmsDbfs": -30.35445113874915,
-      "peakDbfs": -12.960827568738534,
-      "band2to7kFraction": 0.0033234164614104307
+      "rmsDbfs": -31.66584719007961,
+      "peakDbfs": -16.25521933601169,
+      "band2to7kFraction": 0.0007515179210076711
     }
   },
   "ag-step-metal-2.wav": {
@@ -18,9 +18,9 @@
       "band2to7kFraction": 0.14764137592113372
     },
     "after": {
-      "rmsDbfs": -30.354466585613352,
-      "peakDbfs": -11.572694075241701,
-      "band2to7kFraction": 0.0028420863580510027
+      "rmsDbfs": -30.421894726696515,
+      "peakDbfs": -16.25521933601169,
+      "band2to7kFraction": 0.00019910244252263834
     }
   },
   "ag-step-metal-3.wav": {
@@ -30,9 +30,9 @@
       "band2to7kFraction": 0.15373335120505083
     },
     "after": {
-      "rmsDbfs": -30.354490116542188,
-      "peakDbfs": -11.148238377227619,
-      "band2to7kFraction": 0.0042276734723273235
+      "rmsDbfs": -31.65192596635233,
+      "peakDbfs": -16.25521933601169,
+      "band2to7kFraction": 0.0001842130454084401
     }
   },
   "ag-step-metal-4.wav": {
@@ -42,9 +42,9 @@
       "band2to7kFraction": 0.16181524501584718
     },
     "after": {
-      "rmsDbfs": -30.354462230645485,
-      "peakDbfs": -13.122629397252037,
-      "band2to7kFraction": 0.0031672563905777856
+      "rmsDbfs": -31.873161654811813,
+      "peakDbfs": -16.25521933601169,
+      "band2to7kFraction": 0.000135870966121586
     }
   },
   "ag-land-metal-1.wav": {
@@ -54,9 +54,9 @@
       "band2to7kFraction": 0.03656310149338399
     },
     "after": {
-      "rmsDbfs": -19.157069912939317,
-      "peakDbfs": -6.07484369106063,
-      "band2to7kFraction": 0.0015587297116587326
+      "rmsDbfs": -21.64434927680984,
+      "peakDbfs": -7.136924702964821,
+      "band2to7kFraction": 0.0004468997469358177
     }
   },
   "ag-land-metal-2.wav": {
@@ -66,9 +66,9 @@
       "band2to7kFraction": 0.04208355658342743
     },
     "after": {
-      "rmsDbfs": -19.15707918703945,
-      "peakDbfs": -5.39578474878917,
-      "band2to7kFraction": 0.0013944531065363307
+      "rmsDbfs": -21.473931394942984,
+      "peakDbfs": -7.136924702964821,
+      "band2to7kFraction": 0.00022865627767572393
     }
   }
 }

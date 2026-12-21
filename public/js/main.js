@@ -25,6 +25,7 @@ import { drawArena } from './ui/arena-preview.js';
 import { createPlayer, stepPlayer, FIXED_DT, landingDip, RULES } from './engine/physics.js';
 import { BotSquad } from './entities/bot-ai.js';
 import { SoloMatch, standings, actorColor, teamScores } from './entities/solo.js';
+import { setupGamepad } from './ui/gamepad.js';
 import { Input, bindAction } from './entities/input.js';
 import { loadSettings, bindSettings, applyHUDSettings, particleLimit } from './ui/settings.js';
 import { renderRows } from './ui/hud/solo-scoreboard.js';
@@ -108,7 +109,7 @@ function openShop() {
         $('shop-note').textContent = 'Partida pausada. Novo equipamento no próximo respawn.';
     show('shop', true);
     if (input.locked)
-        document.exitPointerLock();
+        input.release();
 }
 function closeShop() {
     if (!shopping)
@@ -274,7 +275,7 @@ function endSolo() {
     $('match-result').textContent = 'Seu desempenho';
     resultMetrics('result-metrics', [['Eliminações', arsenal.kills], ['Mortes', solo.deaths], ['Dano', Math.round(arsenal.damageDone)], ['Assistências', solo.proxy.assists ?? 0], ['Melhor sequência', solo.proxy.ffa?.bestStreak ?? arsenal.bestStreak], ['Precisão', `${arsenal.shots ? Math.round(100 * arsenal.hits / arsenal.shots) : 0}%`]]);
     if (input.locked)
-        document.exitPointerLock();
+        input.release();
 }
 function updateBoard(force = false) {
     if (!solo)
@@ -337,8 +338,8 @@ function fatal(message) {
     active = false;
     show('fatal', true);
     $('fatal-message').textContent = message;
-    if (document.pointerLockElement)
-        document.exitPointerLock();
+    if (input.locked)
+        input.release();
 }
 function syncSettings() {
     applyHUDSettings(settings);
@@ -372,7 +373,7 @@ const input = new Input(canvas, locked => {
     }
     if (shopping || trainingMenuOpen) {
         if (locked)
-            document.exitPointerLock();
+            input.release();
         return;
     }
     if (locked) {
@@ -403,6 +404,11 @@ const input = new Input(canvas, locked => {
     }
 });
 bindSettings(settings, syncSettings);
+const controller = setupGamepad(input, action => {
+    if (action === 'inspect') viewmodel?.inspect();
+    if (action === 'shop') openShop();
+    if (action === 'training') openTrainingMenu();
+});
 syncSettings();
 bindProfileExport(settings, 'solo');
 async function lock() {
@@ -617,7 +623,7 @@ $('leave').onclick = () => {
     }
     targets = effects = arsenal = null;
     if (input.locked)
-        document.exitPointerLock();
+        input.release();
     input.clear();
     shopping = false;
     returnToPause = false;
@@ -706,12 +712,16 @@ document.addEventListener('visibilitychange', () => {
     last = performance.now();
 });
 function frame(now) {
+    controller.poll();
     if (trainingMenuOpen || shopping || solo?.ended || !active || !renderer || !player || !input.locked || !$('fatal').hidden) {
         last = now;
         pacer.reset();
         visualPose.reset();
         profileContinuous = false;
-        setTimeout(() => requestAnimationFrame(frame), 50);
+        if (input.padConnected && input.pad.config.enabled && !document.hidden && document.hasFocus())
+            requestAnimationFrame(frame);
+        else
+            setTimeout(() => requestAnimationFrame(frame), 50);
         return;
     }
     const unlocked = unlockedPresentation(document.documentElement), frameLimit = effectiveFrameLimit(settings.fpsLimit, unlocked);
@@ -744,7 +754,9 @@ function frame(now) {
         let alive = solo ? solo.hp > 0 : (trainingBody?.hp ?? 100) > 0;
         const [dx, dy] = input.consumeMouse(elapsed), [yawDelta, pitchDelta] = mouseAngles(dx, dy, settings, arsenal.weapon, canAim(arsenal.weapon, input, arsenal), fov);
         if (alive) {
-            moveAim(player, arsenal, -yawDelta, -pitchDelta);
+            const padDt = input.pad.aim(dt, canAim(arsenal.weapon, input, arsenal), arsenal.weapon.kind === 'sniper');
+            moveAim(player, arsenal, -yawDelta - input.pad.yaw * padDt,
+                -pitchDelta - input.pad.pitch * padDt);
         }
         else
             input.mouse.reset();
@@ -984,7 +996,7 @@ function openTrainingMenu() {
     show('pause', false);
     show('training-options', true);
     if (input.locked)
-        document.exitPointerLock();
+        input.release();
     $('training-apply').focus();
 }
 function closeTrainingMenu(apply, restart = false) {

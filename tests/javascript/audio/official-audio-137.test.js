@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {audioProfile,PROFILE_KEY,loadSlot,loadCustomPack} from '../../../public/js/audio/custom-bank.js';
 const read=p=>fs.readFileSync(new URL('../../../'+p,import.meta.url));
 const provenance=JSON.parse(read('docs/audio-author-tracks-137.json')).tracks;
-const current=JSON.parse(read('docs/audio-mastering-138.json'));
+const current=JSON.parse(read('docs/audio-mastering-200.json'));
 const manifest=JSON.parse(read('public/audio/manifest.json'));
 test('six author confirmations remain exact; four footsteps are refined official files included in stock manifest and build resources',()=>{
  assert.equal(Object.keys(provenance).length,10);assert.equal(manifest.length,193);
@@ -15,5 +15,5 @@ test('six author confirmations remain exact; four footsteps are refined official
 test('old personal selection is not migrated; default loads official track with cache version',async()=>{
  const storage={getItem:key=>key==='afterglow.audio.profile'?'custom':null};assert.notEqual(PROFILE_KEY,'afterglow.audio.profile');assert.equal(audioProfile(storage),'original');
  const names=Object.keys(provenance);const custom=await loadCustomPack(names,()=>{throw Error('custom pack should not be fetched');},audioProfile(storage));assert.equal(custom.size,0);
- const n=names[0];let requested;const result=await loadSlot(n,custom,async data=>{assert.equal(createHash('sha256').update(data).digest('hex'),provenance[n].sha256);return {duration:provenance[n].seconds};},async url=>{requested=url;return {ok:true,arrayBuffer:async()=>read('public/audio/'+n)};});assert.equal(requested,`./audio/${n}?v=1.6.2-hotfix.1q`);assert.equal(result.afterglowSource,'original');
+ const n=names[0];let requested;const result=await loadSlot(n,custom,async data=>{assert.equal(createHash('sha256').update(data).digest('hex'),provenance[n].sha256);return {duration:provenance[n].seconds};},async url=>{requested=url;return {ok:true,arrayBuffer:async()=>read('public/audio/'+n)};});assert.equal(requested,`./audio/${n}?v=2.0.0`);assert.equal(result.afterglowSource,'original');
 });

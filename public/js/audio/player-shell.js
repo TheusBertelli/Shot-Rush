@@ -64,6 +64,7 @@ function commit(job) {
     sync(active.contentWindow.location.href);
     status('');
     dispose(old);
+    active.contentWindow.focus?.();
     if (old) active.contentDocument.querySelector('[aria-current="page"]')?.focus({preventScroll:true});
 }
 function openRoute(value) {
@@ -76,8 +77,8 @@ function openRoute(value) {
         return;
     }
     const frame = document.createElement('iframe');
-    frame.title = 'Arena Afterglow';
-    frame.allow = 'autoplay; fullscreen';
+    frame.title = 'Shot Rush';
+    frame.allow = 'autoplay; fullscreen; gamepad';
     frame.allowFullscreen = true;
     frame.className = 'route-pending';
     frame.setAttribute('aria-hidden', 'true');
@@ -85,7 +86,7 @@ function openRoute(value) {
     frame.inert = true;
     const job = { frame, url, timer: null, fromMenu: active?.contentDocument?.querySelector('.ev-shell')?.hidden === false };
     pending = job;
-    status(active ? 'ABRINDO MENU…' : 'AFTERGLOW / CARREGANDO');
+    status(active ? 'ABRINDO MENU…' : 'SHOT RUSH / CARREGANDO');
     job.timer = setTimeout(() => fail(job), 15000);
     frame.addEventListener('load', () => {
         if (pending !== job) return;

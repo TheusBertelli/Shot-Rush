@@ -26,11 +26,11 @@ const BaselineBotVisuals = historical ? (await import('./baseline132/entities/bo
     reference === '1e' ? (await import('./baseline1e/entities/bot-visuals.js')).BotVisuals :
     class extends BotVisuals {
         constructor(scene, actors) {
-            super(scene, actors, { reference1h: ['1h', '1g', '1f'].includes(reference), reference1i: olderFinish, reference1j: !comparingDetail });
+            super(scene, actors, { legacyFall: true, reference1h: ['1h', '1g', '1f'].includes(reference), reference1i: olderFinish, reference1j: !comparingDetail });
         }
     };
 const referenceLabel = historical ? '1.3.2 · histórica' :
-    '1.6.2-hotfix.' + (olderFinish || comparingDetail ? reference : '1j') + ' · antes';
+    'Arquivo 1.x · revisão ' + (olderFinish || comparingDetail ? reference : '1j');
 let itemYaw = .36, itemPitch = .32, heldYaw = 1.21, heldPitch = .16;
 // Older laboratories share their body and prop batches. Only the separate
 // equipment layers from 1f onward can be compared without the operator.
@@ -100,6 +100,12 @@ for (const [i, item] of WEAPONS.entries()) {
 }
 weapon.value = '6';
 const inspect = new URLSearchParams(location.search).get('inspect');
+if (inspect === 'death') {
+    $('perspective').value = 'third';
+    $('camera').value = 'three';
+    action.value = 'death';
+    $('intro').textContent = 'Compare a queda anterior e a nova. Pause e arraste o tempo para ver o apoio dos pés, o impacto e a posição final.';
+}
 if (inspect === 'face' || inspect === 'sniper') {
     const face = inspect === 'face';
     $('focus').checked = true;

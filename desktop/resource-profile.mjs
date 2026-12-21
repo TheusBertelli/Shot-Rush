@@ -5,7 +5,8 @@ import { join } from 'node:path';
 export function isPlayerResource(relative) {
     const path = relative.replaceAll('\\', '/');
     if (path.startsWith('public/')) {
-        return !['public/labs/', 'public/js/labs/', 'public/audio/custom/'].some(prefix => path.startsWith(prefix));
+        if (path === 'public/audio.zip' || /^public\/[^/]+-preview\.html$/.test(path)) return false;
+        return !['public/js/tools/', 'public/labs/', 'public/js/labs/', 'public/audio/custom/'].some(prefix => path.startsWith(prefix));
     }
     if (path.startsWith('server/')) {
         return !path.split('/').includes('__pycache__') && !path.endsWith('.pyc');

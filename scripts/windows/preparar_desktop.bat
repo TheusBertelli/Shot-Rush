@@ -14,7 +14,7 @@ node -e "const p=require('./package.json'); for(const [n,v] of Object.entries(p.
 if errorlevel 1 goto deps
 goto electron
 :deps
-call npm install --no-audit --no-fund
+call npm ci --no-audit --no-fund
 if errorlevel 1 goto fail
 :electron
 if not exist node_modules\electron\dist\electron.exe (

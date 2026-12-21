@@ -133,11 +133,11 @@ export function bindProfileExport(settings, mode) {
         }
         catch {
         }
-        const report = { version: '1.6.2-hotfix.1q', protocol: 1, mode, quality: context.quality ?? settings.quality, graphics: context.graphics ?? graphics(settings), adaptiveResolution: context.graphics?.adaptiveResolution ?? settings.adaptiveResolution, viewport: context.viewport ?? { width: innerWidth, height: innerHeight }, capture: context, desktop, metrics: frameProfile.summary(), extended: frameProfile.extended(), detail: frameProfile.detail() };
+        const report = { version: '2.0.0', protocol: 1, mode, quality: context.quality ?? settings.quality, graphics: context.graphics ?? graphics(settings), adaptiveResolution: context.graphics?.adaptiveResolution ?? settings.adaptiveResolution, viewport: context.viewport ?? { width: innerWidth, height: innerHeight }, capture: context, desktop, metrics: frameProfile.summary(), extended: frameProfile.extended(), detail: frameProfile.detail() };
         const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }));
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'afterglow-desempenho.json';
+        a.download = 'shot-rush-desempenho.json';
         document.body.append(a);
         a.click();
         a.remove();

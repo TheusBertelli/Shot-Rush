@@ -15,12 +15,12 @@ class ServerTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(status['protocol'],1)
         self.assertEqual(status['phase'],5)
         self.assertEqual(status['version'],'1.0.0')
-        self.assertEqual(status['buildVersion'],'1.6.2-hotfix.1q')
+        self.assertEqual(status['buildVersion'],'2.0.0')
         self.assertIn('coalescedSnapshots',status['network'])
         with urlopen(BASE + '/api/map') as response:
             self.assertEqual(json.load(response)['id'],'foundry')
         with urlopen(BASE + '/') as response:
-            self.assertIn(b'Arena Afterglow',response.read())
+            self.assertIn(b'Shot Rush',response.read())
     def test_persistent_audio_host_and_internal_views(self):
         for route in ('/', '/?view=solo', '/lan.html'):
             with urlopen(BASE+route) as r:

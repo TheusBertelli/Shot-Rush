@@ -44,10 +44,21 @@
   flex: none;
 }
 .ev-sidebar .brand-text {
-  font-size: 16px;
+  display: block;
+  white-space: nowrap;
+  font-size: clamp(17px, 1.4vw, 20px);
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: .015em;
 }
-.ev-sidebar .brand-text small {
-  font-size: 9px;
+.ev-sidebar .brand-text strong {
+  color: #ff945d;
+  font-weight: inherit;
+}
+.ev-sidebar .brand-symbol svg {
+  display: block;
+  width: 82%;
+  height: 82%;
 }
 .ev-sidebar .menu-nav {
   display: flex;

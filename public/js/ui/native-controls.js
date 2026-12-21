@@ -325,7 +325,7 @@ export function gameDialog({ title = 'CONFIRMAR', message = '', kind = 'confirm'
         panel.setAttribute('aria-modal', 'true');
         panel.setAttribute('aria-labelledby', heading.id);
         panel.setAttribute('aria-describedby', body.id);
-        panel.append(make('div', 'eyebrow', 'AFTERGLOW / SISTEMA'), heading, body);
+        panel.append(make('div', 'eyebrow', 'SHOT RUSH / SISTEMA'), heading, body);
         if (field) {
             field.type = 'text';
             field.value = value;

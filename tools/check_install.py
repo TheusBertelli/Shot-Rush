@@ -43,7 +43,7 @@ def check(root=ROOT):
 
 if __name__=='__main__':
     version=json.loads((ROOT/'package.json').read_text(encoding='utf-8'))['version']
-    print(f'ARENA AFTERGLOW {version} — DIAGNÓSTICO OFFLINE')
+    print(f'SHOT RUSH {version} — DIAGNÓSTICO OFFLINE')
     results=check()
     for r in results: print(f"[{'OK' if r['ok'] else 'FALTA' if r['required'] else 'OPCIONAL'}] {r['item']}: {r['detail']}")
     print('Instalação básica pronta.' if all(r['ok'] or not r['required'] for r in results) else 'Verifique os itens obrigatórios acima e INSTALACAO.md.')

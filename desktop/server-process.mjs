@@ -55,7 +55,7 @@ export async function checkServer(origin, { requireAssets = true, version = '1.0
         throw Error(`HTTP ${response.status}`);
     const s = await response.json();
     if (s.version !== version || s.protocol !== 1 || s.mode !== 'lan')
-        throw Error('Servidor incompatível com Arena Afterglow 1.0.0.');
+        throw Error('Servidor incompatível com o protocolo LAN do Shot Rush.');
     if (requireAssets && !s.threeReady)
         throw Error('Three.js não encontrado no servidor. Execute a preparação dos assets.');
     return s;

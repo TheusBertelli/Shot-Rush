@@ -1,19 +1,41 @@
-# Distribuição — Arena Afterglow 1.6.2-hotfix.1q
+# Publicar Shot Rush 2.0.0
 
-| Edição | Conteúdo e requisitos |
-|---|---|
-| Developer Edition | Projeto completo, laboratórios, ferramentas, testes, histórico e scripts de compilação. Python 3.10+ para servidor; Node 22.12+ para desenvolvimento desktop. |
-| Player Edition — navegador | Apenas servidor, cliente, recursos ativos, licenças, diagnóstico e quatro atalhos de execução. Python 3.10+ no host. Sem npm/pip. |
-| Player Edition — Electron | Setup e portátil x64, gerados em Windows com runtime incorporado. Não é o ZIP de navegador. |
+A versão do jogo fica em `package.json`. `python -B tools/maintenance/version.py --check` verifica a consistência dos arquivos do produto. Para iniciar uma versão futura, use `--set X.Y.Z` com os três números reais. O comando atualiza apenas os campos de versão do projeto no lockfile. Revise as notas em `RELEASE_NOTES.md`, o changelog e o roadmap antes de criar a tag. Preserve os nomes das tags anteriores.
 
-A versão `1.6.2-hotfix.1q` usa o protocolo LAN 1. Esta entrega contém apenas o patch da edição Developer para a base `1.6.2-hotfix.1p`. Feche o jogo e o servidor, preserve uma cópia da base e extraia o patch na pasta que contém `package.json` e `iniciar.bat`. Substitua os arquivos correspondentes e reinicie o servidor. O patch exige a edição Developer. Atualize o host e os clientes em conjunto para que todos carreguem a mesma faixa de abates, os modelos e os sons de madeira. Preserve a pasta `.github` da base.
+## Conferência antes de enviar
 
-## Gerar os pacotes
+Trabalhe na branch main atualizada. Comece com a árvore limpa. Aplique o patch e confira as mudanças, inclusive `.github/workflows/desktop-windows.yml`, os recursos binários, o ícone e as novas músicas. O pacote de som pessoal em `public/audio/custom` permanece local. Mantenha credenciais e certificados fora do Git.
 
-- Browser: `python -B tools/desktop/package-player.py` (ou `npm run dist:player`), com arquivos em `dist/`. O ZIP é validado após a gravação e inclui SHA256SUMS.txt. Não usa a rede.
-- Desktop: no Windows x64, `preparar_desktop.bat`, `iniciar_desktop.bat` para teste, `gerar_executaveis.bat`. Consulte [desktop](desktop.md). Os laboratórios são verificados no código-fonte, não enviados aos jogadores. O verificador do pacote continua exigindo runtime, mapas, áudio, ícones e testes HTTP/WebSocket/fallback.
-- Desenvolvimento: conserve o ZIP completo; não use o ZIP de navegador para compilar o Electron.
+```powershell
+git status --short
+python -B tools/maintenance/version.py --check
+python -B tools/maintenance/check_install.py
+npm test
+```
 
-Nenhum pacote personalizado de áudio deve ser redistribuído sem licença. Os laboratórios e o backup histórico de áudio são preservados apenas na edição de desenvolvimento. Consulte o [relatório da etapa 7](../releases/1.6.x/1.6.2-vanguard-motion.md), o [relatório da etapa 6](../releases/1.6.x/1.6.2-vanguard-surfaces.md), o [relatório da etapa 5](../releases/1.6.x/1.6.2-vanguard-world-arsenal.md), o [relatório do arsenal](../releases/1.6.x/1.6.2-vanguard-arsenal.md), o [relatório da primeira pessoa](../releases/1.6.x/1.6.2-vanguard-first-person.md), o [relatório dos operadores](../releases/1.6.x/1.6.2-vanguard-fit.md) e as [notas sobre o banner e a validação](../releases/1.6.x/1.6.2-kill-progression.md).
+Após conferir os resultados e os arquivos, execute cada comando separadamente. Pare em qualquer erro.
 
-Em cada envio à main ou de uma tag v*, o [workflow de Windows](desktop.md#github-actions) gera os dois executáveis e os hashes SHA-256. O ZIP de navegador continua disponível como opção da execução manual.
+```powershell
+git add -A
+git diff --cached --stat
+git commit -m "feat: lança Shot Rush 2.0.0 com controles, novas quedas e trilhas de partida"
+git tag -a v2.0.0 -m "Shot Rush 2.0.0"
+git push --atomic origin main refs/tags/v2.0.0
+```
+
+Se a tag já existir, confira a publicação existente. Corrija o código em nova versão quando necessário. Se o remoto avançou, integre a atualização com segurança antes de publicar. Evite sobrescrever o histórico.
+
+## Como funciona a entrega
+
+- Um push em main executa os testes e gera artefatos da build por 14 dias. A execução manual permite incluir o pacote de navegador.
+- Um push da tag correspondente à versão roda os testes, gera setup, portátil e Player Browser, calcula SHA-256 e publica uma GitHub Release com os três arquivos e a lista de hashes. Somente o job de publicação recebe permissão de escrita. A publicação usa a tag existente.
+- O primeiro job usa Node 22.23.5, Python 3.13 e Chromium. O job Windows instala as dependências com `npm ci`, prepara o runtime Python, empacota e testa os recursos e o servidor incluídos.
+- Quando uma etapa falha, abra o primeiro passo vermelho do workflow da **tag**. Após um erro transitório, execute novamente a mesma ação. Uma execução manual isolada gera artefatos de teste sem criar release.
+
+## Assinatura do Windows
+
+Para assinar as builds de tag, configure os secrets `WIN_CSC_LINK` com o PFX em base64 e `WIN_CSC_KEY_PASSWORD` com a senha. Restrinja a criação de tags aos mantenedores. A assinatura é validada no aplicativo, instalador e portátil. A variável de repositório `REQUIRE_WINDOWS_SIGNING=true` impede release sem certificado. Sem certificado e com a exigência desativada, a build gera executáveis sem assinatura. O nome do autor no aplicativo é um crédito editorial.
+
+## Diagnóstico do npm
+
+A falha EINTEGRITY da execução 2 estava na entrada de sax 1.6.2. O pacote obtido do registro tinha 16.798 bytes e o SHA-512 coincidiu com o registro e com os bytes recebidos pelo CI. O lockfile tinha um valor diferente. A correção mantém versão, URL e validação criptográfica. Em caso de nova divergência, verifique o artefato e os metadados de origem antes de alterar o lockfile.

@@ -2,13 +2,20 @@ import { totalmem, availableParallelism } from 'node:os';
 import { app, BrowserWindow, Menu, dialog, ipcMain, session, nativeTheme, screen } from 'electron';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { GameServer, pythonCommand, lanOrigin, checkServer, allowsRequest } from './server-process.mjs';
 import { framePolicy, storedFramePolicy, serializeFramePolicy, frameSwitches, summarizeDesktopMetrics } from './frame-policy.mjs';
 import { isPanelSender } from './desktop-policy.mjs';
 import { discoverHosts, localIPv4 } from './discovery.mjs';
 const here = dirname(fileURLToPath(import.meta.url));
 const icon = join(here, 'assets', 'icon.png');
+// Keep the old Chromium profile and partition on upgrades, before opening a session.
+const appData = app.getPath('appData');
+const oldProfile = join(appData, app.isPackaged ? 'Arena Afterglow' : 'arena-afterglow');
+if (existsSync(oldProfile)) {
+    app.setPath('userData', oldProfile);
+    app.setPath('sessionData', oldProfile);
+}
 const framePrefsPath = join(app.getPath('userData'), 'frame-policy.json');
 let framePrefs = framePolicy(null);
 try {
@@ -123,7 +130,7 @@ function revealGame() {
     }
 }
 function newWindow() {
-    window = new BrowserWindow({ title: 'Arena Afterglow', width: 1366, height: 768, minWidth: 800, minHeight: 600, show: false, autoHideMenuBar: true, backgroundColor: '#1b1816', icon, webPreferences: { preload: join(here, 'game-preload.cjs'), partition: 'persist:afterglow', nodeIntegration: false, contextIsolation: true, sandbox: true, webSecurity: true, allowRunningInsecureContent: false, devTools: !app.isPackaged } });
+    window = new BrowserWindow({ title: 'Shot Rush', width: 1366, height: 768, minWidth: 800, minHeight: 600, show: false, autoHideMenuBar: true, backgroundColor: '#1b1816', icon, webPreferences: { preload: join(here, 'game-preload.cjs'), partition: 'persist:afterglow', nodeIntegration: false, contextIsolation: true, sandbox: true, webSecurity: true, allowRunningInsecureContent: false, devTools: !app.isPackaged } });
     window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
     window.webContents.on('before-input-event', (event, input) => {
         if (input.key === 'F11' && !input.control && !input.alt && !input.meta) {
@@ -202,7 +209,7 @@ async function switchMode(mode, remote) {
             return false;
         await window.loadURL(origin + (mode === 'local' ? '/' : '/lan.html'));
         currentMode = mode;
-        window.setTitle('Arena Afterglow');
+        window.setTitle('Shot Rush');
         revealGame();
         return true;
     }
@@ -235,7 +242,7 @@ function openConnect(recovery = false) {
         connectWindow.focus();
         return;
     }
-    connectWindow = new BrowserWindow({ parent: window, modal: true, width: 520, height: 570, useContentSize: true, resizable: false, show: false, title: 'Arena Afterglow — Conexão LAN', icon, backgroundColor: '#1b1816', autoHideMenuBar: true, webPreferences: { preload: join(here, 'connect-preload.cjs'), sandbox: true, contextIsolation: true, nodeIntegration: false, webSecurity: true } });
+    connectWindow = new BrowserWindow({ parent: window, modal: true, width: 520, height: 570, useContentSize: true, resizable: false, show: false, title: 'Shot Rush — Conexão LAN', icon, backgroundColor: '#1b1816', autoHideMenuBar: true, webPreferences: { preload: join(here, 'connect-preload.cjs'), sandbox: true, contextIsolation: true, nodeIntegration: false, webSecurity: true } });
     connectWindow.setMenu(null);
     connectWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
     connectWindow.webContents.on('will-navigate', e => e.preventDefault());

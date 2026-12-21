@@ -1,1 +1,1 @@
-Arena Afterglow v1.3.5 — 183 WAVs originais, PCM16 48 kHz. Mono para fontes espaciais; estéreo para HUD, UI, música e resultados. Produção offline em tools/audio/generate_audio_135.py. Não contém amostras de terceiros. Relatório medido: docs/audio-mastering-135.json. Personalização opcional: importar_audio.html.
+Shot Rush — 193 arquivos WAV oficiais. O manifesto e as métricas ficam em manifest.json e docs/audio-mastering-1313.json. As músicas de placar ficam em public/music.

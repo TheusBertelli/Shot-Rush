@@ -1,4 +1,4 @@
-name: Arena Afterglow - Windows desktop
+name: Shot Rush - Windows desktop
 on:
   push:
     branches: [main]
@@ -8,20 +8,78 @@ on:
       player_browser:
         description: Incluir também o pacote para navegador
         type: boolean
-        required: false
         default: false
+
 concurrency:
-  group: desktop-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref == 'refs/heads/main' }}
+  group: desktop-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref == 'refs/heads/main' && github.event_name == 'push' }}
+
 permissions:
   contents: read
+env:
+  PYTHONUTF8: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+  NODE_VERSION: '22.23.5'
+
 jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Match product version, lockfile and tag
+        id: meta
+        run: |
+          python -B tools/maintenance/version.py --check
+          version=$(node -p 'require("./package.json").version')
+          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::A tag deve ser v$version"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Offline installation and JS regressions
+        run: |
+          npm run prepare:desktop
+          python -B tools/maintenance/check_install.py
+          npm test
+          node tools/validation/check-vanguard-budget.mjs
+      - name: Prepare Chromium for layout and input tests
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Integration, resources, controls and layouts
+        env:
+          HOST: '127.0.0.1'
+          PORT: '31987'
+        run: |
+          python -B -m server.app &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          curl --fail --retry 12 --retry-delay 1 --retry-connrefused "http://127.0.0.1:$PORT/api/status"
+          python -B tools/validation/check-resource-paths.py
+          python -B -m unittest discover -s tests -t . -v
+          python -B tools/validation/check-menu-layout.py
+          python -B tools/validation/check-desktop-layout.py
+          python -B tools/validation/check-ffa-hud.py
+          python -B tools/validation/check-training-layout.py
+          python -B tools/validation/check-gamepad.py
+
   build:
+    needs: checks
     runs-on: windows-latest
     timeout-minutes: 45
     env:
-      PYTHONUTF8: '1'
-      PYTHONDONTWRITEBYTECODE: '1'
+      APP_VERSION: ${{ needs.checks.outputs.version }}
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
     steps:
       - uses: actions/checkout@v7
@@ -29,69 +87,92 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: ${{ env.NODE_VERSION }}
           cache: npm
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
       - name: Install desktop build dependencies
+        id: dependencies
         run: npm ci --no-audit --no-fund
-      - name: Prepare local Three.js
-        run: npm run prepare:desktop
-      - name: Read package version
-        id: meta
-        shell: pwsh
-        run: '"version=$((Get-Content package.json -Raw | ConvertFrom-Json).version)" >> $env:GITHUB_OUTPUT'
-      - name: JavaScript and desktop backend tests
-        run: npm test
-      - name: Python integration tests
-        shell: pwsh
+      - name: Diagnose registry integrity without changing the lockfile
+        if: failure() && steps.dependencies.outcome == 'failure'
         run: |
-          $env:PYTHONUTF8 = '1'
-          $env:PORT = '31987'
-          $env:HOST = '127.0.0.1'
-          $server = Start-Process python -ArgumentList '-B','-m','server.app' -PassThru
-          try {
-            $ready = $false
-            for ($i=0; $i -lt 40; $i++) {
-              try { $null = Invoke-RestMethod "http://127.0.0.1:$env:PORT/api/status"; $ready = $true; break } catch { Start-Sleep -Milliseconds 250 }
-            }
-            if (-not $ready) { throw 'Servidor de testes indisponível' }
-            python -B -m unittest discover -s tests -t . -v
-            if ($LASTEXITCODE -ne 0) { throw 'Falha nos testes Python' }
-          } finally { if (-not $server.HasExited) { Stop-Process -Id $server.Id } }
+          npm --version
+          node -p "require('./package-lock.json').packages['node_modules/sax'].integrity"
+          $sax = node -p "require('./package-lock.json').packages['node_modules/sax'].version"
+          npm view "sax@$sax" dist.integrity
       - name: Build and verify Windows x64 packages
-        run: npm run dist:win
-      - name: Verify installer and portable filenames and create checksums
-        shell: pwsh
         env:
-          APP_VERSION: ${{ steps.meta.outputs.version }}
+          WIN_CSC_LINK: ${{ github.event_name == 'push' && github.ref_type == 'tag' && secrets.WIN_CSC_LINK || '' }}
+          WIN_CSC_KEY_PASSWORD: ${{ github.event_name == 'push' && github.ref_type == 'tag' && secrets.WIN_CSC_KEY_PASSWORD || '' }}
+          REQUIRE_SIGNING: ${{ vars.REQUIRE_WINDOWS_SIGNING }}
         run: |
-          $ErrorActionPreference = 'Stop'
-          $hashes = foreach ($kind in 'setup','portable') {
-            $file = Get-Item -LiteralPath "dist/Arena-Afterglow-$env:APP_VERSION-x64-$kind.exe"
-            if ($file.Length -lt 1MB) { throw "Executável incompleto $file" }
+          if (-not $env:WIN_CSC_LINK) {
+            if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:REQUIRE_SIGNING -eq 'true') { throw 'Certificado de assinatura obrigatório' }
+            Write-Warning 'Executáveis sem assinatura Authenticode.'
+          }
+          npm run dist:win
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na compilação ou validação do pacote.' }
+          if ($env:WIN_CSC_LINK) {
+            foreach ($exe in @('dist/win-unpacked/Shot Rush.exe', "dist/Shot-Rush-$($env:APP_VERSION)-x64-setup.exe", "dist/Shot-Rush-$($env:APP_VERSION)-x64-portable.exe")) {
+              if ((Get-AuthenticodeSignature -LiteralPath $exe).Status -ne 'Valid') { throw "Assinatura inválida $exe" }
+            }
+          }
+      - name: Validate and package Player Browser
+        if: github.ref_type == 'tag' || inputs.player_browser
+        run: python -B tools/desktop/package-player.py
+      - name: Verify output files and create checksums
+        run: |
+          $files = @("Shot-Rush-$($env:APP_VERSION)-x64-setup.exe", "Shot-Rush-$($env:APP_VERSION)-x64-portable.exe")
+          $browser = "Shot-Rush-$($env:APP_VERSION)-Player-Browser.zip"
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -or (Test-Path "dist/$browser")) { $files += $browser }
+          $hashes = foreach ($name in $files) {
+            $file = Get-Item -LiteralPath "dist/$name" -ErrorAction Stop
+            if ($file.Length -lt 1MB) { throw "Pacote incompleto $name" }
             $hash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
-            "$hash  $($file.Name)"
+            "$hash  $name"
           }
           $hashes | Set-Content -Path dist/SHA256SUMS.txt -Encoding ascii
       - uses: actions/upload-artifact@v7
         with:
-          name: Arena-Afterglow-${{ steps.meta.outputs.version }}-windows-x64-${{ github.run_number }}
+          name: Shot-Rush-${{ env.APP_VERSION }}-windows-x64
           path: |
             dist/*-x64-setup.exe
             dist/*-x64-portable.exe
+            dist/*-Player-Browser.zip
             dist/SHA256SUMS.txt
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
-      - name: Optional browser package
-        if: github.event_name == 'workflow_dispatch' && inputs.player_browser
-        run: python -B tools/desktop/package-player.py --output release-browser/Arena-Afterglow-${{ steps.meta.outputs.version }}-Player-Browser.zip
-      - uses: actions/upload-artifact@v7
-        if: github.event_name == 'workflow_dispatch' && inputs.player_browser
+
+  release:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [checks, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
         with:
-          name: Arena-Afterglow-${{ steps.meta.outputs.version }}-player-browser
-          path: release-browser/*.zip
-          if-no-files-found: error
-          retention-days: 14
+          persist-credentials: false
+          sparse-checkout: |
+            RELEASE_NOTES.md
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: Shot-Rush-${{ needs.checks.outputs.version }}-windows-x64
+          path: packages
+      - name: Publish checked downloads for the existing tag
+        working-directory: packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.checks.outputs.version }}
+        run: |
+          sha256sum --check --strict SHA256SUMS.txt
+          files=("Shot-Rush-$VERSION-x64-setup.exe" "Shot-Rush-$VERSION-x64-portable.exe" "Shot-Rush-$VERSION-Player-Browser.zip")
+          for file in "${files[@]}"; do test -s "$file"; done
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Shot Rush $VERSION" \
+            --notes-file ../RELEASE_NOTES.md "${files[@]}" SHA256SUMS.txt

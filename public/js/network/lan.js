@@ -10,7 +10,7 @@ const localRecoil = { recoilPitch: 0, recoilYaw: 0 };
 import { landingDip, RULES } from '../engine/physics.js';
 import { mouseAngles, canAim } from '../entities/mouse-look.js';
 import { outcomeFor } from '../audio/cues.js';
-import { gameConfirm, gameDialog } from '../ui/native-controls.js?v=1.6.2-hotfix.1q';
+import { gameConfirm, gameDialog } from '../ui/native-controls.js?v=2.0.0';
 import { presentActorConfirmation, presentAssist, assistDelta } from '../ui/hit-feedback.js';
 import { appendKillFeedWeapon, topScore } from '../ui/score-hud.js';
 import { RoomChat } from '../ui/room-chat.js';
@@ -22,6 +22,7 @@ import { frameProfile, profileText, bindProfileExport, prepareProfile } from '..
 import { aimFov } from '../weapons/survival.js';
 import { validLoadout } from '../weapons/config.js';
 import { movementCrosshair, damageDirection, presentFFAMedal, followAlly, resetCombatHUD, clearLifeFeedback, spectatorNotice } from '../ui/combat-hud.js';
+import { setupGamepad } from '../ui/gamepad.js';
 import { Input, bindAction } from '../entities/input.js';
 import { ShopUI } from '../ui/shop.js';
 import { loadSettings, bindSettings, applyHUDSettings, particleLimit } from '../ui/settings.js';
@@ -335,6 +336,10 @@ function applySettings() {
     }
 }
 bindSettings(settings, applySettings);
+const controller = setupGamepad(input, action => {
+    if (action === 'inspect') viewmodel?.inspect();
+    if (action === 'shop') openShop();
+});
 applySettings();
 bindProfileExport(settings, 'lan');
 const shop = new ShopUI((ids, v) => {
@@ -366,7 +371,7 @@ function openShop() {
     $('shop-note').textContent = matchId ? 'Alterações entram em vigor no próximo respawn. A partida continua.' : 'Escolha até duas armas, com oito créditos.';
     show('shop', true);
     if (input.locked)
-        document.exitPointerLock();
+        input.release();
 }
 function closeShop() {
     shopping = false;
@@ -414,7 +419,7 @@ function stopGame(resumeMenu = true) {
     buffer = new SnapshotBuffer();
     input.clear();
     if (input.locked)
-        document.exitPointerLock();
+        input.release();
     if (sceneGroup && renderer) {
         renderer.scene.remove(sceneGroup);
         disposeGroup(sceneGroup);
@@ -642,7 +647,7 @@ function acceptSnapshot(s, initial = false) {
         ended = true;
         input.clear();
         if (input.locked)
-            document.exitPointerLock();
+            input.release();
         show('pause', false);
         show('shop', false);
         show('settings', false);
@@ -789,11 +794,15 @@ document.addEventListener('visibilitychange', () => {
     last = performance.now();
 });
 function frame(now) {
+    controller.poll();
     if (!player || !local || loading || !matchId || !renderer) {
         last = now;
         pacer.reset();
         profileContinuous = false;
-        setTimeout(() => requestAnimationFrame(frame), 50);
+        if (input.padConnected && input.pad.config.enabled && !document.hidden && document.hasFocus())
+            requestAnimationFrame(frame);
+        else
+            setTimeout(() => requestAnimationFrame(frame), 50);
         return;
     }
     const unlocked = unlockedPresentation(document.documentElement), frameLimit = effectiveFrameLimit(settings.fpsLimit, unlocked);
@@ -820,7 +829,9 @@ function frame(now) {
         if (!control)
             audio.motion = {};
         if (control) {
-            moveAim(player, localRecoil, -yawDelta, -pitchDelta);
+            const padDt = input.pad.aim(dt, canAim(w, input, arsenal), w.kind === 'sniper');
+            moveAim(player, localRecoil, -yawDelta - input.pad.yaw * padDt,
+                -pitchDelta - input.pad.pitch * padDt);
         }
         else
             input.mouse.reset();
@@ -1110,7 +1121,7 @@ function connect() {
         $('connection').textContent = 'Reconectando…';
         input.clear();
         if (input.locked)
-            document.exitPointerLock();
+            input.release();
         if (matchId && !ended) {
             shopping = settingsOpen = false;
             show('shop', false);

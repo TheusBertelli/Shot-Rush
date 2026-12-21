@@ -1,25 +1,25 @@
 /* Native-inspired interface. Only local font resources are referenced. */
 @font-face {
-  font-family: Afterglow Display;
-  src: local('Rajdhani Bold'),url('/fonts/rajdhani-latin-700-normal.woff2') format('woff2');
+  font-family: Shot Rush Display;
+  src: local('Rajdhani Bold');
   font-weight: 700 900;
   font-display: swap;
 }
 @font-face {
-  font-family: Afterglow UI;
-  src: local('Barlow Regular'),url('/fonts/barlow-latin-400-normal.woff2') format('woff2');
+  font-family: Shot Rush UI;
+  src: local('Barlow Regular');
   font-weight: 400 500;
   font-display: swap;
 }
 @font-face {
-  font-family: Afterglow UI;
-  src: local('Barlow SemiBold'),url('/fonts/barlow-latin-600-normal.woff2') format('woff2');
+  font-family: Shot Rush UI;
+  src: local('Barlow SemiBold');
   font-weight: 600 900;
   font-display: swap;
 }
 :root {
-  --ui-font:'Afterglow UI','Bahnschrift','Segoe UI',sans-serif;
-  --display-font:'Afterglow Display','Bahnschrift','Arial Narrow','Segoe UI',sans-serif;
+  --ui-font:'Shot Rush UI','Bahnschrift','Segoe UI',sans-serif;
+  --display-font:'Shot Rush Display','Bahnschrift','Arial Narrow','Segoe UI',sans-serif;
   --native-bg:#1c1917;
   --native-line:#665044;
   --native-accent:#ff9975;

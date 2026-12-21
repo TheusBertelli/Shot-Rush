@@ -1,6 +1,6 @@
-# AGENTS.md — Arena Afterglow (Regras Globais de Engenharia)
+# AGENTS.md — Shot Rush (Regras Globais de Engenharia)
 
-Este repositório contém o **Arena Afterglow**, um FPS 3D tático em Three.js/WebGL com servidor autoritativo em Python e distribuição desktop em Electron.
+Este repositório contém o **Shot Rush**, um FPS 3D tático em Three.js/WebGL com servidor autoritativo em Python e distribuição desktop em Electron.
 Qualquer agente ou assistente operando neste código **DEVE** seguir estas regras sem exceção.
 
 ## 1. Verdade Única e Fluxo Obrigatório
@@ -15,7 +15,7 @@ Qualquer agente ou assistente operando neste código **DEVE** seguir estas regra
 - **Agendador de FPS / VSync:** investigação de FPS desbloqueado está **SUSPENSA**. Não modificar `public/js/engine/frame-pacing.js` nem `desktop/frame-policy.mjs`. Manter VSync como padrão seguro.
 - **Balanceamento e Economia:** não alterar dano, cadência, tempos reais de recarga, dispersão funcional, autodano/explosão da bazuca Comet, sistema de 2 slots + faca, 8 créditos ou regras de vida/armadura durante atualizações visuais/técnicas.
 - **UI e Identidade:** preservar a identidade visual **Ember Vector** (escuro + âmbar tático). **Nunca** reintroduzir o preset `Competitive` (substituído por `Ajuste automático`).
-- **Roadmap:** a série atual é 1.6.2. Não avançar para TDM Evolution antes de estabilizar o FFA e receber autorização explícita do autor. Refatorações estruturais devem ser independentes de alterações funcionais.
+- **Roadmap:** a série atual é 2.x. Consulte ROADMAP.md e execute python -B tools/maintenance/version.py --check antes da entrega. Não avançar para TDM Evolution antes de estabilizar o FFA e receber autorização explícita do autor. Refatorações estruturais devem ser independentes de alterações funcionais.
 - **Ambiente corporativo:** nunca propor desativar firewall, mudar políticas do Windows, exigir privilégios de administrador ou contornar segurança de rede.
 - **Dependências e Offline:** não adicionar dependências pesadas nem depender de internet/CDNs/APIs pagas para jogar.
 

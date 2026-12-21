@@ -1,4 +1,5 @@
 import { audioProfile, PROFILE_KEY } from '../audio/custom-bank.js';
+import { RESULT_SECONDS } from '../ui/match-result.js';
 import { AudioManager } from '../audio/audio.js';
 import { sampleKey } from '../audio/motion.js';
 import { WEAPONS } from '../weapons/config.js';
@@ -174,7 +175,19 @@ for (const b of document.querySelectorAll('[data-key]'))
     b.onclick = async () => {
         await activate();
         const k = b.dataset.key;
-        if (k === 'menu') {
+        if (k.startsWith('result-')) {
+            clear();
+            const outcome = { 'result-win': 'VITÓRIA', 'result-loss': 'DERROTA', 'result-tie': 'EMPATE' }[k];
+            a.phaseCues.reset();
+            a.phase('end', outcome);
+            $('status').textContent = outcome + ' · fim de partida';
+            later(() => {
+                a.showBoard();
+                $('status').textContent = outcome + ' · música do placar';
+                metrics(a.samples.get(a.boardKey)?.[0]);
+            }, RESULT_SECONDS * 1000 - 320);
+        }
+        else if (k === 'menu') {
             clear();
             a.startLoop('preview-menu', 'menu', null, .6);
             metrics(a.samples.get('menu')?.[0]);

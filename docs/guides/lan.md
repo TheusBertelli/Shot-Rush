@@ -1,9 +1,11 @@
-# Multiplayer LAN — Arena Afterglow 1.0.0
+# Multiplayer LAN — Shot Rush 2.0.0
 
 O host escolhe bots em FFA e TDM. Humanos têm prioridade nas vagas e o lobby mostra o total efetivo. FECHAR SALA encerra a sala para todos; SAIR DA SALA preserva a migração de host.
 
+O teclado e o controle usam o mesmo protocolo. O navegador pode restringir a Gamepad API em IP remoto por HTTP. O chat textual usa o teclado.
+
 ## Iniciar e jogar
-1. Prepare a versão 1.0.0 conforme [INSTALACAO.md](../../INSTALACAO.md). Preserve `public/vendor/three.module.js` e `THREE-LICENSE.txt`.
+1. Prepare a versão 2.0.0 conforme [INSTALACAO.md](../../INSTALACAO.md). Preserve `public/vendor/three.module.js` e `THREE-LICENSE.txt`.
 2. Em um único computador, execute `iniciar_lan.bat`. Abra `http://127.0.0.1:3000/`.
 3. Clique em Multiplayer LAN. Escolha apelido, nome da sala, arena, modo, vagas, bots, dificuldade, duração e meta. Crie a sala.
 4. Copie o endereço LAN mostrado na tela e envie aos participantes na mesma rede autorizada. Os amigos só precisam de navegador; não iniciam outro servidor.
@@ -13,7 +15,7 @@ O host escolhe bots em FFA e TDM. Humanos têm prioridade nas vagas e o lobby mo
 ## Regras
 - FFA: 2–9 participantes, com bots opcionais conforme vagas configuradas. TDM: até 3v3, com bots opcionais distribuídos para reduzir a diferença entre equipes. Sem fogo amigo.
 - Loja: oito créditos, duas armas + faca. B abre a loja; confirmação em jogo vale no próximo respawn, evitando repor munição ou trocar equipamento instantaneamente. Esc abre menu, mas não pausa a sala.
-- Vida 100, respawn 2 s, proteção de 2 s ou até atacar. Pontuação e dano pertencem ao servidor. Todos veem as mesmas eliminações.
+- Vida inicial de 100. O tempo de reaparecimento e a proteção seguem a configuração da sala. Pontuação e dano pertencem ao servidor. Todos veem as mesmas eliminações.
 - Tab: placar com equipe e ping; HUD FFA usa cartões por jogador e TDM usa a faixa azul/vermelha.
 - Reconexão: uma queda reserva a vaga por 120 s; o navegador tenta recuperar a sessão automaticamente. O host migra a outro participante conectado. Após expiração, é preciso aguardar o lobby para entrar novamente.
 - Não há entrada de novos participantes no meio de uma rodada. A lista de salas mostra quando estão em partida.

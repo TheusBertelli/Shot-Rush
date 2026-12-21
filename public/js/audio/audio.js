@@ -238,7 +238,7 @@ export class AudioManager extends ProceduralAudio {
             this.menu = false;
             this.syncMusic();
             this.rockets([]);
-            const duration = this.samples.get(key)?.[0]?.duration ?? 3.3;
+            const duration = this.samples.get(key)?.[0]?.duration ?? 3.76;
             this.resultUntil = (this.ctx?.currentTime ?? 0) + duration + .12;
             this.applyMix();
             this.playCue(key, .87);
@@ -266,10 +266,14 @@ export class AudioManager extends ProceduralAudio {
                     this.uiFallback(key, level);
                     return;
                 }
-                const f = ({ 'count-three': 370, 'count-two': 440, 'count-one': 554, 'count-go': 659, 'result-win': 660, 'result-loss': 330, 'result-tie': 440 })[key] ?? 740;
+                if (key.startsWith('result-')) {
+                    const root = key === 'result-win' ? 98 : key === 'result-loss' ? 65.41 : 73.42;
+                    this.tone(root * 1.28, root, .68, .145 * level);
+                    this.tone(root * 2, root * 1.5, .94, .074 * level, .052);
+                    return;
+                }
+                const f = ({ 'count-three': 370, 'count-two': 440, 'count-one': 554, 'count-go': 659 })[key] ?? 740;
                 this.tone(f, key === 'count-go' ? 880 : f * .9, .10, .13 * level);
-                if (key.startsWith('result-'))
-                    this.tone(f * (key === 'result-loss' ? .75 : 1.5), f, .35, .10 * level, .13);
             }
             finally {
                 this.fallbackBus = null;
@@ -328,7 +332,7 @@ export class AudioManager extends ProceduralAudio {
         const ticket = this.boardLoad = new AbortController();
         const key = this.boardKey = 'board-' + outcome;
         try {
-            const response = await fetch('./music/' + key + '.wav?v=1.6.2-hotfix.1q', { signal: ticket.signal });
+            const response = await fetch('./music/' + key + '.wav?v=2.0.0', { signal: ticket.signal });
             if (!response.ok) return;
             const buffer = await decodeSample(this.ctx, await response.arrayBuffer());
             if (this.boardLoad !== ticket || this.menu) return;

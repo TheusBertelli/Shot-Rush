@@ -1,12 +1,16 @@
-# Testes — Arena Afterglow
+# Testes — Shot Rush
 
-A versão funcional continua 1.6.2-hotfix.1q. Execute os comandos na raiz do projeto.
+Versão atual 2.0.0. Use Node 22.23.5 para reproduzir os testes geométricos. Execute os comandos na raiz do projeto.
 
 - `javascript/<domínio>/`: testes Node, incluindo simulações locais e verificações estáticas. Alguns arquivos cobrem mais de um subsistema.
 - `python/<domínio>/`: testes unittest de regras, simulação e componentes locais.
 - `integration/javascript/`: testes mistos que executam Python para verificar paridade, ou iniciam o servidor desktop e usam sockets locais.
 - `integration/python/`: arquivos mistos que usam servidor HTTP/WebSocket real; também incluem os testes de simulação associados. Não foram divididas classes nem alteradas asserções nesta etapa.
 - `fixtures/{physics,combat,ai,maps,doubles}/`: dados e substitutos compartilhados pelos testes. Não editar os resultados esperados apenas para aprovar uma regressão.
+
+## Verificações da série 2.x
+
+Execute `python -B tools/maintenance/version.py --check`, `npm test` e `node tools/validation/check-vanguard-budget.mjs`. Com o servidor no endereço local, rode também `python -B tools/validation/check-gamepad.py`. O script usa Chromium via Playwright e dispositivos simulados. Para validar a experiência, confira Xbox, DualShock 4 e DualSense em equipamento físico, incluindo reconexão, pausa e remapeamento. No laboratório de áudio, ouça os três finais e seus loops até a segunda passagem. Confira os passos da Foundry com fones e caixas.
 
 ## Revisão 1q
 

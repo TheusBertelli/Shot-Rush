@@ -142,6 +142,7 @@ export class OperatorMotion {
         this.grounded = true;
         this.fallSpeed = 0;
         this.settled = false;
+        this.collapse = this.shock = this.contactPulse = this.fold = this.turnOut = 0;
         this.phase = 0;
     }
 
@@ -175,6 +176,49 @@ export class OperatorMotion {
         this.buckle = smoothPhase(fall * 2.5);
     }
 
+    // All envelopes use the authoritative remaining time, so a culled actor can
+    // reappear at any point in the motion without starting a second fall.
+    collapsePose(v, actor, seconds, crouch) {
+        const t = Math.max(0, seconds - actor.respawn);
+        const side = this.side;
+        const stagger = ((actor.number ?? 0) & 2) ? 1 : -1;
+        const hit = smoothPhase(t / .073) * (1 - smoothPhase((t - .073) / .153));
+        const drop = smoothPhase((t - .055) / .23);
+        const reach = smoothPhase((t - .12) / .254);
+        const impact = smoothPhase((t - .344) / .066) * (1 - smoothPhase((t - .41) / .09));
+        this.collapse = drop;
+        this.shock = hit;
+        this.contactPulse = impact;
+        this.fold = (.154 - .119 * crouch) * drop * (1 - .57 * reach);
+        this.turnOut = side * stagger * reach;
+        // Transfer weight through the hips, then the shoulder contacts the floor.
+        const roll = this.fall + .118 * smoothPhase((t - .25) / .14) * (1 - smoothPhase((t - .39) / .11));
+        v.body.rotation.z = side * Math.PI * .5 * roll;
+        v.body.rotation.y += this.turnOut * .21;
+        v.body.rotation.x = stagger * (.115 * hit - .18 * reach + .048 * impact);
+        v.hips.position.y -= this.fold;
+        v.hips.position.z += .087 * drop;
+        v.belt.position.y -= this.fold;
+        v.belt.position.z += .052 * drop;
+        v.belt.rotation.z += side * (.13 * drop - .085 * reach);
+        const sink = this.fold + .037 * impact;
+        const bow = .074 * hit - .098 * drop - .054 * impact;
+        v.chest.position.y -= sink;
+        v.chest.position.z = bow;
+        v.chest.position.x = side * (.047 * hit - .068 * drop + .062 * reach);
+        v.shell.rotation.x += .24 * hit - .27 * drop + .12 * reach;
+        v.shell.rotation.y += this.turnOut * .22;
+        v.shell.rotation.z += side * (.17 * hit - .22 * drop + .17 * reach);
+        v.head.position.y -= sink + .028 * reach;
+        v.head.position.z = bow + .038 * hit - .061 * reach;
+        v.head.position.x = v.chest.position.x + side * (.042 * hit - .036 * impact);
+        v.head.rotation.x += .24 * hit - .21 * reach + .075 * impact;
+        v.head.rotation.y -= .36 * this.turnOut;
+        v.neck.position.y -= sink + .014 * reach;
+        v.neck.position.x = (v.chest.position.x + v.head.position.x) * .5;
+        v.neck.position.z = (v.chest.position.z + v.head.position.z) * .5;
+    }
+
     pelvis(v, crouch) {
         const load = this.gait * this.contact;
         const compression = this.dip + .11 * this.buckle * (1 - crouch * .65);
@@ -202,7 +246,14 @@ export class OperatorMotion {
             + this.buckle * (.052 + sign * this.side * .105);
         const y = ankle + lift + this.air * (.123 + .044 * sign) - hips.position.y;
         limb.target.set(x * this.cos - z * this.sin, y, x * this.sin + z * this.cos);
+        if (this.collapse > 0) {
+            // The trailing boot folds under the thigh while the other leg extends.
+            const trail = sign === this.side;
+            limb.target.z += (trail ? .21 : -.083) * this.collapse;
+            limb.target.y += (trail ? .157 : .028) * this.collapse + .027 * this.contactPulse;
+            limb.target.x += sign * .044 * this.collapse;
+        }
         limb.ankle.rotation.set(lift * (-sign * this.swing * 3.6 - .72) - this.air * .31,
-            -this.turn - sign * (.048 + crouch * .13), sign * this.buckle * .24);
+            -this.turn - sign * (.048 + crouch * .13 + .19 * this.collapse), sign * this.buckle * .24);
     }
 }

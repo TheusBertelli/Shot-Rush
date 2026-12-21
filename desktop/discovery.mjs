@@ -3,10 +3,18 @@ import { randomBytes } from 'node:crypto';
 import { networkInterfaces } from 'node:os';
 import { lanOrigin } from './server-process.mjs';
 export const DISCOVERY_PORT = 3006;
-export function localIPv4(interfaces = networkInterfaces()) {
+function availableInterfaces() {
+    try {
+        return networkInterfaces();
+    } catch {
+        // No broadcast on hosts that restrict adapter enumeration. Manual IP remains available.
+        return {};
+    }
+}
+export function localIPv4(interfaces = availableInterfaces()) {
     return new Set(Object.values(interfaces).flat().filter(i => i.family === 'IPv4' || i.family === 4).map(i => i.address));
 }
-export function broadcastTargets(interfaces = networkInterfaces()) {
+export function broadcastTargets(interfaces = availableInterfaces()) {
     const targets = new Set();
     for (const i of Object.values(interfaces).flat()) {
         if (i.internal || (i.family !== 'IPv4' && i.family !== 4))

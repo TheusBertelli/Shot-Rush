@@ -18,5 +18,9 @@ if (!existsSync(new URL('../node_modules/electron/dist/electron.exe', import.met
     throw Error('Electron ausente. Execute preparar_desktop.bat.');
 const python = pythonCommand(false);
 run(python.exe, [...python.args, 'tools/desktop/prepare-desktop.py']);
-run(process.execPath, ['node_modules/electron-builder/cli.js', '--win', '--x64', '--publish', 'never']);
+const builder = ['node_modules/electron-builder/cli.js', '--win', '--x64', '--publish', 'never'];
+if (process.env.WIN_CSC_LINK) {
+    builder.push('--config', 'tools/desktop/signed-build.cjs');
+}
+run(process.execPath, builder);
 run(process.execPath, ['desktop/verify-package.mjs']);

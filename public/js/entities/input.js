@@ -105,7 +105,7 @@ export class Input {
             host.document.removeEventListener('afterglow:fullscreenchange', fsChange);
         }, { once: true });
         document.addEventListener('mousemove', e => {
-            if (this.locked && !this.suspended) {
+            if (this.locked && !this.padLock && !this.suspended) {
                 this.mouse.push(e.movementX, e.movementY, performance.now());
             }
         });
@@ -117,7 +117,11 @@ export class Input {
             }
         }, { passive: false, capture: true });
         canvas.addEventListener('contextmenu', e => e.preventDefault());
+        document.addEventListener('keydown', e => {
+            if (this.padLock && e.code === 'Escape' && !this.suspended) this.release();
+        });
         document.addEventListener('pointerlockchange', () => {
+            this.padLock = false;
             this.clear();
             if (this.locked)
                 this.mouse.reset(performance.now());
@@ -126,18 +130,30 @@ export class Input {
         window.addEventListener('blur', () => {
             this.clear();
             if (this.locked)
-                document.exitPointerLock();
+                this.release();
         });
         document.addEventListener('visibilitychange', () => {
             if (document.hidden) {
                 this.clear();
                 if (this.locked)
-                    document.exitPointerLock();
+                    this.release();
             }
         });
     }
+    get fire() { return !!this.mouseFire || !!this.pad?.held('fire'); }
+    set fire(value) { this.mouseFire = value; }
+    get ads() { return !!this.mouseAds || !!this.pad?.held('ads'); }
+    set ads(value) { this.mouseAds = value; }
+    release() {
+        if (this.padLock) {
+            this.padLock = false;
+            this.clear();
+            this.onLock(false);
+        }
+        if (document.pointerLockElement === this.canvas) document.exitPointerLock();
+    }
     get locked() {
-        return document.pointerLockElement === this.canvas;
+        return !!this.padLock || document.pointerLockElement === this.canvas;
     }
     async fullScreen() {
         await enterGameFullscreen();
@@ -156,6 +172,12 @@ export class Input {
         return false;
     }
     lock() {
+        if (this.usePad && this.pad?.config.enabled && this.padConnected) {
+            this.padLock = true;
+            this.clear();
+            this.onLock(true);
+            return Promise.resolve();
+        }
         if (this.lockRequest)
             return this.lockRequest;
         this.lockRequest = requestMouseLock(this.canvas, this.rawMouse).finally(() => {
@@ -167,7 +189,7 @@ export class Input {
         return this.mapping.get(eventCode(e));
     }
     held(action) {
-        return this.keys.has((this.bindings || defaultBindings)[action]);
+        return this.keys.has((this.bindings || defaultBindings)[action]) || !!this.pad?.held(action);
     }
     configureMouse(s) {
         this.crouchKey = s.crouchKey ?? 'both';
@@ -179,6 +201,7 @@ export class Input {
     }
     clear() {
         this.keys.clear();
+        this.pad?.clear();
         this.mouse.reset();
         this.jump = this.ads = this.fire = this.press = this.reload = false;
         this.selection = null;
@@ -197,9 +220,11 @@ export class Input {
     movement(sprint) {
         const ctrl = (this.keys.has('ControlLeft') && this.mapping?.get('ControlLeft') === 'crouch') ||
             (this.keys.has('ControlRight') && this.mapping?.get('ControlRight') === 'crouch');
-        const shift = this.held('shift') || (this.keys.has('ShiftRight') && this.mapping?.get('ShiftRight') === 'shift');
-        return { forward: this.held('forward'), back: this.held('back'), left: this.held('left'),
-            right: this.held('right'), shift, crouch: this.held('crouch') ||
+        const pad = this.pad;
+        let shift = this.held('shift') || (this.keys.has('ShiftRight') && this.mapping?.get('ShiftRight') === 'shift');
+        if (pad?.slow && !shift) shift = !sprint;
+        return { forward: this.held('forward') || !!pad?.forward, back: this.held('back') || !!pad?.back,
+            left: this.held('left') || !!pad?.leftward, right: this.held('right') || !!pad?.rightward, shift, crouch: this.held('crouch') ||
                 (this.crouchKey !== 'c' && ctrl), sprint };
     }
     sample(sprint) {

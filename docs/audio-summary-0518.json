@@ -15,13 +15,13 @@
       "peakMaxDbfs": -3.3553744464963424,
       "medianRmsDbfs": -19.364130740841816,
       "minRmsDbfs": -23.327186716784745,
-      "maxRmsDbfs": -13.598652466342767
+      "maxRmsDbfs": -16.21610127530168
     },
     "foley": {
       "files": 127,
       "peakMaxDbfs": -3.3553744464963424,
       "medianRmsDbfs": -19.150110806790874,
-      "minRmsDbfs": -30.354490116542188,
+      "minRmsDbfs": -31.873161654811813,
       "maxRmsDbfs": -13.366206864075789
     },
     "loop": {

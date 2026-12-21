@@ -6,7 +6,7 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[2]
-PREFIX = 'arena-afterglow-player/'
+PREFIX = 'shot-rush-player/'
 
 
 def payload(root=ROOT):
@@ -20,7 +20,9 @@ def payload(root=ROOT):
             if not file.is_file():
                 continue
             rel = file.relative_to(root).as_posix()
-            if rel.startswith(('public/labs/', 'public/js/labs/', 'public/audio/custom/')):
+            if rel == 'public/audio.zip' or (file.parent == root / 'public' and file.name.endswith('-preview.html')):
+                continue
+            if rel.startswith(('public/js/tools/', 'public/labs/', 'public/js/labs/', 'public/audio/custom/')):
                 continue
             if tree == 'server' and ('__pycache__' in file.parts or file.suffix == '.pyc'):
                 continue
@@ -35,8 +37,9 @@ def payload(root=ROOT):
     guide = (root / 'docs/guides/player-browser.md').read_bytes()
     selected['README.md'] = selected['INSTALACAO.md'] = guide
     version = json.loads((root / 'package.json').read_text(encoding='utf-8'))['version']
-    selected['distribution.json'] = (json.dumps({'profile': 'player-browser', 'version': version, 'structuralRelease': '6'}, indent=2) + '\n').encode()
-    for rel in ('public/index.html', 'public/lan.html', 'public/player-shell.html', 'server/app.py', 'public/vendor/three.module.js', 'public/vendor/THREE-LICENSE.txt', 'server/data/rules.json'):
+    selected['distribution.json'] = (json.dumps({'profile': 'player-browser', 'version': version, 'product': 'Shot Rush', 'author': 'Estagiario da Silva'}, indent=2) + '\n').encode()
+    for rel in ('public/js/entities/gamepad.js', 'public/js/ui/gamepad.js', 'public/music/board-win.wav',
+                'public/music/board-loss.wav', 'public/music/board-tie.wav', 'public/index.html', 'public/lan.html', 'public/player-shell.html', 'server/app.py', 'public/vendor/three.module.js', 'public/vendor/THREE-LICENSE.txt', 'server/data/rules.json'):
         if rel not in selected:
             raise ValueError(f'Missing required file: {rel}')
     manifest = json.loads(selected['public/audio/manifest.json'])
@@ -71,6 +74,6 @@ def package(output, root=ROOT):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     version = json.loads((ROOT / 'package.json').read_text(encoding='utf-8'))['version']
-    parser.add_argument('--output', type=Path, default=ROOT / 'dist' / f'Arena-Afterglow-{version}-Structural-Player-Browser.zip')
+    parser.add_argument('--output', type=Path, default=ROOT / 'dist' / f'Shot-Rush-{version}-Player-Browser.zip')
     args = parser.parse_args()
     print(f'{package(args.output)} files: {args.output}')
