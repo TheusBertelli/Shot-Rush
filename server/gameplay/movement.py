@@ -164,6 +164,8 @@ def move(p, a, m, speed):
     if a.get('jump') and p['coyote'] > 0:
         p.update(vy = R['jump']*(R['jumpMin']+(1-R['jumpMin'])*p['jumpStamina']), grounded = False, coyote = 0)
         p['jumpStamina'] = max(0, p['jumpStamina']-R['jumpStaminaCost'])
+    # Match the client's swept slope test. Do not climb a ramp's vertical side.
+    rise = max(0, (p['vy'] - R['gravity'] * DT) * DT)
     for axis in ('x', 'z'):
         x = p['x']+(p['vx']*DT if axis == 'x' else 0)
         z = p['z']+(p['vz']*DT if axis == 'z' else 0)
@@ -172,7 +174,21 @@ def move(p, a, m, speed):
             fl = floor(m, x, z, y+R['step'])
             if fl >= y-R['step']:
                 y = fl
-        if not blocked(m, x, z, y, p['height']):
+        probe = y
+        if not p['grounded'] and axis == 'z' and z != p['z']:
+            for slope in nearby(m, 'ramps', x, z):
+                top = ramp_support(slope, x, z)
+                if top is None or top <= probe + EPS:
+                    continue
+                before = ramp_support(slope, p['x'], p['z'])
+                if before is None or before > p['y'] + EPS:
+                    continue
+                if top - p['y'] > R['step'] or (rise > 0 and top > p['y'] + rise + EPS):
+                    continue
+                probe = top
+                if not rise:
+                    y = top
+        if not blocked(m, x, z, probe, p['height']):
             p.update(x = x, z = z, y = y)
         else:
             p['v'+axis] = 0

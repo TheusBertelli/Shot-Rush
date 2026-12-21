@@ -69,6 +69,7 @@ bindAction(e => {
     }
 });
 const shop = new ShopUI((ids, v) => {
+    if (active && solo && ['locked', 'base'].includes(solo.shopStatus(player.z))) return;
     loadout = ids;
     vest = v;
     try {
@@ -76,8 +77,18 @@ const shop = new ShopUI((ids, v) => {
     }
     catch {
     }
-    if (solo)
-        solo.vest = v;
+    if (active && solo) {
+        solo.changeVest(v);
+        if (solo.hp > 0) {
+            const selected = ids.find(i => !arsenal.loadout.includes(i));
+            arsenal.setLoadout(ids);
+            if (selected != null) arsenal.select(selected);
+            syncSlots();
+            updateSoloHud();
+            updateCombatHud(false);
+            renderCombat();
+        }
+    }
     try {
         localStorage.setItem('afterglow.loadout.v2', JSON.stringify(serializeLoadout(loadout)));
     }
@@ -98,15 +109,21 @@ const shop = new ShopUI((ids, v) => {
     closeShop();
 }, () => closeShop());
 function openShop() {
-    if (trainingMenuOpen || shopping || starting || !$('fatal').hidden || solo?.ended || (active && solo && solo.hp <= 0))
+    if (trainingMenuOpen || shopping || starting || !$('fatal').hidden || solo?.ended)
         return;
     shopping = true;
     input.clear();
     pendingAction = {};
     show('pause', false);
     shop.open(loadout, active, vest);
-    if (active && solo)
-        $('shop-note').textContent = 'Partida pausada. Novo equipamento no próximo respawn.';
+    if (active && solo) {
+        const status = solo.shopStatus(player.z);
+        shop.setLocked(status === 'locked' || status === 'base');
+        $('shop-note').textContent = status === 'locked' ? 'Você já atacou. Troca disponível ao morrer.' :
+            status === 'base' ? 'Volte à base para trocar de equipamento.' :
+            status === 'respawn' ? 'Equipamento para o próximo renascimento.' :
+            solo.mode === 'tdm' ? 'Na base até o primeiro ataque.' : 'Troca imediata até o primeiro ataque.';
+    }
     show('shop', true);
     if (input.locked)
         input.release();
@@ -146,6 +163,7 @@ function recordDamage(attacker, e) {
     audio.damage(e.target.id, pos, e);
     if (e.target === solo.proxy) {
         if (e.damage > 0) {
+            solo.armorSpent += e.shield ?? 0;
             registerDamage(damageFlash, e.health, e.shield);
             if (attacker !== solo.proxy)
                 damageDirection(player, attacker);

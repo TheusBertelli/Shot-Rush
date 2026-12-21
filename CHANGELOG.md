@@ -1,5 +1,12 @@
 # Shot Rush
 
+## 2.1.1 — 21 de dezembro de 2026
+
+- Troca direta pelo cartão da loja, seleção da nova arma e regra de compra por vida no Solo e na LAN.
+- Colisão durante salto em rampa corrigida no cliente e no servidor.
+- Revisão de coberturas nas nove arenas e suas variantes, encaixe de caixas, fundos e navegação.
+- RPG-7 com 150 de dano direto, potência de explosão indireta preservada e 14 efeitos novos.
+
 ## 2.1.0 — 21 de dezembro de 2026
 
 - Entrada LAN por confirmação, kit por vida e proteção de cinco segundos no retorno à base do TDM.

@@ -288,7 +288,11 @@ export function artBatches(map, { surfaceKits = true } = {}) {
             b.position.push(...points[i]);
             b.color.push(...rgb);
             if (b.uv) {
-                if (tile < 0) b.uv.push(.5, .05);
+                if (tile < 0) b.uv.push(.75, .05);
+                else if (tile >= 4) {
+                    const u = (tile - 4) * 256 + (i < 2 ? 246 : 10);
+                    b.uv.push(u / 1024, (i === 0 || i === 3 ? 7 : 57) / 512);
+                }
                 else b.uv.push((tile * 256 + (i === 0 || i === 3 ? 3 : 253)) / 1024,
                     i < 2 ? 68 / 512 : 509 / 512);
             }

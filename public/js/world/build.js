@@ -48,7 +48,11 @@ export function buildWorld(scene, map, profile, { legacy = false, optimize = tru
         quad(cell.kind, cell.points, cell.points.map(p => [p[0] / 4, p[2] / 4]), cell.shades);
     // Painted baseboard/frieze bands share the original surface and UVs (no extra collision or z-fighting).
     const physicalFaces = exposedFaces(map.blocks);
-    const wallFaces = physicalFaces.flatMap(f => {
+    // The beveled panels of a prop do not fill its collider. Keep the
+    // continuous wall behind the frame, including the rim around its corners.
+    // Sector plates must still use the true unobstructed rectangles.
+    const substrate = replaced.size ? exposedFaces(map.blocks.filter(b => !replaced.has(b.id))) : physicalFaces;
+    const wallFaces = substrate.flatMap(f => {
         if (f.axis === 1 || f.material === 'crate' || f.material.startsWith('lamp'))
             return [f];
         const k = f.u === 1 ? 0 : 2, lo = f.rect[k], hi = f.rect[k + 1];
@@ -62,8 +66,6 @@ export function buildWorld(scene, map, profile, { legacy = false, optimize = tru
         });
     });
     for (const f of wallFaces) {
-        if (replaced.has(f.id))
-            continue;
         const points = faceVertices(f);
         const k = f.material === 'crate' && f.axis !== 1 ? ((f.u === 1 ? f.base[1] - f.base[0] : f.base[3] - f.base[2]) > 1.5 ? 'crateTall' : 'crateLow') : f.axis === 1 && f.sign === 1 && f.material === 'metal' ? 'deck' : f.material;
         const tile = k === 'concrete' ? 4 : k === 'metal' ? 3 : k === 'deck' ? 2 : 1;

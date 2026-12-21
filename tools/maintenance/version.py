@@ -54,7 +54,11 @@ def versions(new=None):
             if re.search('arena systems|afterglow', s, re.I):
                 raise SystemExit(f'Marca antiga em {path.name}')
         if new:
-            edits[path] = s.replace(old, new).replace(re.escape(old), re.escape(new))
+            # Historical reports are immutable, including links from current documents.
+            if path.suffix == '.md':
+                edits[path] = re.sub(r'(?<!releases/)' + re.escape(old), new, s)
+            else:
+                edits[path] = s.replace(old, new).replace(re.escape(old), re.escape(new))
     if new:
         # Mutate JSON fields by object path. Never search/replace through integrity, URL or version fields of dependencies.
         for obj in (pkg, lock, lock['packages']['']):

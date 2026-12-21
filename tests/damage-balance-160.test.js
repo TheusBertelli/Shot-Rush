@@ -9,7 +9,7 @@ const before=read('./damage-balance-baseline.json'), fixture=read('./damage-bala
 const by=id=>WEAPONS.find(w=>w.id===id);
 const damage=(w,d,mult=1)=>damageFor(w,{distance:d,part:{mult}});
 test('only the documented virtual balance attributes change',()=>{
- const expected={"smg": {"spread": 0.0058, "description": "Leve e ágil. Spray curto, com pouca subida.", "falloff": 0.4}, "pistol": {"spread": 0.0039}, "atlas": {"cost": 4, "spread": 0.009, "description": "Fogo contínuo. A mira estabiliza o spray prolongado."}, "ak": {"cost": 5, "description": "Rajadas precisas. Puxe para baixo e compense o arco lateral.", "falloffStart": 16, "falloff": 0.6}, "laser": {"cost": 4, "damage": 38}};
+ const expected={"comet": {"damage": 150, "splashScale": 0.846}, "smg": {"spread": 0.0058, "description": "Leve e ágil. Spray curto, com pouca subida.", "falloff": 0.4}, "pistol": {"spread": 0.0039}, "atlas": {"cost": 4, "spread": 0.009, "description": "Fogo contínuo. A mira estabiliza o spray prolongado."}, "ak": {"cost": 5, "description": "Rajadas precisas. Puxe para baixo e compense o arco lateral.", "falloffStart": 16, "falloff": 0.6}, "laser": {"cost": 4, "damage": 38}};
  assert.deepEqual(WEAPONS,before.map(w=>({...w,...expected[w.id]})));
  assert.deepEqual(WEAPONS,read('../server/data/rules.json').weapons);
 });

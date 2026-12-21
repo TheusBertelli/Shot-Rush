@@ -88,6 +88,12 @@ function el(tag, cls, text) {
         n.textContent = text;
     return n;
 }
+// Prefer a free slot. With a full kit, show which weapon will be replaced
+// before committing, and keep the other slot and vest whenever affordable.
+export function replacementSlot(ids, vest, id) {
+    if (ids.includes(id) || validLoadout([...ids, id], vest)) return -1;
+    return ids.findIndex((_, slot) => validLoadout(ids.map((n, i) => i === slot ? id : n), vest));
+}
 export class ShopUI {
     constructor(onConfirm, onCancel) {
         this.onConfirm = onConfirm;
@@ -134,7 +140,8 @@ export class ShopUI {
                 continue;
             const w = WEAPONS[i], chosen = this.draft.includes(i), b = el('button', 'shop-card' + (chosen ? ' chosen' : ''));
             b.type = 'button';
-            const denied = !chosen && (this.draft.length >= MAX_SLOTS || cost + w.cost > BUDGET);
+            const slot = replacementSlot(this.draft, this.vest, i);
+            const denied = !chosen && slot < 0 && (this.draft.length >= MAX_SLOTS || cost + w.cost > BUDGET);
             b.setAttribute('aria-disabled', String(denied));
             b.classList.toggle('denied', denied);
             b.setAttribute('aria-pressed', String(chosen));
@@ -146,13 +153,14 @@ export class ShopUI {
                 cell.append(el('small', '', label), el('b', '', value));
                 stat.append(cell);
             }
-            b.append(head, thumbnail(w), el('strong', 'shop-name', w.name), el('span', 'weapon-description', w.description), stat, el('small', 'shop-action', chosen ? 'EQUIPADA · REMOVER' : denied ? (this.draft.length >= MAX_SLOTS ? 'SEM VAGA' : 'CRÉDITOS INSUFICIENTES') : 'EQUIPAR'));
+            b.append(head, thumbnail(w), el('strong', 'shop-name', w.name), el('span', 'weapon-description', w.description), stat, el('small', 'shop-action', chosen ? 'EQUIPADA · REMOVER' : denied ? 'CRÉDITOS INSUFICIENTES' : slot >= 0 ? 'SUBSTITUIR ' + (slot + 1) : 'EQUIPAR'));
             b.onclick = () => {
                 if (denied) {
                     uiCue('deny');
                     return;
                 }
-                const next = chosen ? this.draft.filter(n => n !== i) : [...this.draft, i];
+                const next = chosen ? this.draft.filter(n => n !== i) :
+                    slot >= 0 ? this.draft.map((n, k) => k === slot ? i : n) : [...this.draft, i];
                 if (!next.length || validLoadout(next, this.vest)) {
                     uiCue(chosen ? 'remove' : 'equip');
                     this.draft = next;

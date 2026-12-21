@@ -1,6 +1,6 @@
 # Testes — Shot Rush
 
-Versão atual 2.1.0. Use Node 22.23.5 para reproduzir os testes geométricos. Execute os comandos na raiz do projeto.
+Versão atual 2.1.1. Use Node 22.23.5 para reproduzir os testes geométricos. Execute os comandos na raiz do projeto.
 
 - `javascript/<domínio>/`: testes Node, incluindo simulações locais e verificações estáticas. Alguns arquivos cobrem mais de um subsistema.
 - `python/<domínio>/`: testes unittest de regras, simulação e componentes locais.
@@ -9,6 +9,10 @@ Versão atual 2.1.0. Use Node 22.23.5 para reproduzir os testes geométricos. Ex
 - `fixtures/{physics,combat,ai,maps,doubles}/`: dados e substitutos compartilhados pelos testes. Não editar os resultados esperados apenas para aprovar uma regressão.
 
 ## Verificações da série 2.x
+
+- `node --test tests/javascript/maps/field-fixes.test.js` verifica trocas, dano direto, contatos e saltos nos dois sentidos de subida.
+- `python -B -m unittest tests.python.physics.test_ramp_launch tests.python.network.test_arena_entry` testa inclinação, entrada, compra e impactos no servidor.
+- `node tools/maps/check-long-lanes.mjs ../base` compara a árvore atual com uma cópia da versão anterior informada pelo caminho. A medição usa as mesmas origens e direções nos dois lados.
 
 - `python -B -m unittest tests.python.network.test_arena_entry -v` cobre entrada, compra, retorno e reconexão.
 - `node --test tests/javascript/animation/vanguard-motion.test.js tests/javascript/ui/arena-locale.test.js` cobre quedas, localização e combate.

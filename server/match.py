@@ -200,8 +200,9 @@ class Match:
         if status != 'open':
             return False
         if actor['kit'] != kit:
+            selected = next((i for i in kit if i not in actor['kit']), kit[0])
             actor['kit'] = list(kit)
-            self.select(actor, kit[0])
+            self.select(actor, selected)
         # Switching gear must never heal, clear damage or refill magazines.
         if actor['vest'] != vest:
             missing = max(actor['armorSpent'], actor['armorMax'] - actor['armor'])

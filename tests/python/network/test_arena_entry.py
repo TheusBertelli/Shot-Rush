@@ -55,6 +55,20 @@ class Entry(unittest.TestCase):
             self.assertEqual(a['kit'], [0])
             self.assertEqual(m.loadout_status(a), 'open')
 
+    def test_changed_weapon_is_drawn_and_direct_hit_defeats_heavy_vest(self):
+        for mode in ['ffa', 'tdm']:
+            m, a, b = self.setup_arena(mode)
+            m.enter(a)
+            m.enter(b)
+            self.assertTrue(m.change_loadout(a, [0, 1], 0))
+            self.assertTrue(m.change_loadout(a, [0, 4], 0))
+            self.assertEqual(a['weapon'], 4)
+            b.update(armor=50, armorMax=50, hp=100, protect=0)
+            m.rockets.append(dict(id=2, actor=a, weapon=W[4], remaining=5,
+                                  pos=[b['x'], b['y'] + 1.02, b['z'] + .59], d=[0, 0, -1]))
+            m.projectiles()
+            self.assertEqual((b['hp'], b['armor']), (0, 0))
+
     def test_base_and_five_seconds(self):
         m, a, b = self.setup_arena()
         m.enter(a)

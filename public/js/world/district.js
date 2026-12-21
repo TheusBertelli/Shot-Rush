@@ -65,6 +65,22 @@ export function districtAtlas(canvas, theme) {
         }
         for (let k = 0; k < 44; k++) rect(u, k * 10, 256, 10, 'rgba(25,41,56,' + (k * .009) + ')');
     }
+    // Reserve two narrow metal sheets for the flues. Continuous bands wrap
+    // around the tapered corners and cannot detach at grazing angles.
+    for (const x of [8, 264]) {
+        rect(x, 452, 240, 56, x === 8 ? wall : shade);
+        for (let i = 0; i < 10; i++) {
+            rect(x, 454 + i * 5, 240, 1, '#1b293950');
+            rect(x, 455 + i * 5, 240, 1, '#fefaf023');
+        }
+        for (const u of [22, 72, 122]) {
+            rect(x + u, 452, 24, 56, u === 72 ? cap : trim);
+            rect(x + u + 24, 452, 3, 56, '#18263285');
+            rect(x + u + 26, 452, 1, 56, '#ffffff88');
+        }
+        for (let i = 0; i < 24; i++) rect(x + i, 452, 1, 56, 'rgba(14,25,36,' + (.66 - .027 * i) + ')');
+        for (let i = 0; i < 48; i++) rect(x + 192 + i, 452, 1, 56, 'rgba(14,25,36,' + (.009 * i) + ')');
+    }
     return canvas;
 }
 
@@ -90,10 +106,14 @@ export function districtGeometry(map, sites, emit) {
             const L = point(a + taper, hi, d), R = point(b - taper, hi, d);
             const left = point(a + taper, hi, z), right = point(b - taper, hi, z);
             emit([l, r, R, L], color, tile);
-            emit([point(a, y, z), l, L, left], dark);
-            emit([r, point(b, y, z), right, R], wall);
-            // Close the crowns on low buildings too, visible from the upper lanes.
-            emit([L, R, right, left], top);
+            const flue = tile === 4;
+            const A = point(a, y, z), B = point(b, y, z);
+            emit([A, l, L, left], flue ? 0xffffff : dark, flue ? 5 : -1);
+            emit([r, B, right, R], flue ? 0xe1e7ea : wall, flue ? 4 : -1);
+            // Low roofs can be viewed from above. Upper ledges need an
+            // underside when looking up from near the perimeter.
+            if (hi <= 8) emit([L, R, right, left], top);
+            if (y > 0 && !flue) emit([l, A, B, r], dark);
         }
         function strut(x, y, X, Y, d, width, color) {
             const k = width / (2 * Math.hypot(X - x, Y - y));
@@ -111,7 +131,7 @@ export function districtGeometry(map, sites, emit) {
             // Leave room for the near landmarks. Stagger depths to avoid coincident walls.
             const d = (site ? Math.abs(site.z) - distance + 3.25 : 12.25 + seed) + i * .17;
             const rear = night ? 16 + seed * 4 : theme === 'arctic' ? 5 + seed : 8 + seed * 1.7;
-            volume(x + (i % 2 ? 5 : -6), 0, 21 + seed, w * 1.4, rear, 5, 0xa3b4be, (seed + 1) % 4);
+            volume(x + (i % 2 ? 5 : -6), 0, 23 + seed + i * .29, w * 1.4, rear, 5, 0xa3b4be, (seed + 1) % 4);
             volume(x, 0, d, w, h, 5, 0xffffff, (i + side) % 4);
             volume(x, h, d - .16, w + .3, .37, 5.3, i % 2 ? dark : top);
             if (i % 2) volume(x - 1, h + .37, d + 1.2, w * .48, 1.6, 2, wall);
@@ -121,29 +141,30 @@ export function districtGeometry(map, sites, emit) {
             // Blast furnaces, ringed flues and a suspended process line.
             for (let i = 0; i < 2; i++) {
                 const a = x + i * 4.35, h = (i ? 14 : 19) + side % 3;
-                volume(a, 0, z, 3.7, h, 3, wall, -1, .86);
-                for (let j = 0; j < 3; j++) {
-                    const y = h - j * 2.35 - 1.3;
-                    plane(a, y, z - .04, 3.7 - 1.72 * y / h, 1.12, j === 1 ? top : accent);
-                }
+                // Separate the base taper from the straight barrel. No UV shear.
+                volume(a, 0, z, 3.7, h * .46, 3, wall, -1, .7);
+                volume(a, h * .46, z, 2.3, h * .54, 3, 0xffffff, 4);
                 volume(a, h, z - .25, 2.52, .54, 3.5, dark);
-                plane(a - .73, h + .54, z, .28, .45, signal);
+                volume(a - .73, h + .54, z, .28, .45, .32, signal);
             }
             const a = x - 12;
             volume(a, 0, 6.2, 5.6, 11, 3.2, dark, -1, theme === 'forge' ? 1.45 : .25);
             for (let i = 0; i < 3; i++) plane(a, 8 + .9 * i, 6.13, 3.6, .32, theme === 'forge' ? signal : accent);
-            plane(x - 5, 9, 5.94, 14, 1.21, dark);
-            plane(x - 5, 9.75, 5.92, 14, .27, accent);
-            for (let i = 0; i < 7; i++) strut(a + i * 1.55, 9, a + (i + 1) * 1.55, 10.15, 5.89, .14, wall);
+            volume(x - 5, 9, 5.94, 14, 1.21, 2.1, dark);
+            plane(x - 5, 9.8, 5.92, 14, .23, accent);
+            for (let i = 0; i < 8; i++) {
+                const u = a + i * 1.75;
+                strut(u, i % 2 ? 10.13 : 9.08, u + 1.75, i % 2 ? 9.08 : 10.13, 5.89, .14, wall);
+            }
         } else if (theme === 'yard') {
             // Container gantry, cables and suspended spreader.
             for (const u of [-4, 4]) strut(x + u, 0, x + u * .35, 15, z, 1.3, accent);
-            plane(x + 4, 14, z - .1, 25, 1.25, accent);
+            volume(x + 4, 14, z - .1, 25, 1.25, 1.8, accent);
             for (const u of [-8, 16]) strut(x + u, 15, x, 20, z, .19, dark);
             volume(x, 15.25, z, 1.1, 5, 2, accent);
             volume(x - 6.5, 12.5, z - .5, 4, 1.5, 2, dark);
             for (const u of [10, 12]) plane(x + u, 9, z - .05, .14, 5, dark);
-            plane(x + 11, 8.5, z, 5, .52, accent);
+            volume(x + 11, 8.5, z - .2, 5, .52, 1.2, accent);
         } else if (theme === 'desert') {
             volume(x, 0, z, 5, 14, 4.2, wall, -1, .48);
             volume(x, 14, 6, 5.5, .72, 5, accent);
@@ -183,8 +204,8 @@ export function districtGeometry(map, sites, emit) {
                 plane(x, 19.15, z, .3, .5, signal);
             }
             const a = x - 14;
-            plane(a, 0, z, .46, 13, dark);
-            plane(a, 12.8, 6, 5, 2, dark);
+            volume(a, 0, z, .46, 13, .46, dark);
+            volume(a, 12.8, 6, 5, 2, 1.3, dark);
             for (let j = 0; j < 4; j++) plane(a + (j - 1.5) * 1.18, 13.1, 5.92, .91, 1.36, signal);
         }
     }

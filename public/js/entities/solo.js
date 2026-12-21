@@ -6,7 +6,7 @@ export const actorColor = (p) => p.team ? teamColor(p.team) : FFA_COLORS[p.color
 export function teamScores(kills, bots) {
     return { blue: kills + bots.filter(b => b.team === 'blue').reduce((s, b) => s + b.kills, 0), red: bots.filter(b => b.team === 'red').reduce((s, b) => s + b.kills, 0) };
 }
-import { equipArmor, recoverHealth } from '../weapons/survival.js';
+import { armorCap, equipArmor, recoverHealth } from '../weapons/survival.js';
 import { matchOptions, matchDecision, OVERTIME_SECONDS } from './match-rules.js';
 import { RULES } from '../engine/physics.js';
 // Stable ranking: kills first, fewer deaths second, equal statistics are ties.
@@ -28,6 +28,7 @@ export class SoloMatch {
         this.extra = false;
         this.elapsed = 0;
         this.deaths = 0;
+        this.startLife();
         this.hp = 100;
         this.respawn = 0;
         this.protection = 1.5;
@@ -44,6 +45,7 @@ export class SoloMatch {
         this.proxy.protect = this.protection;
     }
     sync(p) {
+        this.baseZ ??= p.z;
         Object.assign(this.proxy, { x: p.x, y: p.y, z: p.z, yaw: p.yaw, height: p.height, scaleY: p.height / RULES.height, hp: this.hp, protect: this.protection, ...(!this.proxy.tagPending ? { tagLeft: p.tagLeft, tagStrength: p.tagStrength } : {}), ...(!this.proxy.impulsePending ? { vx: p.vx, vy: p.vy, vz: p.vz, grounded: p.grounded, coyote: p.coyote } : {}) });
         return this.proxy;
     }
@@ -62,7 +64,28 @@ export class SoloMatch {
         this.proxy.hp = this.hp;
         return this.hp < old;
     }
+    startLife() {
+        this.attacked = false;
+        this.armorSpent = 0;
+        this.baseZ = null;
+    }
+    shopStatus(z) {
+        if (this.hp <= 0) return 'respawn';
+        if (this.attacked) return 'locked';
+        if (this.mode === 'tdm' && Math.abs(z - this.baseZ) > 5) return 'base';
+        return 'open';
+    }
+    changeVest(vest) {
+        const body = this.proxy;
+        this.vest = vest;
+        if (this.hp <= 0 || body.vest === vest) return;
+        this.armorSpent = Math.max(this.armorSpent, body.armorMax - body.armor);
+        body.vest = vest;
+        body.armorMax = armorCap(vest);
+        body.armor = Math.max(0, body.armorMax - this.armorSpent);
+    }
     unprotect() {
+        this.attacked = true;
         this.protection = 0;
         this.proxy.protect = 0;
     }
@@ -97,6 +120,7 @@ export class SoloMatch {
                 this.hp = 100;
                 this.protection = this.options.spawnProtection;
                 this.proxy.protect = this.protection;
+                this.startLife();
                 this.proxy.generation++;
                 equipArmor(this.proxy, this.vest);
                 this.proxy.tagPending = false;

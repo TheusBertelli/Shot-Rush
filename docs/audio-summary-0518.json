@@ -6,7 +6,7 @@
     "combat": {
       "files": 37,
       "peakMaxDbfs": -3.3553744464963424,
-      "medianRmsDbfs": -24.4847551765083,
+      "medianRmsDbfs": -22.230707682758496,
       "minRmsDbfs": -28.728103930432507,
       "maxRmsDbfs": -13.532561778921952
     },
@@ -20,16 +20,16 @@
     "foley": {
       "files": 127,
       "peakMaxDbfs": -3.3553744464963424,
-      "medianRmsDbfs": -19.30162220137445,
+      "medianRmsDbfs": -19.779034076900082,
       "minRmsDbfs": -31.873161654811813,
       "maxRmsDbfs": -13.366206864075789
     },
     "loop": {
       "files": 1,
-      "peakMaxDbfs": -6.398200768207998,
-      "medianRmsDbfs": -14.811451524992012,
-      "minRmsDbfs": -14.811451524992012,
-      "maxRmsDbfs": -14.811451524992012
+      "peakMaxDbfs": -7.964898977338702,
+      "medianRmsDbfs": -13.894495865712342,
+      "minRmsDbfs": -13.894495865712342,
+      "maxRmsDbfs": -13.894495865712342
     },
     "music": {
       "files": 1,

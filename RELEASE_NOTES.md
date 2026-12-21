@@ -1,26 +1,24 @@
-# Shot Rush 2.1.0
+# Shot Rush 2.1.1
 
 **Estagiario da Silva**
 
-## Da contagem ao primeiro disparo
+## Equipamento em partida
 
-A partida prepara o cenário e os materiais antes de iniciar a contagem. O novo indicador acompanha as chamadas em inglês de três até a largada. Para suavizar as transições, ative a opção de movimento reduzido em **Configurações → Jogabilidade**. Nessa mesma aba, escolha **Português (Brasil)**, **English** ou **Español** em **Idioma da interface**.
+No Solo ou na LAN, pressione **B** antes do primeiro ataque. Se os dois espaços estiverem ocupados, o cartão de uma arma disponível indica **Substituir 1** ou **Substituir 2**. Confira o equipamento e confirme. A nova arma é sacada sem aguardar a próxima vida. Para escolher outro espaço, remova a arma desejada antes de montar o kit.
 
-### Na rede local
+Em equipe, faça a troca na base. Um disparo válido ou golpe de faca fecha a janela de compra até a morte. Alternar entre as armas já equipadas continua permitido. Depois de morrer, você pode preparar o kit para o retorno. No treino, a loja permanece livre.
 
-- Atualize o servidor e todos os clientes juntos. Depois da contagem, clique em **Entrar na arena**. Enquanto você espera, fica fora do combate e protegido.
-- Em **Todos contra todos**, use **B** para alterar as armas e o colete até o primeiro ataque válido. Depois disso, a loja reabre ao morrer. As teclas de troca entre as armas que já carrega continuam funcionando.
-- Em **Mata-mata em equipe**, use a loja na base antes do primeiro ataque. Ao morrer, você pode preparar o próximo equipamento. Você reaparece na base com proteção de até cinco segundos. Atacar encerra a proteção imediatamente.
+## Movimento e arenas
 
-### No combate
+- Saltos na subida preservam o impulso horizontal. A colisão continua bloqueando a lateral vertical da rampa.
+- As 18 plantas receberam ajustes de cobertura para duelos mais longos. Bases continuam protegidas de visão direta entre nascimentos adversários.
+- Corrigimos frestas entre volumes, o acabamento de caixas junto a paredes e as partes inferiores das estruturas de fundo. As chaminés têm faixas contínuas nas faces laterais.
 
-O golpe final determina para onde o personagem cai. Um tiro frontal o derruba de costas. As pernas cedem, a mão de apoio se solta e o tronco acompanha a direção do impacto. Também ajustamos o corte do uniforme, a textura do tecido e os sons de movimento e contato da faca.
+## RPG-7
 
-Os bots de Solo e LAN estimam o deslocamento de alvos visíveis e encurtam as rajadas a distância. Perder o contato visual interrompe a previsão.
+O impacto direto agora causa **150 de dano**, o bastante para eliminar um alvo vulnerável com 100 de vida e colete pesado de 50. Dano em área, raio, autodano, preço, cadência e munição foram preservados. A bazuca recebeu 14 efeitos locais, incluindo disparo, voo, explosão e recarga.
 
-### Distribuição
-
-A verificação do pacote Windows usa o formato de caminho da plataforma para ler os ícones de `app.asar`. Uma etapa antecipada confere a leitura e o conteúdo dos dois ícones antes da compilação completa.
+Atualize o host e os clientes para a mesma versão. Os [resultados dos testes](docs/releases/2.1.1.md) incluem o método de medição das linhas de tiro e as verificações que dependem de hardware.
 
 ## Downloads
 

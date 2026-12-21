@@ -407,7 +407,9 @@ A partida terminou. Você retornou ao lobby.|The match ended. You returned to th
 Sala encerrada|Room closed|Sala cerrada
 O anfitrião encerrou a sala.|The host closed the room.|El anfitrión cerró la sala.
 Sem conexão. Tente novamente.|Disconnected. Try again.|Sin conexión. Inténtalo de nuevo.`;
-const extra = `Conexão LAN|LAN connection|Conexión LAN
+const extra = `SUBSTITUIR 1|REPLACE 1|SUSTITUIR 1
+SUBSTITUIR 2|REPLACE 2|SUSTITUIR 2
+Conexão LAN|LAN connection|Conexión LAN
 Desktop — escolher servidor|Desktop — select server|Escritorio — elegir servidor
 VSync desligado (experimental). Se houver travadas, ligue novamente.|VSync off (experimental). Turn it back on if the game stutters.|VSync desactivado (experimental). Vuelve a activarlo si hay tirones.
 VSync ligado (recomendado). Alterar reinicia o jogo.|VSync on (recommended). Changing it restarts the game.|VSync activado (recomendado). Cambiarlo reinicia el juego.

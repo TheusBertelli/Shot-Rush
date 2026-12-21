@@ -315,6 +315,23 @@ export function propBatches(blocks, theme, allBlocks = blocks, seat = false) {
         const family = propFamily(b, theme);
         const fitted = seat && family === 'column';
         const grounded = !fitted && seat && bearing(b, allBlocks);
+        // A recessed backing leaves a slit even after snapping the collider.
+        // Extend only fully buried ends, never an exposed decorative panel.
+        const joined = axis => {
+            const size = axis === 'x' ? 'w' : 'd';
+            const cross = axis === 'x' ? 'z' : 'x';
+            const span = axis === 'x' ? 'd' : 'w';
+            const ends = [null, null];
+            if (seat && !fitted) for (const other of allBlocks) {
+                if (other === b || other.y > b.y + 1e-5 || other.y + other.h < b.y + b.h - 1e-5 ||
+                    Math.abs(other[cross] - b[cross]) + b[span] / 2 > other[span] / 2 + 1e-5) continue;
+                const delta = other[axis] - b[axis];
+                if (Math.abs(Math.abs(delta) - (other[size] + b[size]) / 2) < 1e-5)
+                    ends[Number(delta > 0)] = b[axis] + Math.sign(delta) * b[size] / 2;
+            }
+            return ends;
+        };
+        const endsX = joined('x'), endsZ = joined('z');
         const parts = fitted ? fittedColumn(b, theme) :
             modelProp(b, theme, family, [...b.id].reduce((n, c) => n + c.charCodeAt(0), 0) % 5);
         for (const part of parts) {
@@ -340,8 +357,11 @@ export function propBatches(blocks, theme, allBlocks = blocks, seat = false) {
                         const v = f[j];
                         // The recessed core used to stop up to 55 mm above its support.
                         // Close its lower edge inside the collision footprint, under the bevel.
-                        if (grounded && part.kind === 'core' && v[1] < b.y + b.h * .5) {
-                            batch.position.push(v[0], b.y, v[2]);
+                        if (seat && part.kind === 'core') {
+                            const x = endsX[Number(v[0] > b.x)] ?? v[0];
+                            const z = endsZ[Number(v[2] > b.z)] ?? v[2];
+                            const y = grounded && v[1] < b.y + b.h * .5 ? b.y : v[1];
+                            batch.position.push(x, y, z);
                         } else batch.position.push(...v);
                         batch.color.push(...c);
                         const u = axis === 0 ? v[2] : v[0], vv = axis === 1 ? v[2] : v[1];

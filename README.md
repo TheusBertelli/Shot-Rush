@@ -1,4 +1,4 @@
-# Shot Rush 2.1.0
+# Shot Rush 2.1.1
 
 FPS tático de **Estagiario da Silva**. Jogue sozinho contra bots, treine na Foundry ou reúna a turma em uma rede local. O jogo inclui nove arenas, variantes de todos contra todos e mata-mata em equipe, oito armas e uma faca.
 
@@ -20,7 +20,7 @@ Os executáveis incluem o servidor e seu runtime. O jogo usa arquivos locais. O 
 2. Em **Configurações → Controles**, ajuste o mouse, as teclas ou os botões do gamepad.
 3. Escolha **Solo** para jogar com bots ou **Multiplayer** para criar uma sala. Siga o [guia da LAN](docs/guides/lan.md) para adicionar outros computadores.
 
-4. Na LAN, aguarde a contagem e clique em **Entrar na arena**. Use **B** antes do primeiro ataque para editar o kit. Em equipe, faça isso na base. Ao morrer, você pode escolher o kit do próximo retorno.
+4. Na LAN, aguarde a contagem e clique em **Entrar na arena**. No Solo e na LAN, use **B** antes do primeiro ataque para editar o kit. Com dois espaços ocupados, selecione **Substituir 1** ou **Substituir 2** no cartão da nova arma e confirme. Em equipe, faça isso na base. Ao morrer, você pode escolher o kit do próximo retorno.
 
 Para jogar em português, inglês ou espanhol, abra **Configurações → Jogabilidade → Idioma da interface**. A locução da contagem é em inglês.
 

@@ -211,7 +211,9 @@ export function stepPlayer(p, input, map, dt = FIXED_DT) {
         p.grounded = false;
         p.coyote = 0;
     }
-    // The horizontal hull and ramp support use the same footprint as before.
+    // A rising slope can pass the feet within this tick. Sweep its support
+    // under the old and new footprints, without granting an airborne step.
+    const rise = Math.max(0, (p.vy - RULES.gravity * dt) * dt);
     for (let i = 0; i < 2; i++) {
         const axis = i === 0 ? 'x' : 'z';
         const velocity = axis === 'x' ? 'vx' : 'vz';
@@ -222,7 +224,19 @@ export function stepPlayer(p, input, map, dt = FIXED_DT) {
             if (floor >= p.y - RULES.step)
                 y = floor;
         }
-        if (!blocked(map, x, z, y, p.height)) {
+        let probe = y;
+        if (!p.grounded && axis === 'z' && z !== p.z) {
+            for (const ramp of nearbyRamps(map, x, z)) {
+                const top = rampSupport(ramp, x, z);
+                if (top === null || top <= probe + EPS) continue;
+                const before = rampSupport(ramp, p.x, p.z);
+                if (before === null || before > p.y + EPS) continue;
+                if (top - p.y > RULES.step || (rise > 0 && top > p.y + rise + EPS)) continue;
+                probe = top;
+                if (!rise) y = top;
+            }
+        }
+        if (!blocked(map, x, z, probe, p.height)) {
             p.x = x;
             p.z = z;
             p.y = y;
