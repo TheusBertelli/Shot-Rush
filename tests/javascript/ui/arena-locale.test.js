@@ -29,3 +29,10 @@ test('Visible motion estimate expires, rejects teleports and resets across targe
     updateCombat(c,WEAPONS[0],'adaptive',{settle:0,error:.01},.033,true,true,()=>.95,32);
     assert.equal(c.remaining,2);
 });
+
+test('streak titles and accumulated assists translate independently', () => {
+    assert.equal(translate('10 ABATES', 'en').toLowerCase(), '10 kills');
+    assert.equal(translate('12 ABATES', 'es').toLowerCase(), '12 bajas');
+    assert.equal(translate('ASSISTÊNCIA · +50 PTS', 'en').toLowerCase(), 'assist · +50 pts');
+    assert.equal(translate('2 ASSISTÊNCIAS · +100 PTS', 'es').toLowerCase(), '2 asistencias · +100 pts');
+});

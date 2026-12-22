@@ -187,7 +187,7 @@ export class ProceduralAudio {
     }
     confirm(kind, stage = 1) {
         if (kind === 'kill') {
-            const f = 310 * 2 ** ([0, 4, 7, 10, 12][Math.max(0, Math.min(4, stage - 1))] / 12);
+            const f = 146.83 * 2 ** ([0, 3, 5, 7, 10, 12, 14, 15, 17, 19][Math.max(0, Math.min(9, stage - 1))] / 12);
             this.tone(f, f, .095, .19);
             this.tone(f * 2, f * 2, .13, .12, .045);
             this.noiseBurst(.035, 3400, .08);

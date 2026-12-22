@@ -321,6 +321,7 @@ Líder|Leader|Líder
 Você|You|Tú
 Eliminações|Kills|Bajas
 Precisão|Accuracy|Precisión
+Assistência|Assist|Asistencia
 Assistências|Assists|Asistencias
 Melhor sequência|Best streak|Mejor racha
 Sequência|Streak|Racha
@@ -588,6 +589,7 @@ export function translate(text, lang) {
                 .replace(/^(\d+) bots ativos$/i, spanish ? '$1 bots activos' : '$1 active bots')
                 .replace(/^até (\d+) bots$/i, spanish ? 'hasta $1 bots' : 'up to $1 bots')
                 .replace(/^([0-9/]+) elim\.$/i, spanish ? '$1 bajas' : '$1 kills')
+                .replace(/^(\d+) assistências$/i, spanish ? '$1 asistencias' : '$1 assists')
                 .replace(/^(\d+) abates$/i, spanish ? '$1 bajas' : '$1 kills')
                 .replace(/^azul (\d+) × (\d+) vermelho$/i, spanish ? 'Azul $1 × $2 rojo' : 'Blue $1 × $2 red')
                 .replace(/^(\d+) mortes$/i, spanish ? '$1 muertes' : '$1 deaths')

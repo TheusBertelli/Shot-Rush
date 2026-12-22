@@ -43,7 +43,7 @@ def payload(root=ROOT):
         if rel not in selected:
             raise ValueError(f'Missing required file: {rel}')
     manifest = json.loads(selected['public/audio/manifest.json'])
-    if len(manifest) != 193 or len(set(manifest)) != 193 or set('public/audio/' + x for x in manifest) != {x for x in selected if x.startswith('public/audio/') and x.endswith('.wav')}:
+    if len(manifest) != 198 or len(set(manifest)) != 198 or set('public/audio/' + x for x in manifest) != {x for x in selected if x.startswith('public/audio/') and x.endswith('.wav')}:
         raise ValueError('Invalid official audio bank')
     for arena in ('foundry', 'oasis', 'metro', 'outpost', 'courtyard', 'industrial-zone', 'maze', 'compound', 'resoforge'):
         for key in (arena, arena + '-ffa'):

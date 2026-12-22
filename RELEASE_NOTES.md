@@ -1,24 +1,22 @@
-# Shot Rush 2.1.1
+# Shot Rush 2.1.2
 
 **Estagiario da Silva**
 
-## Equipamento em partida
+## Dez abates na mesma vida
 
-No Solo ou na LAN, pressione **B** antes do primeiro ataque. Se os dois espaços estiverem ocupados, o cartão de uma arma disponível indica **Substituir 1** ou **Substituir 2**. Confira o equipamento e confirme. A nova arma é sacada sem aguardar a próxima vida. Para escolher outro espaço, remova a arma desejada antes de montar o kit.
+O emblema muda a cada abate. As asas se abrem ao redor da caveira e a coroa aparece no quinto nível. O décimo recebe o emblema dourado completo. A sequência continua depois do décimo e só volta ao início na próxima vida ou partida.
 
-Em equipe, faça a troca na base. Um disparo válido ou golpe de faca fecha a janela de compra até a morte. Alternar entre as armas já equipadas continua permitido. Depois de morrer, você pode preparar o kit para o retorno. No treino, a loja permanece livre.
+O nome da vítima fica preso à faixa do título. Medalhas e assistências aparecem logo abaixo, sem deslocar o emblema. Quem usa movimento reduzido vê a arte de cada nível sem a animação.
 
-## Movimento e arenas
+## Trilha de combate
 
-- Saltos na subida preservam o impulso horizontal. A colisão continua bloqueando a lateral vertical da rampa.
-- As 18 plantas receberam ajustes de cobertura para duelos mais longos. Bases continuam protegidas de visão direta entre nascimentos adversários.
-- Corrigimos frestas entre volumes, o acabamento de caixas junto a paredes e as partes inferiores das estruturas de fundo. As chaminés têm faixas contínuas nas faces laterais.
+Os dez temas combinam cordas, percussão e metais. Se outro abate chegar antes do final da música, a trilha anterior perde volume rapidamente. Uma explosão com várias vítimas toca acentos breves antes do tema da última eliminação.
 
-## RPG-7
+Na instalação pelo código-fonte, abra o [laboratório de áudio](http://127.0.0.1:3000/labs/audio-preview.html#streaks) com o servidor ligado. Selecione o banco oficial para ouvir os dez temas. Escolha um número ou clique em **Reproduzir de 1 a 10**.
 
-O impacto direto agora causa **150 de dano**, o bastante para eliminar um alvo vulnerável com 100 de vida e colete pesado de 50. Dano em área, raio, autodano, preço, cadência e munição foram preservados. A bazuca recebeu 14 efeitos locais, incluindo disparo, voo, explosão e recarga.
+## Atualização
 
-Atualize o host e os clientes para a mesma versão. Os [resultados dos testes](docs/releases/2.1.1.md) incluem o método de medição das linhas de tiro e as verificações que dependem de hardware.
+Extraia o patch na raiz do código-fonte da versão anterior, onde fica o arquivo `package.json`. Reinicie o servidor e atualize as páginas do host e dos convidados. O patch de código não modifica executáveis já compilados. Consulte o [relatório de validação](docs/releases/2.1.2.md).
 
 ## Downloads
 

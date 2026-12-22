@@ -46,7 +46,7 @@ def check(root=ROOT):
                         if w.getframerate()==48000 and w.getsampwidth()==2 and w.getnframes()>0 and w.getnchannels() in (1,2):count+=1
                 except (OSError,EOFError,wave.Error):continue
     except (OSError,ValueError):count=0;manifest=[]
-    add('Amostras de áudio',isinstance(manifest,list) and count==len(manifest)==193 and len(set(manifest))==193 and set(manifest)=={p.name for p in (root/'public/audio').glob('*.wav')},f'{count} de 193 arquivo(s)')
+    add('Amostras de áudio',isinstance(manifest,list) and count==len(manifest)==198 and len(set(manifest))==198 and set(manifest)=={p.name for p in (root/'public/audio').glob('*.wav')},f'{count} de 198 arquivo(s)')
     return results
 
 if __name__=='__main__':

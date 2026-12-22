@@ -113,7 +113,7 @@ if __name__ == '__main__':
     for name, row in report.items():
         row['source'] = 'Shot Rush DSP 2.1.1'
         print(name, round(row['truePeakEstimateDbfs'], 1), round(row['rmsDbfs'], 1))
-    assert len(bank) == 193 and len(report) == 14 and report.keys() <= bank.keys()
+    assert len(bank) == 198 and len(report) == 14 and report.keys() <= bank.keys()
     bank.update(report)
     for key, data in [('mastering-0518', bank), ('mastering-1313', bank), ('summary-0518', summarize(bank)),
                       ('mastering-211', report)]:

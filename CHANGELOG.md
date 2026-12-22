@@ -1,5 +1,12 @@
 # Shot Rush
 
+## 2.1.2 — 21 de dezembro de 2026
+
+- Os dez primeiros abates da mesma vida têm emblemas, movimentos e trilhas diferentes no Solo e na LAN. O contador continua depois do décimo.
+- O nome da vítima fica junto ao título. Medalhas e assistências compartilham uma faixa abaixo dele e mantêm seus próprios tempos de exibição.
+- Em abates rápidos, o novo tema assume o primeiro plano. Quando várias vítimas caem no mesmo impacto, os primeiros temas tocam como acentos curtos.
+- O laboratório de áudio permite testar os dez níveis, com opções para tiro na cabeça e informações extras. O banco local agora contém 198 WAVs.
+
 ## 2.1.1 — 21 de dezembro de 2026
 
 - Troca direta pelo cartão da loja, seleção da nova arma e regra de compra por vida no Solo e na LAN.

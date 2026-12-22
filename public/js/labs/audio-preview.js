@@ -1,3 +1,5 @@
+import { clearHitFeedback, presentConfirmation, presentAssist, presentAwards, killPresentation } from '../ui/hit-feedback.js';
+import { killCue } from '../audio/cues.js';
 import { audioProfile, PROFILE_KEY } from '../audio/custom-bank.js';
 import { RESULT_SECONDS } from '../ui/match-result.js';
 import { AudioManager } from '../audio/audio.js';
@@ -22,6 +24,9 @@ const clear = () => {
         clearTimeout(id);
     }
     timers = [];
+    clearHitFeedback();
+    for (const button of $('kills').children)
+        button.setAttribute('aria-pressed', 'false');
     a.stopAll();
     a.stopLoop('preview-menu');
 };
@@ -54,6 +59,20 @@ a.sample = (key, ...args) => {
     }
     return ok;
 };
+// Load the production HUD without running the game or copying the SVG into a third page.
+async function mountHud() {
+    if ($('kill-confirm'))
+        return;
+    const response = await fetch('/index.html?frame=1');
+    if (!response.ok)
+        throw Error('HUD indisponível');
+    const html = new DOMParser().parseFromString(await response.text(), 'text/html');
+    const hud = html.querySelector('.combat-notices');
+    // This lab uses <base href="/"> for audio. Keep fragment references local.
+    for (const use of hud.querySelectorAll('use'))
+        use.setAttribute('href', location.pathname + location.search + use.getAttribute('href'));
+    $('hud').append(hud);
+}
 async function activate() {
     if (ready)
         return;
@@ -62,7 +81,7 @@ async function activate() {
             a.setMode(false, map);
             a.setVolume(+$('volume').value);
             $('status').textContent = 'Decodificando banco local…';
-            await a.unlock();
+            await Promise.all([a.unlock(), mountHud()]);
             if (a.ctx?.state !== 'running')
                 throw Error('AudioContext indisponível');
             sync();
@@ -98,14 +117,25 @@ const bind = (id, fn) => $(id).addEventListener('click', async () => {
 const play = (key, pos = null, v = .65) => a.sample(key, pos, v);
 const kill = n => {
     streak = n;
-    a.confirm('kill', $('head').checked, 1, n);
+    if ($('extra').checked)
+        presentAwards([[3, 5, 7, 10, 15].includes(n) ? 'streak-' + n : 'domination'], a);
+    presentConfirmation({
+        type: 'shot', damage: 100, confirmedKind: 'kill', eliminated: ['BOT 04'],
+        headKill: $('head').checked, streak: n
+    }, a);
+    if ($('extra').checked)
+        presentAssist(1, a);
+    for (const button of $('kills').children)
+        button.setAttribute('aria-pressed', String(+button.textContent === Math.min(n, 10)));
+    metrics(a.samples.get(killCue(n))?.[0]);
     $('next').textContent = `Próxima eliminação (${n + 1})`;
 };
-for (let n = 1; n <= 5; n++) {
+for (let n = 1; n <= 10; n++) {
     const b = document.createElement('button');
-    b.textContent = n === 5 ? '5 / ACE' : String(n);
+    b.textContent = String(n);
     b.onclick = async () => {
         await activate();
+        clear();
         kill(n);
     };
     $('kills').append(b);
@@ -117,7 +147,7 @@ bind('unlock', () => {
 });
 $('stop').onclick = clear;
 $('volume').oninput = () => a.setVolume(+$('volume').value);
-bind('next', () => kill(streak + 1));
+bind('next', () => { clear(); kill(streak + 1); });
 bind('reset', () => {
     clear();
     streak = 0;
@@ -125,8 +155,11 @@ bind('reset', () => {
 });
 bind('sequence', () => {
     clear();
-    for (let i = 1; i <= 6; i++)
-        later(() => kill(i), (i - 1) * 1550);
+    let delay = 0;
+    for (let i = 1; i <= 10; i++) {
+        later(() => kill(i), delay);
+        delay += Math.max(1950, killPresentation(i).duration + 70);
+    }
 });
 bind('hits', () => {
     clear();

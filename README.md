@@ -1,4 +1,4 @@
-# Shot Rush 2.1.1
+# Shot Rush 2.1.2
 
 FPS tático de **Estagiario da Silva**. Jogue sozinho contra bots, treine na Foundry ou reúna a turma em uma rede local. O jogo inclui nove arenas, variantes de todos contra todos e mata-mata em equipe, oito armas e uma faca.
 
@@ -22,6 +22,8 @@ Os executáveis incluem o servidor e seu runtime. O jogo usa arquivos locais. O 
 
 4. Na LAN, aguarde a contagem e clique em **Entrar na arena**. No Solo e na LAN, use **B** antes do primeiro ataque para editar o kit. Com dois espaços ocupados, selecione **Substituir 1** ou **Substituir 2** no cartão da nova arma e confirme. Em equipe, faça isso na base. Ao morrer, você pode escolher o kit do próximo retorno.
 
+A sequência conta os abates na mesma vida. Cada um dos dez primeiros tem um emblema, uma animação e um tema musical próprios. A partir do 11º, o número continua subindo com o emblema e a trilha do décimo. Medalhas e assistências aparecem abaixo do nome da vítima.
+
 Para jogar em português, inglês ou espanhol, abra **Configurações → Jogabilidade → Idioma da interface**. A locução da contagem é em inglês.
 
 | Ação padrão | PC | Xbox | PS4 / PS5 |
@@ -42,6 +44,6 @@ Em **Gamepad**, pressione um botão para ativar o dispositivo. Para remapear, se
 
 O cliente usa Three.js, o servidor autoritativo usa Python e o aplicativo Windows usa Electron. O produto segue uma única versão definida em `package.json`. O protocolo LAN continua na versão 1. A identificação de compatibilidade `version` de `/api/status` continua em 1.0.0. Leia `buildVersion` para identificar a versão jogável.
 
-Use `python -B -m server.app` na raiz e acesse [o servidor local](http://127.0.0.1:3000/). Os laboratórios de [animação](http://127.0.0.1:3000/labs/animation-preview.html?inspect=death) e [áudio](http://127.0.0.1:3000/labs/audio-preview.html) fazem parte do código-fonte.
+Use `python -B -m server.app` na raiz e acesse [o servidor local](http://127.0.0.1:3000/). Os laboratórios de [animação](http://127.0.0.1:3000/labs/animation-preview.html?inspect=death) e [áudio](http://127.0.0.1:3000/labs/audio-preview.html) fazem parte do código-fonte. No laboratório de áudio, use **Abates na mesma vida** para escolher um nível ou **Reproduzir de 1 a 10** para ouvir a sequência completa.
 
 Consulte os [testes](tests/README.md), a [publicação por tag](docs/guides/distribution.md), a [licença](LICENSE) e os [avisos de terceiros](THIRD_PARTY_NOTICES.md).

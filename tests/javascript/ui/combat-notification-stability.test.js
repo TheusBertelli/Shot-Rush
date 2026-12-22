@@ -157,12 +157,12 @@ test('bounded medal group does not replay on following kills or after long frame
     assert.deepEqual(fx.medals, []);
 }));
 
-test('five is the last animation but the displayed and confirmed count continues', t => fixture(t, fx => {
-    for (const streak of [5, 6, 7, 10, 15, 16]) {
+test('ten is the last animation but the displayed and confirmed count continues', t => fixture(t, fx => {
+    for (const streak of [5, 6, 7, 8, 9, 10, 15, 16]) {
         fx.kill('X', 1, streak);
-        assert.equal(fx.banner.dataset.stage, '5');
+        assert.equal(fx.banner.dataset.stage, String(Math.min(streak, 10)));
         assert.equal(fx.banner.dataset.streak, String(streak));
-        assert.equal(fx.motions.at(-1).frames, killMotions[4]);
+        assert.equal(fx.motions.at(-1).frames, killMotions[Math.min(streak, 10) - 1]);
         assert.equal(fx.label.textContent, streak === 5 ? 'CINCO ABATES' : streak + ' ABATES');
         assert.equal(fx.cues.at(-1)[3], streak);
     }
@@ -208,3 +208,19 @@ test('audio preemption stops only active medal cues, never world or kill cues', 
     a.activeSamples=new Map(['confirm-award-revenge','confirm-kill-2','shot','music'].map(key=>[key,{key,stop:()=>stopped.push(key)}]));
     a.interruptAward(); assert.deepEqual(stopped,['confirm-award-revenge']);
 });
+
+test('ten consecutive kills replace old animations, not the life counter', t => fixture(t, fx => {
+    for (let n = 1; n <= 10; n++) {
+        fx.kill('Bot ' + n, 1, n);
+        fx.tick(90);
+        assert.equal(fx.banner.dataset.stage, String(n));
+        assert.equal(fx.motions.filter(m => !m.cancelled).length, 1);
+    }
+    assert.equal(fx.cues.length, 10);
+    fx.tick(2890);
+    assert.equal(fx.nick.textContent, 'Bot 10');
+    assert.equal(fx.banner.hidden, false);
+    fx.tick(25);
+    assert.equal(fx.banner.hidden, true);
+    assert.ok(fx.motions.every(m => m.cancelled));
+}));

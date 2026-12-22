@@ -48,7 +48,7 @@ async function verifyPackage() {
         throw Error('Icones oficiais invalidos no app.asar.');
     const bank = join(resources, 'game/public/audio');
     const names = JSON.parse(readFileSync(join(bank, 'manifest.json'), 'utf8'));
-    if (!Array.isArray(names) || names.length !== 193 || new Set(names).size !== names.length)
+    if (!Array.isArray(names) || names.length !== 198 || new Set(names).size !== names.length)
         throw Error('Manifesto de audio invalido.');
     for (const name of names) {
         if (!/^ag-[a-z0-9-]+\.wav$/.test(name))

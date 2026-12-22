@@ -49,9 +49,9 @@ test('desktop IPC rejects untrusted window, subframe and non-panel URL',()=>{
  assert.equal(isPanelSender({sender:wc,senderFrame:frame},wc,'file:///wrong'),false);
  assert.equal(isPanelSender({},null,url),false);
 });
-test('desktop package has 2.1.1 identity and preserves engine protocol compatibility',()=>{
+test('desktop package has 2.1.2 identity and preserves engine protocol compatibility',()=>{
  const pkg=JSON.parse(readFileSync(new URL('../package.json',import.meta.url)));
- assert.equal(pkg.version,'2.1.1');assert.equal(pkg.build.win.signExecutable,false);assert.notEqual(pkg.build.win.signAndEditExecutable,false);
+ assert.equal(pkg.version,'2.1.2');assert.equal(pkg.build.win.signExecutable,false);assert.notEqual(pkg.build.win.signAndEditExecutable,false);
  assert.equal(pkg.build.win.icon,'desktop/assets/icon.ico');
  const ico=readFileSync(new URL('../desktop/assets/icon.ico',import.meta.url));assert.equal(ico.readUInt16LE(2),1);assert.ok(ico.readUInt16LE(4)>=6);
  assert.ok(pkg.build.files.includes('desktop/splash.*'));assert.ok(pkg.build.files.includes('desktop/assets/**'));

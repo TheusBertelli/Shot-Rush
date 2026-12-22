@@ -61,136 +61,96 @@
   border: 1px solid currentColor;
   transform: rotate(45deg);
 }
-/* Reserve the same space for all five entrances and the compact feedback below. */
+/* Fixed centerline: late medals and assists never move the reticle or emblem. */
 #hud .combat-notices {
-  --emblem-size: clamp(64px,11vh,104px);
-  --title-size: clamp(12px,1.2vw,15px);
+  --emblem-size: clamp(58px,10.8vh,100px);
+  --title-size: clamp(12px,1.06vw,16px);
   position: absolute;
   top: 61%;
   left: 50%;
   transform: translateX(-50%);
-  width: min(380px,90vw);
+  width: min(440px,94vw);
   display: grid;
   grid-template-columns: minmax(0,1fr);
-  grid-template-rows: calc(var(--emblem-size) + var(--title-size) * 1.25 + 32px) auto;
+  grid-template-rows: calc(var(--emblem-size) + var(--title-size) * 1.2 + 34px) auto;
   justify-items: center;
-  z-index: 5;
   pointer-events: none;
   text-align: center;
-  text-shadow: 0 1px 3px #111,0 2px 7px #111;
+  z-index: 5;
 }
 #hud #kill-confirm {
+  --kc: #f4dfbb;
   grid-row: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
   min-width: 0;
   max-width: 100%;
-  color: var(--kc,#e4dcc9);
+  color: var(--kc);
 }
+#hud #kill-confirm[data-stage="2"] { --kc: #ffc47a; }
+#hud #kill-confirm[data-stage="3"] { --kc: #ff9b58; }
+#hud #kill-confirm[data-stage="4"] { --kc: #ff855f; }
+#hud #kill-confirm[data-stage="5"] { --kc: #ffcc66; }
+#hud #kill-confirm[data-stage="6"] { --kc: #ff7260; }
+#hud #kill-confirm[data-stage="7"] { --kc: #71f1df; }
+#hud #kill-confirm[data-stage="8"] { --kc: #7ccaff; }
+#hud #kill-confirm[data-stage="9"] { --kc: #c1adff; }
+#hud #kill-confirm[data-stage="10"] { --kc: #ffda73; }
 #kill-confirm .kc-emblem {
-  width: var(--emblem-size);
-  aspect-ratio: 1;
-  transform-origin: center;
-  filter: drop-shadow(0 2px 5px #100b07);
+  height: var(--emblem-size);
+  aspect-ratio: 232/110;
+  filter: drop-shadow(0 2px 3px #080d13da);
+  position: relative;
+  z-index: 1;
 }
 #kill-confirm svg {
   display: block;
   width: 100%;
   height: 100%;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linejoin: round;
-  stroke-linecap: round;
   overflow: visible;
 }
-#kill-confirm svg g {
-  transform-box: view-box;
-  transform-origin: center;
+#kill-confirm svg g { transform-origin: center; }
+#kill-confirm .kc-rays { opacity: 0; }
+#kill-confirm:is([data-stage="1"],[data-stage="2"],[data-stage="3"],[data-stage="4"]) .kc-crown {
+  display: none;
 }
-#kill-confirm .kc-shield {
-  fill: #1c1917e6;
-  stroke-width: 2.2;
-}
-#kill-confirm .kc-skull {
-  fill: currentColor;
-  stroke: none;
-}
-#kill-confirm .kc-eyes {
-  fill: #201915;
-  stroke: none;
-}
-#kill-confirm .kc-teeth {
-  stroke: #201915;
-  stroke-width: 1.4;
-}
-#kill-confirm .kc-wings,#kill-confirm .kc-rays {
-  opacity: 0;
-}
-#kill-confirm .kc-orbit {
-  opacity: .7;
-}
-#kill-confirm[data-stage="1"] {
-  --kc:#e4dcc9;
-}
-#kill-confirm[data-stage="1"] .kc-orbit circle {
-  opacity: .35;
-}
-#kill-confirm[data-stage="2"] {
-  --kc:#ffc98b;
-}
-#kill-confirm[data-stage="2"] .kc-orbit {
-  stroke-width: 2.5;
-}
-#kill-confirm[data-stage="3"] {
-  --kc:#ffac67;
-}
-#kill-confirm[data-stage="3"] .kc-wings {
-  opacity: .8;
-}
-#kill-confirm[data-stage="4"] {
-  --kc:#ff8052;
-}
-#kill-confirm[data-stage="4"] .kc-wings {
-  opacity: 1;
-  stroke-width: 3;
-}
-#kill-confirm[data-stage="4"] .kc-shield {
-  fill: #45291e;
-}
-#kill-confirm[data-stage="5"] {
-  --kc:#ffe49b;
-}
-#kill-confirm[data-stage="5"] .kc-wings {
-  opacity: 1;
-  stroke-width: 3;
-}
-#kill-confirm[data-stage="5"] .kc-orbit {
-  stroke-width: 2.8;
-}
-#kill-confirm[data-stage="5"] .kc-shield {
-  fill: #4a3217;
-}
-#kill-confirm .kc-label {
-  max-width: 100%;
-  box-sizing: border-box;
-  padding: 3px 10px;
-  font: 800 var(--title-size)/1.25 system-ui;
+#kill-confirm .kc-title {
+  position: relative;
+  overflow: hidden;
+  margin-top: -3px;
+  min-width: 12em;
+  padding: 5px 24px;
+  font: 850 var(--title-size)/1.2 system-ui,sans-serif;
+  color: #fff9ed;
   letter-spacing: .09em;
-  background: #151b20ed;
-  border-bottom: 2px solid currentColor;
+  text-transform: uppercase;
+  text-shadow: 0 1px 2px #080d13;
+  background: linear-gradient(90deg,var(--kc) 4%,transparent 4%,transparent 96%,var(--kc) 96%),
+              linear-gradient(90deg,#101820df,#10161dfc 38% 62%,#101820df);
+  box-shadow: inset 0 -2px var(--kc);
+  clip-path: polygon(0 0,100% 0,calc(100% - 9px) 100%,9px 100%);
+}
+#kill-confirm .kc-glint {
+  position: absolute;
+  inset: 0;
+  transform: translateX(120%);
+  background: linear-gradient(115deg,transparent 25%,#fff4 48%,transparent 64%);
 }
 #kill-confirm strong {
   max-width: 100%;
+  min-width: 9em;
+  padding: 3px 18px 4px;
+  background: linear-gradient(90deg,#121c26cb,#0b1017eb,#121c26cb);
+  clip-path: polygon(0 0,100% 0,calc(100% - 6px) 100%,6px 100%);
+  color: #f1f5f7;
+  font: 700 clamp(11px,.91vw,14px)/1.1 system-ui,sans-serif;
+  letter-spacing: .055em;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font: 700 11px/1.4 system-ui;
-  color: #f5f1ed;
-  letter-spacing: 0;
 }
+#kill-confirm strong:empty { display: none; }
 #hud .combat-notices [hidden],#hud #hitmarker[hidden] {
   display: none!important;
 }
@@ -257,27 +217,30 @@
     font-size: 14px;
   }
 }
-/* Medals and assists never take the skull's place, even when shown on their own. */
+/* One secondary strip, independent lifetimes. */
 .combat-notices .kc-extras {
   grid-row: 2;
   display: flex;
-  flex-wrap: wrap;
-  align-items: start;
+  align-items: center;
   justify-content: center;
-  gap: 3px;
-  min-width: 0;
+  flex-wrap: wrap;
   max-width: 100%;
-  font: 700 11px/1.35 system-ui;
-  letter-spacing: .035em;
+  min-width: 0;
+  padding: 5px 14px;
+  gap: 4px 10px;
+  color: #dae6ee;
+  background: linear-gradient(90deg,#0d141de0,#10181ff2,#0d141de0);
+  clip-path: polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%);
+  font: 750 clamp(11px,.86vw,13px)/1.3 system-ui,sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .03em;
 }
+.combat-notices .kc-extras:not(:has(> :not([hidden]))) { display: none; }
 #award-confirm,#assist-confirm {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 3px 7px;
   min-width: 0;
-  border-radius: 3px;
-  background: #151b20de;
+  gap: 5px;
   color: var(--award-color,#ffc98b);
   overflow-wrap: anywhere;
 }
@@ -287,38 +250,52 @@
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  text-wrap: balance;
 }
 #award-confirm svg {
-  flex: 0 0 15px;
-  width: 15px;
-  height: 15px;
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
   fill: none;
   stroke: currentColor;
   stroke-width: 4;
   stroke-linejoin: round;
   stroke-linecap: round;
 }
-#assist-confirm {
-  color: #a9deef;
+#assist-confirm { color: #a9deef; }
+#award-confirm[data-expanded="true"] {
+  flex-basis: 100%;
+  justify-content: center;
 }
-@media(max-height:540px) {
+@media(min-width:460px) {
+  #award-confirm:not([hidden],[data-expanded="true"]) + #assist-confirm {
+    padding-left: 10px;
+    border-left: 1px solid #d2e0eb4d;
+  }
+}
+@media(max-width:459px) and (min-height:640px) {
+  #award-confirm .kc-award-label { -webkit-line-clamp: 3; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  html:not(.reduced-motion) .kc-extras > :not([hidden]) {
+    animation: kc-secondary-in 155ms ease-out;
+  }
+}
+@keyframes kc-secondary-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+@media(max-height:620px) {
   #hud .combat-notices {
-    --emblem-size: clamp(40px,11vh,56px);
+    --emblem-size: clamp(36px,10vh,60px);
     --title-size: 11px;
-    top: 56%;
+    top: 57%;
   }
-  .combat-notices .kc-extras {
-    font-size: 10px;
-  }
+  .combat-notices .kc-extras { font-size: 10px; padding: 3px 10px; }
 }
-@media(max-height:350px) {
-  #hud .combat-notices {
-    --emblem-size: 34px;
-    top: 55%;
-  }
-  #award-confirm .kc-award-label {
-    -webkit-line-clamp: 1;
-  }
+@media(max-height:410px) {
+  #hud .combat-notices { --emblem-size: 34px; top: 55%; }
+  #award-confirm .kc-award-label { -webkit-line-clamp: 1; }
 }
 #match-strip .command-time.overtime {
   border: 1px solid #db9358;

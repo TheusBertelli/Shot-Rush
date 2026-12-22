@@ -9,9 +9,10 @@ Cada versão pública corresponde a uma tag Git no formato `vX.Y.Z`. A série 2.
 | 2.0.0 | Transição para Shot Rush, gamepad, trilhas e publicação por tag | Base da atualização atual. A verificação do ícone no Windows falhou após a compilação |
 | 2.1.0 | Entrada na arena, equipamento por vida, idiomas, contagem, operadores, faca, bots e validação ASAR | Validar a entrada e a loja em FFA e TDM, as quedas e os pacotes da versão |
 | 2.1.1 | Correções de equipamento, rampas, mapas e RPG-7 | Conferir respawns, visibilidade, abates e classificação do FFA nas nove arenas, Intel UHD a 1366×768, VSync, LAN entre PCs e controles |
+| 2.1.2 | Dez níveis de animação e música para abates na mesma vida, informações secundárias e prévia no laboratório | Conferir leitura e volume em combate com fones, no Windows e em LAN entre computadores |
 | 2.2.0 | Evolução mais ampla do mata-mata em equipe, condicionada à aprovação do autor após estabilizar o FFA | Validar equipes, rotas, HUD e reconexão em salas 3v3 |
 
-A versão em preparação é a 2.1.1. Os marcos seguintes são propostas.
+A versão em preparação é a 2.1.2. Os marcos seguintes são propostas.
 
 ## Como localizar as entregas antigas
 

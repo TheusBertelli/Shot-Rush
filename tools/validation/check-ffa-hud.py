@@ -87,7 +87,7 @@ with sync_playwright() as p:
             assert page.locator('#scoreboard th[data-ffa]:visible').count()==0
             assert page.locator('#score-rows tr').first.locator('td').count()==(5 if name=='index' else 7)
             page.evaluate("()=>document.getElementById('scoreboard').hidden=true")
-            module=read('js/entities/ffa-performance.js')+'\n'+without_imports(read('js/ui/hit-feedback.js'))
+            module=read('js/audio/cues.js')+'\n'+read('js/entities/ffa-performance.js')+'\n'+without_imports(read('js/ui/hit-feedback.js'))
             page.evaluate("""async code=>{window.ffatest=await import('data:text/javascript;charset=utf-8,'+encodeURIComponent(code));window.cues=[];window.a={confirm:(k,h,m,n)=>cues.push(n),award:k=>cues.push(k)};}""",module)
             page.clock.install()
             page.evaluate("events=>{ffatest.presentAwards(events,a,'BOT');ffatest.presentConfirmation({type:'shot',damage:100,confirmedKind:'kill',multi:1,streak:3,eliminated:['BOT']},a);}",fixture['events'])

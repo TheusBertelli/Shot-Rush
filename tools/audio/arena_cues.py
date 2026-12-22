@@ -112,7 +112,7 @@ if __name__ == '__main__':
         item['source'] = 'Shot Rush DSP 2.1.0' + (' / meSpeak 2.0.2' if 'count-' in name else '')
         print(name,round(item['rmsDbfs'],1))
     bank.update(report)
-    assert len(bank) == 193 and len(report) == 14
+    assert len(bank) == 198 and len(report) == 14
     for key, data in [('mastering-0518',bank), ('mastering-1313',bank), ('summary-0518',summarize(bank)),
                       ('mastering-210',report)]:
         (DOC/f'audio-{key}.json').write_text(json.dumps(data,indent=2)+'\n', encoding='utf-8')

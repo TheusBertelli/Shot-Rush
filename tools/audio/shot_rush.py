@@ -165,7 +165,7 @@ if __name__ == '__main__':
         print(name, round(item['rmsDbfs'],1), round(item['peakDbfs'],1))
     bank = json.loads((DOC/'audio-mastering-1313.json').read_text(encoding='utf-8'))
     bank.update({name: item for name,item in report.items() if name in bank})
-    assert len(bank)==193 and len(report)==18
+    assert len(bank)==198 and len(report)==18
     for key, data in [('mastering-0518',bank), ('mastering-1313',bank), ('summary-0518',summarize(bank)),
                       ('metal-1312',metal), ('mastering-200',report)]:
         (DOC/f'audio-{key}.json').write_text(json.dumps(data,indent=2)+'\n', encoding='utf-8')

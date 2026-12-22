@@ -40,12 +40,15 @@ export function uiCue(name) {
         document.dispatchEvent(new CustomEvent('afterglow:ui-sound', { detail: name }));
 }
 // Streak is supplied by confirmed local/server combat, never predicted.
+export function killStage(streak) {
+    return Math.min(10, Math.max(1, Math.floor(Number(streak) || 1)));
+}
 export function killCue(streak) {
-    return `confirm-kill-${Math.min(5, Math.max(1, Math.floor(Number(streak) || 1)))}`;
+    return `confirm-kill-${killStage(streak)}`;
 }
 // Shared schedule for authoritative audio and HUD; count is bounded by the roster.
 export const KILL_STAGE_GAP_MS = 180;
 export function killStages(streak = 1, count = 1) {
     const end = Math.max(1, Math.floor(Number(streak) || 1)), n = Math.max(1, Math.min(end, 9, Math.floor(Number(count) || 1)));
-    return Array.from({ length: n }, (_, i) => ({ streak: end - n + 1 + i, stage: Math.min(5, end - n + 1 + i), delay: i * KILL_STAGE_GAP_MS }));
+    return Array.from({ length: n }, (_, i) => ({ streak: end - n + 1 + i, stage: killStage(end - n + 1 + i), delay: i * KILL_STAGE_GAP_MS }));
 }

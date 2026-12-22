@@ -1,3 +1,4 @@
+import { killStage } from '../audio/cues.js';
 import { FFA_LABELS } from '../entities/ffa-performance.js';
 // Combat confirmation is independent of predicted muzzle effects. One event per trigger/impact.
 export function confirmation(e) {
@@ -16,19 +17,45 @@ export function markerState(previous, kind, now) {
     return { kind, until: now + duration[kind] };
 }
 const labels = ['ABATE CONFIRMADO', 'ABATE DUPLO', 'TRIPLO ABATE', 'QUATRO ABATES', 'CINCO ABATES'];
-const durations = [1450, 1650, 1800, 2050, 2500];
+const durations = [1450, 1650, 1800, 2050, 2500, 2550, 2600, 2700, 2800, 3000];
 export function killPresentation(streak) {
-    const stage = Math.min(5, Math.max(1, streak));
-    const label = streak > 5 ? `${streak} ABATES` : labels[stage - 1];
+    const stage = killStage(streak);
+    const label = streak > labels.length ? `${streak} ABATES` : labels[stage - 1];
     return { stage, label, duration: durations[stage - 1], count: streak };
 }
-// Distinct compositor-only entrance motions; a fresh animation on every confirmed kill.
+// Impact, counter-motion and rest. Only the composite layers move during play.
+function strike(start, hit, settle, beat) {
+    return [
+        { opacity: 0, transform: start },
+        { opacity: 1, transform: hit, offset: beat },
+        { opacity: 1, transform: settle, offset: .73 },
+        { opacity: 1, transform: 'none' }
+    ];
+}
 export const killMotions = [
-    [{ opacity: 0, transform: 'scale(.48)' }, { opacity: 1, transform: 'scale(1.12)', offset: .56 }, { opacity: 1, transform: 'scale(1)' }],
-    [{ opacity: 0, transform: 'scale(.8) rotate(-36deg)' }, { opacity: 1, transform: 'scale(1.09) rotate(5deg)', offset: .68 }, { opacity: 1, transform: 'scale(1) rotate(0)' }],
-    [{ opacity: 0, transform: 'translateY(15px) scale(.65)' }, { opacity: 1, transform: 'translateY(-6px) scale(1.15)', offset: .55 }, { opacity: 1, transform: 'translateY(0) scale(1)' }],
-    [{ opacity: 0, transform: 'scaleX(.25) scaleY(1.25)' }, { opacity: 1, transform: 'scaleX(1.2) scaleY(.92)', offset: .5 }, { opacity: 1, transform: 'scale(1)' }],
-    [{ opacity: 0, transform: 'scale(.35) rotate(30deg)' }, { opacity: 1, transform: 'scale(1.28) rotate(-5deg)', offset: .42 }, { opacity: 1, transform: 'scale(.96)', offset: .75 }, { opacity: 1, transform: 'scale(1)' }]
+    strike('scale(1.38)', 'scale(.93)', 'scale(1.025)', .36),
+    strike('translateY(12px) scale(.63)', 'translateY(-3px) scale(1.09)', 'translateY(1px)', .43),
+    strike('scale(.72) rotate(-15deg)', 'scale(1.11) rotate(3deg)', 'scale(.98)', .38),
+    strike('translateY(-13px) scale(1.22)', 'translateY(3px) scale(.91)', 'scale(1.04)', .32),
+    strike('scale(.58)', 'scale(1.18)', 'scale(.95)', .39),
+    strike('translateY(17px) rotate(9deg)', 'translateY(-4px) rotate(-2deg)', 'scale(1.05)', .3),
+    strike('translateY(-6px) scale(1.55)', 'scale(.87)', 'translateY(-2px) scale(1.04)', .28),
+    strike('scale(.56) rotate(21deg)', 'scale(1.12) rotate(-5deg)', 'rotate(2deg)', .35),
+    strike('translateY(18px) scale(.81)', 'translateY(-6px) scale(1.16)', 'translateY(2px) scale(.97)', .34),
+    strike('translateY(-14px) scale(1.52)', 'translateY(4px) scale(.88)', 'translateY(-2px) scale(1.08)', .25)
+];
+// One half of each insignia, reflected around the central shield in the SVG.
+const fins = [
+    'M71 51h15v6H75Z',
+    'M57 44l30 4v10L64 52ZM68 58l18 4v7Z',
+    'M51 35l36 10v10L60 46ZM61 51l25 9v11L69 61ZM73 68l15 8v8Z',
+    'M37 43h44l8 10H47ZM48 57h37v8H58ZM60 69h26l6 9H71Z',
+    'M28 23l58 18v12L43 39ZM44 45l42 13v9L55 57ZM58 63l29 9 7 12-23-9Z',
+    'M23 46l20-15 42 9v9L47 41ZM32 51l16-6 39 9v11L52 56ZM48 61l38 9 9 16-23-8Z',
+    'M17 24l66 15 5 12-53-12ZM35 44l51 12v10L49 57ZM51 62l36 9 5 12-27-9ZM70 80l23 8 5 9Z',
+    'M13 36h42l32 10v10L53 46H26ZM30 51h22l34 10v9L49 60H41ZM49 65l39 11 9 13-32-12ZM32 21l42 12 6 8-32-9Z',
+    'M9 18l72 19 6 12-57-15ZM22 37l64 17v10L38 51ZM39 56l48 13 5 12-38-12ZM54 74l37 12 8 11-27-8ZM51 18l26 7 5 8-19-6Z',
+    'M3 20l38 6 39 12 7 12-53-14ZM14 36l72 19v10L34 52ZM35 57l52 13 5 12-41-12ZM53 76l39 11 9 12-30-10ZM34 11l42 13 5 10-30-10Z'
 ];
 // A medal is a secondary glyph. It never has a kill stage or a skull animation.
 const awardStyles = {
@@ -81,7 +108,7 @@ export function multiView(e, names) {
 }
 
 export const NOTICE_POLICY = Object.freeze({ maxPending: 4, groupDelay: 60, secondaryDuration: 1900 });
-const entranceMs = [230, 330, 380, 440, 620];
+const entranceMs = [245, 280, 305, 330, 365, 395, 420, 460, 485, 530];
 const animations = [];
 let state = null, markerTimer, markerEpoch = 0;
 let killTimer, killEpoch = 0, activeKill = null;
@@ -95,31 +122,51 @@ function stopAnimation() {
     animations.length = 0;
 }
 
-function animateKill(notice, stage) {
-    const reduced = document.documentElement?.classList.contains('reduced-motion')
+function reducedMotion() {
+    return document.documentElement?.classList.contains('reduced-motion')
         || globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-    if (reduced)
+}
+
+function animateKill(notice, stage) {
+    const index = stage - 1;
+    notice.querySelector('#kc-fin')?.setAttribute?.('d', fins[index]);
+    if (reducedMotion())
         return;
-    const emblem = notice.querySelector('.kc-emblem');
-    const orbit = notice.querySelector('.kc-orbit');
-    const rays = notice.querySelector('.kc-rays');
-    const duration = entranceMs[stage - 1];
-    if (emblem?.animate)
-        animations.push(emblem.animate(killMotions[stage - 1], { duration, easing: 'cubic-bezier(.16,.8,.25,1)' }));
-    if (orbit?.animate) {
-        const angle = (stage % 2 ? -1 : 1) * stage * 24;
-        animations.push(orbit.animate([
-            { opacity: 0, transform: `rotate(${angle}deg) scale(1.35)` },
-            { opacity: .7, transform: 'rotate(0) scale(1)' }
-        ], { duration: duration + 100, easing: 'ease-out' }));
+    const duration = entranceMs[index];
+    function play(selector, frames, ms, delay = 0, fill = 'backwards') {
+        const layer = selector ? notice.querySelector(selector) : notice;
+        if (layer?.animate)
+            animations.push(layer.animate(frames, { duration: ms, delay, fill, easing: 'cubic-bezier(.25,.7,.3,1)' }));
     }
-    if (stage >= 3 && rays?.animate) {
-        animations.push(rays.animate([
-            { opacity: 0, transform: 'scale(.6)' },
-            { opacity: 1, transform: 'scale(1)', offset: .3 },
-            { opacity: 0, transform: 'scale(1.45)' }
-        ], { duration: duration + 280, easing: 'ease-out' }));
-    }
+    play('.kc-emblem', killMotions[index], duration);
+    const angle = (stage % 2 ? -1 : 1) * (20 + stage * 6);
+    play('.kc-orbit', [
+        { opacity: 0, transform: 'rotate(' + angle + 'deg) scale(1.4)' },
+        { opacity: 1, transform: 'none' }
+    ], duration + 55);
+    play('.kc-wings', [
+        { opacity: 0, transform: 'scaleX(.26) scaleY(.7)' },
+        { opacity: 1, transform: 'scaleX(1.06)', offset: .62 },
+        { opacity: 1, transform: 'none' }
+    ], duration * .83, duration * .24);
+    play('.kc-rays', [
+        { opacity: 0, transform: 'scale(.6)' },
+        { opacity: .88, transform: 'scale(1)', offset: .32 },
+        { opacity: 0, transform: 'scale(1.36)' }
+    ], duration, 45);
+    play('.kc-title', [
+        { opacity: 0, transform: 'translateY(-5px) scaleX(.76)' },
+        { opacity: 1, transform: 'none' }
+    ], 165, 42);
+    play('strong', [{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }], 155, 95);
+    play('.kc-glint', [{ transform: 'translateX(-120%)' }, { transform: 'translateX(120%)' }], 295, 95);
+    if (stage >= 5)
+        play('.kc-crown', [
+            { opacity: 0, transform: 'translateY(9px) scale(.55)' },
+            { opacity: 1, transform: 'none' }
+        ], 190, duration * .55);
+    play('', [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(5px)' }],
+        165, durations[index] - 165, 'forwards');
 }
 
 function hide(id) {
@@ -168,7 +215,9 @@ function paintAwards(items, kill) {
         const showDetail = !kill || (kill.victims > 1 && !['leader', 'comeback'].includes(item.key));
         return showDetail && item.detail ? `${item.label} · ${item.detail}` : item.label;
     });
-    row.querySelector('.kc-award-label').textContent = labels.join('  /  ');
+    const text = labels.join('  /  ');
+    row.dataset.expanded = String(text.length > 24);
+    row.querySelector('.kc-award-label').textContent = text;
     row.hidden = false;
 }
 

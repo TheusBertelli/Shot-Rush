@@ -1,6 +1,6 @@
 import { loadCustomPack, loadSlot } from './custom-bank.js';
 import { obstructed, roomAmount, spatialProfile } from './acoustics.js';
-import { PhaseCues, cuePriority, killCue, killStages } from './cues.js';
+import { PhaseCues, cuePriority, killCue, killStages, KILL_STAGE_GAP_MS } from './cues.js';
 import { ProceduralAudio } from './fallback.js';
 import { footMaterial, impactMaterial } from '../world/surfaces.js';
 import { motionAudio, voicePitch, sampleKey, closestOnSegment, audioDistance } from './motion.js';
@@ -332,7 +332,7 @@ export class AudioManager extends ProceduralAudio {
         const ticket = this.boardLoad = new AbortController();
         const key = this.boardKey = 'board-' + outcome;
         try {
-            const response = await fetch('./music/' + key + '.wav?v=2.1.1', { signal: ticket.signal });
+            const response = await fetch('./music/' + key + '.wav?v=2.1.2', { signal: ticket.signal });
             if (!response.ok) return;
             const buffer = await decodeSample(this.ctx, await response.arrayBuffer());
             if (this.boardLoad !== ticket || this.menu) return;
@@ -473,7 +473,7 @@ export class AudioManager extends ProceduralAudio {
         }
         return { out: panner || dest, filter, send, kind, nodes };
     }
-    sample(key, pos = null, volume = .45, pitch = 1, delay = 0, variant = null) {
+    sample(key, pos = null, volume = .45, pitch = 1, delay = 0, variant = null, accent = false) {
         const bank = this.samples.get(key);
         if (!bank?.length)
             return false;
@@ -520,7 +520,8 @@ export class AudioManager extends ProceduralAudio {
             for (const n of route.nodes)
                 n.disconnect();
         };
-        this.activeSamples.set(src, { key, gain, priority: pri, spatial: !!pos, distance: d, stop: () => {
+        const start = c.currentTime + delay;
+        this.activeSamples.set(src, { key, gain, start, priority: pri, spatial: !!pos, distance: d, stop: () => {
                 try {
                     src.stop();
                 }
@@ -529,7 +530,15 @@ export class AudioManager extends ProceduralAudio {
                 cleanup();
             } });
         src.onended = cleanup;
-        src.start(c.currentTime + delay);
+        src.start(start);
+        if (accent) {
+            // Preserve the transient. Only the final victim gets the complete phrase.
+            const end = start + KILL_STAGE_GAP_MS / 1000;
+            gain.gain.setValueAtTime(volume * .8, start);
+            gain.gain.setValueAtTime(volume * .8, end - .08);
+            gain.gain.linearRampToValueAtTime(0, end);
+            src.stop(end);
+        }
         return true;
     }
     startLoop(id, key, pos, volume, bus = null) {
@@ -766,13 +775,26 @@ export class AudioManager extends ProceduralAudio {
                 fallback(kind);
             return;
         }
+        // A new impact takes priority over notes still playing or scheduled.
+        if (now !== null) {
+            for (const [src, voice] of this.activeSamples) {
+                if (!/^confirm-kill-[0-9]+$/.test(voice.key))
+                    continue;
+                if (voice.start > now) {
+                    voice.stop();
+                    continue;
+                }
+                this.smooth(voice.gain.gain, 0, .012);
+                src.stop(now + .075);
+            }
+        }
         if (headKill && !this.sample('confirm-head', null, .40))
             fallback('head');
         // Multiple confirmed victims in one impact: play the consecutive stages, bounded by the roster.
         const stages = killStages(streak, count);
         for (let i = 0; i < stages.length; i++) {
             const { streak: step, delay } = stages[i], key = killCue(step);
-            if (!this.sample(key, null, headKill ? .56 : .72, 1, delay / 1000) && i === stages.length - 1) {
+            if (!this.sample(key, null, headKill ? .56 : .72, 1, delay / 1000, null, i < stages.length - 1) && i === stages.length - 1) {
                 fallback('kill', step);
             }
         }

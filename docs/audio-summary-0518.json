@@ -1,5 +1,5 @@
 {
-  "files": 193,
+  "files": 198,
   "peakMaxDbfs": -3.3553744464963424,
   "clippedSamples": 0,
   "groups": {
@@ -11,11 +11,11 @@
       "maxRmsDbfs": -13.532561778921952
     },
     "cue": {
-      "files": 16,
+      "files": 21,
       "peakMaxDbfs": -3.3553744464963424,
-      "medianRmsDbfs": -19.114996669472948,
+      "medianRmsDbfs": -17.73595724739474,
       "minRmsDbfs": -23.327186716784745,
-      "maxRmsDbfs": -16.304192785360925
+      "maxRmsDbfs": -16.002423111848273
     },
     "foley": {
       "files": 127,

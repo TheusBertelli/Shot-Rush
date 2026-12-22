@@ -50,7 +50,7 @@ export function voicePitch(id) {
     return .90 + (h >>> 0) % 201 / 1000;
 }
 export function sampleKey(name) {
-    return /^ag-[a-z0-9-]+\.wav$/.test(name) ? (/^ag-confirm-kill-[1-5]\.wav$/.test(name) ? name.slice(3, -4) : name.slice(3, -4).replace(/-\d+$/, '')) : null;
+    return /^ag-[a-z0-9-]+\.wav$/.test(name) ? (/^ag-confirm-kill-(?:[1-9]|10)\.wav$/.test(name) ? name.slice(3, -4) : name.slice(3, -4).replace(/-\d+$/, '')) : null;
 }
 export function closestOnSegment(a, b, p) {
     const d = b.map((v, i) => v - a[i]), len = d.reduce((s, v) => s + v * v, 0);
