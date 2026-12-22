@@ -250,7 +250,9 @@ test('the outline follows all 17 joints, including the gloves, hips and neck, wi
     // The small triangular bridge at the visor closes two one-sided eye panels.
     assert.ok(matches >= g.attributes.position.count - 6);
     assert.equal(seen.size, 17);
-    assert.equal(scene.children.filter(o => o.material?.side === THREE.BackSide).length, 1);
+    assert.equal(scene.children.filter(o => o.material?.side === THREE.BackSide && o.name !== 'spawn-immunity').length, 1);
+    const field = scene.getObjectByName('spawn-immunity');
+    assert.ok(field.material.transparent && field.material.depthTest && !field.material.depthWrite);
     assert.ok(edge.material.depthTest && !edge.material.depthWrite);
     assert.equal(edge.renderOrder, 2);
     assert.equal(rig.outlines, undefined);

@@ -79,7 +79,7 @@ function swift({ body: b, insert: i, action: a }, spec, pivot) {
         [-.225,.055,-.053,.067],[-.256,.058,-.048,.054],[-.38,.058,-.048,.054]],
         [graphite,dark,steel,cool]);
     b.mark(.055,-.071,.001);
-    b.streaks(.055,-.127,-.026,3,.048,ink,.026);
+    b.streaks(.055,-.127,-.026,3,.043,ink,.023);
     b.streaks(.058,-.27,-.024,4,.048,glint,.025,.012);
     b.nose(spec.tip,-.364,.025,gunmetal);
     b.block(steel,0,.074,-.136,.064,.017,.246);
@@ -97,7 +97,7 @@ function dart({ body: b, insert: i, action: a }, spec) {
     b.band(.025,[[-.192,.021],[spec.tip[2],.021]],[ink]);
     a.shell([[.037,.035,.005,.055],[.018,.044,.005,.074],
         [-.244,.044,.005,.074],[-.27,.035,.009,.06]], [rubber,cool,graphite]);
-    a.streaks(.044,.004,.022,4,.032,ink,.019,.011);
+    a.streaks(.044,.004,.022,4,.030,ink,.017,.007);
     a.paint(.044,[[-.087,.024],[-.109,.052],[-.216,.052],[-.193,.024]],graphite);
     a.paint(.045,[[-.117,.032],[-.124,.043],[-.2,.043],[-.19,.032]],amber);
     a.block(amber,0,.082,-.23,.024,.02,.023);
@@ -112,7 +112,7 @@ function glacier({ body: b, insert: i, action: a }, spec, pivot) {
         [-.344,.056,-.079,.056],[-.412,.04,-.027,.053]], [moss,[moss,sage],graphite]);
     b.paint(.056,[[.011,.021],[-.027,-.042],[-.217,-.042],[-.168,.021]],graphite);
     b.mark(.057,-.081,-.009);
-    b.streaks(.056,-.241,-.056,3,.057,graphite,.03);
+    b.streaks(.056,-.241,-.056,3,.048,ink,.028);
     b.nose(spec.tip,-.392,.026,graphite);
     for (const z of [-.114,-.282]) b.block(graphite,0,.082,z,.064,.068,.043);
     b.band(.144,[[-.024,.038],[-.033,.052],[-.058,.052],[-.067,.052],
@@ -134,7 +134,7 @@ function bastion({ body: b, insert: i, action: a }, spec, pivot) {
         [dark,slate]);
     b.paint(.072,[[-.018,.039],[-.062,-.032],[-.308,-.032],[-.253,.039]], graphite);
     b.mark(.073,-.097,0);
-    b.streaks(.073,-.148,-.021,3,.05,amber,.034,.035);
+    b.streaks(.073,-.148,-.021,3,.045,steel,.033,.019);
     b.streaks(.054,-.392,-.024,4,.048,ink,.032,.013);
     b.nose(spec.tip,-.553,.029,graphite);
     b.block(rubber,0,.093,-.163,.094,.022,.291);
@@ -148,7 +148,7 @@ function ember({ body: b, insert: i }, spec) {
     b.handle();
     b.drop([[-.012,.036,-.357,-.43],[-.145,.033,-.341,-.417]],[graphite]);
     b.band(.045,[[.086,.079],[.042,.079],[.023,.071],[-.064,.071],
-        [-.085,.082],[-.303,.082],[-.318,.073],[-.535,.073],[-.551,.089],
+        [-.085,.082],[-.303,.082],[-.318,.073],[-.535,.073],[-.551,.084],
         [-.573,.089],[-.61,.089],[spec.tip[2],.078]],
         [graphite,amber,steel,gunmetal,slate,graphite,gunmetal,steel,copper,graphite,steel]);
     b.shell([[-.069,.084,-.028,.099],[-.109,.09,-.05,.106],
@@ -166,7 +166,7 @@ function rift({ body: b, insert: i, action: a }, spec) {
     b.shell([[.062,.034,-.031,.04],[.019,.051,-.062,.068],
         [-.264,.051,-.062,.068],[-.304,.046,-.043,.058]], [graphite,dark,steel]);
     b.mark(.051,-.079,.004);
-    b.streaks(.051,-.134,-.024,3,.053,copper,.031,-.023);
+    b.streaks(.051,-.134,-.024,3,.047,steel,.029,-.014);
     b.nose(spec.tip,-.286,.028,graphite);
     b.band(-.028,[[-.266,.024],[-.633,.024],[-.65,.02]],[slate,rubber]);
     b.block(amber,0,.069,-.755,.024,.022,.024);
@@ -185,7 +185,7 @@ function redwood({ body: b, insert: i, action: a, lower }, spec, pivot) {
     b.mark(.052,-.07,.004);
     b.shell([[-.267,.047,-.038,.047],[-.297,.056,-.054,.061],
         [-.473,.056,-.054,.061],[-.492,.042,-.036,.044]], [rubber,[copper,grain],graphite]);
-    b.paint(.056,[[-.307,-.022],[-.323,.003],[-.457,.015],[-.44,-.008]],walnut);
+    b.paint(.056,[[-.307,-.022],[-.323,.003],[-.457,.015],[-.438,-.011]],walnut);
     b.streaks(.056,-.313,.013,4,.018,graphite,.037,.012);
     b.nose(spec.tip,-.481,.022,graphite);
     b.band(.076,[[-.466,.014],[-.599,.014],[-.636,.01]],[graphite,steel]);
@@ -207,7 +207,7 @@ function radiance({ body: b, insert: i, action: a }, spec) {
     b.shell([[-.248,.055,-.04,.076],[-.482,.055,-.04,.076],[-.516,.037,-.019,.066]],
         [[gunmetal,pearl],steel]);
     b.mark(.055,-.067,.004);
-    b.paint(.055,[[-.11,.026],[-.137,-.01],[-.216,-.01],[-.187,.026]],ice);
+    b.paint(.055,[[-.11,.026],[-.137,-.01],[-.216,-.01],[-.187,.015]],ice);
     for (const z of [-.279,-.346,-.413]) {
         b.sides(.055, [[z,-.016],[z-.027,-.016],[z-.054,.045],[z-.027,.045]], ink,graphite,.007,.07);
     }
@@ -222,7 +222,7 @@ function shard({ body: b }, spec) {
     b.shell([[.088,.027,-.026,.023],[.07,.034,-.031,.028],[.053,.034,-.031,.028],
         [-.09,.034,-.031,.028],[-.119,.056,-.049,.046],[-.136,.052,-.041,.038]],
         [rubber,amber,graphite,slate,steel]);
-    b.streaks(.034,.033,-.014,4,.03,ink,.031,.008);
+    b.streaks(.034,.033,-.014,4,.026,ink,.028,.006);
     // Two distinct planes on each side of the blade meet along a tapered ridge.
     const base = [[-.007,.029,-.124],[.007,.029,-.124],[.012,.002,-.124],[0,-.036,-.124],[-.012,.002,-.124]];
     const bevel = [[-.004,.028,-.308],[.004,.028,-.308],[.008,.009,-.308],[0,-.022,-.308],[-.008,.009,-.308]];
@@ -243,5 +243,6 @@ export function worldArsenalForm(kind, pivot) {
     const layers = { body: new WorldProfile(), action: new WorldProfile(),
         lower: new WorldProfile(), insert: new WorldProfile() };
     shapes[kind](layers, WORLD_WEAPONS[kind], pivot);
+    for (const profile of Object.values(layers)) profile.fit(kind, true);
     return layers;
 }

@@ -1,5 +1,5 @@
 import { newFFA } from './ffa-performance.js';
-import { matchOptions } from './match-rules.js';
+import { matchOptions, tickBase } from './match-rules.js';
 import { AI } from './ai-config.js';
 import { newAdaptation, observeEncounter, adaptationBias } from './ai-adaptation.js';
 import { roleFor, idealDistance, combatProfile, aimStep, newCombat, resetCombat, updateCombat, recordShot, shotPitch, acceptRadio, trackVisible, trackTime } from './ai-combat.js';
@@ -26,12 +26,38 @@ export function visible(map, from, to) {
     const dx = to[0] - from[0], dy = to[1] - from[1], dz = to[2] - from[2], n = Math.hypot(dx, dy, dz);
     return n < .01 || !worldOccluded(map, from, [dx / n, dy / n, dz / n], n - .008);
 }
-export function safeSpawn(map, opponents = [], friends = [], team = null, history = [], rng = Math.random, deaths = []) {
+export function safeSpawn(map, opponents = [], friends = [], team = null, history = [], rng = Math.random, deaths = [], actor = null, nav = null) {
     const group = (team ? (map.tdmSpawns ?? map.spawns) : map.spawns).filter(s => !team || s.team === team), occupied = [...opponents, ...friends].filter(p => p.hp !== 0), enemies = opponents.filter(p => p.hp !== 0);
     const clearance = s => Math.min(100, ...occupied.map(p => dist(s, p))), enemyDistance = s => Math.min(100, ...enemies.map(p => dist(s, p)));
     const safe = group.filter(s => clearance(s) >= 8 && enemyDistance(s) >= 12), free = group.filter(s => clearance(s) >= 3);
-    const pool = safe.length ? safe : free.length ? free : group.filter(s => clearance(s) >= Math.max(...group.map(clearance)) - .01);
-    const score = s => Math.min(32, enemyDistance(s)) + Math.min(18, clearance(s)) - enemies.reduce((n, p) => n + (dist(s, p) < 40 && visible(map, [s.x, s.y + 1.5, s.z], eye(p)) ? 24 : 0) + (dist(s, p) < 12 ? 5 : 0), 0) - deaths.reduce((n, p) => n + (dist(s, p) < 7 ? 10 : 0), 0);
+    let pool = safe.length ? safe : free.length ? free : group.filter(s => clearance(s) >= Math.max(...group.map(clearance)) - .01);
+    const hot = enemies.filter(p => p.quiet < 6);
+    const action = s => hot.length ? Math.min(...hot.map(p => dist(s, p))) : enemyDistance(s);
+    if (!team && free.length) {
+        const hidden = free.filter(s => !enemies.some(p => visible(map, [s.x, s.y + 1.5, s.z], eye(p))));
+        if (hidden.length) pool = hidden;
+        if (actor && history.length) {
+            let far = pool.filter(s => dist(s, actor) >= 12);
+            if (nav && (!far.length || !hidden.length)) {
+                const reserves = [];
+                for (let i = 0; i < nav.walkable.length && reserves.length < 8; i += 4) {
+                    const n = nav.walkable[i];
+                    if (n.y !== 0 || dist(n, actor) < 12 || clearance(n) < 8) continue;
+                    if (!enemies.some(p => visible(map, [n.x, 1.5, n.z], eye(p))))
+                        reserves.push({ x: n.x, z: n.z, y: 0, yaw: Math.atan2(n.x, n.z) });
+                }
+                if (reserves.length) far = reserves;
+            }
+            if (far.length) pool = far;
+        }
+        const distant = pool.filter(s => enemyDistance(s) >= 12);
+        if (distant.length) pool = distant;
+    }
+    const score = s => !team ? Math.min(15, enemyDistance(s)) * 2 - Math.max(0, action(s) - 18)
+        + (actor && history.length ? Math.min(20, dist(s, actor)) * .5 : 0)
+        - deaths.reduce((n, p) => n + (dist(s, p) < 7 ? 10 : 0), 0)
+        - enemies.reduce((n, p) => n + (visible(map, [s.x, s.y + 1.5, s.z], eye(p)) ? 30 : 0), 0)
+        : Math.min(32, enemyDistance(s)) + Math.min(18, clearance(s)) - enemies.reduce((n, p) => n + (dist(s, p) < 40 && visible(map, [s.x, s.y + 1.5, s.z], eye(p)) ? 24 : 0) + (dist(s, p) < 12 ? 5 : 0), 0) - deaths.reduce((n, p) => n + (dist(s, p) < 7 ? 10 : 0), 0);
     const ranked = pool.map(s => ({ s, score: score(s) })).sort((a, b) => b.score - a.score);
     const good = ranked.filter(x => x.score >= ranked[0].score - 5);
     const fresh = good.filter(x => !history.some(p => dist(p, x.s) < .1));
@@ -57,7 +83,7 @@ export function preferredWeapon(a, d, role = 'adaptive') {
 export class BotSquad {
     constructor(map, count = 3, difficulty = 'medium', onEvent = () => {
     }, rng = Math.random, mode = 'ffa', options = {}) {
-        Object.assign(this, { map, onEvent, rng, mode, options: matchOptions(options) });
+        Object.assign(this, { map, onEvent, rng, mode, duelSize: options.duelSize || 0, options: matchOptions({ ...options, mode }) });
         this.deathSpots = [];
         this.actorScratch = [];
         this.rankScratch = Array.from({ length: 9 }, () => ({ t: null, d: 0, score: 0 }));
@@ -68,11 +94,16 @@ export class BotSquad {
         this.navActors = [];
         this.friendlyScratch = [];
         this.visionCone = Math.cos(this.perception.fov / 2);
-        this.items = Array.from({ length: Math.max(1, Math.min(8, mode === 'tdm' ? 5 : count | 0)) }, (_, i) => ({ id: `BOT ${String(i + 1).padStart(2, '0')}`, number: i, team: mode === 'tdm' ? (i < 2 ? 'blue' : 'red') : null, kit: kits[i % kits.length] }));
+        this.items = Array.from({ length: this.duelSize ? this.duelSize * 2 - 1 : options.disabled ? 0 : Math.max(1, Math.min(8, mode === 'tdm' ? options.teamBots ?? 5 : count | 0)) }, (_, i) => ({ id: `BOT ${String(i + 1).padStart(2, '0')}`, number: i, team: mode === 'tdm' ? (this.duelSize ? (i < this.duelSize - 1 ? 'blue' : 'red') : (options.teamBots != null ? (i % 2 ? 'blue' : 'red') : i < 2 ? 'blue' : 'red')) : null, kit: kits[i % kits.length] }));
         this.reset();
     }
     spawnPoint(occupied, team = null, actor = null) {
-        let s = safeSpawn(this.map, occupied.filter(p => !team || p.team !== team), occupied.filter(p => team && p.team === team), team, actor?.spawnHistory ?? [], this.rng, this.deathSpots);
+        if (this.duelSize) {
+            const seat = actor?.number == null ? 0 : actor.number - (team === 'red' ? this.duelSize - 1 : -1);
+            const north = (team === 'blue') !== !!this.swap;
+            return this.map.tdmSpawns[north ? seat : 3 - seat];
+        }
+        let s = safeSpawn(this.map, occupied.filter(p => !team || p.team !== team), occupied.filter(p => team && p.team === team), team, actor?.spawnHistory ?? [], this.rng, this.deathSpots, actor, this.nav);
         if (!team && occupied.some(p => dist(s, p) < 3)) {
             const nearby = this.nav.walkable.filter(n => n.y === 0 && (!team || (team === 'blue' ? n.z < 0 : n.z > 0)) && occupied.every(p => dist(n, p) >= 3));
             if (nearby.length) {
@@ -105,6 +136,7 @@ export class BotSquad {
         if (b.generation)
             b.kit = kits[(b.number + b.generation * 3) % kits.length];
         Object.assign(b, createPlayer(s), { hp: 100, fallX: 0, fallZ: 0, scaleY: 1, role: roleFor(b.number), adaptation: newAdaptation(), adaptWait: 0, adaptDistance: 1, adaptCover: 0, combatState: newCombat(), radioWait: 0, radioPoint: { x: 0, y: 0, z: 0 }, radioGoal: { x: 0, y: 0, z: 0 }, radioReceived: 0, respawn: 0, respawnSeconds: this.options.respawnSeconds, brain: 'PATROL', think: .05 + b.number * .035, scan: .03 + b.number * .019, reaction: 0, aimHead: false, seen: false, target: null, memory: 0, memoryTotal: 0, lastKnown: null, lastThreat: null, observed: null, observedGen: null, pendingTarget: null, pendingGen: null, observation: { x: 0, y: 0, z: 0, height: RULES.height }, heardPoint: { x: 0, y: 0, z: 0 }, stimulus: null, arrived: false, held: 0, threats: 0, utility: new Float64Array(ACTIONS.length), decision: {}, planWait: 0, path: [], goal: null, burst: 0, pause: 0, strafe: this.rng() < .5 ? -1 : 1, navProgress: { id: -1, elapsed: 0, best: Infinity }, navAvoid: null, navAvoidLeft: 0, navRecoveries: 0, navExpansions: 0, navCover: null, navRecent: [], navShortcut: 0, navDestination: null, stepSound: 0, audioMotion: {}, protect: this.options.spawnProtection, investigate: 0, coverLeft: 0, coverCooldown: 0, shotWait: 0, repath: 0, weaponThink: .35 + b.number * .08, moveThink: 0, cachedMove: null, movePoint: { x: 0, y: 0, z: 0 }, adjustedPoint: { x: 0, y: 0, z: 0 }, beforePoint: [0, 0], moveCommand: {}, attackCommand: {} });
+        Object.assign(b, { baseZ: s.z, inSpawn: !!b.team && !this.duelSize, penalty: 0, contributors: null });
         equipArmor(b, Math.min(2, 8 - b.kit.reduce((n, i) => n + WEAPONS[i].cost, 0)));
         b.generation = (b.generation ?? 0) + 1;
         b.arsenal = new Arsenal(this.map, [], e => {
@@ -288,13 +320,15 @@ export class BotSquad {
             if (b.hp <= 0) {
                 a.advanceProjectiles(dt);
                 b.respawn -= dt;
-                if (b.respawn <= 0)
+                if (!this.duelSize && b.respawn <= 1e-8)
                     this.spawn(b, proxy, this.items.filter(t => t !== b && t.hp > 0));
                 continue;
             }
             recoverHealth(b, dt);
+            const exposed = Math.max(0, dt - b.protect);
             for (const k of BOT_TIMERS)
                 b[k] = Math.max(0, b[k] - dt);
+            if (b.protect < 1e-8) b.protect = 0;
             b.think -= dt;
             b.scan -= dt;
             b.trackAge = (b.trackAge ?? 0) + dt;
@@ -538,6 +572,10 @@ export class BotSquad {
             cmd.sprint = false;
             cmd.speedScale = mobility(w, combat, b.vest) * this.rules.speed;
             stepPlayer(b, cmd, this.map, dt);
+            if (b.inSpawn) tickBase(b, exposed, a);
+            if (b.hp <= 0) continue;
+            if (!b.team && b.protect > 0 && (!b.grounded || b.x !== before[0] || b.z !== before[1]))
+                b.protect = 0;
             b.yaw = yaw;
             b.scaleY = b.height / RULES.height;
             for (const e of motionAudio(b.audioMotion, b, dt, cmd, before)) {
@@ -563,8 +601,6 @@ export class BotSquad {
                     if (cast(this.map, friendly, from, v, Math.min(w.range, d + 1)).target || w.blast && friendly.some(t => dist(t, target) < w.blast))
                         fire = false;
                 }
-                if (fire)
-                    b.protect = 0;
             }
             if (!fire)
                 a.buffer = 0;

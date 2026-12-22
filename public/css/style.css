@@ -567,22 +567,6 @@ dd {
     font-size: 32px;
   }
 }
-.map-select {
-  display: grid;
-  gap: 5px;
-  margin: 10px 0;
-  font-size: .7rem;
-  letter-spacing: .08em;
-  color: var(--muted,#aab8b2);
-}
-.map-select select {
-  width: 100%;
-  background: #172323;
-  color: #e8eee9;
-  border: 1px solid #53615b;
-  padding: 10px;
-  font: inherit;
-}
 .shop-panel {
   width: min(920px,94vw);
   max-height: 90vh;

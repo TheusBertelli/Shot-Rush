@@ -1,3 +1,4 @@
+import { contain } from '../gameplay/barrier.js';
 import { stepPlayer, FIXED_DT, RULES } from '../engine/physics.js';
 import { mobility } from '../weapons/survival.js';
 import { WEAPONS, KNIFE } from '../weapons/config.js';
@@ -22,6 +23,7 @@ export function predict(p, cmd, map, weapon = p.weapon, onStep = null) {
     for (let i = 0; i < RULES.fixedHz / RULES.netHz; i++) {
         const before = onStep ? [p.x, p.z] : null;
         stepPlayer(p, { ...cmd, jump: i === 0 && cmd.jump, speedScale: mobility(WEAPONS[weapon], cmd.ads, p.vest ?? 0) }, map, FIXED_DT);
+        if (p.barrierZ) contain(p, p.barrierZ);
         onStep?.(p, FIXED_DT, cmd, before);
         if (i === 0 && p.kit) {
             weapon = selected(p, cmd, weapon);
@@ -34,6 +36,7 @@ export function preview(p, cmd, map, weapon, seconds) {
     const q = { ...p };
     for (let t = FIXED_DT; t <= seconds + 1e-9; t += FIXED_DT)
         stepPlayer(q, { ...cmd, jump: false, speedScale: mobility(WEAPONS[weapon], cmd.ads, p.vest ?? 0) }, map, FIXED_DT);
+    if (q.barrierZ) contain(q, q.barrierZ);
     return q;
 }
 export function reconcile(state, pending, map) {

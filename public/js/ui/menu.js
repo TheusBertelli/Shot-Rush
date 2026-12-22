@@ -139,12 +139,6 @@ if (home) {
         syncRoute(true);
     };
     mode(document.documentElement.dataset.menuView === 'solo', new URLSearchParams(location.search).get('view') === 'training');
-    const s = $('map-choice');
-    for (const [i, id] of ['solo-prev', 'solo-next'].entries())
-        $(id).onclick = () => {
-            s.selectedIndex = (s.selectedIndex + (i ? 1 : -1) + s.options.length) % s.options.length;
-            s.dispatchEvent(new Event('change', { bubbles: true }));
-        };
 }
 function syncRoute(on) {
     const url = new URL(location.href);

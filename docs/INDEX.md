@@ -1,10 +1,10 @@
-# Shot Rush 2.1.2
+# Shot Rush 2.2.0
 
 [Instalação](../INSTALACAO.md) · [Notas da versão](../RELEASE_NOTES.md) · [Roadmap](../ROADMAP.md) · [Changelog](../CHANGELOG.md)
 
 Os relatórios de versões antigas preservam sua numeração de origem. Use os guias abaixo para instalar, testar ou publicar o jogo.
 
-[Sequências de abates e áudio](releases/2.1.2.md) · [Loja, rampas, arenas e RPG-7](releases/2.1.1.md) · [Validação da entrada na arena e do combate](releases/2.1.0.md)
+[Duelo, salas, bases e arsenal](releases/2.2.0.md) · [Sequências de abates e áudio](releases/2.1.2.md) · [Loja, rampas, arenas e RPG-7](releases/2.1.1.md) · [Validação da entrada na arena e do combate](releases/2.1.0.md)
 
 ## Guias
 
@@ -21,7 +21,7 @@ Os relatórios de versões antigas preservam sua numeração de origem. Use os g
 - [Convenções de código](architecture/code-style.md)
 - [Responsabilidades do servidor](architecture/server-responsibilities.md)
 - [arsenal-core](architecture/arsenal-core.md)
-- [audio-cc0](architecture/audio-cc0.md)
+- [Banco de áudio e pacotes locais](guides/audio.md)
 - [combat-evolution](architecture/combat-evolution.md)
 - [combat](architecture/combat.md)
 - [protocol](architecture/protocol.md)

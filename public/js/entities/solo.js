@@ -7,7 +7,7 @@ export function teamScores(kills, bots) {
     return { blue: kills + bots.filter(b => b.team === 'blue').reduce((s, b) => s + b.kills, 0), red: bots.filter(b => b.team === 'red').reduce((s, b) => s + b.kills, 0) };
 }
 import { armorCap, equipArmor, recoverHealth } from '../weapons/survival.js';
-import { matchOptions, matchDecision, OVERTIME_SECONDS } from './match-rules.js';
+import { matchOptions, tickBase, matchDecision, OVERTIME_SECONDS } from './match-rules.js';
 import { RULES } from '../engine/physics.js';
 // Stable ranking: kills first, fewer deaths second, equal statistics are ties.
 const byName = (a, b) => a.id.localeCompare(b.id);
@@ -16,22 +16,23 @@ export function standings(kills, deaths, bots = [], killsOnly = false, proxy = n
 }
 export class SoloMatch {
     constructor({ seconds = 300, limit = 15, mode = 'ffa', vest = 0, ...options } = {}) {
-        this.options = matchOptions(options);
+        this.duelSize = mode === 'tdm' ? options.duelSize || 0 : 0;
+        this.options = matchOptions({ ...options, mode });
         this.vest = vest;
         this.mode = mode;
         this.duration = seconds;
-        this.limit = limit;
+        this.limit = this.duelSize ? 10 : limit;
         this.reset();
     }
     reset() {
-        this.left = this.duration;
+        this.duel = this.duelSize ? { number: 1, phase: 'equip', timer: 8, last: null } : null;
+        this.left = this.duel ? 0 : this.duration;
         this.extra = false;
         this.elapsed = 0;
         this.deaths = 0;
         this.startLife();
         this.hp = 100;
         this.respawn = 0;
-        this.protection = 1.5;
         this.ended = false;
         this.reason = '';
         this.results = [];
@@ -45,12 +46,19 @@ export class SoloMatch {
         this.proxy.protect = this.protection;
     }
     sync(p) {
-        this.baseZ ??= p.z;
+        if (this.baseZ == null) {
+            this.baseZ = p.z;
+            Object.assign(this.proxy, { baseZ: p.z, inSpawn: !!this.proxy.team && !this.duel, penalty: 0 });
+        } else if (this.protection && (this.proxy.team ? Math.abs(p.z - this.baseZ) > 5 :
+            p.x !== this.proxy.x || p.z !== this.proxy.z || p.grounded === false)) {
+            this.protection = 0;
+            this.proxy.inSpawn = false;
+        }
         Object.assign(this.proxy, { x: p.x, y: p.y, z: p.z, yaw: p.yaw, height: p.height, scaleY: p.height / RULES.height, hp: this.hp, protect: this.protection, ...(!this.proxy.tagPending ? { tagLeft: p.tagLeft, tagStrength: p.tagStrength } : {}), ...(!this.proxy.impulsePending ? { vx: p.vx, vy: p.vy, vz: p.vz, grounded: p.grounded, coyote: p.coyote } : {}) });
         return this.proxy;
     }
     get vulnerable() {
-        return this.hp > 0 && this.protection <= 0 && !this.ended;
+        return this.hp > 0 && this.protection <= 0 && !this.ended && (!this.duel || this.duel.phase === 'fight');
     }
     damage(hp) {
         if (!this.vulnerable)
@@ -70,6 +78,7 @@ export class SoloMatch {
         this.baseZ = null;
     }
     shopStatus(z) {
+        if (this.duel) return this.duel.phase === 'equip' ? 'open' : 'locked';
         if (this.hp <= 0) return 'respawn';
         if (this.attacked) return 'locked';
         if (this.mode === 'tdm' && Math.abs(z - this.baseZ) > 5) return 'base';
@@ -86,20 +95,73 @@ export class SoloMatch {
     }
     unprotect() {
         this.attacked = true;
+        if (this.proxy.team) return;
         this.protection = 0;
         this.proxy.protect = 0;
     }
-    tick(dt, kills, onRespawn, bots = []) {
+    resetLife(onRespawn) {
+        this.startLife();
+        this.hp = this.proxy.hp = 100;
+        this.respawn = 0;
+        this.protection = this.proxy.protect = this.options.spawnProtection;
+        this.proxy.generation++;
+        equipArmor(this.proxy, this.vest);
+        this.proxy.tagPending = this.proxy.impulsePending = false;
+        this.proxy.contributors = null;
+        onRespawn();
+    }
+    tickDuel(dt, kills, onRespawn, bots) {
+        const round = this.duel;
+        this.respawn = Math.max(0, this.respawn - dt);
+        if (round.phase !== 'fight') {
+            round.timer = Math.max(0, round.timer - dt);
+            if (round.timer > 1e-8) return;
+            if (round.phase === 'equip') {
+                round.phase = 'fight';
+                this.left = 0;
+            } else {
+                round.number = 1 + this.scores.blue + this.scores.red;
+                round.phase = 'equip';
+                round.timer = 8;
+                this.resetLife(onRespawn);
+            }
+            return;
+        }
+        this.left += dt;
+        let blue = this.hp > 0, red = false;
+        for (const b of bots) {
+            if (b.hp <= 0) continue;
+            if (b.team === 'blue') blue = true;
+            else red = true;
+        }
+        if (blue && red) return;
+        round.phase = 'result';
+        round.timer = 2.5;
+        round.last = blue ? 'blue' : red ? 'red' : null;
+        if (round.last && ++this.scores[round.last] === 10) {
+            this.ended = true;
+            this.winner = round.last;
+            this.reason = '10 RODADAS';
+            this.results = standings(kills, this.deaths, bots, false, this.proxy);
+        }
+    }
+    tick(dt, kills, onRespawn, bots = [], arsenal = null) {
         if (this.ended)
             return;
         this.elapsed += dt;
+        if (this.duel) return this.tickDuel(dt, kills, onRespawn, bots);
         this.left = Math.max(0, this.left - dt);
         if (this.hp > 0) {
             recoverHealth(this.proxy, dt);
             this.hp = this.proxy.hp;
         }
-        this.protection = Math.max(0, this.protection - dt);
+        const exposed = Math.max(0, dt - this.protection);
+        this.protection = this.protection <= dt + 1e-8 ? 0 : this.protection - dt;
         this.proxy.protect = this.protection;
+        if (this.hp && arsenal && this.proxy.inSpawn) {
+            tickBase(this.proxy, exposed, arsenal);
+            this.protection = this.proxy.protect;
+        }
         this.scores = teamScores(kills, bots);
         const decision = matchDecision({ scores: this.mode === 'tdm' ? Object.values(this.scores) : [kills, ...bots.map(b => b.kills ?? 0)], left: this.left, limit: this.limit, overtime: this.options.overtime, extra: this.extra });
         if (decision.extra) {
@@ -116,17 +178,7 @@ export class SoloMatch {
         }
         if (!this.hp) {
             this.respawn -= dt;
-            if (this.respawn <= 0) {
-                this.hp = 100;
-                this.protection = this.options.spawnProtection;
-                this.proxy.protect = this.protection;
-                this.startLife();
-                this.proxy.generation++;
-                equipArmor(this.proxy, this.vest);
-                this.proxy.tagPending = false;
-                this.proxy.impulsePending = false;
-                onRespawn();
-            }
+            if (this.respawn <= 1e-8) this.resetLife(onRespawn);
         }
     }
     get outcome() {

@@ -42,7 +42,7 @@ export class Arsenal {
         this.multi = 0;
     }
     setLoadout(ids) {
-        if (!validLoadout(ids))
+        if (!validLoadout(ids, 0, this.free))
             return false;
         this.loadout = [...ids];
         if (!this.equipped.includes(this.index))
@@ -266,6 +266,8 @@ export class Arsenal {
             s.ammo--;
         s.cooldown = (w.kind === 'lmg' ? Math.min(0, s.cooldown) : 0) + cadence(w, this.held, action.ads);
         this.shots++;
+        if (this.owner && !this.owner.team && this.owner.protect > 0)
+            this.owner.protect = 0;
         this.chain = resumeChain(w, this.chain, this.attackAge);
         this.attackAge = 0;
         this.attackVariant = (this.attackVariant + 1) % 2;

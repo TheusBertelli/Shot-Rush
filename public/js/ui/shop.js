@@ -90,9 +90,9 @@ function el(tag, cls, text) {
 }
 // Prefer a free slot. With a full kit, show which weapon will be replaced
 // before committing, and keep the other slot and vest whenever affordable.
-export function replacementSlot(ids, vest, id) {
-    if (ids.includes(id) || validLoadout([...ids, id], vest)) return -1;
-    return ids.findIndex((_, slot) => validLoadout(ids.map((n, i) => i === slot ? id : n), vest));
+export function replacementSlot(ids, vest, id, free = false) {
+    if (ids.includes(id) || validLoadout([...ids, id], vest, free)) return -1;
+    return ids.findIndex((_, slot) => validLoadout(ids.map((n, i) => i === slot ? id : n), vest, free));
 }
 export class ShopUI {
     constructor(onConfirm, onCancel) {
@@ -104,34 +104,35 @@ export class ShopUI {
             this.render();
         };
         $('shop-confirm').onclick = () => {
-            if (!this.locked && validLoadout(this.draft, this.vest))
+            if (!this.locked && validLoadout(this.draft, this.vest, this.free))
                 this.onConfirm([...this.draft], this.vest);
         };
         $('shop-cancel').onclick = () => this.onCancel();
     }
     setLocked(locked) {
         this.locked = locked;
-        $('shop-confirm').disabled = locked || !validLoadout(this.draft, this.vest);
+        $('shop-confirm').disabled = locked || !validLoadout(this.draft, this.vest, this.free);
         $('shop-default').disabled = locked;
         for (const id of ['shop-list', 'shop-equipment', 'shop-armor']) {
             const panel = $(id);
             if (panel) panel.inert = locked;
         }
     }
-    open(ids, inMatch, vest = 0) {
+    open(ids, inMatch, vest = 0, free = false) {
+        this.free = free;
         this.locked = false;
-        this.vest = validLoadout(ids, vest) ? vest : 0;
-        this.draft = validLoadout(ids) ? [...ids] : [...DEFAULT_LOADOUT];
+        this.vest = validLoadout(ids, vest, free) ? vest : 0;
+        this.draft = validLoadout(ids, 0, free) ? [...ids] : [...DEFAULT_LOADOUT];
         $('shop-context').textContent = inMatch ? 'PARTIDA / LOJA DE CAMPO' : 'PREPARAÇÃO / ARSENAL';
         $('shop-note').textContent = inMatch ? 'Treino pausado. Trocas preservam munição, reservas e estatísticas.' : 'Monte seu equipamento antes de entrar na arena.';
         this.render();
     }
     render() {
         const cost = this.draft.reduce((n, i) => n + WEAPONS[i].cost, 0) + this.vest;
-        $('shop-budget').textContent = `${BUDGET - cost} / ${BUDGET} CR`;
+        $('shop-budget').textContent = this.free ? 'GRÁTIS' : `${BUDGET - cost} / ${BUDGET} CR`;
         const meter = $('shop-credit-meter');
         meter.replaceChildren();
-        for (let i = 0; i < BUDGET; i++)
+        for (let i = 0; !this.free && i < BUDGET; i++)
             meter.append(el('i', i < BUDGET - cost ? 'free' : 'spent'));
         const list = $('shop-list');
         list.replaceChildren();
@@ -140,13 +141,13 @@ export class ShopUI {
                 continue;
             const w = WEAPONS[i], chosen = this.draft.includes(i), b = el('button', 'shop-card' + (chosen ? ' chosen' : ''));
             b.type = 'button';
-            const slot = replacementSlot(this.draft, this.vest, i);
-            const denied = !chosen && slot < 0 && (this.draft.length >= MAX_SLOTS || cost + w.cost > BUDGET);
+            const slot = replacementSlot(this.draft, this.vest, i, this.free);
+            const denied = !chosen && slot < 0 && (this.draft.length >= MAX_SLOTS || !this.free && cost + w.cost > BUDGET);
             b.setAttribute('aria-disabled', String(denied));
             b.classList.toggle('denied', denied);
             b.setAttribute('aria-pressed', String(chosen));
             const head = el('div', 'weapon-card-head');
-            head.append(el('small', 'weapon-role', w.blast ? w.role + ' · SEM PEN.' : w.role), el('small', 'shop-price', `${w.cost} CR`));
+            head.append(el('small', 'weapon-role', w.blast ? w.role + ' · SEM PEN.' : w.role), el('small', 'shop-price', this.free ? 'GRÁTIS' : `${w.cost} CR`));
             const stat = el('div', 'weapon-card-stats');
             for (const [label, value] of [['DANO', w.pellets ? `${w.damage} × ${w.pellets}` : w.damage], ['PENTE', w.mag], ['RECARGA', w.reloadPerShell ? `${(w.reloadStart + w.reloadPerShell + w.reloadEnd).toFixed(2)}–${w.reload.toFixed(2)} s` : `${w.reload.toFixed(2)} s`], ['MOBILIDADE', `${Math.round(w.speed * 100)}%`], ['RESERVA', w.reserve], ...(w.blast ? [['RAIO', `${w.blast.toFixed(3).replace('.', ',')} m`]] : [['PENETRAÇÃO', PENETRATION_LABELS[w.penetration]]])]) {
                 const cell = el('span', 'weapon-stat');
@@ -161,7 +162,7 @@ export class ShopUI {
                 }
                 const next = chosen ? this.draft.filter(n => n !== i) :
                     slot >= 0 ? this.draft.map((n, k) => k === slot ? i : n) : [...this.draft, i];
-                if (!next.length || validLoadout(next, this.vest)) {
+                if (!next.length || validLoadout(next, this.vest, this.free)) {
                     uiCue(chosen ? 'remove' : 'equip');
                     this.draft = next;
                     this.render();
@@ -175,7 +176,7 @@ export class ShopUI {
             const permanent = i === MAX_SLOTS, id = permanent ? KNIFE : this.draft[i], row = el('div', 'shop-slot' + (permanent ? ' permanent' : ''));
             row.append(el('small', '', permanent ? `${KNIFE_KEY} / PERMANENTE` : `${i + 1} / ARMA`));
             if (id != null) {
-                row.append(thumbnail(WEAPONS[id]), el('strong', '', WEAPONS[id].name), el('small', '', permanent ? 'GRÁTIS · +18% MOBILIDADE' : `${WEAPONS[id].cost} CR`));
+                row.append(thumbnail(WEAPONS[id]), el('strong', '', WEAPONS[id].name), el('small', '', permanent ? 'GRÁTIS · +18% MOBILIDADE' : this.free ? 'GRÁTIS' : `${WEAPONS[id].cost} CR`));
                 if (!permanent) {
                     const remove = el('button', 'slot-remove', 'REMOVER');
                     remove.type = 'button';
@@ -195,9 +196,9 @@ export class ShopUI {
         if (panel) {
             panel.replaceChildren();
             for (const [v, name] of ['SEM COLETE', 'LEVE · 25 HP', 'PESADO · 50 HP'].entries()) {
-                const b = el('button', 'secondary' + (v === this.vest ? ' chosen' : ''), `${name} · ${v} CR`);
+                const b = el('button', 'secondary' + (v === this.vest ? ' chosen' : ''), this.free ? name : `${name} · ${v} CR`);
                 b.type = 'button';
-                const denied = cost - this.vest + v > BUDGET;
+                const denied = !this.free && cost - this.vest + v > BUDGET;
                 b.setAttribute('aria-disabled', String(denied));
                 b.classList.toggle('denied', denied);
                 b.setAttribute('aria-pressed', String(v === this.vest));

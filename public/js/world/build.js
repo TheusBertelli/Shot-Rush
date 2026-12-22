@@ -111,7 +111,7 @@ export function buildWorld(scene, map, profile, { legacy = false, optimize = tru
         for (let i = 0; i < 3; i++) marksList.push([ramp.x, low + sign * (.28 + i * .39), ramp.w * (.86 - i * .19), .14]);
     }
     for (const side of [-1, 1]) {
-        marksList.push([0, side * (d - 4.8), map.width - 5, .1]);
+        if (!map.baseDepth) marksList.push([0, side * (d - 4.8), map.width - 5, .1]);
         for (let i = 0; i < 6; i++)
             marksList.push([side * (w - 1.7), (i - 2.5) * (map.depth - 5) / 6, .09, (map.depth - 8) / 7]);
     }
@@ -131,6 +131,22 @@ export function buildWorld(scene, map, profile, { legacy = false, optimize = tru
         const sp = (map.tdmSpawns ?? map.spawns).filter(s => s.team === team);
         if (!sp.length)
             continue;
+        if (map.baseDepth) {
+            const sign = Math.sign(sp[0].z), boundary = sign * (d - map.baseDepth);
+            const lane = new THREE.InstancedMesh(markerGeo, new THREE.MeshBasicMaterial({ color }), 18);
+            const stripe = (i, x, z, width, length) => {
+                dummy.position.set(x, .024, z);
+                dummy.scale.set(width, length, 1);
+                dummy.updateMatrix();
+                lane.setMatrixAt(i, dummy.matrix);
+            };
+            stripe(0, 0, boundary, map.width - 1, .18);
+            stripe(1, 0, boundary + sign * .38, map.width - 1, .06);
+            for (let i = 0; i < 16; i++)
+                stripe(2 + i, ((i + .5) / 16 - .5) * (map.width - 1), boundary + sign * .76, .42, .42);
+            lane.name = 'spawn-boundary-' + team;
+            group.add(lane);
+        }
         const pads = new THREE.InstancedMesh(new THREE.RingGeometry(.65, .78, 32), new THREE.MeshStandardMaterial({ color, roughness: .9, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -3 }), sp.length);
         dummy.scale.set(1, 1, 1);
         sp.forEach((s, i) => {

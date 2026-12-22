@@ -1,22 +1,31 @@
-# Shot Rush 2.1.2
+# Shot Rush 2.2.0
 
 **Estagiario da Silva**
 
-## Dez abates na mesma vida
+## Duelo em Relay e Kiln
 
-O emblema muda a cada abate. As asas se abrem ao redor da caveira e a coroa aparece no quinto nível. O décimo recebe o emblema dourado completo. A sequência continua depois do décimo e só volta ao início na próxima vida ou partida.
+Escolha 1v1 ou 2v2. Use **B** durante os oito segundos de preparação para montar seu kit gratuitamente. A barreira cai e o último lado em pé ganha a rodada. Ao marcar um ponto, as equipes trocam de lado. Vence quem chegar a dez pontos.
 
-O nome da vítima fica preso à faixa do título. Medalhas e assistências aparecem logo abaixo, sem deslocar o emblema. Quem usa movimento reduzido vê a arte de cada nível sem a animação.
+Na LAN, use **Buscar Duelo 2v2**. Deixe o código em branco para entrar sozinho. Para reservar a vaga do parceiro, combinem o mesmo código e entrem no mesmo servidor. No Solo, os bots completam as equipes.
 
-## Trilha de combate
+## Salas e mapas
 
-Os dez temas combinam cordas, percussão e metais. Se outro abate chegar antes do final da música, a trilha anterior perde volume rapidamente. Uma explosão com várias vítimas toca acentos breves antes do tema da última eliminação.
+Abra **Modo de jogo** para escolher entre quatro formatos. Os pontos na prévia mostram onde os jogadores nascem. Ajuste os valores com as setas ou digite diretamente. Ligue **Ativar bots** para ajustar o limite e a dificuldade. Na LAN, cada pessoa ocupa uma vaga antes dos bots.
 
-Na instalação pelo código-fonte, abra o [laboratório de áudio](http://127.0.0.1:3000/labs/audio-preview.html#streaks) com o servidor ligado. Selecione o banco oficial para ouvir os dez temas. Escolha um número ou clique em **Reproduzir de 1 a 10**.
+## Retorno ao combate
 
-## Atualização
+Os dois mata-matas têm retorno em 1,5 segundo. O brilho ao redor do personagem marca o período de imunidade.
 
-Extraia o patch na raiz do código-fonte da versão anterior, onde fica o arquivo `package.json`. Reinicie o servidor e atualize as páginas do host e dos convidados. O patch de código não modifica executáveis já compilados. Consulte o [relatório de validação](docs/releases/2.1.2.md).
+- **Todos contra todos** procura posições protegidas afastadas do último abate e próximas da ação. Você tem até oito segundos de imunidade. Mover-se ou atacar encerra a proteção.
+- **Equipes** leva você de volta à sua base. A proteção termina ao sair ou após 15 segundos. Se continuar lá, sofrerá 10 de dano a cada meio segundo até sair.
+
+## Arsenal
+
+As oito armas de fogo ganharam sons próprios para as etapas de recarga. As armas e a faca receberam ajustes de proporção, materiais e detalhes em primeira e terceira pessoa.
+
+## Atualização do código-fonte
+
+Extraia o patch sobre a raiz da 2.1.2, na pasta de `package.json`. Substitua os arquivos. A extração do ZIP mantém os arquivos obsoletos. Na raiz do projeto, execute `python -B tools/maintenance/cleanup_legacy_audio.py --apply` para retirar as cópias antigas verificadas. Reinicie o servidor e recarregue todos os clientes. O patch não atualiza executáveis já compilados. Consulte o [relatório de validação](docs/releases/2.2.0.md).
 
 ## Downloads
 

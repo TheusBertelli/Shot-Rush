@@ -5,9 +5,9 @@ import { VANGUARD_SURFACE } from './contract.js';
 // A complete strip can change color at a seam without overlapping two closed solids.
 export const finish = Object.freeze({
     ...VANGUARD_SURFACE,
-    ink: 0x10161e, gunmetal: 0x384652, glint: 0x879aa8, pearl: 0xc2cfd1,
-    honey: 0xffbd69, copper: 0xa45128, walnut: 0x693827, grain: 0xb2673b,
-    ochre: 0xc89354, moss: 0x556452, sage: 0x899276, ice: 0x7dd6e3
+    ink: 0x0c1015, gunmetal: 0x303940, glint: 0x81888a, pearl: 0xb9c3c6,
+    honey: 0xe7a75e, copper: 0x934d32, walnut: 0x583126, grain: 0x935031,
+    ochre: 0xb98251, moss: 0x4f5844, sage: 0x848871, ice: 0x7dd6e3
 });
 
 const octagon = [
@@ -49,7 +49,19 @@ function bands(g, rings, colors, caps = true) {
     if (caps) polygon(g, rings.at(-1), tone(colors.length - 1, -1), true);
 }
 
+// Lateral envelopes for the two rigs, applied to every fitted component
+// before flat normals and LOD buffers are built. Keep Z, sights and tips fixed.
+const widths = {
+    smg: [.91, .93], pistol: [.87, .90], sniper: [.965, .95], lmg: [.96, .95],
+    launcher: [.985, .98], shotgun: [.92, .94], rifle: [.93, .94], laser: [.945, .95], knife: [.96, .95]
+};
 export class ArsenalProfile extends ProfileGeometry {
+    fit(kind, world = false) {
+        const width = widths[kind][world ? 1 : 0];
+        for (let k = 0; k < this.positions.length; k += 3)
+            this.positions[k] *= width;
+    }
+
     // [z, half width, bottom, top, optional x] in the animated parent's space.
     shell(rows, colors, outline = octagon) {
         const rings = rows.map(([z, w, low, high, x = 0]) =>

@@ -21,7 +21,9 @@ import { shotSpread, WEAPONS, DEFAULT_LOADOUT, validLoadout, isScoped, restoreLo
 import { footMaterial } from './world/surfaces.js';
 import { sessionAudio } from './audio/session.js';
 import { loadMap, chooseSpawn, mapKey } from './world/map.js';
-import { drawArena } from './ui/arena-preview.js';
+import { buildBarrier, contain } from './gameplay/barrier.js';
+import { matchPicker, botSwitch, numberField } from './ui/match-picker.js';
+import { bindMapStepper, drawArena, mapPosition, arenaSize } from './ui/arena-preview.js';
 import { createPlayer, stepPlayer, FIXED_DT, landingDip, RULES } from './engine/physics.js';
 import { BotSquad } from './entities/bot-ai.js';
 import { SoloMatch, standings, actorColor, teamScores } from './entities/solo.js';
@@ -43,6 +45,7 @@ let disposeCombatGroup, arsenal, targets, viewmodel, effects, combatAccumulator 
 const audio = sessionAudio();
 audio.setMode(true);
 bindPhaseAudio(audio);
+let savedRegular = null, barrier = null;
 let vest = 0, trainingBody = null, loadout = [...DEFAULT_LOADOUT], combatGroup = null, renderedMap = null, mapRequest = 0;
 try {
     const parse = k => {
@@ -70,10 +73,11 @@ bindAction(e => {
 });
 const shop = new ShopUI((ids, v) => {
     if (active && solo && ['locked', 'base'].includes(solo.shopStatus(player.z))) return;
+    if (solo?.duel && !savedRegular) savedRegular = { loadout, vest };
     loadout = ids;
     vest = v;
     try {
-        localStorage.setItem('afterglow.vest', String(v));
+        if (!solo?.duel) localStorage.setItem('afterglow.vest', String(v));
     }
     catch {
     }
@@ -90,7 +94,7 @@ const shop = new ShopUI((ids, v) => {
         }
     }
     try {
-        localStorage.setItem('afterglow.loadout.v2', JSON.stringify(serializeLoadout(loadout)));
+        if (!solo?.duel) localStorage.setItem('afterglow.loadout.v2', JSON.stringify(serializeLoadout(loadout)));
     }
     catch {
     }
@@ -115,7 +119,7 @@ function openShop() {
     input.clear();
     pendingAction = {};
     show('pause', false);
-    shop.open(loadout, active, vest);
+    shop.open(loadout, active, vest, !!solo?.duel);
     if (active && solo) {
         const status = solo.shopStatus(player.z);
         shop.setLocked(status === 'locked' || status === 'base');
@@ -124,6 +128,7 @@ function openShop() {
             status === 'respawn' ? 'Equipamento para o próximo renascimento.' :
             solo.mode === 'tdm' ? 'Na base até o primeiro ataque.' : 'Troca imediata até o primeiro ataque.';
     }
+    if (solo?.duel) $('shop-note').textContent = solo.duel.phase === 'equip' ? 'Arsenal gratuito' : 'Troca na próxima rodada';
     show('shop', true);
     if (input.locked)
         input.release();
@@ -251,7 +256,8 @@ function updateSoloHud() {
 function respawnPlayer() {
     clearLifeFeedback();
     audio.resetConfirmations();
-    player = createPlayer(squad.spawnPoint(squad.items.filter(b => b.hp > 0), solo.proxy.team, solo.proxy));
+    if (solo.duel) squad.swap = solo.duel.number % 2 === 0;
+    player = createPlayer(squad.spawnPoint(solo.duel ? [] : squad.items.filter(b => b.hp > 0), solo.proxy.team, solo.proxy));
     player.team = solo.proxy.team;
     eye = player.height - RULES.eyeOffset;
     fov = settings.fov;
@@ -267,6 +273,13 @@ function respawnPlayer() {
     resetDamage(damageFlash);
     wasGrounded = true;
     solo.sync(player);
+    if (solo.duel) {
+        const placed = [];
+        for (const b of squad.items) {
+            squad.spawn(b, solo.proxy, placed);
+            placed.push(b);
+        }
+    }
 }
 function endSolo() {
     clearLifeFeedback();
@@ -280,7 +293,7 @@ function endSolo() {
     show('scoreboard', false);
     clearTimeout(resultTimer);
     resultStyle('match-end', solo.outcome);
-    presentResult(resultModel({ mode: solo.mode, map: map.name, rows: solo.results, scores: solo.scores, team: 'blue', outcome: solo.outcome }), { audio, finish: () => {
+    presentResult(resultModel({ mode: solo.mode, duelSize: solo.duelSize, map: map.name, rows: solo.results, scores: solo.scores, team: 'blue', outcome: solo.outcome }), { audio, finish: () => {
             if (active && solo?.ended) {
                 phaseView(null);
                 show('match-end', true);
@@ -305,8 +318,8 @@ function updateBoard(force = false) {
         return;
     boardClock = .12;
     const rows = solo.ended ? solo.results : standings(arsenal.kills, solo.deaths, squad.items, solo.mode === 'ffa' && solo.options.overtime, solo.proxy), you = rows.find(p => p.player), tdm = solo.mode === 'tdm';
-    const scores = teamScores(arsenal.kills, squad.items), clock = `${Math.floor(Math.ceil(solo.left) / 60)}:${String(Math.ceil(solo.left) % 60).padStart(2, '0')}`;
-    const sig = JSON.stringify([clock, solo.extra, solo.limit, rows.map(p => [p.id, p.kills, p.deaths, p.rank, p.assists, p.ffa]), tdm]);
+    const scores = solo.duel ? solo.scores : teamScores(arsenal.kills, squad.items), clock = solo.duel ? "R" + solo.duel.number : `${Math.floor(Math.ceil(solo.left) / 60)}:${String(Math.ceil(solo.left) % 60).padStart(2, '0')}`;
+    const sig = JSON.stringify([clock, scores, solo.extra, solo.limit, rows.map(p => [p.id, p.kills, p.deaths, p.rank, p.assists, p.ffa]), tdm]);
     if (force || sig !== boardSignature) {
         boardSignature = sig;
         topScore({ rows, isSelf: p => p.player, color: actorColor, clock: solo.extra ? `PRORR. ${clock}` : clock, limit: solo.limit, tdm, scores });
@@ -446,15 +459,18 @@ async function lock() {
 }
 $('phase-enter').onclick = lock;
 function drawMap() {
-    document.querySelector('.map-head small').textContent = `MAPA / ${String($('map-choice').selectedIndex + 1).padStart(2, '0')}`;
-    $('map-title').textContent = map.name;
+    document.querySelector('.map-head small').textContent = mapPosition($('map-choice').value);
+    $('map-title').textContent = map.name.split(' / ')[0];
     $('preview-layout').textContent = map.layoutMode === 'tdm' ? 'MATA-MATA EM EQUIPE' : 'TODOS CONTRA TODOS';
-    $('map-size').textContent = `${map.width} × ${map.depth} M`;
+    $('map-size').textContent = arenaSize(map);
+    $('spawn-key').textContent = map.layoutMode === 'tdm' ? 'Bases de surgimento' : 'Pontos de surgimento';
+    $('spawn-key').classList.toggle('team-map', map.layoutMode === 'tdm');
+    if (map.duel) $('preview-layout').textContent = 'Duelo';
     const notes = document.getElementById('map-description');
     if (notes)
         notes.textContent = (map.tags || []).join(' · ');
     const preview = $('map-preview');
-    drawArena(preview, map, $('mode-choice').value);
+    drawArena(preview, map, $('mode-choice').value, Number($('duel-size').value));
     if (preview.dataset.ready === 'true' && !settings.reducedMotion && !matchMedia('(prefers-reduced-motion: reduce)').matches && !document.getElementById('menu').hidden) {
         preview.getAnimations().forEach(a => a.cancel());
         preview.animate([{ opacity: .7, transform: 'scale(.99)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 210, easing: 'cubic-bezier(.22,1,.36,1)' });
@@ -472,6 +488,7 @@ function reset() {
     if (arsenal)
         arsenal.setLoadout(!solo && targets?.config?.weapon >= 0 ? [targets.config.weapon] : loadout);
     solo?.reset();
+    if (squad) squad.swap = false;
     player = createPlayer(solo ? squad.spawnPoint([], solo.proxy.team) : chooseSpawn(map));
     if (solo) {
         player.team = solo.proxy.team;
@@ -578,10 +595,12 @@ async function start() {
         combatGroup = new THREE.Group();
         renderer.scene.add(combatGroup);
         const mode = $('mode-choice').value, botsMode = !['training', 'moving'].includes(mode), tdm = mode === 'tdm';
-        solo = botsMode ? new SoloMatch({ vest, mode: tdm ? 'tdm' : 'ffa', seconds: Number($('match-time').value), limit: Number($('match-limit').value), respawnSeconds: Number($('match-respawn').value), spawnProtection: $('match-protection').value === 'true', overtime: $('match-overtime').value === 'true' }) : null;
-        squad = botsMode ? new BotSquad(map, Number($('bot-count').value), $('bot-difficulty').value, botEvent, Math.random, tdm ? 'tdm' : 'ffa', { respawnSeconds: Number($('match-respawn').value), spawnProtection: $('match-protection').value === 'true' }) : null;
-        targets = squad ? new BotVisuals(combatGroup, squad.items) : new Targets(combatGroup, map, false);
-        $('hud-mode').textContent = tdm ? 'MATA-MATA EM EQUIPE / 3V3' : botsMode ? 'MATA-MATA LIVRE / FFA' : 'CAMPO DE TREINO';
+        const duelSize = tdm ? Number($('duel-size').value) : 0;
+        solo = botsMode ? new SoloMatch({ vest, duelSize, mode: tdm ? 'tdm' : 'ffa', seconds: 60 * Number($('match-time').value), limit: Number($('match-limit').value), overtime: $('match-overtime').value === 'true' }) : null;
+        squad = botsMode ? new BotSquad(map, Number($('bot-count').value), $('bot-difficulty').value, botEvent, Math.random, tdm ? 'tdm' : 'ffa', { duelSize, disabled: !soloBots, teamBots: Number(botQuantity.value) }) : null;
+        barrier = duelSize ? buildBarrier(THREE, combatGroup, map) : null;
+        targets = squad ? new BotVisuals(combatGroup, squad.items, { respawnSeconds: 1.5 }) : new Targets(combatGroup, map, false);
+        $('hud-mode').textContent = duelSize ? 'DUELO ' + duelSize + 'v' + duelSize : tdm ? 'MATA-MATA EM EQUIPE / 3V3' : botsMode ? 'MATA-MATA LIVRE / FFA' : 'CAMPO DE TREINO';
         if (!viewmodel)
             viewmodel = new ViewModel();
         viewmodel.setOperator(solo?.proxy ?? null);
@@ -591,6 +610,7 @@ async function start() {
         effects.limit = settings.reducedMotion ? 2 : particleLimit(settings);
         effects.setBloomMode(settings.bloom);
         arsenal = new Arsenal(map, targets.items, combatEvent, Math.random, loadout);
+        arsenal.free = !!duelSize;
         arsenal.autoReload = settings.autoReload;
         arsenal.trainingRefill = !botsMode;
         syncSlots();
@@ -641,6 +661,10 @@ $('leave').onclick = () => {
     show('match-end', false);
     show('scoreboard', false);
     show('respawn-notice', false);
+    if (savedRegular) {
+        ({ loadout, vest } = savedRegular);
+        savedRegular = null;
+    }
     solo = null;
     squad = null;
     resetCombatHUD();
@@ -674,6 +698,35 @@ $('match-retry').onclick = () => {
 };
 $('match-leave').onclick = () => $('leave').click();
 let lastMatchMode = 'bots';
+const botQuantity = numberField($('bot-count'), 1, 8);
+numberField($('match-limit'), 5, 200);
+numberField($('match-time'), 1, 30, 60);
+let soloBots = true, ffaCount = 7, teamBots = 5, lastGroup = 'ffa';
+const soloSize = $('duel-size'), botGroup = $('bot-options');
+matchPicker($('combat-mode-label'), $('mode-choice'), soloSize, $('map-choice'), true);
+const soloToggle = botSwitch(botGroup, true, false, on => {
+    soloBots = on;
+    refreshSoloOptions();
+});
+for (const key of ['bot-count', 'bot-difficulty']) botGroup.append($(key).closest('label'));
+function refreshSoloOptions() {
+    const tdm = $('mode-choice').value === 'tdm', duel = tdm && Number(soloSize.value) > 0;
+    for (const id of ['match-time', 'match-limit', 'match-overtime']) $(id).closest('label').hidden = duel;
+    const group = duel ? 'duel' : tdm ? 'tdm' : 'ffa';
+    if (lastGroup === 'ffa') ffaCount = Number(botQuantity.value);
+    if (lastGroup === 'tdm') teamBots = Number(botQuantity.value);
+    lastGroup = group;
+    botQuantity.max = tdm ? '5' : '8';
+    botQuantity.value = duel ? 2 * Number(soloSize.value) - 1 : tdm ? teamBots : ffaCount;
+    botQuantity.disabled = !soloBots || duel;
+    botQuantity.closest('label').hidden = duel;
+    $('bot-difficulty').disabled = !soloBots && !duel;
+    soloToggle.disabled = duel;
+    soloToggle.setAttribute('aria-checked', String(duel || soloBots));
+    show('team-note', tdm);
+    $('team-note').textContent = duel ? 'Primeiro a 10 rodadas · Arsenal gratuito' :
+        soloBots ? 'Equipes equilibradas automaticamente' : 'Exploração livre';
+}
 $('mode-choice').onchange = () => {
     const mode = $('mode-choice').value;
     if (mode === 'tdm' && lastMatchMode === 'bots' && $('match-limit').value === '50')
@@ -683,8 +736,7 @@ $('mode-choice').onchange = () => {
     if (mode === 'tdm' || mode === 'bots')
         lastMatchMode = mode;
     show('bot-options', !['training', 'moving'].includes(mode));
-    $('bot-count').disabled = mode === 'tdm';
-    show('team-note', mode === 'tdm');
+    refreshSoloOptions();
 };
 $('settings-open').onclick = () => {
     returnToPause = false;
@@ -724,6 +776,7 @@ async function selectMap() {
     }
 }
 $('map-choice').onchange = selectMap;
+bindMapStepper(document.querySelector('.map-preview'), () => $('map-choice'));
 $('mode-choice').addEventListener('change', selectMap);
 selectMap();
 const emptyRockets = [];
@@ -796,6 +849,19 @@ function frame(now) {
         while (combatAccumulator >= FIXED_DT) {
             visualPose.beforeStep(player);
             const stepAlive = solo ? solo.hp > 0 : (trainingBody?.hp ?? 100) > 0;
+            if (solo?.duel && solo.duel.phase !== 'fight') {
+                if (solo.duel.phase === 'equip') {
+                    const command = input.sample(settings.sprint);
+                    command.speedScale = mobility(arsenal.weapon, false, solo.proxy.vest);
+                    stepPlayer(player, command, map, FIXED_DT);
+                    contain(player, Math.sign(solo.baseZ) * map.barrier);
+                    solo.sync(player);
+                }
+                solo.tick(FIXED_DT, arsenal.kills, respawnPlayer, squad.items, arsenal);
+                pendingAction = {};
+                combatAccumulator -= FIXED_DT;
+                continue;
+            }
             if (stepAlive) {
                 const body = solo?.proxy || trainingBody;
                 if (body?.tagPending) {
@@ -831,7 +897,7 @@ function frame(now) {
                     arsenal.tick(FIXED_DT, pendingAction, player, [player.x, player.y + eye, player.z]);
                 else
                     arsenal.advanceProjectiles(FIXED_DT);
-                solo.tick(FIXED_DT, arsenal.kills, respawnPlayer, squad.items);
+                solo.tick(FIXED_DT, arsenal.kills, respawnPlayer, squad.items, arsenal);
                 if (solo.ended) {
                     updateSoloHud();
                     updateCombatHud(false);
@@ -915,6 +981,7 @@ function frame(now) {
         effects.flush();
         const watching = solo?.mode === 'tdm' && solo.hp <= 0 && solo.respawn < 1.4 ? squad.items.find(b => b.team === 'blue' && b.hp > 0) : null;
         spectatorNotice(watching);
+        if (barrier) barrier.visible = solo?.duel?.phase === 'equip';
         const cameraPlayer = watching ? followAlly(map, watching) : unlocked && alive ? visualPose.sample(player, combatAccumulator / FIXED_DT) : player, cameraEye = watching ? 0 : !alive ? fallingEye(eye, solo?.respawn ?? trainingBody?.respawn ?? 2, solo?.options.respawnSeconds) : cameraPlayer.height - RULES.eyeOffset - (settings.reducedMotion ? 0 : landingDip(player));
         const shake = effects.cameraShake(cameraPlayer, dt, settings.reducedMotion || !alive);
         const visualCamera = Object.assign(cameraScratch, cameraPlayer);

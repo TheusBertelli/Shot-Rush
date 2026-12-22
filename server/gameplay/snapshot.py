@@ -11,9 +11,14 @@ def build_shared_snapshot(self):
         player = {key: actor[key] for key in PLAYER_FIELDS}
         if 'awaitingEntry' in actor:
             player.update(awaitingEntry=actor['awaitingEntry'], shop=self.loadout_status(actor))
+        if self.duel and self.duel.phase == 'equip':
+            player['barrierZ'] = math.copysign(self.map['barrier'], actor['spawnHistory'][0]['z'])
+        if actor.get('inSpawn') and actor['protect'] <= 0 and actor['hp'] > 0:
+            player['baseWarning'] = True
         if actor['hp'] <= 0:
             player.update(fallX=actor.get('fallX', 0), fallZ=actor.get('fallZ', 0))
         if actor.get('ffa') is not None:
             player['ffa'] = ffa_stats(actor)
         players.append(player)
-    return dict(t = 'snapshot', tick = self.tick, left = self.left, overtime = self.extra, prepare = self.prepare, prepareSecond = max(0, math.ceil(self.prepare-1e-8)), players = players, scores = self.scores, ended = self.ended, winner = self.winner, reason = getattr(self, 'reason', ''), restart = self.restart, events = self.events, rockets = [dict(id = q['id'], pos = q['pos'], direction = q['d']) for q in self.rockets])
+    extra = {'duel': self.duel.state()} if self.duel else {}
+    return dict(**extra, t = 'snapshot', tick = self.tick, left = self.left, overtime = self.extra, prepare = self.prepare, prepareSecond = max(0, math.ceil(self.prepare-1e-8)), players = players, scores = self.scores, ended = self.ended, winner = self.winner, reason = getattr(self, 'reason', ''), restart = self.restart, events = self.events, rockets = [dict(id = q['id'], pos = q['pos'], direction = q['d']) for q in self.rockets])

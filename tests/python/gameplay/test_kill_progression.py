@@ -8,7 +8,10 @@ from server.rooms import settings
 class KillProgression(unittest.TestCase):
     def make_match(self, mode):
         players = [dict(id=i, nick=i, team='blue' if i == 'a' else 'red') for i in 'abc']
-        return Match(settings(dict(mode=mode, bots=0, spawnProtection=False)), players)
+        match = Match(settings(dict(mode=mode, bots=0, spawnProtection=False)), players)
+
+        for actor in match.actors.values(): actor["protect"] = 0
+        return match
 
     def test_timed_and_life_counts_are_independent(self):
         for mode in ('ffa', 'tdm'):

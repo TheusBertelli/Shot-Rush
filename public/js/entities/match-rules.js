@@ -1,7 +1,22 @@
 // Shared match policy; keep in sync with server/match_rules.py.
 export const OVERTIME_SECONDS = 60;
 export function matchOptions(o = {}) {
-    return { respawnSeconds: (typeof o.respawnSeconds === 'number' || typeof o.respawnSeconds === 'string') && [1, 2, 3, 5].includes(Number(o.respawnSeconds)) ? Number(o.respawnSeconds) : 2, spawnProtection: o.spawnProtection === false || o.spawnProtection === 'false' ? 0 : o.spawnProtection === true || o.spawnProtection === 'true' ? 1.5 : 2, overtime: o.overtime === true || o.overtime === 'true' };
+    const team = o.mode === 'tdm', duel = team && !!o.duelSize;
+    return { respawnSeconds: 1.5, spawnProtection: duel ? 0 : team ? 15 : 8,
+        overtime: !duel && (o.overtime === true || o.overtime === 'true') };
+}
+export function tickBase(body, dt, hurt) {
+    if (!body.inSpawn) return;
+    if (Math.abs(body.z - body.baseZ) > 5) {
+        body.inSpawn = false;
+        body.protect = 0;
+    } else if (body.protect <= 1e-8) {
+        body.penalty += dt;
+        if (body.penalty >= .5 - 1e-8) {
+            body.penalty = 0;
+            hurt.hurt(body, 10, hurt.weapon, true);
+        }
+    }
 }
 export function matchDecision({ scores, left, limit, overtime, extra }) {
     const top = Math.max(0, ...scores), leaders = scores.filter(v => v === top).length;

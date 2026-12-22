@@ -137,7 +137,13 @@ export class BotVisuals {
             const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false }));
             label.scale.set(1.15, .29, 1);
             scene.add(label);
-            b.visual = { root, body, hips, belt, chest, shell, neck, head, helmet, legs, arms, aim, gun, weapons, weaponGroups, flash, flashPiece, label, ctx, texture, palette, last: '', flashLeft: 0, team, motion: createChoreography(), pose: {}, pelvisPose: {}, magAnchor: new THREE.Vector3(), magTarget: new THREE.Vector3(), magRotation: new THREE.Quaternion(), magEuler: new THREE.Euler(), handTarget: new THREE.Vector3(), mechTarget: new THREE.Vector3() };
+            const shield = new THREE.Mesh(new THREE.CapsuleGeometry(.47, 1, 3, 10),
+                new THREE.MeshBasicMaterial({ transparent: true, opacity: .24, depthWrite: false,
+                    color: 0x73eaff, side: THREE.BackSide }));
+            shield.name = 'spawn-immunity';
+            shield.visible = false;
+            scene.add(shield);
+            b.visual = { shield, root, body, hips, belt, chest, shell, neck, head, helmet, legs, arms, aim, gun, weapons, weaponGroups, flash, flashPiece, label, ctx, texture, palette, last: '', flashLeft: 0, team, motion: createChoreography(), pose: {}, pelvisPose: {}, magAnchor: new THREE.Vector3(), magTarget: new THREE.Vector3(), magRotation: new THREE.Quaternion(), magEuler: new THREE.Euler(), handTarget: new THREE.Vector3(), mechTarget: new THREE.Vector3() };
             b.visual.movement = reference1j ? null : new OperatorMotion();
             if (Math.max(...Object.values(weapons).map(w => w.length)) > MAX_PARTS)
                 throw Error('Limite de peças do personagem excedido');
@@ -212,6 +218,13 @@ export class BotVisuals {
                 v.localGlow.energy.visible = false;
             }
             v.label.visible = !b.awaitingEntry && !dead && b.connected !== false && (!player || Math.hypot(b.x - player.x, b.z - player.z) < 26);
+            v.shield.visible = !dead && b.protect > 0 && b.connected !== false && !b.awaitingEntry;
+            if (v.shield.visible) {
+                const h = b.height || 1.8;
+                v.shield.position.set(b.x, b.y + h / 2, b.z);
+                v.shield.scale.y = (h + .18) / 1.94;
+                v.shield.material.opacity = .28 + .075 * Math.sin(6 * b.protect);
+            }
             const movement = v.movement;
             if (b.awaitingEntry || b.connected === false || (dead && !(b.respawn > 0))) {
                 v.poseCurrent = false;

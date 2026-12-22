@@ -4,6 +4,7 @@ from collections import deque
 from .match import Match, MAPS, DIFF, valid_kit, num
 from .outbox import Outbox
 from .match_rules import match_options
+from .gameplay.duel import ARENAS, TARGET
 
 def settings(data):
     if not isinstance(data, dict):
@@ -11,8 +12,19 @@ def settings(data):
     mode = data.get('mode') if data.get('mode') in ('ffa', 'tdm') else 'ffa'
     def integer(k, default, lo, hi):
         return max(lo, min(hi, int(num(data.get(k), default))))
-    capacity = 6 if mode == 'tdm' else integer('maxPlayers', 8, 2, 9)
-    return dict(mode = mode, map = data.get('map') if isinstance(data.get('map'), str) and data.get('map') in MAPS else 'foundry', maxPlayers = capacity, bots = integer('bots', 4, 0, capacity-1), difficulty = data.get('difficulty') if isinstance(data.get('difficulty'), str) and data.get('difficulty') in DIFF else 'medium', limit = integer('limit', 15, 5, 200), seconds = integer('seconds', 300, 60, 1800), respawnSeconds = match_options(data)['respawnSeconds'], spawnProtection = data.get('spawnProtection') if type(data.get('spawnProtection')) is bool else True if data.get('spawnProtection') == 'true' else False if data.get('spawnProtection') == 'false' else None, overtime = match_options(data)['overtime'])
+    size = integer('duelSize', 0, 0, 2) if mode == 'tdm' else 0
+    capacity = size*2 or (6 if mode == 'tdm' else integer('maxPlayers', 8, 2, 9))
+    choices = ARENAS if size else MAPS
+    arena = data.get('map')
+    if not isinstance(arena, str) or arena not in choices:
+        arena = next(iter(choices))
+    opts = match_options(dict(mode=mode, duelSize=size, overtime=data.get('overtime')))
+    return dict(mode=mode, duelSize=size, map=arena, maxPlayers=capacity,
+                bots=integer('bots', 4, 0, capacity-1),
+                difficulty=data['difficulty'] if isinstance(data.get('difficulty'), str) and data['difficulty'] in DIFF else 'medium',
+                limit=TARGET if size else integer('limit', 15, 5, 200),
+                seconds=0 if size else integer('seconds', 300, 60, 1800), **opts)
+
 def name(v, default):
     return ''.join(c for c in v if c.isprintable()).strip()[: 24] or default if isinstance(v, str) else default
 class Room:
@@ -25,10 +37,35 @@ class Room:
         self.match = None
         self.chat = deque(maxlen = 60)
         self.chat_seq = 0
+    def duo_plan(self, entrant, code):
+        # Reserve the second seat of a private pair, without publishing the code.
+        groups, singles = {}, []
+        for member, key in [(k, v.get('pair')) for k, v in self.members.items()] + [(entrant, code)]:
+            if key:
+                groups.setdefault(key, []).append(member)
+            else:
+                singles.append(member)
+        if len(groups)*2 + len(singles) > 4 or any(len(pair) > 2 for pair in groups.values()):
+            return None
+        teams = ('blue', 'red')
+        plan = {user: teams[i] for i, pair in enumerate(groups.values()) for user in pair}
+        available = teams[len(groups):]
+        for i, user in enumerate(singles):
+            plan[user] = available[i % len(available)]
+        return plan
+
+    def waiting_pair(self):
+        keys = [m['pair'] for m in self.members.values() if m.get('pair')]
+        return any(keys.count(key) == 1 for key in keys)
+
     def bot_count(self):
         return min(self.settings['bots'], max(0, self.settings['maxPlayers']-len(self.members)))
     def can_start(self):
         connected = [m for m in self.members.values() if m['connected']]
+        if self.waiting_pair():
+            return False
+        if self.settings['duelSize'] and len(connected) + self.bot_count() != self.settings['maxPlayers']:
+            return False
         if not connected:
             return False
         if self.settings['mode'] == 'ffa':
@@ -41,12 +78,12 @@ class Room:
             active.add(team)
         return len(active) == 2
     def state(self):
-        return dict(t = 'room.state', roomId = self.id, name = self.name, hostId = self.host, settings = self.settings, botsEffective = sum(a['bot'] for a in self.match.actors.values()) if self.match else self.bot_count(), canStart = self.can_start(), phase = 'playing' if self.match else 'lobby', players = [{k: m[k] for k in ('id', 'nick', 'team', 'kit', 'vest', 'connected')} for m in self.members.values()])
+        return dict(t = 'room.state', waitingPair=self.waiting_pair(), roomId = self.id, name = self.name, hostId = self.host, settings = self.settings, botsEffective = sum(a['bot'] for a in self.match.actors.values()) if self.match else self.bot_count(), canStart = self.can_start(), phase = 'playing' if self.match else 'lobby', players = [{k: m[k] for k in ('id', 'nick', 'team', 'kit', 'vest', 'connected')} for m in self.members.values()])
     def team(self, requested = None, exclude = None):
         if self.settings['mode'] != 'tdm':
             return None
         n = {t: sum(m['team'] == t and m['id'] != exclude for m in self.members.values()) for t in ('blue', 'red')}
-        return requested if isinstance(requested, str) and requested in n and n[requested] < 3 else min(n, key = n.get)
+        return requested if isinstance(requested, str) and requested in n and n[requested] < (self.settings['duelSize'] or 3) else min(n, key = n.get)
 RECONNECT_SECONDS = 120
 class Hub:
     def __init__(self):
@@ -80,6 +117,9 @@ class Hub:
             return
         r.members.pop(id, None)
         self.sessions.pop(id, None)
+        if r.match and r.match.duel and not r.match.ended:
+            # Voluntary leave or expiry of the reconnect window breaks the format.
+            r.match = None
         if r.match:
             r.match.actors.pop(id, None)
             r.match.rockets = [q for q in r.match.rockets if q['actor']['id'] != id]
@@ -113,7 +153,7 @@ class Hub:
         async def err(code):
             await self.send(ws, {'t': 'error', 'code': code})
         if t == 'room.list':
-            await self.send(ws, dict(t = t, rooms = [dict(id = r.id, name = r.name, mode = r.settings['mode'], map = r.settings['map'], players = len(r.members), botsEffective = sum(a['bot'] for a in r.match.actors.values()) if r.match else r.bot_count(), maxPlayers = r.settings['maxPlayers'], phase = 'playing' if r.match else 'lobby') for r in self.rooms.values()]))
+            await self.send(ws, dict(t = t, rooms = [dict(id = r.id, name = r.name, mode = r.settings['mode'], duelSize = r.settings['duelSize'], map = r.settings['map'], players = len(r.members), botsEffective = sum(a['bot'] for a in r.match.actors.values()) if r.match else r.bot_count(), maxPlayers = r.settings['maxPlayers'], phase = 'playing' if r.match else 'lobby') for r in self.rooms.values()]))
             return id
         if t == 'resume':
             token = msg.get('token')
@@ -152,6 +192,18 @@ class Hub:
             if rr.match:
                 await self.send(ws, dict(t = 'room.start', roomId = rr.id, settings = rr.match.settings, matchId = rr.match_id))
             return id
+        raw_pair = msg.get('pair')
+        pair = (raw_pair.strip().casefold()[:16] or None) if isinstance(raw_pair, str) else None
+        if t == 'room.pair':
+            # Match a solo entrant to the fullest waiting 2v2 lobby on this host.
+            available = [room for room in self.rooms.values() if not room.match
+                         and room.settings['duelSize'] == 2 and room.duo_plan(id, pair) is not None]
+            if available:
+                t = 'room.join'
+                msg = {**msg, 'roomId': max(available, key=lambda room: (bool(pair and any(m.get('pair') == pair for m in room.members.values())), len(room.members))).id}
+            else:
+                t = 'room.create'
+                msg = {**msg, 'settings': dict(mode='tdm', duelSize=2, bots=0), 'name': 'Duelo 2v2'}
         if t in ('room.create', 'room.join'):
             if r:
                 await err('ALREADY_IN_ROOM')
@@ -171,8 +223,19 @@ class Hub:
                     return id
             kit = msg.get('kit')
             vest = msg.get('vest', 0)
-            kit, vest = (kit, vest) if valid_kit(kit, vest) else ([0, 1], 0)
-            r.members[id] = dict(id = id, nick = name(msg.get('nick'), 'Jogador'), team = r.team(msg.get('team')), kit = kit, vest = vest, connected = True)
+            kit, vest = (kit, vest) if valid_kit(kit, vest, r.settings['duelSize']) else ([0, 1], 0)
+            team = r.team(None if r.settings['duelSize'] else msg.get('team'))
+            if r.settings['duelSize'] == 2:
+                plan = r.duo_plan(id, pair)
+                if plan is None:
+                    await err('PAIR_FULL')
+                    return id
+                for user, member in r.members.items():
+                    member['team'] = plan[user]
+                team = plan[id]
+            else:
+                pair = None
+            r.members[id] = dict(pair=pair, id = id, nick = name(msg.get('nick'), 'Jogador'), team = team, kit = kit, vest = vest, connected = True)
             token = secrets.token_urlsafe(24)
             self.sessions[id] = token
             await self.send(ws, dict(t = 'session', id = id, token = token))
@@ -234,14 +297,22 @@ class Hub:
             if len(r.members) > s['maxPlayers']:
                 await err('ROOM_FULL')
                 return id
+            changed = previous_mode != s['mode'] or r.settings['duelSize'] != s['duelSize']
             r.settings = s
-            if previous_mode != s['mode']:
+            if changed:
+                for m in r.members.values():
+                    m['pair'] = None
+                    if not valid_kit(m['kit'], m['vest'], s['duelSize']):
+                        m.update(kit=[0, 1], vest=0)
                 for i, m in enumerate(r.members.values()):
                     m['team'] = ('blue' if i%2 == 0 else 'red') if s['mode'] == 'tdm' else None
             await self.state(r)
         elif t == 'room.team':
             if r.match:
                 await err('MATCH_RUNNING')
+                return id
+            if r.settings['duelSize']:
+                await err('PAIR_FULL')
                 return id
             r.members[id]['team'] = r.team(msg.get('team'), id)
             await self.state(r)
@@ -253,7 +324,7 @@ class Hub:
         elif t == 'room.loadout':
             kit = msg.get('kit')
             vest = msg.get('vest', 0)
-            if not valid_kit(kit, vest):
+            if not valid_kit(kit, vest, r.settings['duelSize']):
                 await err('INVALID_LOADOUT')
                 return id
             if r.match:

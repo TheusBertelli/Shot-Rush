@@ -10,10 +10,11 @@ const localRecoil = { recoilPitch: 0, recoilYaw: 0 };
 import { landingDip, RULES } from '../engine/physics.js';
 import { mouseAngles, canAim } from '../entities/mouse-look.js';
 import { outcomeFor } from '../audio/cues.js';
-import { gameConfirm, gameDialog } from '../ui/native-controls.js?v=2.1.2';
+import { gameConfirm, gameDialog } from '../ui/native-controls.js?v=2.2.0';
 import { presentActorConfirmation, presentAssist, assistDelta } from '../ui/hit-feedback.js';
 import { appendKillFeedWeapon, topScore } from '../ui/score-hud.js';
 import { RoomChat } from '../ui/room-chat.js';
+import { buildBarrier } from '../gameplay/barrier.js';
 import { bindArenaPreview } from '../ui/arena-preview.js';
 import { FireFeedback } from './fire-feedback.js';
 import { castShot, pelletDirections } from '../weapons/ballistics.js';
@@ -60,7 +61,7 @@ window.addEventListener('pageshow', e => {
     }
 });
 let ws = null, myId = null, room = null, token = null, retryAt = 0, retryTimer = null, connected = false, ping = 0, pingAt = 0, pingNo = 0, waitingResume = false, leaveRequested = false, resync = false, lastPacket = 0;
-let vest = 0, kit = [...DEFAULT_LOADOUT];
+let vest = 0, kit = [...DEFAULT_LOADOUT], regularKit = null;
 try {
     kit = restoreLoadout(JSON.parse(localStorage.getItem('afterglow.loadout.v2')), JSON.parse(localStorage.getItem('afterglow.loadout')));
     vest = Number(localStorage.getItem('afterglow.vest')) || 0;
@@ -95,7 +96,7 @@ const chat = new RoomChat(send, () => {
 const notice = t => {
     $('lan-notice').textContent = t;
 };
-const errors = { LOADOUT_LOCKED: 'Troca indisponível nesta vida ou fora da base.', ROOM_UNAVAILABLE: 'Sala cheia, indisponível ou em partida.', ALREADY_IN_ROOM: 'Você já está em uma sala.', HOST_ONLY: 'Apenas o anfitrião pode fazer isso.', ROOM_FULL: 'A capacidade é menor que o número de jogadores.', NEED_PARTICIPANTS: 'Adicione outro jogador ou um bot. No TDM, é necessário ter adversários.', INVALID_LOADOUT: 'Equipamento inválido.', LOADOUT_NEXT_RESPAWN: 'Altere as armas durante a espera do respawn.', RESUME_EXPIRED: 'A reconexão expirou. Entre novamente na sala.', MATCH_RUNNING: 'A partida já começou.', ROOM_LIMIT: 'Limite de salas atingido.' };
+const errors = { PAIR_FULL: 'Dupla fechada. Use outro código.', LOADOUT_LOCKED: 'Troca indisponível nesta vida ou fora da base.', ROOM_UNAVAILABLE: 'Sala cheia, indisponível ou em partida.', ALREADY_IN_ROOM: 'Você já está em uma sala.', HOST_ONLY: 'Apenas o anfitrião pode fazer isso.', ROOM_FULL: 'A capacidade é menor que o número de jogadores.', NEED_PARTICIPANTS: 'Adicione outro jogador ou um bot. No TDM, é necessário ter adversários.', INVALID_LOADOUT: 'Equipamento inválido.', LOADOUT_NEXT_RESPAWN: 'Altere as armas durante a espera do respawn.', RESUME_EXPIRED: 'A reconexão expirou. Entre novamente na sala.', MATCH_RUNNING: 'A partida já começou.', ROOM_LIMIT: 'Limite de salas atingido.' };
 config($('room-config'));
 const updateCreatePreview = bindArenaPreview($('create-preview'), $('room-config'));
 const updateLobbyPreview = bindArenaPreview($('lobby-preview'), $('lobby-config'));
@@ -107,9 +108,16 @@ function identity() {
     }
     catch {
     }
-    return { nick, kit, vest };
+    // A free Duel kit is scoped to its room. Restore the budgeted kit on a new join.
+    if (regularKit && !room) {
+        ({ kit, vest } = regularKit);
+        regularKit = null;
+    }
+    return { nick, kit, vest, pair: $('pair-key').value };
 }
-$('create-room').onclick = () => send('room.create', { ...identity(), name: $('room-name').value, settings: readConfig($('room-config')) });
+$('quick-pair').onclick = () => send('room.pair', identity());
+$('room-config').addEventListener('change', () => show('create-pair', readConfig($('room-config')).duelSize === 2));
+$('create-room').onclick = () => send('room.create', { ...identity(), pair: $('host-pair').value, name: $('room-name').value, settings: readConfig($('room-config')) });
 $('refresh-rooms').onclick = () => send('room.list');
 let configSig = '', configHumans = 0;
 function renderLobby() {
@@ -120,7 +128,7 @@ function renderLobby() {
     show('room-browser', false);
     show('lobby', true);
     $('lobby-title').textContent = room.name;
-    $('lobby-details').textContent = `${room.settings.mode === 'tdm' ? 'Mata-mata em equipes (até 3v3)' : 'Todos contra todos'} · ${room.players.length}/${room.settings.maxPlayers} humanos · ${room.botsEffective ?? 0} bots ativos · ${room.settings.map}`;
+    $('lobby-details').textContent = `${room.settings.duelSize ? 'Duelo ' + room.settings.duelSize + 'v' + room.settings.duelSize : room.settings.mode === 'tdm' ? 'Mata-mata em equipes (até 3v3)' : 'Todos contra todos'} · ${room.players.length}/${room.settings.maxPlayers} humanos · ${room.botsEffective ?? 0} bots ativos · ${room.settings.map}`;
     const list = $('lobby-players');
     list.replaceChildren();
     for (const p of room.players) {
@@ -130,7 +138,7 @@ function renderLobby() {
         el.append(n, text('small', `${p.id === room.hostId ? 'HOST · ' : ''}${p.connected ? 'Conectado' : 'Reconectando'}${p.team ? ' · ' + (p.team === 'blue' ? 'Azul' : 'Vermelha') : ''}`));
         list.append(el);
     }
-    show('team-label', room.settings.mode === 'tdm');
+    show('team-label', room.settings.mode === 'tdm' && !room.settings.duelSize);
     $('team-choice').value = me?.team || 'blue';
     $('team-choice').disabled = room.phase !== 'lobby';
     const sig = JSON.stringify([room.roomId, room.settings, host, room.phase]);
@@ -143,6 +151,9 @@ function renderLobby() {
     }
     updateLobbyActions();
     $('lobby-shop').disabled = room.phase !== 'lobby';
+    if (room.settings.duelSize && !regularKit)
+        regularKit = { kit, vest };
+    if (!room.settings.duelSize) regularKit = null;
     if (me?.kit) {
         kit = [...me.kit];
         vest = me.vest ?? 0;
@@ -156,7 +167,7 @@ function updateLobbyActions() {
     const host = room.hostId === myId, editable = host && room.phase === 'lobby', draft = readConfig($('lobby-config')), dirty = configFields.some(([key]) => draft[key] !== room.settings[key]);
     $('apply-config').disabled = !editable;
     $('start-room').disabled = !editable || dirty || room.canStart === false;
-    $('lobby-note').textContent = !host ? 'Aguardando o anfitrião iniciar.' : dirty && editable ? 'Aplique as configurações antes de iniciar.' : room.canStart === false ? 'Configure bots ou adicione adversários para iniciar.' : 'Somente você pode iniciar e configurar a sala.';
+    $('lobby-note').textContent = !host ? 'Aguardando o anfitrião iniciar.' : dirty && editable ? 'Aplique as configurações antes de iniciar.' : room.waitingPair ? 'Aguardando parceiro com o mesmo código.' : room.canStart === false ? 'Configure bots ou adicione adversários para iniciar.' : 'Somente você pode iniciar e configurar a sala.';
 }
 $('lobby-config').addEventListener('change', updateLobbyActions);
 $('close-room').onclick = () => confirmRoomAction(() => send('room.close'), 'Todos os participantes voltarão ao menu.', 'FECHAR SALA?', 'FECHAR');
@@ -238,7 +249,7 @@ $('retry-connection').onclick = () => {
     else
         connect();
 };
-let map = null, renderer = null, THREE = null, disposeGroup = null, Visuals = null, Effects = null, ViewModel = null, viewmodel = null, effects = null, sceneGroup = null, actorGroup = null, visuals = null, remote = [], roster = [], matchId = null, matchSettings = null, loading = false, epoch = 0, latest = null, buffer = new SnapshotBuffer(), pending = [], seq = 0, player = null, local = null, arsenal = null, acc = 0, last = performance.now(), eye = 1.6, fov = settings.fov, damageFlash = createDamageFeedback(), boardTime = 0, telemetryTime = 0, frames = 0, feed = [], lastBoard = '', generation = null, lastEvent = 0, ended = false, shopping = false, settingsOpen = false, wasGrounded = true;
+let barrier = null, map = null, renderer = null, THREE = null, disposeGroup = null, Visuals = null, Effects = null, ViewModel = null, viewmodel = null, effects = null, sceneGroup = null, actorGroup = null, visuals = null, remote = [], roster = [], matchId = null, matchSettings = null, loading = false, epoch = 0, latest = null, buffer = new SnapshotBuffer(), pending = [], seq = 0, player = null, local = null, arsenal = null, acc = 0, last = performance.now(), eye = 1.6, fov = settings.fov, damageFlash = createDamageFeedback(), boardTime = 0, telemetryTime = 0, frames = 0, feed = [], lastBoard = '', generation = null, lastEvent = 0, ended = false, shopping = false, settingsOpen = false, wasGrounded = true;
 // Keep a single staged view until entry. It cannot reveal subsequent enemy
 // movement or spend the GPU budget behind a stationary entry prompt.
 let stagedFrame = false;
@@ -373,6 +384,7 @@ const shop = new ShopUI((ids, v) => {
 function saveKit(ids, v) {
     kit = ids;
     vest = v;
+    if (room?.settings.duelSize) return;
     try {
         localStorage.setItem('afterglow.vest', String(v));
     }
@@ -385,6 +397,7 @@ function saveKit(ids, v) {
     }
 }
 function shopMessage(status) {
+    if (matchSettings?.duelSize) return status === 'open' ? 'Arsenal gratuito' : 'Troca na próxima rodada';
     if (status === 'locked') return 'Você já atacou. Troca disponível ao morrer.';
     if (status === 'base') return 'Volte à base para trocar de equipamento.';
     if (status === 'respawn') return 'Equipamento para o próximo renascimento.';
@@ -395,9 +408,9 @@ function openShop() {
         return;
     shopping = true;
     show('pause', false);
-    shop.open(kit, false, vest);
+    shop.open(kit, false, vest, !!room?.settings.duelSize);
     $('shop-context').textContent = 'LAN / EQUIPAMENTO';
-    $('shop-note').textContent = matchId ? shopMessage(local?.shop) : 'Escolha até duas armas, com oito créditos.';
+    $('shop-note').textContent = matchId ? shopMessage(local?.shop) : room?.settings.duelSize ? 'Arsenal gratuito' : 'Escolha até duas armas, com oito créditos.';
     if (matchId) shop.setLocked(!['open','respawn'].includes(local?.shop));
     show('shop', true);
     if (input.locked)
@@ -534,6 +547,7 @@ async function startMatch(m) {
         audio.setMode(false, map);
         sceneGroup = new THREE.Group();
         renderer.scene.add(sceneGroup);
+        barrier = m.settings.duelSize ? buildBarrier(THREE, sceneGroup, map) : null;
         effects = new Effects(sceneGroup);
         effects.limit = settings.reducedMotion ? 2 : particleLimit(settings);
         effects.setBloomMode(settings.bloom);
@@ -544,7 +558,7 @@ async function startMatch(m) {
         viewmodel.reset();
         applySettings();
         $('hud-map').textContent = map.name;
-        $('hud-mode').textContent = m.settings.mode === 'tdm' ? 'LAN / TDM 3V3' : 'LAN / FFA';
+        $('hud-mode').textContent = m.settings.duelSize ? 'DUELO ' + m.settings.duelSize + 'v' + m.settings.duelSize : m.settings.mode === 'tdm' ? 'LAN / TDM 3V3' : 'LAN / FFA';
         show('train-score', false);
         show('match-header', true);
         show('ffa-leader', false);
@@ -690,7 +704,7 @@ function acceptSnapshot(s, initial = false) {
         const win = s.winner || [], outcome = outcomeFor(win, matchSettings.mode === 'tdm' ? me.team : myId);
         resultStyle('lan-result', outcome);
         const run = epoch;
-        presentResult(resultModel({ mode: matchSettings.mode, map: map.name, rows: rankPlayers(latest.players, matchSettings), scores: s.scores, self: myId, team: me.team, outcome }), { audio, finish: () => {
+        presentResult(resultModel({ mode: matchSettings.mode, duelSize: matchSettings.duelSize, map: map.name, rows: rankPlayers(latest.players, matchSettings), scores: s.scores, self: myId, team: me.team, outcome }), { audio, finish: () => {
                 if (epoch === run && ended) {
                     phaseView(null);
                     show('lan-result', true);
@@ -793,7 +807,7 @@ function hud() {
     if (!local || !latest)
         return;
     paintLanStatus(local, latest, map, player, myId, arsenal, input, ended, connected, waitingResume);
-    const rows = rankPlayers(latest.players, matchSettings), clock = `${Math.floor(Math.ceil(latest.left) / 60)}:${String(Math.ceil(latest.left) % 60).padStart(2, '0')}`, tdm = matchSettings.mode === 'tdm', sig = JSON.stringify([clock, latest.overtime, rows.map(p => [p.id, p.nick, p.team, p.connected, p.kills, p.deaths, p.assists, p.ffa]), latest.scores, tdm]);
+    const rows = rankPlayers(latest.players, matchSettings), clock = latest.duel ? 'R' + latest.duel.number : `${Math.floor(Math.ceil(latest.left) / 60)}:${String(Math.ceil(latest.left) % 60).padStart(2, '0')}`, tdm = matchSettings.mode === 'tdm', sig = JSON.stringify([clock, latest.overtime, rows.map(p => [p.id, p.nick, p.team, p.connected, p.kills, p.deaths, p.assists, p.ffa]), latest.scores, tdm]);
     if (sig !== lastBoard) {
         lastBoard = sig;
         topScore({ rows, isSelf: p => p.id === myId, color, clock: latest.overtime ? `PRORR. ${clock}` : clock, limit: matchSettings.limit, tdm, scores: latest.scores });
@@ -858,7 +872,8 @@ function frame(now) {
             else
                 phaseView(null);
         }
-        const alive = local.hp > 0 && !ended, control = !local.awaitingEntry && !entryPending && !(latest?.prepare > 0) && connected && !waitingResume && alive && input.locked && !chat.active && !shopping && !settingsOpen && !!fireFeedback.state;
+        if (barrier) barrier.visible = latest?.duel?.phase === 'equip';
+        const alive = local.hp > 0 && !ended, control = !latest?.duel?.waiting && latest?.duel?.phase !== 'result' && !local.awaitingEntry && !entryPending && !(latest?.prepare > 0) && connected && !waitingResume && alive && input.locked && !chat.active && !shopping && !settingsOpen && !!fireFeedback.state;
         const [dx, dy] = input.consumeMouse(elapsed), w = arsenal.weapon, [yawDelta, pitchDelta] = mouseAngles(dx, dy, settings, w, canAim(w, input, arsenal), fov);
         recoverAim(localRecoil, dt);
         if (!control)
@@ -874,6 +889,11 @@ function frame(now) {
             acc = Math.min(.075, acc + dt);
             while (acc >= NET_DT) {
                 const cmd = { matchId, seq: ++seq, ...aimAngles(player, localRecoil), auto: settings.autoReload, ...(control ? { ...input.sample(settings.sprint), ...input.consumeCombat(), ads: !!input.ads && !arsenal.reloadLeft && !arsenal.drawLeft } : {}) };
+                if (latest?.duel?.phase !== 'fight' && latest?.duel) {
+                    cmd.fire = cmd.press = cmd.reload = cmd.ads = false;
+                    cmd.select = null;
+                    cmd.cycle = 0;
+                }
                 if (send('input', cmd) && alive) {
                     pending.push(cmd);
                     if (pending.length > 90)

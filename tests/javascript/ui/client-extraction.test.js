@@ -66,10 +66,10 @@ test('room list delegates join with identity read at click time and retains disa
     });
 });
 
-test('room configuration keeps native types and legacy null protection', () => {
-    const values = { mode: 'ffa', map: 'foundry', maxPlayers: '8', bots: '4', difficulty: 'medium', limit: '50', seconds: '600', respawnSeconds: '2', spawnProtection: 'null', overtime: 'false' };
+test('room configuration keeps native types without editable protection', () => {
+    const values = { mode: 'ffa', map: 'foundry', maxPlayers: '8', bots: '4', difficulty: 'medium', limit: '50', seconds: '600', duelSize: '0', overtime: 'false' };
     const root = { querySelectorAll: () => configFields.map(([key]) => ({ dataset: { key }, value: values[key] })) };
-    assert.deepEqual(readConfig(root), { ...values, maxPlayers: 8, bots: 4, limit: 50, seconds: 600, respawnSeconds: 2, spawnProtection: null, overtime: false });
+    assert.deepEqual(readConfig(root), { ...values, maxPlayers: 8, bots: 4, limit: 50, seconds: 600, duelSize: 0, overtime: false });
 });
 
 test('training control adapter uses existing normalization and HUD statistics', () => {

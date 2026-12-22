@@ -10,9 +10,9 @@ const seal = [228, 0, 101, 4];
 const palm = [213, 0, 116, 4];
 const ceramic = [154, 23, 143, 0];
 const paint = [157, 47, 122, 2];
-const frame = [129, 86, 150, 2];
-const steel = [96, 155, 172, 2];
-const edge = [76, 167, 145, 2];
+const frame = [139, 108, 139, 2];
+const steel = [103, 176, 164, 2];
+const edge = [69, 193, 160, 2];
 const lens = [54, 72, 148, 0];
 const timber = [176, 0, 148, 3];
 const inlay = [119, 61, 140, 0];
@@ -111,9 +111,13 @@ function makeArtwork() {
             const pore = Math.max(0, wave(grain)) ** 8;
             const dot = Math.max(0, wave(16*(u+v)) * wave(16*(u-v)));
             data[i] = value(thread + grid);
-            data[i+1] = value(brush + .1 * wave(3*u + 37*v));
-            data[i+2] = value(.3 * wave(grain * 2) + .33 * wave(3*v + bend) - .68 * (pore - .14));
-            data[i+3] = value((dot - .177) * 1.24 + .10 * wave(22*u) + .05 * wave(11*u - 7*v));
+            // Directional finishing marks with irregular lengths and interrupted highlights.
+            const speckle = Math.sin((x + 9) * 47.03 + (y + 5) * 113.13) * 953.77;
+            const grit = speckle - Math.floor(speckle) - .5;
+            const wear = Math.max(0, wave(43*v + .04*wave(4*u))) ** 14 * Math.max(0, wave(3*u + 7*v));
+            data[i+1] = value(.54 * brush + .38 * grit + .37 * wear);
+            data[i+2] = value(.22 * wave(grain * 2) + .38 * wave(3*v + bend) - .60 * (pore - .14) + .19 * grit);
+            data[i+3] = value(.29 * grit + (dot - .177) * 1.04 + .10 * wave(22*u) + .05 * wave(11*u - 7*v));
         }
     }
     return data;
@@ -141,7 +145,7 @@ const coordinates = `
 const grain = `
     vec4 afMask = max(vec4(0.0), 1.0 - abs(vAfFinish.w - vec4(1., 2., 3., 4.)));
     vec4 afSample = texture2D(afTile, vAfUV) * 2.0 - 1.0;
-    float afDetail = dot(afMask * vec4(.34, .135, .61, .30), afSample);
+    float afDetail = dot(afMask * vec4(.34, .19, .57, .34), afSample);
     diffuseColor.rgb *= 1.0 + afDetail;
 `;
 

@@ -1,5 +1,13 @@
 # Shot Rush
 
+## 2.2.0 — 22 de dezembro de 2026
+
+- Duelo 1v1 e 2v2 em Relay e Kiln. Cada rodada abre com oito segundos para equipar armas gratuitamente e termina quando um lado é eliminado. Ganha quem vencer dez rodadas.
+- A seleção de modo ganhou quatro cartões. Os mapas mostram os pontos de surgimento. As salas aceitam digitação e setas nos campos numéricos e separam as opções de bots.
+- Os dois mata-matas agora têm retorno fixo em 1,5 s. O FFA prioriza posições fora da visão inimiga. As nove bases por lado do TDM têm limite marcado e penalidade por permanência. Os personagens protegidos ganham um efeito visual.
+- O arsenal recebeu ajustes de proporção e acabamento nas duas perspectivas. Foram refeitos os 40 sons de recarga das oito armas de fogo.
+- Removidos o importador de áudio antigo e duas cópias do pacote histórico. O banco original e os pacotes pessoais continuam separados.
+
 ## 2.1.2 — 21 de dezembro de 2026
 
 - Os dez primeiros abates da mesma vida têm emblemas, movimentos e trilhas diferentes no Solo e na LAN. O contador continua depois do décimo.

@@ -6,12 +6,45 @@ import {Navigation,navSurfaces,traversable} from '../../../public/js/world/navig
 import {createPlayer,stepPlayer,blocked,RULES} from '../../../public/js/engine/physics.js';
 import {floorKind,footMaterial,impactMaterial} from '../../../public/js/world/surfaces.js';
 import {cast} from '../../../public/js/weapons/ballistics.js';
+import { mapPosition, bindMapStepper } from '../../../public/js/ui/arena-preview.js';
 const get=id=>JSON.parse(fs.readFileSync(new URL(`../../../public/data/maps/${id}.json`,import.meta.url)));
 const ids=['foundry','oasis','metro','outpost','courtyard','industrial-zone','maze','compound','resoforge'];
-test('nine arena registry matches all selectors; layouts and theme identities are unique',()=>{
- assert.deepEqual(Object.keys(MAPS),ids);const html=fs.readFileSync(new URL('../../../public/index.html',import.meta.url),'utf8'),lan=fs.readFileSync(new URL('../../../public/js/network/lobby/room-config.js',import.meta.url),'utf8');
- const dims=new Set(),themes=new Set();for(const id of ids){const m=get(id);assert.match(html,new RegExp(`option value="${id}"`));assert.ok(lan.includes(`['${id}',`));assert.equal(m.id,id);assert.equal(m.tags.length,3);dims.add(`${m.width}:${m.depth}`);themes.add(m.theme);}assert.equal(dims.size,9);assert.equal(themes.size,9);
+
+test('all nine arenas share one order and retain distinct layouts and themes', () => {
+    assert.deepEqual(Object.keys(MAPS), ids);
+    const dims = new Set(), themes = new Set();
+    for (const [i, id] of ids.entries()) {
+        assert.equal(mapPosition(id), '0' + (i + 1) + ' / 09');
+        const m = get(id);
+        assert.equal(m.id, id);
+        assert.equal(m.tags.length, 3);
+        dims.add([m.width, m.depth].join('x'));
+        themes.add(m.theme);
+    }
+    assert.equal(dims.size, 9);
+    assert.equal(themes.size, 9);
 });
+
+test('map buttons follow current permissions even after the host changes', () => {
+    const buttons = [new EventTarget(), new EventTarget()];
+    const changes = [];
+    let field = { value: 'foundry', disabled: false, dispatchEvent: e => changes.push(e.bubbles) };
+    const refresh = bindMapStepper({ querySelectorAll: () => buttons }, () => field);
+    refresh();
+    for (const id of [...ids.slice(1), ids[0]]) {
+        buttons[1].onclick();
+        assert.equal(field.value, id);
+    }
+    buttons[0].onclick();
+    assert.equal(field.value, 'resoforge');
+    field = { ...field, value: 'outpost', disabled: true };
+    refresh();
+    assert.ok(buttons.every(button => button.disabled));
+    buttons[1].onclick();
+    assert.equal(field.value, 'outpost');
+    assert.deepEqual(changes, Array(10).fill(true));
+});
+
 for(const id of ids)test(`${id}: waypoints connected, TDM frontal cover, safe navigation levels and exact LAN graph`,()=>{
  const m=get(id),nav=new Navigation(m),data=JSON.parse(fs.readFileSync(new URL(`../../../server/data/navigation/${id}.json`,import.meta.url)));
  assert.deepEqual(nav.nodes,data.nodes);assert.deepEqual(nav.walkable.map(n=>n.id),data.walkable);

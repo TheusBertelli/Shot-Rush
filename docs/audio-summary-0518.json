@@ -5,9 +5,9 @@
   "groups": {
     "combat": {
       "files": 37,
-      "peakMaxDbfs": -3.3553744464963424,
-      "medianRmsDbfs": -22.230707682758496,
-      "minRmsDbfs": -28.728103930432507,
+      "peakMaxDbfs": -3.376072347656564,
+      "medianRmsDbfs": -24.93793341397021,
+      "minRmsDbfs": -29.08178020681799,
       "maxRmsDbfs": -13.532561778921952
     },
     "cue": {
@@ -20,7 +20,7 @@
     "foley": {
       "files": 127,
       "peakMaxDbfs": -3.3553744464963424,
-      "medianRmsDbfs": -19.779034076900082,
+      "medianRmsDbfs": -21.561161839415036,
       "minRmsDbfs": -31.873161654811813,
       "maxRmsDbfs": -13.366206864075789
     },

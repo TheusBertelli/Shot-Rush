@@ -21,7 +21,8 @@ from .gameplay.movement import eye, ramp, overlap, ramp_support, surfaces, floor
 from .gameplay.geometry import clip, boxplanes, part_pose, ai_visible
 from .gameplay.arena import map_key, world, navigation, nav_surface, nav_traversable, physical_connector, tactical_navigation, floor_kind
 from .gameplay.damage import shot_damage, apply_damage
-from .gameplay.respawn import spawn_actor
+from .gameplay.respawn import spawn_actor, update_protection, in_base
+from .gameplay.duel import Duel
 from .gameplay.snapshot import build_shared_snapshot
 
 
@@ -127,6 +128,7 @@ class Match:
         self.prepare = prepare
         self.settings = settings
         self.options = match_options(settings)
+        self.duel = Duel() if settings.get("duelSize") else None
         self.extra = False
         layout = map_key(settings['map'], settings['mode'])
         self.map = world(layout)
@@ -159,6 +161,8 @@ class Match:
         a = dict(id = m['id'], nick = m['nick'], team = m.get('team') if self.settings['mode'] == 'tdm' else None, kit = list(m.get('kit', [0, 1])), vest = m.get('vest', 0), bot = m.get('bot', False), ping = 0, color = next(i for i in range(9) if i not in [v['color'] for v in self.actors.values()]), kills = 0, deaths = 0, assists = 0, damageDone = 0, streak = 0, bestStreak = 0, multi = 0, lastKill = -999, shots = 0, hits = 0, ack = 0, queue = deque(maxlen = 8), connected = True, gen = 0, auto = True)
         if self.settings['mode'] == 'ffa':
             a['ffa'] = new_ffa()
+        if self.duel:
+            a['duelSeat'] = sum(p['team'] == a['team'] for p in self.actors.values())
         self.spawn(a)
         self.actors[a['id']] = a
     def spawn(self, a):
@@ -172,26 +176,24 @@ class Match:
         if self.prepare > 0 or self.ended or not actor.get('awaitingEntry') or not actor['connected']:
             return False
         actor['queue'].clear()
-        actor.update(awaitingEntry=False, protect=0)
+        actor.update(awaitingEntry=False, protect=self.options["spawnProtection"])
         return True
 
     def loadout_status(self, actor):
         if self.ended or actor['bot'] or not actor['connected']:
             return 'locked'
+        if self.duel:
+            return 'open' if self.duel.phase == 'equip' else 'locked'
         if actor['hp'] <= 0:
             return 'respawn'
         if actor['fired']:
             return 'locked'
-        if actor['team']:
-            base_z = actor['spawnHistory'][0]['z']
-            # All official TDM arenas have parallel spawn lines. The back strip
-            # includes the entire width of the team's starting area.
-            if abs(actor['z'] - base_z) > 5:
-                return 'base'
+        if actor['team'] and not in_base(actor):
+            return 'base'
         return 'open'
 
     def change_loadout(self, actor, kit, vest):
-        if not valid_kit(kit, vest):
+        if not valid_kit(kit, vest, bool(self.duel)):
             return False
         status = self.loadout_status(actor)
         if status == 'respawn':
@@ -258,6 +260,8 @@ class Match:
             a.update(weapon = i, drawLeft = draw(i), reloadLeft = 0, bloom = 0, buffer = 0, held = 0, chain = 0, recoil = 0, attackAge = 10)
             self.emit('equip', actor = a['id'], weapon = W[i]['id'])
     def combat(self, a, cmd, dt = DT):
+        if self.duel and self.duel.phase != 'fight':
+            return
         if a.get('awaitingEntry'):
             return
         for j, s in enumerate(a['slots']):
@@ -344,7 +348,7 @@ class Match:
         a['shots'] += 1
         a['chain'] = chain + 1
         s['cooldown'] = (min(0, s['cooldown']) if w['kind'] == 'lmg' else 0)+interval(w, a['held'], cmd.get('ads', False))
-        a.update(fired = True, protect = 0, attackAge = 0, attackVariant = 1-a['attackVariant'], recoil = min(1, a['recoil']+.6))
+        a.update(fired = True, protect = a['protect'] if a['team'] else 0, attackAge = 0, attackVariant = 1-a['attackVariant'], recoil = min(1, a['recoil']+.6))
         ads = cmd.get('ads', False)
         spread = dispersion(w, a, ads, a['bloom'])*steady(w, a['held'])
         a['bloom'] = add_bloom(w, a['bloom'])
@@ -722,18 +726,32 @@ class Match:
         if any(a.get('awaitingEntry') for a in self.actors.values()) and not any(
                 not a['bot'] and a['connected'] and not a.get('awaitingEntry') for a in self.actors.values()):
             return
-        self.left = max(0, self.left-TICK)
+        if self.duel:
+            # Freeze the round during a reconnect. A dropped socket is not an elimination.
+            self.duel.waiting = any(not a['connected'] or a.get('awaitingEntry') for a in self.actors.values())
+            if self.duel.waiting:
+                for actor in self.actors.values():
+                    while actor['queue']:
+                        actor['ack'] = actor['queue'].popleft()['seq']
+                return
+            if self.duel.advance(self):
+                return
+            self.left += TICK
+        else:
+            self.left = max(0, self.left-TICK)
         self.aiScans = AI['maxServerScans']
         self.aiPlans = 2
         for a in self.actors.values():
             if not a['connected'] or a.get('awaitingEntry'):
                 continue
             if a['hp'] <= 0:
-                a['respawn'] -= TICK
-                if a['respawn'] <= 0:
+                a['respawn'] = max(0, a['respawn'] - TICK)
+                if not self.duel and a['respawn'] <= 1e-8:
                     self.spawn(a)
                 continue
-            a['protect'] = 0 if a['protect'] <= TICK + 1e-8 else a['protect'] - TICK
+            update_protection(self, a)
+            if not a['hp']:
+                continue
             regenerate(a, TICK)
             if a['bot']:
                 cmd, scale = self.ai(a)
@@ -752,6 +770,10 @@ class Match:
                 vy = a['vy']
                 x, z = a['x'], a['z']
                 move(a, cmd if k == 0 else {**cmd, 'jump': False}, self.map, mobility(W[a['weapon']], cmd.get('ads', False), a['vest'])*scale)
+                if a['protect'] > 0 and (not in_base(a) if a['team'] else
+                        abs(a['x']-x)+abs(a['z']-z) > 1e-7 or not a['grounded']):
+                    a['protect'] = 0
+                    a['inSpawn'] = False
                 a['stepCooldown'] = max(0, a.get('stepCooldown', 0)-DT)
                 a['audioLandCooldown'] = max(0, a.get('audioLandCooldown', 0)-DT)
                 speed = math.hypot(a['vx'], a['vz'])
@@ -783,6 +805,9 @@ class Match:
                         self.emit('step', actor = a['id'], origin = [a['x'], a['y'], a['z']], mode = mode)
                 self.combat(a, cmd if k == 0 else {**cmd, 'press': False, 'reload': False, 'select': None, 'cycle': 0})
         self.projectiles()
+        if self.duel:
+            self.duel.resolve(self)
+            return
         top = max(self.scores.values()) if self.settings['mode'] == 'tdm' else max((a['kills'] for a in self.actors.values()), default = 0)
         scores = list(self.scores.values()) if self.settings['mode'] == 'tdm' else [a['kills'] for a in self.actors.values()]
         decision = match_decision(scores, self.left, self.settings['limit'], self.options['overtime'], self.extra)

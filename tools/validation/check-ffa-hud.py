@@ -24,8 +24,8 @@ squad.reset(solo.proxy);const [b,c]=squad.items;
 const arsenal=new Arsenal(map,squad.items);arsenal.owner=solo.proxy;
 const rows=()=>standings(arsenal.kills,solo.deaths,squad.items,true,solo.proxy);
 let events=[];arsenal.onDamage=e=>{if(e.killed)events=[...e.ffaEvents,...ffaStanding([solo.proxy,...squad.items],solo.proxy)]};
-const initial=rows();for(let i=0;i<3;i++){arsenal.hurt(b,1000);if(i<2)squad.spawn(b,solo.proxy,[c]);}
-const afterKills=rows();squad.spawn(b,solo.proxy,[c]);arsenal.hurt(b,25);c.arsenal.hurt(b,1000);
+const initial=rows();for(let i=0;i<3;i++){b.protect=0;arsenal.hurt(b,1000);if(i<2)squad.spawn(b,solo.proxy,[c]);}
+const afterKills=rows();squad.spawn(b,solo.proxy,[c]);b.protect=0;arsenal.hurt(b,25);c.arsenal.hurt(b,1000);
 console.log(JSON.stringify({initial,afterKills,afterAssist:rows(),events}));
 """],cwd=PROJECT,text=True)
 solo_fixture=json.loads(solo_fixture)
@@ -39,8 +39,9 @@ def rows():
     players=m.snapshot_shared()['players'];return [dict(p,rank=1+sum(q['kills']>p['kills'] for q in players)) for p in sorted(players,key=lambda p:-p['kills'])]
 initial=rows()
 for i in range(3):
+    b['protect']=0
     m.hurt(a,b,1000,W[2]);events=m.events[-1]['ffaEvents'];m.spawn(b)
-afterKills=rows();m.hurt(a,b,25,W[2]);m.hurt(c,b,1000,W[2]);print(json.dumps(dict(initial=initial,afterKills=afterKills,afterAssist=rows(),events=events)))
+afterKills=rows();b["protect"]=0;m.hurt(a,b,25,W[2]);m.hurt(c,b,1000,W[2]);print(json.dumps(dict(initial=initial,afterKills=afterKills,afterAssist=rows(),events=events)))
 """],cwd=PROJECT,text=True))
 for fixture in [solo_fixture,lan_fixture]:
     assert fixture['afterKills'][0]['ffa']==dict(points=300,streak=3,bestStreak=3)

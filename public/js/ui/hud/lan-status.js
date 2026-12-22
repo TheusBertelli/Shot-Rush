@@ -16,10 +16,10 @@ export function paintLanStatus(local, latest, map, player, myId, arsenal, input,
     setTextIfChanged($('hp-value'), Math.ceil(local.hp));
     armorHUD(local, !ended && connected && !waitingResume);
     $('hp-fill').style.width = `${local.hp}%`;
-    spawnProtectionHUD(local.protect, !local.awaitingEntry && local.hp > 0 && !ended && connected && !waitingResume);
+    spawnProtectionHUD(local.protect, !local.awaitingEntry && (local.hp > 0 || !!latest.duel) && !ended && connected && !waitingResume, local.team, local.baseWarning, latest.duel);
     show('respawn-notice', local.hp <= 0);
     document.documentElement.classList.toggle('actor-dead', local.hp <= 0 && !ended);
-    deathNotice(local.hp <= 0 && !ended, local.respawn);
+    deathNotice(local.hp <= 0 && !ended, local.respawn, !!latest.duel);
     paintWeaponAmmo(w, a.slot);
     setTextIfChanged($('weapon-status'), pendingWeaponStatus(a, w) ?? 'PRONTO');
     paintReloadProgress(a, w);

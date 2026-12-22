@@ -11,8 +11,8 @@ const get = (id, mode) => {
         }));
     return cache.get(key);
 };
-export function drawArena(canvas, map, mode = "ffa") {
-    const c = canvas.getContext('2d'), w = canvas.width, h = canvas.height, scale = Math.min(w / (map.width + map.depth) * .95, h / (.43 * (map.width + map.depth) + 8) * .87), origin = [w * .5, h * .53];
+export function drawArena(canvas, map, mode = "ffa", duelSize = 0) {
+    const c = canvas.getContext('2d'), w = canvas.width, h = canvas.height, scale = Math.min(w / (map.width + map.depth) * .79, h / (.43 * (map.width + map.depth) + 8) * .87), origin = [w * .5, h * .53];
     const p = (x, y, z) => [origin[0] + (x - z) * scale, origin[1] + (x + z) * scale * .43 - y * scale];
     function face(points, color, stroke = '#b29d8738') {
         c.beginPath();
@@ -67,34 +67,98 @@ export function drawArena(canvas, map, mode = "ffa") {
         c.restore();
     }
     for (const s of (mode === 'tdm' ? (map.tdmSpawns ?? map.spawns) : map.spawns)) {
+        if (map.duel && duelSize === 1 && ((s.team === 'blue') !== (s.x < 0))) continue;
         const [a, b] = p(s.x, .15, s.z);
         c.beginPath();
-        c.arc(a, b, 2.2, 0, Math.PI * 2);
-        c.fillStyle = mode === 'tdm' ? (s.team === 'blue' ? '#83c5f4' : '#ff946f') : '#efb76b';
+        c.arc(a, b, mode === 'tdm' ? 7.5 : 5.5, 0, Math.PI * 2);
+        c.strokeStyle = '#12191f';
+        c.lineWidth = 4;
+        c.stroke();
+        c.fillStyle = mode === 'tdm' ? (s.team === 'blue' ? '#65caff' : '#ff726c') : '#ffbc54';
         c.fill();
     }
 }
+export function arenaSize(map) {
+    const area = map.width * map.depth;
+    return area < 1200 ? 'Compacto' : area < 2300 ? 'Pequeno' : area < 3500 ? 'Médio' : 'Grande';
+}
+const arenasFor = id => ['relay', 'kiln'].includes(id) ? ['relay', 'kiln'] : keys;
+export function mapPosition(id) {
+    const keys = arenasFor(id);
+    return [keys.indexOf(id) + 1, keys.length].map(n => String(n).padStart(2, '0')).join(' / ');
+}
+
+// Both room forms can be rebuilt by a lobby snapshot. Resolve the live field
+// on each action so a change of host cannot leave stale editing permissions.
+export function bindMapStepper(root, field) {
+    const buttons = [...root.querySelectorAll('.map-step button')];
+    function choose(index) {
+        const input = field();
+        if (!input || input.disabled)
+            return;
+        const keys = arenasFor(input.value);
+        const id = keys[(index + keys.length) % keys.length];
+        if (id !== input.value) {
+            input.value = id;
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+    }
+    function step(direction) {
+        const current = field();
+        if (current)
+            choose(arenasFor(current.value).indexOf(current.value) + direction);
+    }
+    for (const [i, button] of buttons.entries()) {
+        button.onclick = () => step(i ? 1 : -1);
+        button.addEventListener('keydown', event => {
+            if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented)
+                return;
+            switch (event.key) {
+                case 'ArrowLeft': step(-1); break;
+                case 'ArrowRight': step(1); break;
+                case 'Home': choose(0); break;
+                case 'End': choose(arenasFor(field().value).length - 1); break;
+                default: return;
+            }
+            event.preventDefault();
+        });
+    }
+    function sync() {
+        const current = field();
+        for (const button of buttons)
+            button.disabled = !current || current.disabled;
+    }
+    sync();
+    return sync;
+}
+
 export function bindArenaPreview(root, config) {
     let current = '', request = 0;
-    root.innerHTML = '<div class="arena-art"><canvas width="760" height="460" aria-label="Miniatura isométrica da geometria da arena"></canvas><div class="map-step"><button type="button" class="secondary" aria-label="Mapa anterior">‹</button><button type="button" class="secondary" aria-label="Próximo mapa">›</button></div></div><div class="arena-meta"><div class="eyebrow">ARENA / PRÉVIA TÁTICA</div><h3></h3><p class="arena-size"></p><div class="arena-tags"></div><div class="arena-summary"></div></div>';
-    const select = () => config.querySelector('[data-key=map]'), buttons = [...root.querySelectorAll('button')], canvas = root.querySelector('canvas');
-    for (const [i, btn] of buttons.entries())
-        btn.onclick = () => {
-            const s = select();
-            if (!s || s.disabled)
-                return;
-            s.value = keys[(keys.indexOf(s.value) + (i ? 1 : -1) + keys.length) % keys.length];
-            s.dispatchEvent(new Event('change', { bubbles: true }));
-        };
+    root.innerHTML = [
+        '<div class="map-heading">Seleção de mapas</div>',
+        '<div class="arena-art">',
+        '<canvas width="760" height="460" aria-label="Prévia isométrica da arena"></canvas>',
+        '<div class="map-step" role="group" aria-label="Escolher arena">',
+        '<button type="button" class="secondary" aria-label="Mapa anterior">‹</button>',
+        '<button type="button" class="secondary" aria-label="Próximo mapa">›</button>',
+        '</div></div>',
+        '<div class="arena-meta">',
+        '<h3 aria-live="polite" aria-atomic="true"></h3>',
+        '<p class="arena-size"></p><div class="arena-summary"></div></div>'
+    ].join('');
+    const select = () => config.querySelector('[data-key=map]');
+    const canvas = root.querySelector('canvas');
+    const syncStepper = bindMapStepper(root, select);
     async function update() {
         const s = select();
         if (!s)
             return;
         const id = s.value, mode = config.querySelector('[data-key=mode]')?.value;
-        buttons.forEach(b => b.disabled = s.disabled);
-        const val = k => config.querySelector(`[data-key=${k}]`)?.value;
-        root.querySelector('.arena-summary').textContent = `${mode === 'tdm' ? 'Equipes 3v3 · 6 vagas, bots completam a equipe' : `Mata-mata livre · ${val('maxPlayers')} vagas · até ${val('bots')} bots`} · ${Number(val('seconds')) / 60} min · meta ${val('limit')}`;
-        const key = id + ":" + mode;
+        syncStepper();
+        root.querySelector('.arena-summary').textContent = mode === 'tdm' ? 'Bases de surgimento' : 'Pontos de surgimento';
+        root.classList.toggle('team-map', mode === 'tdm');
+        const size = Number(config.querySelector('[data-key=duelSize]')?.value || 0);
+        const key = id + ":" + mode + ":" + size;
         if (key === current)
             return;
         current = key;
@@ -105,14 +169,8 @@ export function bindArenaPreview(root, config) {
             if (run !== request)
                 return;
             root.querySelector('h3').textContent = map.name.split(' / ')[0];
-            root.querySelector('.arena-size').textContent = `${map.width} × ${map.depth} m · ${mode === 'tdm' ? map.tdmSpawns.length + ' posições TDM' : map.spawns.length + ' posições FFA'}`;
-            const tags = root.querySelector('.arena-tags');
-            tags.replaceChildren(...(map.tags || info[id] || []).map(t => {
-                const e = document.createElement('span');
-                e.textContent = t;
-                return e;
-            }));
-            drawArena(canvas, map, mode);
+            root.querySelector('.arena-size').textContent = arenaSize(map);
+            drawArena(canvas, map, mode, size);
             canvas.getAnimations().forEach(a => a.cancel());
             if (!document.documentElement.classList.contains('reduced-motion') && !matchMedia('(prefers-reduced-motion: reduce)').matches)
                 canvas.animate([{ opacity: .35, transform: 'scale(.98)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 230, easing: 'ease-out' });

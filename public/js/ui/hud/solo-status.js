@@ -15,13 +15,13 @@ export function paintSoloHealth(solo, trainingBody, show) {
         $('hp-value').textContent = hp;
     $('hp-fill').style.width = `${hp}%`;
     $('hp-fill').style.background = hp < 35 ? '#e88860' : '';
-    spawnProtectionHUD(solo?.protection ?? 0, !!solo && solo.hp > 0 && !solo.ended);
+    spawnProtectionHUD(solo?.protection ?? 0, !!solo && (solo.hp > 0 || !!solo.duel) && !solo.ended, solo?.proxy.team, solo?.proxy.inSpawn && !solo.protection, solo?.duel);
     const dead = solo ? !solo.hp && !solo.ended : trainingBody?.hp === 0;
     if (dead)
         clearHitFeedback();
     show('respawn-notice', !!dead);
     document.documentElement.classList.toggle('actor-dead', !!dead);
-    deathNotice(!!dead, solo?.respawn ?? trainingBody?.respawn ?? 0);
+    deathNotice(!!dead, solo?.respawn ?? trainingBody?.respawn ?? 0, !!solo?.duel);
 }
 
 export function paintSoloWeapon(arsenal, solo, settings, aim, trainingHUD) {

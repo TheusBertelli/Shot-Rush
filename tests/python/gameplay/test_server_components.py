@@ -34,6 +34,7 @@ class ServerComponents(unittest.TestCase):
     def test_damage_preserves_ffa_assists_event_generation_and_respawn(self):
         m = self.make_match()
         a, b, c = m.actors.values()
+        b['protect'] = 0
         gen = b['gen']
         m.hurt(c, b, 25, match.W[2])
         m.hurt(a, b, 200, match.W[2])

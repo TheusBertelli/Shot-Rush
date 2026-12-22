@@ -18,6 +18,8 @@ def shot_damage(w, h):
     return math.floor(amount*h.get('penetrationFactor', 1)+.5)
 
 def apply_damage(self, a, b, n, w, selfhit = False, wallbang = False, impact = None):
+    if self.duel and self.duel.phase != 'fight':
+        return 0
     if b.get('awaitingEntry') or b['hp'] <= 0 or b['protect'] > 0 or n <= 0 or (not selfhit and a['team'] and a['team'] == b['team']):
         return 0
     old = b['hp']+b['armor']
@@ -71,7 +73,7 @@ def apply_damage(self, a, b, n, w, selfhit = False, wallbang = False, impact = N
                     if helper is not None and helper is not a and helper['team'] == a['team'] and damage >= 20 and self.tick-at <= 240:
                         helper['assists'] += 1
             elimination_ammo(a)
-            if a['team']:
+            if a['team'] and not self.duel:
                 self.scores[a['team']] += 1
         ffa_events = ffa_death(a, b, b['contrib'], self.actors, self.tick) if b.get('ffa') is not None else []
         if a is not b and a.get('ffa') is not None:

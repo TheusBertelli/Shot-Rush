@@ -6,6 +6,6 @@
 - Mapas: novas barreiras transversais, divisores escalonados, corredores de rotação e cobertura. A malha de navegação do servidor é regenerada com `node tools/generate-lan-data.mjs` (apenas desenvolvimento). Geometria de rampas preservada. 16 spawns por mapa.
 - Morte: queda lateral articulada do personagem, tela escurecida e câmera baixa antes da observação de aliados, contagem regressiva. Treino também aguarda 2 s em autoeliminação. Efeito é visual, sem física de cadáver.
 - Ctrl+C/atalhos canceláveis interceptados durante pointer lock; Ctrl+WASD continua agachando. O botão de tela cheia no menu de pausa solicita Keyboard Lock quando suportado. Navegadores podem negar atalhos reservados, especialmente em origem HTTP LAN. Use C como alternativa. Esc continua liberando o mouse.
-- Áudio: banco de amostras local opcional, fallback procedural, variação de tom e limite de vozes. Downloads externos não foram possíveis neste ambiente. Consulte `AUDIO_CC0.md`.
+- Áudio: banco de amostras local opcional, fallback procedural, variação de tom e limite de vozes. Downloads externos não foram possíveis neste ambiente. Para a versão atual, consulte o [guia de áudio](guides/audio.md).
 
 Atualização: encerre o servidor, extraia o patch sobre v0.4.3, preservando public/vendor/ e seus arquivos de áudio, inicie novamente e atualize todos os navegadores. Não há pip/npm install.

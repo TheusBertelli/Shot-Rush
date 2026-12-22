@@ -14,7 +14,7 @@ def no_imports(s):return re.sub(r'^import .*?;\s*','',s,flags=re.M)
 NATIVE="const uiCue=()=>{};\n"+no_imports(source('js/ui/native-controls.js'))
 MENU="const insideGameHost=()=>false, publicGameURL=()=>null, navigateGame=()=>{}, syncGameRoute=()=>{};\n"+no_imports(source('js/ui/menu.js'))
 SETTINGS=source('js/engine/bloom-mode.js')+'\n'+source('js/ui/hardware-graphics.js')+'\n'+source('js/entities/mouse-look.js')+'\n'+source('js/entities/bindings.js')+'\n'+no_imports(source('js/ui/score-hud.js'))+'\n'+no_imports(source('js/ui/key-editor.js'))+'\n'+no_imports(source('js/ui/settings.js'))
-CONFIG=no_imports(source('js/network/lobby/room-config.js')).replace('export ', '')
+CONFIG=(source('js/ui/match-picker.js')+'\n'+no_imports(source('js/network/lobby/room-config.js'))).replace('export ', '')
 PREVIEW=no_imports(source('js/ui/arena-preview.js'))
 MAPS={p.stem:json.loads(p.read_text(encoding='utf-8')) for p in (ROOT/'data/maps').glob('*.json') if p.stem in ('foundry','oasis','metro','outpost','courtyard','industrial-zone','maze','compound','resoforge')}
 STUB='''(()=>{history.replaceState=()=>{};for(const [nav,id] of [['settings-open','settings'],['controls-open','controls'],['shop-open','shop'],['lan-settings','settings'],['lan-controls','controls'],['lan-arsenal','shop']]){const el=document.getElementById(nav);if(el)el.onclick=()=>document.getElementById(id).hidden=false;}for(const b of document.querySelectorAll('[data-close],#shop-cancel,#shop-confirm'))b.onclick=()=>b.closest('.overlay').hidden=true;})();'''
@@ -48,16 +48,32 @@ with sync_playwright() as p:
    if doc=='index':
     assert page.locator('#nav-'+view).get_attribute('aria-current')=='page',(w,view)
     assert page.locator('.solo-heading-route').is_visible()==(view=='solo')
+    if view == 'solo':
+     assert page.locator('select#map-choice, .map-select').count() == 0
+     assert page.locator('.initial-map-frame .map-step button:visible').count() == 2
     if w>=1000 and view=='solo':viewport_fit(page,'.hero',w,h);viewport_fit(page,'.map-preview',w,h)
    else:
     assert page.locator('#nav-multiplayer').get_attribute('aria-current')=='page'
     page.locator('[data-room-panel=create-panel]').click();controls(page)
     page.evaluate('()=>{configureRoom(document.getElementById("room-config"));native2.enhanceControls();}');controls(page)
-    # Actual selection changes synchronize the native source and close a single popup.
-    page.locator('#room-config select[data-key=mode] + .game-select').click();assert page.locator('.game-popup').count()==1
-    page.keyboard.press('ArrowDown');page.keyboard.press('Enter');assert page.locator('#room-config select[data-key=mode]').input_value()=='tdm';assert page.locator('.game-popup').count()==0;controls(page)
-    bot=page.locator('#room-config select[data-key=bots] + .game-select');assert bot.is_enabled();page.evaluate('()=>{window.botEvents=[];const el=document.querySelector("#room-config select[data-key=bots]");for(const name of ["input","change"])el.addEventListener(name,e=>botEvents.push(e.type));}');bot.click();page.get_by_role('option',name='4',exact=True).click();assert page.locator('#room-config select[data-key=bots]').input_value()=='4';assert page.locator('#room-config select[data-key=maxPlayers]').input_value()=='6';assert page.evaluate('()=>botEvents')==['input','change'];assert page.evaluate('()=>readRoomConfig(document.getElementById("room-config"))')['bots']==4;controls(page)
-    page.locator('#room-config select[data-key=mode] + .game-select').click();page.keyboard.press('ArrowUp');page.keyboard.press('Enter');assert page.locator('#room-config select[data-key=bots]').input_value()=='4';assert bot.is_enabled();controls(page)
+    assert page.locator('select[data-key=map], .arena-meta .eyebrow').count() == 0
+    step = page.locator('#create-preview .map-step button').last
+    step.click()
+    assert page.evaluate("()=>readRoomConfig(document.getElementById('room-config')).map") != 'foundry'
+    step.press('ArrowLeft')
+    assert page.evaluate("()=>readRoomConfig(document.getElementById('room-config')).map") == 'foundry'
+    page.locator('#room-config .playlist-open').click()
+    page.locator('dialog[open] [data-playlist=tdm]').click()
+    assert page.locator('#room-config [data-key=mode]').input_value()=='tdm'
+    bot=page.locator('#room-config input[data-key=bots]')
+    bot.fill('4');bot.blur()
+    assert page.evaluate("()=>readRoomConfig(document.getElementById('room-config')).bots")==4
+    page.locator('#room-config .bot-toggle').click()
+    assert bot.is_disabled() and bot.input_value()=='0'
+    page.locator('#room-config .bot-toggle').click()
+    assert bot.is_enabled() and bot.input_value()=='4'
+    page.locator('#room-config .playlist-open').click()
+    page.locator('dialog[open] [data-playlist=ffa]').click();controls(page)
     if w>=1000:viewport_fit(page,'#create-preview',w,h)
    nav='#settings-open' if doc=='index' else '#lan-settings'
    page.locator(nav).click();assert page.locator('#settings').is_visible()
@@ -94,10 +110,10 @@ with sync_playwright() as p:
     page.locator('#nav-multiplayer').click();page.evaluate('()=>{document.getElementById("room-browser").hidden=true;document.getElementById("lobby").hidden=false;configureRoom(document.getElementById("lobby-config"));}');controls(page)
    if doc=='lan':
     page.evaluate('()=>configureRoom(document.getElementById("lobby-config"),{mode:"tdm",map:"oasis",maxPlayers:6,bots:3,difficulty:"hard",limit:30,seconds:180},false,2)');controls(page)
-    bot=page.locator('#lobby-config select[data-key=bots] + .game-select');assert bot.is_enabled();bot.click();page.get_by_role('option',name='4',exact=True).click();assert page.locator('#lobby-config select[data-key=bots]').input_value()=='4';assert page.evaluate('()=>readRoomConfig(document.getElementById("lobby-config"))')['bots']==4;controls(page)
+    bot=page.locator('#lobby-config input[data-key=bots]');assert bot.is_enabled();bot.fill('4');bot.blur();assert page.evaluate('()=>readRoomConfig(document.getElementById("lobby-config"))')['bots']==4;controls(page)
     if w>=1000:
      viewport_fit(page,'#lobby-preview',w,h);viewport_fit(page,'#apply-config',w,h);viewport_fit(page,'#start-room',w,h)
-    page.evaluate('()=>configureRoom(document.getElementById("lobby-config"),{mode:"tdm",map:"oasis",maxPlayers:6,bots:4,difficulty:"hard",limit:30,seconds:180},true,2)');assert not page.locator('#lobby-config select[data-key=bots] + .game-select').is_enabled();controls(page)
+    page.evaluate('()=>configureRoom(document.getElementById("lobby-config"),{mode:"tdm",map:"oasis",maxPlayers:6,bots:4,difficulty:"hard",limit:30,seconds:180},true,2)');assert not page.locator('#lobby-config input[data-key=bots]').is_enabled();controls(page)
    # Pause is a different parent/position than the inline menu.
    page.evaluate('()=>{document.querySelector(".ev-shell").hidden=true;document.getElementById("pause").hidden=false;}');controls(page)
    page.evaluate('()=>{document.getElementById("pause").hidden=true;document.getElementById("hud").hidden=false;}')

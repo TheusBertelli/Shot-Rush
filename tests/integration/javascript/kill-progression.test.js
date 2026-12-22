@@ -20,7 +20,7 @@ for delta in (0, 45, 120, 45, 120):
     m.tick += delta
     actor.update(drawLeft=0, reloadLeft=0)
     actor['slots'][actor['weapon']].update(cooldown=0, ammo=10)
-    target.update(hp=1, armor=0)
+    target.update(hp=1, armor=0, protect=0)
     hit = dict(target=target, part=dict(zone='torso', mult=1), point=[0, 1, 2], distance=2, world=False)
     with patch('server.match.cast_shot', return_value=hit):
         m.combat(actor, dict(fire=True, press=True))

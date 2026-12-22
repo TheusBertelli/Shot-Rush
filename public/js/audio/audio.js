@@ -332,7 +332,7 @@ export class AudioManager extends ProceduralAudio {
         const ticket = this.boardLoad = new AbortController();
         const key = this.boardKey = 'board-' + outcome;
         try {
-            const response = await fetch('./music/' + key + '.wav?v=2.1.2', { signal: ticket.signal });
+            const response = await fetch('./music/' + key + '.wav?v=2.2.0', { signal: ticket.signal });
             if (!response.ok) return;
             const buffer = await decodeSample(this.ctx, await response.arrayBuffer());
             if (this.boardLoad !== ticket || this.menu) return;

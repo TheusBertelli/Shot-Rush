@@ -120,13 +120,15 @@ export function damageDirection(player, source) {
 export function presentFFAMedal(events, audio, detail = '') {
     presentAwards(events, audio, detail);
 }
-export function spawnProtectionHUD(seconds, visible) {
+export function spawnProtectionHUD(seconds, visible, team = null, warning = false, round = null) {
     const el = document.getElementById('spawn-shield');
     if (!el)
         return;
-    el.hidden = !visible || !(seconds > 0);
+    el.hidden = !visible || !(seconds > 0 || warning || round && (round.waiting || round.phase !== 'fight'));
     if (!el.hidden) {
-        const text = `PROTEÇÃO DE RESPAWN · ${Math.ceil(seconds * 10) / 10}s · CESSA AO ATACAR`;
+        const text = round?.waiting ? 'AGUARDANDO JOGADORES' : round ? round.phase === 'equip' ? 'ARSENAL GRATUITO · ' + Math.ceil(round.timer) + 's' :
+            !round.last ? 'EMPATE' : round.last === team ? 'RODADA VENCIDA' : 'RODADA PERDIDA' :
+            warning ? 'SAIA DA BASE' : (team ? 'BASE PROTEGIDA' : 'PROTEGIDO ATÉ MOVER OU ATACAR') + ' · ' + Math.ceil(seconds * 10) / 10 + 's';
         if (el.textContent !== text)
             el.textContent = text;
     }
@@ -135,13 +137,13 @@ export function followAlly(map, ally) {
     const eye = ally.y + (ally.height ?? RULES.height) - RULES.eyeOffset, dir = [Math.sin(ally.yaw), .35, Math.cos(ally.yaw)], len = Math.hypot(...dir), d = dir.map(v => v / len), hit = cast(map, [], [ally.x, eye, ally.z], d, 2.1), back = Math.max(0, hit.distance - .25);
     return { ...ally, x: ally.x + d[0] * back, y: eye + d[1] * back, z: ally.z + d[2] * back, pitch: -.23 };
 }
-export function deathNotice(dead, seconds) {
+export function deathNotice(dead, seconds, duel = false) {
     const el = document.getElementById('respawn-notice'), time = document.getElementById('respawn-time');
     if (!el || !time)
         return;
     el.hidden = !dead;
     if (dead) {
-        const value = `Renascendo em ${Math.max(0, Math.ceil(seconds))} s...`;
+        const value = duel ? 'Aguarde a próxima rodada' : `Renascendo em ${Math.max(0, Math.ceil(seconds))} s...`;
         if (time.textContent !== value)
             time.textContent = value;
     }

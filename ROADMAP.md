@@ -10,9 +10,9 @@ Cada versão pública corresponde a uma tag Git no formato `vX.Y.Z`. A série 2.
 | 2.1.0 | Entrada na arena, equipamento por vida, idiomas, contagem, operadores, faca, bots e validação ASAR | Validar a entrada e a loja em FFA e TDM, as quedas e os pacotes da versão |
 | 2.1.1 | Correções de equipamento, rampas, mapas e RPG-7 | Conferir respawns, visibilidade, abates e classificação do FFA nas nove arenas, Intel UHD a 1366×768, VSync, LAN entre PCs e controles |
 | 2.1.2 | Dez níveis de animação e música para abates na mesma vida, informações secundárias e prévia no laboratório | Conferir leitura e volume em combate com fones, no Windows e em LAN entre computadores |
-| 2.2.0 | Evolução mais ampla do mata-mata em equipe, condicionada à aprovação do autor após estabilizar o FFA | Validar equipes, rotas, HUD e reconexão em salas 3v3 |
+| 2.2.0 | Duelo 1v1 e 2v2, salas, ressurgimento e bases, revisão do arsenal | Validar partidas entre computadores, leitura do escudo, áudio de recarga e desempenho no Windows |
 
-A versão em preparação é a 2.1.2. Os marcos seguintes são propostas.
+A versão em preparação é a 2.2.0. O [relatório de validação](docs/releases/2.2.0.md) registra os testes e as verificações pendentes antes da publicação.
 
 ## Como localizar as entregas antigas
 

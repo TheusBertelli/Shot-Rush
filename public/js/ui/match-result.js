@@ -1,8 +1,9 @@
 // Presentation only: derives labels from the final authoritative/local scoreboard.
 export const RESULT_SECONDS = 3.8;
-export function resultModel({ mode, map, rows = [], scores = {}, self, team, outcome }) {
+export function resultModel({ mode, duelSize = 0, map, rows = [], scores = {}, self, team, outcome }) {
     const me = rows.find(p => (self != null && p.id === self) || p.player), other = rows.find(p => p !== me);
-    return { context: `${mode === 'tdm' ? 'TDM' : 'FFA'} · ${map || 'ARENA'}`.toUpperCase(), outcome,
+    const label = duelSize ? `Duelo ${duelSize}v${duelSize}` : mode === 'tdm' ? 'TDM' : 'FFA';
+    return { context: `${label} · ${map || 'ARENA'}`.toUpperCase(), outcome,
         leftLabel: mode === 'tdm' ? 'ALIADOS' : `SEU PLACAR · #${me?.rank ?? '—'}`,
         left: mode === 'tdm' ? scores[team] ?? 0 : me?.kills ?? 0,
         rightLabel: mode === 'tdm' ? 'INIMIGOS' : outcome === 'VITÓRIA' ? '2º LUGAR' : 'LÍDER',

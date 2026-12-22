@@ -32,7 +32,7 @@ class Entry(unittest.TestCase):
             self.assertEqual(b['hp'], 100)
             self.assertFalse(b['fired'])
             self.assertTrue(m.enter(b))
-            self.assertEqual(b['protect'], 0)
+            self.assertEqual(b['protect'], 8 if mode == 'ffa' else 15)
 
     def test_first_real_shot_locks_until_death(self):
         for mode in ('ffa', 'tdm'):
@@ -49,6 +49,7 @@ class Entry(unittest.TestCase):
             m.combat(a, dict(press=True))
             self.assertTrue(a['fired'])
             self.assertFalse(m.change_loadout(a, [0], 0))
+            a.update(protect=0, inSpawn=False)
             m.hurt(b, a, 500, W[0])
             self.assertTrue(m.change_loadout(a, [0], 0))
             m.spawn(a)
@@ -69,14 +70,14 @@ class Entry(unittest.TestCase):
             m.projectiles()
             self.assertEqual((b['hp'], b['armor']), (0, 0))
 
-    def test_base_and_five_seconds(self):
+    def test_base_and_fifteen_seconds(self):
         m, a, b = self.setup_arena()
         m.enter(a)
         m.enter(b)
         m.spawn(a)
         self.assertEqual(a['spawnHistory'][0]['team'], a['team'])
-        self.assertEqual(a['protect'], 5)
-        for _ in range(149):
+        self.assertEqual(a['protect'], 15)
+        for _ in range(449):
             m.step()
         self.assertGreater(a['protect'], 0)
         m.step()
@@ -87,7 +88,7 @@ class Entry(unittest.TestCase):
         m.spawn(a)
         a['drawLeft'] = 0
         m.combat(a, dict(press=True, fire=True))
-        self.assertEqual(a['protect'], 0)
+        self.assertEqual(a['protect'], 15)
         self.assertEqual(m.loadout_status(a), 'locked')
 
     def test_vectors_in_snapshot_and_reset(self):
@@ -95,6 +96,7 @@ class Entry(unittest.TestCase):
             m, a, b = self.setup_arena('ffa')
             m.enter(a)
             m.enter(b)
+            b["protect"] = 0
             a.update(x=b['x']-x, z=b['z']-z)
             m.hurt(a, b, 500, W[1])
             target = m.snapshot_shared()['players'][1]
@@ -133,7 +135,7 @@ class Reconnect(unittest.IsolatedAsyncioTestCase):
         await hub.handle('a', first, dict(t='match.enter', matchId=mid, gen=gen-1))
         self.assertTrue(actor['awaitingEntry'])
         await hub.handle('a', first, dict(t='match.enter', matchId=mid, gen=gen))
-        actor.update(drawLeft=0, hp=41)
+        actor.update(drawLeft=0, hp=41, protect=7)
         room.match.combat(actor, dict(fire=True, press=True))
         self.assertTrue(actor['fired'])
         await hub.disconnect('a', first)
@@ -141,7 +143,7 @@ class Reconnect(unittest.IsolatedAsyncioTestCase):
         try:
             restored = await hub.handle('b', second, dict(t='resume', token=hub.sessions['a']))
             self.assertEqual(restored, 'a')
-            self.assertEqual((actor['hp'], actor['gen'], actor['protect']), (41, gen, 0))
+            self.assertEqual((actor['hp'], actor['gen'], actor['protect']), (41, gen, 7))
             self.assertFalse(actor['awaitingEntry'])
             self.assertEqual(room.match.loadout_status(actor), 'locked')
             original = actor['kit'].copy()

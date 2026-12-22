@@ -26,9 +26,11 @@ Thumbs.db
 playwright-report/
 test-results/
 
-# Unused local audio imports (keep instructions)
-workspace/audio-inbox/*
-!workspace/audio-inbox/LEIA-ME.txt
+# Never add personal recordings or retired audio archives from older checkouts.
+/audio_inbox/
+/workspace/audio-inbox/
+/workspace/archive/audio/
+/public/audio.zip
 
 # Runtime assets must remain versioned: public/audio/, public/data/maps/,
 # server/data/, public/vendor/ (Three.js + license), server/_vendor/.

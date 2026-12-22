@@ -548,6 +548,40 @@ Voltar ao teclado|Back to keyboard|Volver al teclado
 Mais|More|Más
 Baixa|Low|Baja
 Nenhuma|None|Ninguna
+Seleção de mapas|Map selection|Selección de mapas
+Aguardando parceiro com o mesmo código.|Waiting for a partner with the same code.|Esperando a un compañero con el mismo código.
+Selecionar modo|Select a mode|Seleccionar modo
+Cada um por si|Every player for themselves|Cada uno por su cuenta
+Defenda sua equipe|Defend your team|Defiende a tu equipo
+Primeiro a 10 rodadas|First to 10 rounds|Primero en ganar 10 rondas
+Equipes|Teams|Equipos
+Duelo|Duel|Duelo
+Duelo 1v1|1v1 Duel|Duelo 1v1
+Duelo 2v2|2v2 Duel|Duelo 2v2
+Ativar bots|Enable bots|Activar bots
+Duração (min)|Duration (min)|Duración (min)
+Equipes equilibradas automaticamente|Automatically balanced teams|Equipos equilibrados automáticamente
+Pontos de surgimento|Spawn points|Puntos de aparición
+Bases de surgimento|Team spawns|Bases de aparición
+Exploração livre|Free exploration|Exploración libre
+Compacto|Compact|Compacto
+Pequeno|Small|Pequeño
+Grande|Large|Grande
+Código da dupla (opcional)|Duo code (optional)|Código de pareja (opcional)
+Buscar Duelo 2v2|Find a 2v2 Duel|Buscar Duelo 2v2
+Dupla fechada. Use outro código.|Duo full. Use another code.|Pareja completa. Usa otro código.
+Arsenal gratuito|Free loadout|Arsenal gratuito
+GRÁTIS|FREE|GRATIS
+Troca na próxima rodada|Change gear next round|Cambia de equipo en la próxima ronda
+Aguarde a próxima rodada|Wait for the next round|Espera la próxima ronda
+RODADA VENCIDA|ROUND WON|RONDA GANADA
+RODADA PERDIDA|ROUND LOST|RONDA PERDIDA
+AGUARDANDO JOGADORES|WAITING FOR PLAYERS|ESPERANDO JUGADORES
+SAIA DA BASE|LEAVE THE BASE|SAL DE LA BASE
+BASE PROTEGIDA|BASE PROTECTION|BASE PROTEGIDA
+PROTEGIDO ATÉ MOVER OU ATACAR|PROTECTED UNTIL YOU MOVE OR ATTACK|PROTECCIÓN HASTA MOVERTE O ATACAR
+10 RODADAS|10 ROUNDS|10 RONDAS
+Selecione o mesmo código para jogar em dupla.|Use the same code to team up.|Usen el mismo código para jugar juntos.
 Selecionar|Select|Seleccionar
 Pular / subir|Jump / climb|Saltar / subir
 Frente|Forward|Adelante

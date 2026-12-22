@@ -926,9 +926,6 @@ select:not(.game-native-source) {
   .ev-shell .map-head {
     margin: 0;
   }
-  .ev-shell .map-preview .map-select {
-    gap: 4px;
-  }
   .ev-shell .map-preview .map-foot {
     line-height: 1.25;
   }

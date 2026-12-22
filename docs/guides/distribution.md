@@ -1,4 +1,4 @@
-# Publicar Shot Rush 2.1.2
+# Publicar Shot Rush 2.2.0
 
 A versão do jogo fica em `package.json`. `python -B tools/maintenance/version.py --check` verifica a consistência dos arquivos do produto. Para iniciar uma versão futura, use `--set X.Y.Z` com os três números reais. O comando atualiza apenas os campos de versão do projeto no lockfile. Revise as notas em `RELEASE_NOTES.md`, o changelog e o roadmap antes de criar a tag. Preserve os nomes das tags anteriores.
 
@@ -20,9 +20,9 @@ Após conferir os resultados e os arquivos, execute cada comando separadamente. 
 ```powershell
 git add -A
 git diff --cached --stat
-git commit -m "feat: prepara Shot Rush 2.1.2 com dez níveis de animação e áudio de abates"
-git tag -a v2.1.2 -m "Shot Rush 2.1.2"
-git push --atomic origin main refs/tags/v2.1.2
+git commit -m "feat: prepara Shot Rush 2.2.0 com dez níveis de animação e áudio de abates"
+git tag -a v2.2.0 -m "Shot Rush 2.2.0"
+git push --atomic origin main refs/tags/v2.2.0
 ```
 
 Se a tag já existir, confira a publicação existente. Corrija o código em nova versão quando necessário. Se o remoto avançou, integre a atualização com segurança antes de publicar. Evite sobrescrever o histórico.

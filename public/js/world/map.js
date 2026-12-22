@@ -1,9 +1,11 @@
 import { indexStaticMap } from './spatial-index.js';
+export const DUEL_MAPS = Object.freeze(['relay', 'kiln']);
 export const MAPS = { foundry: 'foundry', oasis: 'oasis', metro: 'metro', outpost: 'outpost', courtyard: 'courtyard', 'industrial-zone': 'industrial-zone', maze: 'maze', compound: 'compound', resoforge: 'resoforge' };
 // Bounded LRU of successful immutable map loads; share in-flight requests.
 const maps = new Map(), pending = new Map(), CACHE_LIMIT = 3;
 export const mapKey = (id = 'foundry', mode = 'tdm') => {
     const base = String(id).replace(/-ffa$/, '');
+    if (mode === 'tdm' && DUEL_MAPS.includes(base)) return base;
     return (Object.hasOwn(MAPS, base) ? base : 'foundry') + ((mode === 'ffa' || mode === 'bots' || mode === 'training' || mode === 'moving' || String(id).endsWith('-ffa')) ? '-ffa' : '');
 };
 export async function loadMap(id = 'foundry', mode = 'tdm') {

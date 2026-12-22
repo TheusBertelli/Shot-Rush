@@ -3,6 +3,7 @@ import json, math
 from functools import lru_cache
 from .config import DATA, R, EPS, MAPS, LEGACY_MAPS
 from .common import dist
+from .duel import ARENAS
 from .movement import ramp_support, blocked, floor
 from .geometry import boxplanes
 from ..spatial import index_static_map, nearby
@@ -13,7 +14,7 @@ def map_key(id, mode):
 
 @lru_cache(maxsize = 24)
 def world(id):
-    m = json.loads((DATA.parent.parent/'public/data/maps'/ ((id if id.endswith('-ffa') and id[: -4] in MAPS else MAPS.get(id) or LEGACY_MAPS[id])+'.json')).read_text(encoding = 'utf-8'))
+    m = json.loads((DATA.parent.parent/'public/data/maps'/ ((id if id in ARENAS or id.endswith('-ffa') and id[: -4] in MAPS else MAPS.get(id) or LEGACY_MAPS[id])+'.json')).read_text(encoding = 'utf-8'))
     m['solids'] = [boxplanes(b['x'], b['y']+b['h']/2, b['z'], b['w'], b['h'], b['d']) for b in m['blocks']]
     for r in m['ramps']:
         sl = (r['h1']-r['h0'])/(r['z1']-r['z0'])

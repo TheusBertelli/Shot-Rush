@@ -1,6 +1,6 @@
-# Shot Rush 2.1.2
+# Shot Rush 2.2.0
 
-FPS tático de **Estagiario da Silva**. Jogue sozinho contra bots, treine na Foundry ou reúna a turma em uma rede local. O jogo inclui nove arenas, variantes de todos contra todos e mata-mata em equipe, oito armas e uma faca.
+FPS tático de **Estagiario da Silva**. Jogue sozinho contra bots, treine na Foundry ou reúna a turma em uma rede local. Há nove mapas de mata-mata, duas arenas exclusivas de Duelo, oito armas e uma faca.
 
 [Downloads](https://github.com/TheusBertelli/arena-afterglow/releases/latest) · [Instalação](INSTALACAO.md) · [Novidades](RELEASE_NOTES.md) · [Roadmap](ROADMAP.md) · [Documentação](docs/INDEX.md)
 
@@ -19,8 +19,18 @@ Os executáveis incluem o servidor e seu runtime. O jogo usa arquivos locais. O 
 1. Abra **Campo de treinamento** para experimentar o equipamento. F3 abre as opções do treino.
 2. Em **Configurações → Controles**, ajuste o mouse, as teclas ou os botões do gamepad.
 3. Escolha **Solo** para jogar com bots ou **Multiplayer** para criar uma sala. Siga o [guia da LAN](docs/guides/lan.md) para adicionar outros computadores.
+4. Abra **Modo de jogo** e escolha o formato. Na **Seleção de mapas**, as setas trocam a arena e os pontos indicam os locais de surgimento. Ative os bots para definir quantidade e dificuldade. Na LAN, humanos têm prioridade nas vagas.
+5. Na LAN, aguarde a contagem e clique em **Entrar na arena**. Nos mata-matas, use **B** antes do primeiro ataque para editar o kit. Com dois espaços ocupados, selecione **Substituir 1** ou **Substituir 2** no cartão da nova arma e confirme. Em equipe, faça isso na base. Ao morrer, você pode escolher o kit do próximo retorno.
 
-4. Na LAN, aguarde a contagem e clique em **Entrar na arena**. No Solo e na LAN, use **B** antes do primeiro ataque para editar o kit. Com dois espaços ocupados, selecione **Substituir 1** ou **Substituir 2** no cartão da nova arma e confirme. Em equipe, faça isso na base. Ao morrer, você pode escolher o kit do próximo retorno.
+Nos mata-matas, você volta em 1,5 s. No todos contra todos, a imunidade dura até 8 s e termina ao se mover ou atacar. Em equipe, a sua base protege por até 15 s. Saia da faixa marcada antes de começar a perder vida. O brilho azul-claro indica proteção.
+
+### Duelo
+
+Escolha **Duelo 1v1** ou **Duelo 2v2**. No Solo, o jogo completa as vagas com bots. Para jogar em dupla na LAN, use **Buscar Duelo 2v2** no mesmo servidor. Informe o mesmo código que seu parceiro ou deixe o campo vazio para o pareamento automático. O anfitrião inicia a partida quando as equipes estão completas.
+
+Use **B** nos oito segundos de preparação. Todas as armas são gratuitas. Quando a barreira cair, elimine o outro lado para marcar um ponto. Quem morrer aguarda a próxima rodada. As equipes trocam de lado a cada ponto. Em eliminação simultânea, a rodada se repete. Vence quem conquistar dez rodadas.
+
+### Sequências
 
 A sequência conta os abates na mesma vida. Cada um dos dez primeiros tem um emblema, uma animação e um tema musical próprios. A partir do 11º, o número continua subindo com o emblema e a trilha do décimo. Medalhas e assistências aparecem abaixo do nome da vítima.
 
