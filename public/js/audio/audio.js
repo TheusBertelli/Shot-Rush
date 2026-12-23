@@ -5,6 +5,7 @@ import { ProceduralAudio } from './fallback.js';
 import { footMaterial, impactMaterial } from '../world/surfaces.js';
 import { motionAudio, voicePitch, sampleKey, closestOnSegment, audioDistance } from './motion.js';
 import { acousticProfile, category, impulseResponse, decodeSample, BUS_GAINS, polyphonyGain } from './mix.js';
+import { loadRoundVoices, startMenuTrack } from './session-tracks.js';
 const priority = n => n === 'ag-menu.wav' ? -2 : /^(ag-confirm-|ag-count-|ag-result-|ag-ui-)/.test(n) ? -1 : n.startsWith('ag-shot-') ? 0 : 1;
 // One context, one compressor, bounded spatial voices. All WAVs are local.
 export class AudioManager extends ProceduralAudio {
@@ -150,7 +151,7 @@ export class AudioManager extends ProceduralAudio {
             const music = queue.indexOf('ag-menu.wav');
             const musicTask = music >= 0 ? load(queue.splice(music, 1)[0]) : Promise.resolve();
             let cursor = 0;
-            await Promise.all([musicTask, ...Array.from({ length: 3 }, async () => {
+            await Promise.all([musicTask, loadRoundVoices(this), ...Array.from({ length: 3 }, async () => {
                     while (cursor < queue.length) {
                         await load(queue[cursor++]);
                         await new Promise(resolve => setTimeout(resolve, 0));
@@ -332,7 +333,7 @@ export class AudioManager extends ProceduralAudio {
         const ticket = this.boardLoad = new AbortController();
         const key = this.boardKey = 'board-' + outcome;
         try {
-            const response = await fetch('./music/' + key + '.wav?v=2.2.0', { signal: ticket.signal });
+            const response = await fetch('./music/' + key + '.wav?v=2.2.1', { signal: ticket.signal });
             if (!response.ok) return;
             const buffer = await decodeSample(this.ctx, await response.arrayBuffer());
             if (this.boardLoad !== ticket || this.menu) return;
@@ -367,10 +368,10 @@ export class AudioManager extends ProceduralAudio {
             this.startLoop('board', this.boardKey, null, .71, this.music);
         const wanted = this.menu && this.resultUntil <= this.ctx.currentTime;
         if (!this.loops.has('menu') && wanted && this.samples.has('menu')) {
-            this.startLoop('menu', 'menu', null, 0, this.music);
+            if (!startMenuTrack(this)) this.startLoop('menu', 'menu', null, 0, this.music);
             this.musicTarget = null;
         }
-        const loop = this.loops.get('menu'), target = wanted ? .72 : 0;
+        const loop = this.loops.get('menu'), target = wanted ? (loop?.media ? .44 : .72) : 0;
         if (loop && this.musicTarget !== target) {
             this.musicTarget = target;
             this.smooth(loop.gain.gain, target, wanted ? .083 : .067);
@@ -826,7 +827,14 @@ export class AudioManager extends ProceduralAudio {
             case 'empty':
                 {
                     const key = (e.type === 'reload-stage' ? 'stage' + e.stage : e.type) + '-' + (w.id === 'laser' ? 'laser' : w.kind);
-                    if (!this.sample(key, pos, .34)) {
+                    const draw = e.type === 'equip';
+                    if (draw && !pos && this.ctx) {
+                        const now = this.ctx.currentTime;
+                        if (now - (this.lastDraw ?? -1) < .105) break;
+                        this.lastDraw = now;
+                    }
+                    if (!this.sample(key, pos, draw ? .26 : .34, draw ? 1 + .026 * (Math.random() - .5) : 1)) {
+                        if (draw) break;
                         if (pos)
                             this.noiseBurst(.055, 2400, .13, pos);
                         else

@@ -1,6 +1,12 @@
 # Áudio do Shot Rush
 
-A instalação já inclui o banco oficial em `public/audio/`. O jogo consulta `manifest.json`. A versão 2.2.0 contém 198 gravações em PCM16 a 48 kHz. Para conferir a instalação, execute `python -B tools/maintenance/check_install.py`.
+A instalação já inclui o banco oficial em `public/audio/`. O jogo consulta `manifest.json`. O banco contém 198 gravações em PCM16 a 48 kHz. Para conferir a instalação, execute `python -B tools/maintenance/check_install.py`.
+
+## Menu e Duelo
+
+O menu toca o MP3 completo de Silent Extraction em repetição pelo canal de música. O navegador pode aguardar o primeiro clique. Se a reprodução do MP3 falhar, o jogo usa um trecho de 32 segundos da mesma faixa em `ag-menu.wav`. A substituição pessoal desse arquivo continua tendo prioridade.
+
+As locuções de vitória e derrota no Duelo estão em `public/music/round-win.wav` e `public/music/round-loss.wav`. O volume segue os efeitos de interface. A fase de compra e a eliminação simultânea não disparam locução.
 
 ## Pacote pessoal opcional
 
@@ -8,7 +14,7 @@ A instalação já inclui o banco oficial em `public/audio/`. O jogo consulta `m
 2. Execute `python -B tools/audio/register_custom_audio.py` na raiz do código-fonte. O registro valida os WAVs e cria o arquivo local `pack.json`.
 3. Reinicie o jogo e selecione o banco personalizado nas opções de áudio. Quando faltar uma faixa, o jogo usa a versão original. O pacote pessoal fica fora do Git e das distribuições públicas.
 
-## Limpeza da versão anterior
+## Limpeza opcional para instalações anteriores à 2.2.0
 
 O ZIP de atualização não consegue excluir arquivos antigos. Após extraí-lo na raiz do projeto, execute `python -B tools/maintenance/cleanup_legacy_audio.py` para visualizar a seleção. Acrescente `--apply` para efetivar a limpeza.
 
@@ -16,4 +22,4 @@ O utilitário verifica 18 arquivos da versão anterior por caminho e SHA-256, in
 
 ## Produção
 
-O gerador `tools/audio/reload_mechanics.py` usa NumPy e SciPy em ambiente de produção. Ele regrava os 40 eventos de recarga do banco oficial e atualiza os relatórios de medição. Para jogar, basta o banco incluído.
+O gerador `tools/audio/reload_mechanics.py` usa NumPy e SciPy em ambiente de produção. Ele regrava os 40 eventos de recarga e os nove de troca de arma do banco oficial e atualiza os relatórios de medição. Para jogar, basta o banco incluído.

@@ -1,0 +1,1335 @@
+{
+  "units": {
+    "firstHit": "seconds from match creation including preparation",
+    "hits": [
+      "<10m",
+      "10 to <22m",
+      ">=22m"
+    ],
+    "rounds": "sum of awarded duel rounds"
+  },
+  "baseline": [
+    {
+      "map": "foundry",
+      "mode": "ffa",
+      "trial": 0,
+      "seed": 22100,
+      "firstHit": 1.9,
+      "hits": [
+        34,
+        14,
+        0
+      ],
+      "kills": 8,
+      "shots": 164,
+      "rounds": null
+    },
+    {
+      "map": "foundry",
+      "mode": "ffa",
+      "trial": 1,
+      "seed": 22101,
+      "firstHit": 2.57,
+      "hits": [
+        14,
+        34,
+        14
+      ],
+      "kills": 16,
+      "shots": 246,
+      "rounds": null
+    },
+    {
+      "map": "foundry",
+      "mode": "tdm",
+      "trial": 0,
+      "seed": 22102,
+      "firstHit": 12.33,
+      "hits": [
+        18,
+        6,
+        1
+      ],
+      "kills": 2,
+      "shots": 99,
+      "rounds": null
+    },
+    {
+      "map": "foundry",
+      "mode": "tdm",
+      "trial": 1,
+      "seed": 22103,
+      "firstHit": 9.83,
+      "hits": [
+        3,
+        23,
+        3
+      ],
+      "kills": 8,
+      "shots": 98,
+      "rounds": null
+    },
+    {
+      "map": "oasis",
+      "mode": "ffa",
+      "trial": 0,
+      "seed": 22104,
+      "firstHit": 2.13,
+      "hits": [
+        35,
+        5,
+        0
+      ],
+      "kills": 6,
+      "shots": 163,
+      "rounds": null
+    },
+    {
+      "map": "oasis",
+      "mode": "ffa",
+      "trial": 1,
+      "seed": 22105,
+      "firstHit": 1.67,
+      "hits": [
+        55,
+        20,
+        3
+      ],
+      "kills": 17,
+      "shots": 223,
+      "rounds": null
+    },
+    {
+      "map": "oasis",
+      "mode": "tdm",
+      "trial": 0,
+      "seed": 22106,
+      "firstHit": 6.73,
+      "hits": [
+        38,
+        5,
+        0
+      ],
+      "kills": 7,
+      "shots": 92,
+      "rounds": null
+    },
+    {
+      "map": "oasis",
+      "mode": "tdm",
+      "trial": 1,
+      "seed": 22107,
+      "firstHit": 8.07,
+      "hits": [
+        17,
+        18,
+        5
+      ],
+      "kills": 8,
+      "shots": 129,
+      "rounds": null
+    },
+    {
+      "map": "metro",
+      "mode": "ffa",
+      "trial": 0,
+      "seed": 22108,
+      "firstHit": 2.63,
+      "hits": [
+        37,
+        11,
+        0
+      ],
+      "kills": 7,
+      "shots": 104,
+      "rounds": null
+    },
+    {
+      "map": "metro",
+      "mode": "ffa",
+      "trial": 1,
+      "seed": 22109,
+      "firstHit": 0.8,
+      "hits": [
+        58,
+        46,
+        3
+      ],
+      "kills": 23,
+      "shots": 308,
+      "rounds": null
+    },
+    {
+      "map": "metro",
+      "mode": "tdm",
+      "trial": 0,
+      "seed": 22110,
+      "firstHit": 5.87,
+      "hits": [
+        35,
+        10,
+        1
+      ],
+      "kills": 9,
+      "shots": 121,
+      "rounds": null
+    },
+    {
+      "map": "metro",
+      "mode": "tdm",
+      "trial": 1,
+      "seed": 22111,
+      "firstHit": 5.6,
+      "hits": [
+        19,
+        23,
+        3
+      ],
+      "kills": 9,
+      "shots": 183,
+      "rounds": null
+    },
+    {
+      "map": "outpost",
+      "mode": "ffa",
+      "trial": 0,
+      "seed": 22112,
+      "firstHit": 1.73,
+      "hits": [
+        26,
+        23,
+        3
+      ],
+      "kills": 9,
+      "shots": 165,
+      "rounds": null
+    },
+    {
+      "map": "outpost",
+      "mode": "ffa",
+      "trial": 1,
+      "seed": 22113,
+      "firstHit": 2.2,
+      "hits": [
+        34,
+        28,
+        2
+      ],
+      "kills": 15,
+      "shots": 210,
+      "rounds": null
+    },
+    {
+      "map": "outpost",
+      "mode": "tdm",
+      "trial": 0,
+      "seed": 22114,
+      "firstHit": 6.93,
+      "hits": [
+        27,
+        4,
+        0
+      ],
+      "kills": 5,
+      "shots": 95,
+      "rounds": null
+    },
+    {
+      "map": "outpost",
+      "mode": "tdm",
+      "trial": 1,
+      "seed": 22115,
+      "firstHit": 9.63,
+      "hits": [
+        4,
+        17,
+        2
+      ],
+      "kills": 4,
+      "shots": 79,
+      "rounds": null
+    },
+    {
+      "map": "courtyard",
+      "mode": "ffa",
+      "trial": 0,
+      "seed": 22116,
+      "firstHit": 6.6,
+      "hits": [
+        30,
+        5,
+        0
+      ],
+      "kills": 7,
+      "shots": 125,
+      "rounds": null
+    },
+    {
+      "map": "courtyard",
+      "mode": "ffa",
+      "trial": 1,
+      "seed": 22117,
+      "firstHit": 1.43,
+      "hits": [
+        27,
+        35,
+        3
+      ],
+      "kills": 17,
+      "shots": 204,
+      "rounds": null
+    },
+    {
+      "map": "courtyard",
+      "mode": "tdm",
+      "trial": 0,
+      "seed": 22118,
+      "firstHit": 5.63,
+      "hits": [
+        30,
+        16,
+        0
+      ],
+      "kills": 7,
+      "shots": 125,
+      "rounds": null
+    },
+    {
+      "map": "courtyard",
+      "mode": "tdm",
+      "trial": 1,
+      "seed": 22119,
+      "firstHit": 11.67,
+      "hits": [
+        22,
+        9,
+        0
+      ],
+      "kills": 7,
+      "shots": 56,
+      "rounds": null
+    },
+    {
+      "map": "industrial-zone",
+      "mode": "ffa",
+      "trial": 0,
+      "seed": 22120,
+      "firstHit": 2.17,
+      "hits": [
+        27,
+        11,
+        0
+      ],
+      "kills": 7,
+      "shots": 141,
+      "rounds": null
+    },
+    {
+      "map": "industrial-zone",
+      "mode": "ffa",
+      "trial": 1,
+      "seed": 22121,
+      "firstHit": 0.93,
+      "hits": [
+        25,
+        37,
+        1
+      ],
+      "kills": 19,
+      "shots": 229,
+      "rounds": null
+    },
+    {
+      "map": "industrial-zone",
+      "mode": "tdm",
+      "trial": 0,
+      "seed": 22122,
+      "firstHit": 20.93,
+      "hits": [
+        7,
+        0,
+        0
+      ],
+      "kills": 2,
+      "shots": 20,
+      "rounds": null
+    },
+    {
+      "map": "industrial-zone",
+      "mode": "tdm",
+      "trial": 1,
+      "seed": 22123,
+      "firstHit": 13.2,
+      "hits": [
+        14,
+        3,
+        2
+      ],
+      "kills": 3,
+      "shots": 39,
+      "rounds": null
+    },
+    {
+      "map": "maze",
+      "mode": "ffa",
+      "trial": 0,
+      "seed": 22124,
+      "firstHit": 4.1,
+      "hits": [
+        28,
+        9,
+        4
+      ],
+      "kills": 7,
+      "shots": 177,
+      "rounds": null
+    },
+    {
+      "map": "maze",
+      "mode": "ffa",
+      "trial": 1,
+      "seed": 22125,
+      "firstHit": 1.23,
+      "hits": [
+        59,
+        36,
+        1
+      ],
+      "kills": 22,
+      "shots": 206,
+      "rounds": null
+    },
+    {
+      "map": "maze",
+      "mode": "tdm",
+      "trial": 0,
+      "seed": 22126,
+      "firstHit": 6.53,
+      "hits": [
+        45,
+        6,
+        0
+      ],
+      "kills": 10,
+      "shots": 106,
+      "rounds": null
+    },
+    {
+      "map": "maze",
+      "mode": "tdm",
+      "trial": 1,
+      "seed": 22127,
+      "firstHit": 2.57,
+      "hits": [
+        30,
+        21,
+        1
+      ],
+      "kills": 12,
+      "shots": 77,
+      "rounds": null
+    },
+    {
+      "map": "compound",
+      "mode": "ffa",
+      "trial": 0,
+      "seed": 22128,
+      "firstHit": 2.2,
+      "hits": [
+        22,
+        19,
+        0
+      ],
+      "kills": 7,
+      "shots": 143,
+      "rounds": null
+    },
+    {
+      "map": "compound",
+      "mode": "ffa",
+      "trial": 1,
+      "seed": 22129,
+      "firstHit": 4.33,
+      "hits": [
+        27,
+        40,
+        1
+      ],
+      "kills": 17,
+      "shots": 140,
+      "rounds": null
+    },
+    {
+      "map": "compound",
+      "mode": "tdm",
+      "trial": 0,
+      "seed": 22130,
+      "firstHit": 13.93,
+      "hits": [
+        24,
+        5,
+        1
+      ],
+      "kills": 4,
+      "shots": 105,
+      "rounds": null
+    },
+    {
+      "map": "compound",
+      "mode": "tdm",
+      "trial": 1,
+      "seed": 22131,
+      "firstHit": 11.13,
+      "hits": [
+        9,
+        27,
+        0
+      ],
+      "kills": 9,
+      "shots": 111,
+      "rounds": null
+    },
+    {
+      "map": "resoforge",
+      "mode": "ffa",
+      "trial": 0,
+      "seed": 22132,
+      "firstHit": 2.5,
+      "hits": [
+        33,
+        16,
+        0
+      ],
+      "kills": 8,
+      "shots": 181,
+      "rounds": null
+    },
+    {
+      "map": "resoforge",
+      "mode": "ffa",
+      "trial": 1,
+      "seed": 22133,
+      "firstHit": 1.63,
+      "hits": [
+        23,
+        43,
+        12
+      ],
+      "kills": 20,
+      "shots": 237,
+      "rounds": null
+    },
+    {
+      "map": "resoforge",
+      "mode": "tdm",
+      "trial": 0,
+      "seed": 22134,
+      "firstHit": 13.63,
+      "hits": [
+        29,
+        1,
+        0
+      ],
+      "kills": 5,
+      "shots": 69,
+      "rounds": null
+    },
+    {
+      "map": "resoforge",
+      "mode": "tdm",
+      "trial": 1,
+      "seed": 22135,
+      "firstHit": 9.17,
+      "hits": [
+        13,
+        25,
+        0
+      ],
+      "kills": 9,
+      "shots": 63,
+      "rounds": null
+    },
+    {
+      "map": "relay",
+      "mode": "1v1",
+      "trial": 0,
+      "seed": 22136,
+      "firstHit": 12.53,
+      "hits": [
+        14,
+        0,
+        0
+      ],
+      "kills": 3,
+      "shots": 39,
+      "rounds": 3
+    },
+    {
+      "map": "relay",
+      "mode": "1v1",
+      "trial": 1,
+      "seed": 22137,
+      "firstHit": 14.93,
+      "hits": [
+        0,
+        9,
+        0
+      ],
+      "kills": 2,
+      "shots": 52,
+      "rounds": 2
+    },
+    {
+      "map": "relay",
+      "mode": "2v2",
+      "trial": 0,
+      "seed": 22138,
+      "firstHit": 12.4,
+      "hits": [
+        26,
+        5,
+        0
+      ],
+      "kills": 4,
+      "shots": 119,
+      "rounds": 2
+    },
+    {
+      "map": "relay",
+      "mode": "2v2",
+      "trial": 1,
+      "seed": 22139,
+      "firstHit": 10.73,
+      "hits": [
+        35,
+        6,
+        0
+      ],
+      "kills": 8,
+      "shots": 57,
+      "rounds": 3
+    },
+    {
+      "map": "kiln",
+      "mode": "1v1",
+      "trial": 0,
+      "seed": 22140,
+      "firstHit": 11.83,
+      "hits": [
+        8,
+        7,
+        0
+      ],
+      "kills": 2,
+      "shots": 51,
+      "rounds": 2
+    },
+    {
+      "map": "kiln",
+      "mode": "1v1",
+      "trial": 1,
+      "seed": 22141,
+      "firstHit": 14.87,
+      "hits": [
+        6,
+        8,
+        0
+      ],
+      "kills": 3,
+      "shots": 40,
+      "rounds": 3
+    },
+    {
+      "map": "kiln",
+      "mode": "2v2",
+      "trial": 0,
+      "seed": 22142,
+      "firstHit": 12.27,
+      "hits": [
+        23,
+        10,
+        0
+      ],
+      "kills": 6,
+      "shots": 117,
+      "rounds": 2
+    },
+    {
+      "map": "kiln",
+      "mode": "2v2",
+      "trial": 1,
+      "seed": 22143,
+      "firstHit": 10.97,
+      "hits": [
+        7,
+        10,
+        0
+      ],
+      "kills": 5,
+      "shots": 115,
+      "rounds": 2
+    }
+  ],
+  "revision": [
+    {
+      "map": "foundry",
+      "mode": "ffa",
+      "trial": 0,
+      "seed": 22100,
+      "firstHit": 2.1,
+      "hits": [
+        28,
+        15,
+        0
+      ],
+      "kills": 8,
+      "shots": 164,
+      "rounds": null
+    },
+    {
+      "map": "foundry",
+      "mode": "ffa",
+      "trial": 1,
+      "seed": 22101,
+      "firstHit": 0.93,
+      "hits": [
+        19,
+        39,
+        5
+      ],
+      "kills": 14,
+      "shots": 269,
+      "rounds": null
+    },
+    {
+      "map": "foundry",
+      "mode": "tdm",
+      "trial": 0,
+      "seed": 22102,
+      "firstHit": 13.0,
+      "hits": [
+        29,
+        2,
+        0
+      ],
+      "kills": 7,
+      "shots": 69,
+      "rounds": null
+    },
+    {
+      "map": "foundry",
+      "mode": "tdm",
+      "trial": 1,
+      "seed": 22103,
+      "firstHit": 13.03,
+      "hits": [
+        3,
+        19,
+        3
+      ],
+      "kills": 7,
+      "shots": 150,
+      "rounds": null
+    },
+    {
+      "map": "oasis",
+      "mode": "ffa",
+      "trial": 0,
+      "seed": 22104,
+      "firstHit": 3.9,
+      "hits": [
+        29,
+        1,
+        2
+      ],
+      "kills": 8,
+      "shots": 154,
+      "rounds": null
+    },
+    {
+      "map": "oasis",
+      "mode": "ffa",
+      "trial": 1,
+      "seed": 22105,
+      "firstHit": 1.0,
+      "hits": [
+        37,
+        36,
+        3
+      ],
+      "kills": 16,
+      "shots": 242,
+      "rounds": null
+    },
+    {
+      "map": "oasis",
+      "mode": "tdm",
+      "trial": 0,
+      "seed": 22106,
+      "firstHit": 8.93,
+      "hits": [
+        29,
+        5,
+        0
+      ],
+      "kills": 5,
+      "shots": 117,
+      "rounds": null
+    },
+    {
+      "map": "oasis",
+      "mode": "tdm",
+      "trial": 1,
+      "seed": 22107,
+      "firstHit": 10.2,
+      "hits": [
+        2,
+        18,
+        0
+      ],
+      "kills": 4,
+      "shots": 121,
+      "rounds": null
+    },
+    {
+      "map": "metro",
+      "mode": "ffa",
+      "trial": 0,
+      "seed": 22108,
+      "firstHit": 1.5,
+      "hits": [
+        28,
+        12,
+        0
+      ],
+      "kills": 9,
+      "shots": 129,
+      "rounds": null
+    },
+    {
+      "map": "metro",
+      "mode": "ffa",
+      "trial": 1,
+      "seed": 22109,
+      "firstHit": 1.1,
+      "hits": [
+        42,
+        34,
+        4
+      ],
+      "kills": 16,
+      "shots": 333,
+      "rounds": null
+    },
+    {
+      "map": "metro",
+      "mode": "tdm",
+      "trial": 0,
+      "seed": 22110,
+      "firstHit": 5.6,
+      "hits": [
+        21,
+        14,
+        3
+      ],
+      "kills": 7,
+      "shots": 132,
+      "rounds": null
+    },
+    {
+      "map": "metro",
+      "mode": "tdm",
+      "trial": 1,
+      "seed": 22111,
+      "firstHit": 7.17,
+      "hits": [
+        27,
+        23,
+        6
+      ],
+      "kills": 10,
+      "shots": 174,
+      "rounds": null
+    },
+    {
+      "map": "outpost",
+      "mode": "ffa",
+      "trial": 0,
+      "seed": 22112,
+      "firstHit": 2.0,
+      "hits": [
+        33,
+        8,
+        2
+      ],
+      "kills": 7,
+      "shots": 162,
+      "rounds": null
+    },
+    {
+      "map": "outpost",
+      "mode": "ffa",
+      "trial": 1,
+      "seed": 22113,
+      "firstHit": 0.93,
+      "hits": [
+        39,
+        40,
+        0
+      ],
+      "kills": 18,
+      "shots": 207,
+      "rounds": null
+    },
+    {
+      "map": "outpost",
+      "mode": "tdm",
+      "trial": 0,
+      "seed": 22114,
+      "firstHit": 7.6,
+      "hits": [
+        37,
+        13,
+        1
+      ],
+      "kills": 6,
+      "shots": 186,
+      "rounds": null
+    },
+    {
+      "map": "outpost",
+      "mode": "tdm",
+      "trial": 1,
+      "seed": 22115,
+      "firstHit": 11.7,
+      "hits": [
+        16,
+        12,
+        4
+      ],
+      "kills": 7,
+      "shots": 82,
+      "rounds": null
+    },
+    {
+      "map": "courtyard",
+      "mode": "ffa",
+      "trial": 0,
+      "seed": 22116,
+      "firstHit": 4.5,
+      "hits": [
+        40,
+        0,
+        0
+      ],
+      "kills": 7,
+      "shots": 79,
+      "rounds": null
+    },
+    {
+      "map": "courtyard",
+      "mode": "ffa",
+      "trial": 1,
+      "seed": 22117,
+      "firstHit": 1.17,
+      "hits": [
+        14,
+        62,
+        2
+      ],
+      "kills": 21,
+      "shots": 211,
+      "rounds": null
+    },
+    {
+      "map": "courtyard",
+      "mode": "tdm",
+      "trial": 0,
+      "seed": 22118,
+      "firstHit": 8.37,
+      "hits": [
+        34,
+        10,
+        0
+      ],
+      "kills": 7,
+      "shots": 119,
+      "rounds": null
+    },
+    {
+      "map": "courtyard",
+      "mode": "tdm",
+      "trial": 1,
+      "seed": 22119,
+      "firstHit": 12.43,
+      "hits": [
+        19,
+        14,
+        1
+      ],
+      "kills": 7,
+      "shots": 102,
+      "rounds": null
+    },
+    {
+      "map": "industrial-zone",
+      "mode": "ffa",
+      "trial": 0,
+      "seed": 22120,
+      "firstHit": 2.43,
+      "hits": [
+        34,
+        2,
+        1
+      ],
+      "kills": 6,
+      "shots": 115,
+      "rounds": null
+    },
+    {
+      "map": "industrial-zone",
+      "mode": "ffa",
+      "trial": 1,
+      "seed": 22121,
+      "firstHit": 1.33,
+      "hits": [
+        45,
+        52,
+        3
+      ],
+      "kills": 19,
+      "shots": 221,
+      "rounds": null
+    },
+    {
+      "map": "industrial-zone",
+      "mode": "tdm",
+      "trial": 0,
+      "seed": 22122,
+      "firstHit": 10.6,
+      "hits": [
+        25,
+        7,
+        0
+      ],
+      "kills": 6,
+      "shots": 111,
+      "rounds": null
+    },
+    {
+      "map": "industrial-zone",
+      "mode": "tdm",
+      "trial": 1,
+      "seed": 22123,
+      "firstHit": 3.63,
+      "hits": [
+        6,
+        15,
+        7
+      ],
+      "kills": 7,
+      "shots": 109,
+      "rounds": null
+    },
+    {
+      "map": "maze",
+      "mode": "ffa",
+      "trial": 0,
+      "seed": 22124,
+      "firstHit": 2.83,
+      "hits": [
+        47,
+        4,
+        1
+      ],
+      "kills": 9,
+      "shots": 165,
+      "rounds": null
+    },
+    {
+      "map": "maze",
+      "mode": "ffa",
+      "trial": 1,
+      "seed": 22125,
+      "firstHit": 1.97,
+      "hits": [
+        44,
+        58,
+        6
+      ],
+      "kills": 21,
+      "shots": 291,
+      "rounds": null
+    },
+    {
+      "map": "maze",
+      "mode": "tdm",
+      "trial": 0,
+      "seed": 22126,
+      "firstHit": 4.8,
+      "hits": [
+        72,
+        3,
+        0
+      ],
+      "kills": 11,
+      "shots": 144,
+      "rounds": null
+    },
+    {
+      "map": "maze",
+      "mode": "tdm",
+      "trial": 1,
+      "seed": 22127,
+      "firstHit": 14.2,
+      "hits": [
+        15,
+        16,
+        1
+      ],
+      "kills": 6,
+      "shots": 86,
+      "rounds": null
+    },
+    {
+      "map": "compound",
+      "mode": "ffa",
+      "trial": 0,
+      "seed": 22128,
+      "firstHit": 3.13,
+      "hits": [
+        33,
+        12,
+        0
+      ],
+      "kills": 9,
+      "shots": 151,
+      "rounds": null
+    },
+    {
+      "map": "compound",
+      "mode": "ffa",
+      "trial": 1,
+      "seed": 22129,
+      "firstHit": 2.4,
+      "hits": [
+        44,
+        30,
+        1
+      ],
+      "kills": 18,
+      "shots": 186,
+      "rounds": null
+    },
+    {
+      "map": "compound",
+      "mode": "tdm",
+      "trial": 0,
+      "seed": 22130,
+      "firstHit": 4.8,
+      "hits": [
+        39,
+        12,
+        1
+      ],
+      "kills": 6,
+      "shots": 192,
+      "rounds": null
+    },
+    {
+      "map": "compound",
+      "mode": "tdm",
+      "trial": 1,
+      "seed": 22131,
+      "firstHit": 13.3,
+      "hits": [
+        11,
+        19,
+        1
+      ],
+      "kills": 7,
+      "shots": 94,
+      "rounds": null
+    },
+    {
+      "map": "resoforge",
+      "mode": "ffa",
+      "trial": 0,
+      "seed": 22132,
+      "firstHit": 2.6,
+      "hits": [
+        32,
+        9,
+        0
+      ],
+      "kills": 9,
+      "shots": 136,
+      "rounds": null
+    },
+    {
+      "map": "resoforge",
+      "mode": "ffa",
+      "trial": 1,
+      "seed": 22133,
+      "firstHit": 3.43,
+      "hits": [
+        21,
+        47,
+        5
+      ],
+      "kills": 17,
+      "shots": 248,
+      "rounds": null
+    },
+    {
+      "map": "resoforge",
+      "mode": "tdm",
+      "trial": 0,
+      "seed": 22134,
+      "firstHit": 9.33,
+      "hits": [
+        32,
+        3,
+        0
+      ],
+      "kills": 6,
+      "shots": 115,
+      "rounds": null
+    },
+    {
+      "map": "resoforge",
+      "mode": "tdm",
+      "trial": 1,
+      "seed": 22135,
+      "firstHit": 12.97,
+      "hits": [
+        8,
+        20,
+        2
+      ],
+      "kills": 7,
+      "shots": 84,
+      "rounds": null
+    },
+    {
+      "map": "relay",
+      "mode": "1v1",
+      "trial": 0,
+      "seed": 22136,
+      "firstHit": 13.87,
+      "hits": [
+        9,
+        2,
+        0
+      ],
+      "kills": 2,
+      "shots": 55,
+      "rounds": 2
+    },
+    {
+      "map": "relay",
+      "mode": "1v1",
+      "trial": 1,
+      "seed": 22137,
+      "firstHit": 11.27,
+      "hits": [
+        8,
+        5,
+        4
+      ],
+      "kills": 3,
+      "shots": 54,
+      "rounds": 3
+    },
+    {
+      "map": "relay",
+      "mode": "2v2",
+      "trial": 0,
+      "seed": 22138,
+      "firstHit": 9.5,
+      "hits": [
+        17,
+        17,
+        0
+      ],
+      "kills": 6,
+      "shots": 109,
+      "rounds": 2
+    },
+    {
+      "map": "relay",
+      "mode": "2v2",
+      "trial": 1,
+      "seed": 22139,
+      "firstHit": 10.83,
+      "hits": [
+        22,
+        14,
+        4
+      ],
+      "kills": 8,
+      "shots": 63,
+      "rounds": 3
+    },
+    {
+      "map": "kiln",
+      "mode": "1v1",
+      "trial": 0,
+      "seed": 22140,
+      "firstHit": 14.97,
+      "hits": [
+        9,
+        1,
+        0
+      ],
+      "kills": 2,
+      "shots": 33,
+      "rounds": 2
+    },
+    {
+      "map": "kiln",
+      "mode": "1v1",
+      "trial": 1,
+      "seed": 22141,
+      "firstHit": 12.83,
+      "hits": [
+        20,
+        1,
+        0
+      ],
+      "kills": 3,
+      "shots": 41,
+      "rounds": 3
+    },
+    {
+      "map": "kiln",
+      "mode": "2v2",
+      "trial": 0,
+      "seed": 22142,
+      "firstHit": 13.07,
+      "hits": [
+        28,
+        7,
+        0
+      ],
+      "kills": 5,
+      "shots": 87,
+      "rounds": 2
+    },
+    {
+      "map": "kiln",
+      "mode": "2v2",
+      "trial": 1,
+      "seed": 22143,
+      "firstHit": 12.23,
+      "hits": [
+        24,
+        9,
+        0
+      ],
+      "kills": 5,
+      "shots": 93,
+      "rounds": 2
+    }
+  ]
+}

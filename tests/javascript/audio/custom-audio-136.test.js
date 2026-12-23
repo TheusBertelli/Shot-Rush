@@ -35,6 +35,8 @@ test('actual AudioManager loads the mixed bank once per manifest slot',async()=>
  const a=new AudioManager();a.ctx={decodeAudioData:async b=>({duration:b.byteLength/10})};
  const originalFetch=globalThis.fetch;const storageDescriptor=Object.getOwnPropertyDescriptor(globalThis,'localStorage');const calls=[];
  try{Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:()=> 'custom'}});globalThis.fetch=async u=>{calls.push(u);if(u.endsWith('/manifest.json'))return response(stock);if(u.endsWith('/pack.json'))return response({...pack,tracks:[slot]});return response(new ArrayBuffer(10));};
- await a.loadSamples();assert.equal(a.samples.get('confirm-kill-1').length,1);assert.equal(a.samples.get('confirm-kill-1')[0].afterglowSource,'custom');assert.equal(a.samples.get('step-stone')[0].afterglowSource,'original');assert.equal(calls.length,4);
+ await a.loadSamples();assert.equal(a.samples.get('confirm-kill-1').length,1);assert.equal(a.samples.get('confirm-kill-1')[0].afterglowSource,'custom');assert.equal(a.samples.get('step-stone')[0].afterglowSource,'original');assert.equal(calls.filter(u=>u.includes('/audio/')).length,4);
+ assert.deepEqual(calls.filter(u=>u.includes('/music/')).sort(),['./music/round-loss.wav','./music/round-win.wav']);
+ for (const outcome of ['win', 'loss']) assert.equal(a.samples.get('result-round-'+outcome).length,1);
  }finally{globalThis.fetch=originalFetch;if(storageDescriptor)Object.defineProperty(globalThis,'localStorage',storageDescriptor);else delete globalThis.localStorage;}
 });

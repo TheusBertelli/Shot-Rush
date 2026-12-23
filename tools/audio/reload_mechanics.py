@@ -1,4 +1,4 @@
-"""Render the 40 original close-mic reload events. Run offline from the repository root."""
+"""Render the 49 close-mic reload and draw events. Run offline from the repository root."""
 from pathlib import Path
 import wave
 import numpy as np
@@ -15,6 +15,7 @@ PROFILES = {
     'shotgun':  (239, 2250, .024, .113, 1.08),
     'rifle':    (295, 3470, .022, .085, .91),
     'laser':    (367, 4010, .018, .075, .74),
+    'knife':    (320, 2850, .015, .095, .55),
 }
 # Latch, withdrawal, seating, action, return to battery. The simulation owns timing.
 EVENTS = [
@@ -22,7 +23,8 @@ EVENTS = [
     ('stage1', .335, .39, [(0, .68, 1), (.62, .84, .84), (.77, .21, 1.53)]),
     ('stage2', .363, .50, [(0, .25, 1.22), (.46, 1, .76), (.53, .65, 1.3), (.77, .2, 1.64)]),
     ('stage3', .36, .45, [(0, .89, 1.35), (.92, .8, .92), (1.04, .32, 1.6)]),
-    ('loaded', .23, .32, [(0, 1, .85), (.022, .33, 1.85)])
+    ('loaded', .23, .285, [(0, 1, .85), (.022, .33, 1.85)]),
+    ('equip', .34, .24, [(.12, .52, 1.28), (.97, .85, .73), (1.13, .28, 1.24)])
 ]
 
 def render(kind, step):
@@ -30,26 +32,40 @@ def render(kind, step):
     event, duration, peak, hits = EVENTS[step]
     # Longer slides and heavier housings need more time for the tail to decay.
     duration += (decay - .022) * 2 + (travel - .085) * (.48 if step in (1, 2, 3) else .12)
-    rng = np.random.default_rng(22000 + 10 * list(PROFILES).index(kind) + step)
+    rng = np.random.default_rng(22100 + 10 * list(PROFILES).index(kind) + step)
     t = np.arange(round(duration * RATE)) / RATE
     def texture(low, high):
         sos = signal.butter(2, [low, high], btype='bandpass', fs=RATE, output='sos')
         x = signal.sosfilt(sos, rng.normal(size=len(t)))
         return x / np.std(x)
-    length = travel * (1 if 0 < step < 4 else .38)
+    length = (.078 + travel*.58) if step == 5 else travel
     # Cloth against a textured grip, then a slide with uneven resistance.
-    x = .03 * texture(170, 1100) * np.exp(-t/.054)
+    draw = step == 5
+    # Rounded fabric sweep on the draw. Keep its centre away from speech and footstep transients.
+    x = .023 * texture(170, 1100) * np.exp(-t/.054)
+    if draw:
+        x = .18 * texture(120, 870) * np.sin(np.pi*np.minimum(t/(length*1.5), 1))**2
+        x += .043 * texture(650, 1950) * np.exp(-((t-length*.55)/.034)**2)
+        bright *= .70
+    decay = min(.021, decay*.72)
     if 0 < step < 4:
         glide = np.sin(np.pi * np.minimum(t / length, 1)) ** 1.25
-        x += texture(730, bright * 1.6) * glide * (.09 + .035 * texture(36, 95))
+        x += texture(380, bright) * glide * (.12 + .045 * texture(36, 95))
+        # Friction changes with travel, with a harder stop on the action.
+        for dt in np.cumsum(rng.uniform(.003, .013, 22)):
+            if dt >= length:
+                break
+            x += texture(430, bright*.87) * np.exp(-((t-dt)/.0016)**2) * glide * (.14 if step==3 else .07)
     def contact(at, gain, ratio):
         u = np.maximum(0, t-at)
-        strike = np.minimum(1, u * 13000) * gain
-        body = texture(100, freq*2.3) * mass * .63 * np.exp(-u/decay)
-        clack = texture(bright*.48, bright*2.1) * np.exp(-u/.0047)
+        strike = np.minimum(1, u * (850 if draw else 3500)) * gain
+        body = texture(115, freq*2.55) * mass * .86 * np.exp(-u/decay)
+        clack = (.38 if draw else .87) * texture(bright*.46, bright*1.35) * np.exp(-u/.0058)
+        body += .32 * texture(85, 285) * np.exp(-u/.033)
+        body += .21 * texture(835, 2170) * np.exp(-u/.013)
         for harmonic in (1, 1.73, 3.43, 5.21):
             ring = freq * harmonic * ratio * rng.uniform(.97, 1.03)
-            body += .37 * np.sin(2*np.pi*ring*u) * np.exp(-u * harmonic**.4 / decay)
+            body += .103 * np.sin(2*np.pi*ring*u) * np.exp(-u * harmonic**.4 / decay)
         return (body + clack) * strike
     for when, strength, ratio in hits:
         x += contact(.002 + when * (1 if step in (0,4) else length), strength, ratio)
@@ -63,7 +79,7 @@ def render(kind, step):
     # Short early reflections, no room wash on the spatial bus.
     for delay, level in [(373,.083),(604,-.049),(973,.033)]:
         x[delay:] += level * x[:-delay]
-    x = signal.sosfilt(signal.butter(2, [78, 12700], btype='bandpass', fs=RATE,output='sos'),x)
+    x = signal.sosfilt(signal.butter(2, [85, 7800], btype='bandpass', fs=RATE,output='sos'),x)
     x = np.tanh(x * .84) * np.clip(t/.001,0,1) * np.clip((duration-t)/.027,0,1)
     x *= peak / np.max(np.abs(signal.resample_poly(x,4,1)))
     return np.rint(x * 32767).astype('<i2')
@@ -71,6 +87,8 @@ def render(kind, step):
 if __name__ == '__main__':
     for kind in PROFILES:
         for step, (event, *_) in enumerate(EVENTS):
+            if kind == 'knife' and event != 'equip':
+                continue
             pcm = render(kind, step)
             file = Path('public/audio') / f'ag-{event}-{kind}.wav'
             with wave.open(str(file), 'wb') as target:
@@ -87,6 +105,8 @@ if __name__ == '__main__':
     master = json.loads((doc / 'audio-mastering-1313.json').read_text(encoding='utf-8'))
     for kind in PROFILES:
         for event, *_ in EVENTS:
+            if kind == 'knife' and event != 'equip':
+                continue
             file = Path('public/audio') / f'ag-{event}-{kind}.wav'
             with wave.open(str(file), 'rb') as src:
                 assert src.getframerate() == RATE and src.getnchannels() == 1
@@ -99,6 +119,6 @@ if __name__ == '__main__':
                 rms=rms, rmsDbfs=float(20*np.log10(rms)), truePeakEstimateDbfs=float(20*np.log10(true)),
                 clippedSamples=int((abs(samples) >= .9999).sum()), dcOffset=float(samples.mean()),
                 sampleRate=RATE, channels=1, bits=16, stereoCorrelation=1., bytes=file.stat().st_size,
-                sha256=hashlib.sha256(file.read_bytes()).hexdigest(), source='Shot Rush DSP 2.2.0')
+                sha256=hashlib.sha256(file.read_bytes()).hexdigest(), source='Shot Rush DSP 2.2.1')
     for key, data in [('mastering-0518', master), ('mastering-1313', master), ('summary-0518', summarize(master))]:
         (doc / f'audio-{key}.json').write_text(json.dumps(data, indent=2) + '\n', encoding='utf-8')

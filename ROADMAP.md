@@ -11,8 +11,9 @@ Cada versão pública corresponde a uma tag Git no formato `vX.Y.Z`. A série 2.
 | 2.1.1 | Correções de equipamento, rampas, mapas e RPG-7 | Conferir respawns, visibilidade, abates e classificação do FFA nas nove arenas, Intel UHD a 1366×768, VSync, LAN entre PCs e controles |
 | 2.1.2 | Dez níveis de animação e música para abates na mesma vida, informações secundárias e prévia no laboratório | Conferir leitura e volume em combate com fones, no Windows e em LAN entre computadores |
 | 2.2.0 | Duelo 1v1 e 2v2, salas, ressurgimento e bases, revisão do arsenal | Validar partidas entre computadores, leitura do escudo, áudio de recarga e desempenho no Windows |
+| 2.2.1 | Seleção de mapas, avisos de Duelo, câmera lenta, coberturas e áudio | Conferir leitura dos avisos, ritmo e volume no Windows e em LAN física |
 
-A versão em preparação é a 2.2.0. O [relatório de validação](docs/releases/2.2.0.md) registra os testes e as verificações pendentes antes da publicação.
+A versão em preparação é a 2.2.1. O [relatório de validação](docs/releases/2.2.1.md) registra os testes e as verificações pendentes antes da publicação.
 
 ## Como localizar as entregas antigas
 

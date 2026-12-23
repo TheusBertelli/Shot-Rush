@@ -1,11 +1,11 @@
-# Multiplayer LAN — Shot Rush 2.2.0
+# Multiplayer LAN — Shot Rush 2.2.1
 
 O host escolhe bots em FFA e TDM. Humanos têm prioridade nas vagas e o lobby mostra o total efetivo. FECHAR SALA encerra a sala para todos; SAIR DA SALA preserva a migração de host.
 
 O teclado e o controle usam o mesmo protocolo. O navegador pode restringir a Gamepad API em IP remoto por HTTP. O chat textual usa o teclado.
 
 ## Iniciar e jogar
-1. Prepare a versão 2.2.0 conforme [INSTALACAO.md](../../INSTALACAO.md). Preserve `public/vendor/three.module.js` e `THREE-LICENSE.txt`.
+1. Prepare a versão 2.2.1 conforme [INSTALACAO.md](../../INSTALACAO.md). Preserve `public/vendor/three.module.js` e `THREE-LICENSE.txt`.
 2. Em um único computador, execute `iniciar_lan.bat`. Abra `http://127.0.0.1:3000/`.
 3. Clique em Multiplayer LAN. Defina o apelido e o nome da sala. Abra **Modo de jogo** e escolha o formato. Use as setas da prévia para escolher o mapa. Os campos numéricos aceitam digitação. Ative os bots para preencher vagas disponíveis até o limite escolhido. Crie a sala.
 4. Copie o endereço LAN mostrado na tela e envie aos participantes na mesma rede autorizada. Os amigos só precisam de navegador; não iniciam outro servidor.

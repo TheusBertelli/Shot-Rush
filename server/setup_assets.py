@@ -17,7 +17,7 @@ def install():
         return
     url = f'https://registry.npmjs.org/three/-/three-{VERSION}.tgz'
     print('Instalando Three.js local, versão', VERSION, flush = True)
-    with urlopen(Request(url, headers = {'User-Agent': 'ShotRush-Setup/2.2.0'}), timeout = 60) as r:
+    with urlopen(Request(url, headers = {'User-Agent': 'ShotRush-Setup/2.2.1'}), timeout = 60) as r:
         data = r.read(25_000_000)
     with tarfile.open(fileobj = io.BytesIO(data), mode = 'r:gz') as archive:
         module = archive.extractfile('package/build/three.module.js').read()

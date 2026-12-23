@@ -51,7 +51,15 @@ with sync_playwright() as p:
     if view == 'solo':
      assert page.locator('select#map-choice, .map-select').count() == 0
      assert page.locator('.initial-map-frame .map-step button:visible').count() == 2
-    if w>=1000 and view=='solo':viewport_fit(page,'.hero',w,h);viewport_fit(page,'.map-preview',w,h)
+    if w>=1000 and view=='solo':
+     viewport_fit(page,'.hero',w,h)
+     for section in ['solo','training','solo']:
+      page.locator('#nav-'+section).click()
+      page.evaluate('''async()=>{await Promise.all(document.querySelector(".menu-content").getAnimations({subtree:true}).filter(a=>Number.isFinite(a.effect.getTiming().iterations)).map(a=>a.finished.catch(()=>{})))}''')
+      viewport_fit(page,'.map-preview',w,h)
+      panel,preview=rect(page,'#solo-setup'),rect(page,'.map-preview')
+      assert abs(panel['y']-preview['y'])<=1 and abs(bottom(panel)-bottom(preview))<=1,(section,panel,preview)
+      assert rect(page,'.initial-map-frame')['height']>=119
    else:
     assert page.locator('#nav-multiplayer').get_attribute('aria-current')=='page'
     page.locator('[data-room-panel=create-panel]').click();controls(page)
@@ -74,7 +82,10 @@ with sync_playwright() as p:
     assert bot.is_enabled() and bot.input_value()=='4'
     page.locator('#room-config .playlist-open').click()
     page.locator('dialog[open] [data-playlist=ffa]').click();controls(page)
-    if w>=1000:viewport_fit(page,'#create-preview',w,h)
+    if w>=1000:
+     viewport_fit(page,'#create-preview',w,h)
+     panel,preview=rect(page,'.create-fields'),rect(page,'#create-preview')
+     assert abs(panel['y']-preview['y'])<=1 and abs(bottom(panel)-bottom(preview))<=1,(panel,preview)
    nav='#settings-open' if doc=='index' else '#lan-settings'
    page.locator(nav).click();assert page.locator('#settings').is_visible()
    for tab in page.locator('[data-settings-tab]').all():

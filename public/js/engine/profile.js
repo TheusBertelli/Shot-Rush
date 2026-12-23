@@ -133,7 +133,7 @@ export function bindProfileExport(settings, mode) {
         }
         catch {
         }
-        const report = { version: '2.2.0', protocol: 1, mode, quality: context.quality ?? settings.quality, graphics: context.graphics ?? graphics(settings), adaptiveResolution: context.graphics?.adaptiveResolution ?? settings.adaptiveResolution, viewport: context.viewport ?? { width: innerWidth, height: innerHeight }, capture: context, desktop, metrics: frameProfile.summary(), extended: frameProfile.extended(), detail: frameProfile.detail() };
+        const report = { version: '2.2.1', protocol: 1, mode, quality: context.quality ?? settings.quality, graphics: context.graphics ?? graphics(settings), adaptiveResolution: context.graphics?.adaptiveResolution ?? settings.adaptiveResolution, viewport: context.viewport ?? { width: innerWidth, height: innerHeight }, capture: context, desktop, metrics: frameProfile.summary(), extended: frameProfile.extended(), detail: frameProfile.detail() };
         const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }));
         const a = document.createElement('a');
         a.href = url;

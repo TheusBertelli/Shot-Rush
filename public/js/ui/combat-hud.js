@@ -124,10 +124,9 @@ export function spawnProtectionHUD(seconds, visible, team = null, warning = fals
     const el = document.getElementById('spawn-shield');
     if (!el)
         return;
-    el.hidden = !visible || !(seconds > 0 || warning || round && (round.waiting || round.phase !== 'fight'));
+    el.hidden = !visible || (round ? !round.waiting : !(seconds > 0 || warning));
     if (!el.hidden) {
-        const text = round?.waiting ? 'AGUARDANDO JOGADORES' : round ? round.phase === 'equip' ? 'ARSENAL GRATUITO · ' + Math.ceil(round.timer) + 's' :
-            !round.last ? 'EMPATE' : round.last === team ? 'RODADA VENCIDA' : 'RODADA PERDIDA' :
+        const text = round?.waiting ? 'AGUARDANDO JOGADORES' :
             warning ? 'SAIA DA BASE' : (team ? 'BASE PROTEGIDA' : 'PROTEGIDO ATÉ MOVER OU ATACAR') + ' · ' + Math.ceil(seconds * 10) / 10 + 's';
         if (el.textContent !== text)
             el.textContent = text;

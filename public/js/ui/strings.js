@@ -1,6 +1,14 @@
 // Portuguese source strings and their English and Spanish equivalents.
 // Keep UI text out of player names, wire payloads, bindings and option values.
-const catalog = `Idioma da interface|Interface language|Idioma de la interfaz
+const catalog = `Rodada|Round|Ronda
+FASE DE COMPRA|BUY PHASE|FASE DE COMPRA
+VITÓRIA|VICTORY|VICTORIA
+DERROTA|DEFEAT|DERROTA
+EMPATE|DRAW|EMPATE
+Inimigos eliminados|Enemies eliminated|Enemigos eliminados
+Equipe eliminada|Team eliminated|Equipo eliminado
+Rodada será repetida|Round will be replayed|Se repetirá la ronda
+Idioma da interface|Interface language|Idioma de la interfaz
 Arena 3D|3D arena|Arena 3D
 Minimapa de posição e aliados|Minimap and allies|Minimapa y aliados
 Eliminado|Eliminated|Eliminado

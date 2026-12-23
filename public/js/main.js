@@ -4,6 +4,8 @@ import { trainingStats } from './entities/training-session.js';
 import { armCounter, tickCounter } from './entities/training-counterfire.js';
 import { createDamageFeedback, registerDamage, paintDamage, resetDamage } from './ui/damage-feedback.js';
 import { bindFullscreen } from './ui/fullscreen.js';
+import { paintRound } from './ui/round-presentation.js';
+import { cancelFinish, finishShot } from './ui/finish-shot.js';
 import { presentResult, resultModel } from './ui/match-result.js';
 import { FramePacer, effectiveFrameLimit, unlockedPresentation, synchronizedGateLimit, queueFrame, VisualPose } from './engine/frame-pacing.js';
 import { aimAngles, moveAim, resetAim } from './weapons/camera-recoil.js';
@@ -252,6 +254,7 @@ function botEvent(bot, e) {
 }
 function updateSoloHud() {
     paintSoloHealth(solo, trainingBody, show);
+    if (solo?.duel && !entryPending && !preparing) paintRound(solo.duel, 'blue', audio, input);
 }
 function respawnPlayer() {
     clearLifeFeedback();
@@ -282,6 +285,7 @@ function respawnPlayer() {
     }
 }
 function endSolo() {
+    const ads = !!input.ads;
     clearLifeFeedback();
     audio.resetConfirmations();
     resetDamage(damageFlash);
@@ -293,12 +297,19 @@ function endSolo() {
     show('scoreboard', false);
     clearTimeout(resultTimer);
     resultStyle('match-end', solo.outcome);
-    presentResult(resultModel({ mode: solo.mode, duelSize: solo.duelSize, map: map.name, rows: solo.results, scores: solo.scores, team: 'blue', outcome: solo.outcome }), { audio, finish: () => {
+    const session = solo;
+    if (solo.duel) paintRound(solo.duel, 'blue', audio, input);
+    audio.rockets([]);
+    finishShot({ duel: solo.duel, renderer, visuals: targets, settings, player, map, effects,
+        viewmodel, arsenal, alive: solo.hp > 0, ads }, () => {
+        if (!active || solo !== session || !solo.ended) return;
+        presentResult(resultModel({ mode: solo.mode, duelSize: solo.duelSize, map: map.name, rows: solo.results, scores: solo.scores, team: 'blue', outcome: solo.outcome }), { audio, finish: () => {
             if (active && solo?.ended) {
                 phaseView(null);
                 show('match-end', true);
             }
         } });
+    });
     $('match-reason').textContent = solo.outcome;
     $('match-summary').textContent = solo.mode === 'tdm' ? `${solo.reason} · AZUL ${solo.scores.blue} × ${solo.scores.red} VERMELHO` : `${solo.reason} · ${solo.results[0].rank === 1 && solo.results.filter(p => p.rank === 1).length > 1 ? 'LIDERANÇA COMPARTILHADA' : `VENCEDOR: ${solo.results[0].id}`} · SUA POSIÇÃO: ${solo.results.find(p => p.player).rank}º`;
     renderRows('final-rows', solo.results);
@@ -481,6 +492,7 @@ function reset() {
     seenAssists = 0;
     phaseView(null);
     audio.setMode(false, map);
+    cancelFinish();
     resetCombatHUD();
     frameProfile.reset();
     boardSignature = feedSignature = '';
@@ -667,6 +679,7 @@ $('leave').onclick = () => {
     }
     solo = null;
     squad = null;
+    cancelFinish();
     resetCombatHUD();
     if (combatGroup) {
         renderer.scene.remove(combatGroup);

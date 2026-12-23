@@ -84,3 +84,62 @@
 .ev-shell .step-number input {font-size:14px}
 .ev-shell .map-head #map-size {font-size:14px}
 .ev-shell #solo-setup #bot-options label {text-transform:none}
+
+/* A heading may wrap in any locale. Pin both panels to the same grid track. */
+@media (min-width:1000px) {
+  #menu.ev-shell .menu-content > :is(.hero,.map-preview) {align-self:stretch}
+  #menu.solo-page .menu-content {grid-template-rows:auto minmax(clamp(285px,42vh,420px),auto);row-gap:15px}
+  #menu.solo-page .menu-content > .hero {display:grid;grid-area:1/1/3/2;grid-template-rows:subgrid;row-gap:inherit}
+  #menu.solo-page .hero > .solo-heading-route {margin:0;align-self:end}
+  #menu .map-preview .map-heading {padding:0}
+  #menu.solo-page .map-head {align-self:center}
+  #menu.solo-page #solo-setup {margin:0;align-self:stretch;align-content:space-between;grid-row:2}
+  #menu.solo-page .menu-content > .map-preview {display:grid;grid-area:2/2/3/3;grid-template-rows:auto auto minmax(120px,1fr) auto;min-height:0}
+  #menu.solo-page .map-preview .initial-map-frame,
+  .ev-shell #create-panel #create-preview .arena-art {position:relative;height:auto;min-height:0;align-self:stretch;overflow:hidden}
+  #menu.solo-page .initial-map-frame #map-preview,
+  .ev-shell #create-panel #create-preview canvas {position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+  .ev-shell #create-panel .create-layout {align-items:stretch}
+  .ev-shell #create-panel #create-preview {display:grid;grid-template-rows:auto minmax(170px,1fr) auto;align-self:stretch;min-height:0}
+  .ev-shell #lobby .lan-columns {align-items:start}
+  .ev-shell #lobby .lobby-aside {align-self:stretch;grid-template-rows:auto minmax(150px,1fr)}
+  .ev-shell #lobby .arena-art {overflow:hidden}
+  .ev-shell #lobby .arena-art canvas {transform:scale(1.21)}
+}
+
+/* A separate, noninteractive lane below the team ribbon keeps the reticle clear. */
+#hud .round-plate {
+    --ink:#ffbd81;
+    position:absolute;z-index:6;left:50%;top:max(calc(var(--score-bottom,52px) + 9px),clamp(66px,10.8vh,118px));transform:translateX(-50%);
+    width:min(88vw,clamp(302px,29vw,490px));padding:9px 26px 12px;
+    display:grid;justify-items:center;gap:4px;pointer-events:none;text-align:center;
+    color:#fff7ea;background:linear-gradient(90deg,transparent,#111920e8 13%,#10171cf7 50%,#111920e8 87%,transparent);
+    text-transform:uppercase;line-height:1.05;font-variant-numeric:tabular-nums;
+    animation:round-enter .285s cubic-bezier(.18,.8,.2,1) both
+}
+#hud .round-plate[data-state=win]{--ink:#80f3cf}
+#hud .round-plate[data-state=loss]{--ink:#ff907a}
+#hud .round-plate[data-state=tie]{--ink:#c0d1e4}
+#hud .round-plate::before,#hud .round-plate::after {
+    content:"";position:absolute;inset:0 6%;pointer-events:none;
+    background:linear-gradient(90deg,transparent,var(--ink) 24% 76%,transparent) center top / 100% 1px no-repeat,
+        linear-gradient(var(--ink) 0 0) center bottom / 24% 3px no-repeat
+}
+#hud .round-plate::after {
+    inset:35% 10%;transform:skew(-18deg);background:none;
+    border-inline:3px solid var(--ink);box-shadow:inset 6px 0 0 -4px var(--ink),inset -6px 0 0 -4px var(--ink)
+}
+.round-plate small,.round-plate time{font-weight:800;font-size:clamp(11px,1.45vh,15px);letter-spacing:.17em;color:var(--ink)}
+.round-plate strong{font-size:clamp(30px,5.15vh,64px);font-weight:900;letter-spacing:.045em;text-shadow:0 2px 5px #0006}
+.round-plate span{font-size:clamp(11px,1.55vh,16px);font-weight:650;letter-spacing:.11em}
+.round-plate[data-state=buy] strong{font-size:clamp(22px,3.55vh,40px);letter-spacing:.022em}
+.round-plate time{position:absolute;right:15%;top:9px;letter-spacing:.04em}
+@keyframes round-enter{from{opacity:0;transform:translate(-50%,-8px);clip-path:inset(0 38%)}to{opacity:1;transform:translate(-50%,0);clip-path:inset(0)}}
+.reduced-motion #hud .round-plate{animation:none}
+@media(prefers-reduced-motion:reduce){#hud .round-plate{animation:none}}
+@media(max-height:550px){#hud .round-plate{top:calc(var(--score-bottom,49px) + 6px);padding-block:5px;gap:2px}}
+@media(min-width:1000px) and (min-height:650px) {
+  #menu:not(.solo-page) .menu-content > .map-preview {grid-template-rows:auto auto minmax(158px,1fr) auto}
+  #menu:not(.solo-page) .initial-map-frame {height:auto;min-height:0;align-self:stretch}
+  #menu:not(.solo-page) .initial-map-frame #map-preview {position:absolute;inset:0;height:100%;object-fit:contain}
+}

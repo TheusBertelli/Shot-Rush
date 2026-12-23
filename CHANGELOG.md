@@ -1,5 +1,13 @@
 # Shot Rush
 
+## 2.2.1 — 22 de dezembro de 2026
+
+- Alinhamento das prévias com as opções de jogo e de sala. Em janelas baixas, a área de desenho mantém uma altura mínima.
+- Duelo com aviso de compra, tecla da loja, contagem e resultado por equipe. Vitória e derrota têm locução em inglês.
+- Encerramento em câmera lenta nos mata-matas. A opção de reduzir movimento encurta a transição e mantém o campo de visão.
+- Relay e Kiln maiores. Reposicionamento de coberturas nas 18 configurações de mata-mata e atualização das rotas dos bots.
+- Silent Extraction no menu, novos sons de recarga e troca de arma.
+
 ## 2.2.0 — 22 de dezembro de 2026
 
 - Duelo 1v1 e 2v2 em Relay e Kiln. Cada rodada abre com oito segundos para equipar armas gratuitamente e termina quando um lado é eliminado. Ganha quem vencer dez rodadas.

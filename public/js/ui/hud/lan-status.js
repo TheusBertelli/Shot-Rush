@@ -19,7 +19,7 @@ export function paintLanStatus(local, latest, map, player, myId, arsenal, input,
     spawnProtectionHUD(local.protect, !local.awaitingEntry && (local.hp > 0 || !!latest.duel) && !ended && connected && !waitingResume, local.team, local.baseWarning, latest.duel);
     show('respawn-notice', local.hp <= 0);
     document.documentElement.classList.toggle('actor-dead', local.hp <= 0 && !ended);
-    deathNotice(local.hp <= 0 && !ended, local.respawn, !!latest.duel);
+    deathNotice(local.hp <= 0 && !ended && latest.duel?.phase !== 'result', local.respawn, !!latest.duel);
     paintWeaponAmmo(w, a.slot);
     setTextIfChanged($('weapon-status'), pendingWeaponStatus(a, w) ?? 'PRONTO');
     paintReloadProgress(a, w);

@@ -3,6 +3,8 @@ import { matchesVisualRoster } from './visual-roster.js';
 import { currentActorEvent, currentTargetEvent, hasFreshHurt, consumeSnapshotEvents } from './combat-feedback.js';
 import { createDamageFeedback, registerDamage, paintDamage, resetDamage } from '../ui/damage-feedback.js';
 import { bindFullscreen } from '../ui/fullscreen.js';
+import { paintRound } from '../ui/round-presentation.js';
+import { cancelFinish, finishShot } from '../ui/finish-shot.js';
 import { presentResult, resultModel } from '../ui/match-result.js';
 import { FramePacer, effectiveFrameLimit, unlockedPresentation, synchronizedGateLimit, queueFrame } from '../engine/frame-pacing.js';
 import { aimAngles, moveAim, weaponKick, recoverAim, resetAim } from '../weapons/camera-recoil.js';
@@ -10,7 +12,7 @@ const localRecoil = { recoilPitch: 0, recoilYaw: 0 };
 import { landingDip, RULES } from '../engine/physics.js';
 import { mouseAngles, canAim } from '../entities/mouse-look.js';
 import { outcomeFor } from '../audio/cues.js';
-import { gameConfirm, gameDialog } from '../ui/native-controls.js?v=2.2.0';
+import { gameConfirm, gameDialog } from '../ui/native-controls.js?v=2.2.1';
 import { presentActorConfirmation, presentAssist, assistDelta } from '../ui/hit-feedback.js';
 import { appendKillFeedWeapon, topScore } from '../ui/score-hud.js';
 import { RoomChat } from '../ui/room-chat.js';
@@ -448,6 +450,7 @@ function stopGame(resumeMenu = true) {
     chat.close(true);
     input.suspended = false;
     fireFeedback.clear();
+    cancelFinish();
     resetCombatHUD();
     resetDamage(damageFlash);
     document.documentElement.classList.remove('actor-dead');
@@ -686,6 +689,7 @@ function acceptSnapshot(s, initial = false) {
         shop.setLocked(!['open', 'respawn'].includes(me.shop));
     }
     if (s.ended && !ended) {
+        const ads = !!input.ads;
         clearLifeFeedback();
         audio.resetConfirmations();
         resetDamage(damageFlash);
@@ -704,12 +708,18 @@ function acceptSnapshot(s, initial = false) {
         const win = s.winner || [], outcome = outcomeFor(win, matchSettings.mode === 'tdm' ? me.team : myId);
         resultStyle('lan-result', outcome);
         const run = epoch;
-        presentResult(resultModel({ mode: matchSettings.mode, duelSize: matchSettings.duelSize, map: map.name, rows: rankPlayers(latest.players, matchSettings), scores: s.scores, self: myId, team: me.team, outcome }), { audio, finish: () => {
+        hud();
+        if (s.duel) paintRound(s.duel, me.team, audio, input);
+        finishShot({ duel: s.duel, renderer, visuals, settings, player, players: s.players,
+            map, effects, viewmodel, arsenal, alive: me.hp > 0, ads }, () => {
+            if (run !== epoch || !ended) return;
+            presentResult(resultModel({ mode: matchSettings.mode, duelSize: matchSettings.duelSize, map: map.name, rows: rankPlayers(s.players, matchSettings), scores: s.scores, self: myId, team: me.team, outcome }), { audio, finish: () => {
                 if (epoch === run && ended) {
                     phaseView(null);
                     show('lan-result', true);
                 }
             } });
+        });
     }
     if (ended) {
         const win = s.winner || [];
@@ -807,6 +817,8 @@ function hud() {
     if (!local || !latest)
         return;
     paintLanStatus(local, latest, map, player, myId, arsenal, input, ended, connected, waitingResume);
+    if (latest.duel && !entryPending && !ended && !latest.prepare)
+        paintRound(latest.duel, local.team, audio, input);
     const rows = rankPlayers(latest.players, matchSettings), clock = latest.duel ? 'R' + latest.duel.number : `${Math.floor(Math.ceil(latest.left) / 60)}:${String(Math.ceil(latest.left) % 60).padStart(2, '0')}`, tdm = matchSettings.mode === 'tdm', sig = JSON.stringify([clock, latest.overtime, rows.map(p => [p.id, p.nick, p.team, p.connected, p.kills, p.deaths, p.assists, p.ffa]), latest.scores, tdm]);
     if (sig !== lastBoard) {
         lastBoard = sig;
@@ -843,7 +855,7 @@ document.addEventListener('visibilitychange', () => {
 });
 function frame(now) {
     controller.poll();
-    if (!player || !local || loading || !matchId || !renderer ||
+    if (ended || !player || !local || loading || !matchId || !renderer ||
         (entryPending && local.awaitingEntry && stagedFrame && !ended)) {
         last = now;
         pacer.reset();

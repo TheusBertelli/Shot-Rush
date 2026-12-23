@@ -1,4 +1,4 @@
-# Shot Rush 2.2.0
+# Shot Rush 2.2.1
 
 FPS tático de **Estagiario da Silva**. Jogue sozinho contra bots, treine na Foundry ou reúna a turma em uma rede local. Há nove mapas de mata-mata, duas arenas exclusivas de Duelo, oito armas e uma faca.
 
@@ -29,6 +29,8 @@ Nos mata-matas, você volta em 1,5 s. No todos contra todos, a imunidade dura at
 Escolha **Duelo 1v1** ou **Duelo 2v2**. No Solo, o jogo completa as vagas com bots. Para jogar em dupla na LAN, use **Buscar Duelo 2v2** no mesmo servidor. Informe o mesmo código que seu parceiro ou deixe o campo vazio para o pareamento automático. O anfitrião inicia a partida quando as equipes estão completas.
 
 Use **B** nos oito segundos de preparação. Todas as armas são gratuitas. Quando a barreira cair, elimine o outro lado para marcar um ponto. Quem morrer aguarda a próxima rodada. As equipes trocam de lado a cada ponto. Em eliminação simultânea, a rodada se repete. Vence quem conquistar dez rodadas.
+
+No alto da tela, o aviso de compra mostra a tecla configurada e o tempo restante. A vitória ou derrota da equipe recebe uma locução em inglês. Nos dois mata-matas, a ação desacelera antes do placar. A opção de reduzir movimento mantém a câmera fixa.
 
 ### Sequências
 

@@ -38,7 +38,7 @@ def payload(root=ROOT):
     selected['README.md'] = selected['INSTALACAO.md'] = guide
     version = json.loads((root / 'package.json').read_text(encoding='utf-8'))['version']
     selected['distribution.json'] = (json.dumps({'profile': 'player-browser', 'version': version, 'product': 'Shot Rush', 'author': 'Estagiario da Silva'}, indent=2) + '\n').encode()
-    for rel in ('public/js/entities/gamepad.js', 'public/js/ui/gamepad.js', 'public/music/board-win.wav',
+    for rel in ('public/js/entities/gamepad.js', 'public/js/ui/gamepad.js', 'public/music/board-win.wav', 'public/music/round-win.wav', 'public/music/round-loss.wav', 'public/music/silent-extraction.mp3',
                 'public/music/board-loss.wav', 'public/music/board-tie.wav', 'public/index.html', 'public/lan.html', 'public/player-shell.html', 'server/app.py', 'public/vendor/three.module.js', 'public/vendor/THREE-LICENSE.txt', 'server/data/rules.json'):
         if rel not in selected:
             raise ValueError(f'Missing required file: {rel}')
