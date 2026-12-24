@@ -4,4 +4,4 @@ A contagem usa quatro chamadas em inglês. A faca usa dez efeitos. Para regenera
 
 Para regenerar os 14 sons originais do RPG-7 com NumPy e SciPy, use python tools/audio/launcher.py. Os arquivos mono em PCM16 a 48 kHz utilizam as chaves do banco oficial.
 
-As dez confirmações de abate são composições originais, em estéreo a 48 kHz. Para regenerá-las com NumPy e SciPy, execute python -B tools/audio/streaks.py. As medições estão em docs/audio-mastering-212.json.
+As dez confirmações de abate (`ag-confirm-kill-1..10.wav`) e as trilhas de resultado/placar (`ag-result-win/loss/tie.wav`, `public/music/board-win/loss/tie.wav`) foram masterizadas na 2.3.0 a partir de gravações e trilhas em domínio público (CC0 1.0, documentadas em THIRD_PARTY_NOTICES.md), em estéreo PCM16 a 48 kHz. As medições estão em docs/audio-mastering-200.json e docs/audio-mastering-212.json.

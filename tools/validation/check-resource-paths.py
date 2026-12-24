@@ -16,7 +16,7 @@ def main():
         resources.extend((('/labs/' + file.name, file), ('/' + file.name, file)))
     for file in sorted((PUBLIC / 'js/labs').rglob('*.js')):
         resources.append(('/' + file.relative_to(PUBLIC).as_posix(), file))
-    for path in ('music/board-*.wav', 'music/round-*.wav', 'music/silent-extraction.mp3', 'js/audio/session-tracks.js', 'js/ui/round-presentation.js', 'js/ui/finish-shot.js', 'audio/ag-result-*.wav', 'favicon.png', 'js/entities/gamepad.js', 'js/ui/gamepad.js', 'css/arena-session.css', 'js/entities/bindings.js', 'js/ui/key-editor.js'):
+    for path in ('music/board-*.wav', 'music/round-*.wav', 'music/silent-extraction.mp3', 'js/audio/session-tracks.js', 'js/ui/round-presentation.js', 'js/ui/finish-shot.js', 'audio/ag-result-*.wav', 'favicon.png', 'js/entities/gamepad.js', 'js/ui/gamepad.js', 'css/arena-session.css', 'css/tactical-ui.css', 'js/entities/bindings.js', 'js/ui/key-editor.js'):
         for file in sorted(PUBLIC.glob(path)):
             resources.append(('/' + file.relative_to(PUBLIC).as_posix(), file))
     if not resources:

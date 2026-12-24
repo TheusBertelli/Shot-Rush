@@ -603,7 +603,85 @@ Mover para a direita|Move right|Mover a la derecha
 Andar|Walk|Caminar
 Controle|Controller|Mando
 Conexão restabelecida. Clique em Continuar.|Reconnected. Click Resume.|Conexión restablecida. Pulsa Continuar.
-Clique em Continuar para capturar o mouse.|Click Resume to capture the mouse.|Pulsa Continuar para capturar el ratón.`;
+Clique em Continuar para capturar o mouse.|Click Resume to capture the mouse.|Pulsa Continuar para capturar el ratón.
+Arsenal tático|Tactical armory|Arsenal táctico
+Atalhos do mouse|Mouse shortcuts|Atajos del ratón
+B. ESQ|LMB|CLIC IZQ.
+B. DIR|RMB|CLIC DER.
+Comprar|Buy|Comprar
+Remover|Remove|Quitar
+Esquadrão aliado|Allied squad|Escuadra aliada
+Equipe azul|Blue team|Equipo azul
+Equipe vermelha|Red team|Equipo rojo
+Curto alcance|Close range|Corto alcance
+Fuzis & lâmina|Rifles & blade|Fusiles y cuchillo
+Assalto|Assault|Asalto
+Energia|Energy|Energía
+Precisão & apoio|Precision & heavy|Precisión y apoyo
+Escudos|Shields|Escudos
+Proteção|Protection|Protección
+Equipamento atual|Active loadout|Equipo actual
+Até 2 armas + faca gratuita|Up to 2 weapons + free knife|Hasta 2 armas + cuchillo gratis
+clique direito para remover|right-click to remove|clic derecho para quitar
+Escudo leve|Light shield|Escudo ligero
+Escudo pesado|Heavy shield|Escudo pesado
+Colete balístico tático|Tactical ballistic vest|Chaleco balístico táctico
+Carapaça reforçada Vanguarda|Vanguard reinforced carapace|Coraza reforzada Vanguardia
+Placa frontal Vanguarda de resposta rápida. Absorve até 25 de dano antes da integridade vital sem penalizar deslocamento.|Rapid-response Vanguard plate. Absorbs up to 25 damage before health without slowing movement.|Placa frontal Vanguardia de respuesta rápida. Absorbe hasta 25 de daño antes de la salud sin penalizar el movimiento.
+Blindagem completa de peito e ombros para confrontos diretos. Eleva a sobrevida total para 150 pontos combinados.|Full chest and shoulder armor for direct engagements. Raises combined survivability to 150 total points.|Blindaje completo de pecho y hombros para combates directos. Eleva la supervivencia total a 150 puntos combinados.
+Defesa tática|Tactical defense|Defensa táctica
+Equipado|Equipped|Equipado
+Equipada|Equipped|Equipada
+Sempre ativa|Always active|Siempre activo
+Ativo|Active|Activo
+Sem CR|No CR|Sin CR
+Absorção|Absorption|Absorción
+Vida combinada|Combined health|Vida combinada
+Mobilidade base|Base mobility|Movilidad base
+Custo|Cost|Coste
+Integridade + escudo|Health + shield|Salud + escudo
+Sobrevida em combate|Combat survivability|Supervivencia en combate
+Clique esquerdo equipa o escudo|Left-click equips shield|Clic izquierdo equipa el escudo
+Clique direito remove a proteção atual.|Right-click removes active protection.|Clic derecho quita la protección actual.
+Lançador explosivo|Explosive launcher|Lanzador explosivo
+Ferrolho|Bolt-action|Cerrojo
+Luneta|Scope|Mira telescópica
+Ação por bomba|Pump-action|Acción de bombeo
+Automática|Automatic|Automática
+Semiautomática|Semi-automatic|Semiautomática
+Cadência|Fire rate|Cadencia
+Mobilidade|Mobility|Movilidad
+Munição|Ammo|Munición
+Recarga|Reload|Recarga
+Penetração|Penetration|Penetración
+Raio explosivo|Blast radius|Radio explosivo
+Alcance|Range|Alcance
+Ilimitada|Unlimited|Ilimitada
+Dano por região|Regional damage|Daño por zona
+Distância|Distance|Distancia
+Parte|Zone|Zona
+Cabeça|Head|Cabeza
+Tronco|Torso|Torso
+Braços|Arms|Brazos
+Pernas|Legs|Piernas
+Direto|Direct|Directo
+Alcance corpo a corpo|Melee range|Alcance cuerpo a cuerpo
+118% velocidade de movimento|118% movement speed|118% velocidad de movimiento
+sem multiplicador regional|no regional multiplier|sin multiplicador por zona
+Pontos de escudo|Shield points|Puntos de escudo
+Escudo Pesado equipado|Heavy shield equipped|Escudo pesado equipado
+Escudo Leve equipado|Light shield equipped|Escudo ligero equipado
+Sem escudo equipado|No shield equipped|Sin escudo equipado
+Remover escudo|Remove shield|Quitar escudo
+Arma primária|Primary weapon|Arma principal
+Arma secundária|Secondary weapon|Arma secundaria
+Escolha ao menos 1 arma|Choose at least 1 weapon|Elige al menos 1 arma
+Clique esquerdo para equipar|Left-click to equip|Clic izquierdo para equipar
+Rodadas e tempo configuráveis|Configurable rounds and timer|Rondas y tiempo configurables
+Rodadas para vencer|Rounds to win|Rondas para ganar
+Tempo por rodada|Round duration|Tiempo por ronda
+Tempo da rodada|Round duration|Tiempo de ronda
+Tempo da rodada (min)|Round time (min)|Tiempo de ronda (min)`;
 const phrases = new Map();
 for (const line of (catalog + '\n' + extra).split('\n')) {
     const [key, en, es] = line.split('|');
@@ -642,6 +720,16 @@ export function translate(text, lang) {
                 .replace(/^nova partida em /i, spanish ? 'Nueva partida en ' : 'Next match in ')
                 .replace(/^meta (\d+)$/i, spanish ? 'Meta $1' : 'Goal $1')
                 .replace(/^(\d+)º de (\d+)$/i, spanish ? '$1 de $2' : '$1 of $2')
+                .replace(/^primeiro a (\d+) rodadas? \(melhor de (\d+)\)$/i, spanish ? 'Primero a $1 rondas (mejor de $2)' : 'First to $1 rounds (best of $2)')
+                .replace(/^(\d+) min\/rodada$/i, spanish ? '$1 min/ronda' : '$1 min/round')
+                .replace(/^\+(\d+) pontos de escudo$/i, spanish ? '+$1 puntos de escudo' : '+$1 shield points')
+                .replace(/^\+(\d+) escudo$/i, spanish ? '+$1 escudo' : '+$1 shield')
+                .replace(/^(\d+) total$/i, '$1 total')
+                .replace(/^troca (\d+)$/i, spanish ? 'CAMBIA $1' : 'SWAP $1')
+                .replace(/^tecla (\d+)$/i, spanish ? 'TECLA $1' : 'KEY $1')
+                .replace(/^raio explosivo: ([0-9,]+ m)$/i, spanish ? 'Radio explosivo: $1' : 'Blast radius: $1')
+                .replace(/^queda de dano a partir de ([0-9,]+ m) até ([0-9,]+ m)$/i, spanish ? 'Caída de daño desde $1 hasta $2' : 'Damage falloff from $1 to $2')
+                .replace(/^salva completa \((\d+) balins · (\d+) máx\/balim na cabeça\)$/i, spanish ? 'Descarga completa ($1 perdigones · $2 máx/perdigón en cabeza)' : 'Full burst ($1 pellets · $2 max/pellet to head)')
                 .replace(/mobilidade (?=\+18%)/i, spanish ? 'Movilidad ' : 'Mobility ')
                 .replace(/^(leve|pesado) (\d+ HP)$/i, (_,k,n) => translate(k,lang)+' '+n);
         }

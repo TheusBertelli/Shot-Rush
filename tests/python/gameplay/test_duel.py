@@ -138,3 +138,70 @@ class Pairing(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(room.members['a']['team'], room.members['d']['team'])
         self.assertEqual(room.members['b']['team'], room.members['c']['team'])
         self.assertNotEqual(room.members['a']['team'], room.members['b']['team'])
+
+    async def test_custom_rounds_timeout_and_mode_switch_stability(self):
+        cfg = settings(dict(mode='tdm', duelSize=1, duelRounds=3, roundSeconds=60, map='relay', bots=0))
+        self.assertEqual((cfg['duelRounds'], cfg['roundSeconds'], cfg['limit']), (3, 60, 3))
+        m = Match(cfg, [dict(id='0', nick='A', team='blue'), dict(id='1', nick='B', team='red')])
+        self.assertEqual((m.duel.target, m.duel.round_seconds), (3, 60))
+        m.duel.timer = .001
+        m.step()
+        self.assertEqual(m.duel.phase, 'fight')
+        # Equal HP on timeout replays the round without awarding points.
+        m.duel.fight_timer = .001
+        m.step()
+        self.assertEqual((m.duel.phase, m.scores['blue'], m.scores['red']), ('result', 0, 0))
+        m.duel.timer = .001
+        m.step()
+        self.assertEqual(m.duel.number, 1)
+        # Advantage in vitality wins on timeout; 3 wins finishes the custom duel.
+        for r in range(3):
+            m.duel.timer = .001
+            m.step()
+            m.actors['1']['hp'] = 40
+            m.duel.fight_timer = .001
+            m.step()
+            self.assertEqual(m.scores['blue'], r + 1)
+            self.assertEqual(m.ended, r == 2)
+            if not m.ended:
+                m.duel.timer = .001
+                m.step()
+
+        # Room mode transitions with connected players, stale pair codes, and disconnected ghosts.
+        hub = Hub()
+        sent = []
+        async def send(ws, msg):
+            sent.append((ws, msg))
+        hub.send = send
+        for pid in ['h', 'p2', 'ghost']:
+            hub.sockets[pid] = pid
+        await hub.handle('h', 'h', dict(t='room.create', nick='Host', pair='duo',
+                                        settings=dict(mode='tdm', duelSize=2, maxPlayers=4, bots=2)))
+        room = hub.locate('h')
+        await hub.handle('p2', 'p2', dict(t='room.join', roomId=room.id, nick='P2', kit=[2, 4], vest=2))
+        await hub.handle('ghost', 'ghost', dict(t='room.join', roomId=room.id, nick='Ghost'))
+        room.members['ghost']['connected'] = False
+        hub.sockets.pop('ghost', None)
+        # Lowering capacity to 1v1 evicts disconnected lobby ghost so live players are not blocked.
+        await hub.handle('h', 'h', dict(t='room.configure',
+                                        settings=dict(mode='tdm', duelSize=1, duelRounds=5, roundSeconds=180, bots=0)))
+        self.assertNotIn('ghost', room.members)
+        self.assertEqual(room.settings['maxPlayers'], 2)
+        self.assertIsNone(room.members['h']['pair'])
+        self.assertEqual({room.members['h']['team'], room.members['p2']['team']}, {'blue', 'red'})
+        self.assertTrue(room.can_start())
+        # Switching from Duel to TDM/FFA resets unbudgeted Duel loadouts and opens seats for new joins.
+        await hub.handle('h', 'h', dict(t='room.configure',
+                                        settings=dict(mode='ffa', duelSize=0, maxPlayers=8, bots=4)))
+        self.assertTrue(all(m['team'] is None for m in room.members.values()))
+        self.assertNotEqual(room.members['p2']['kit'], [2, 4])
+        hub.sockets['p3'] = 'p3'
+        await hub.handle('p3', 'p3', dict(t='room.join', roomId=room.id, nick='P3', pair='stale'))
+        self.assertIn('p3', room.members)
+        # Switching 3 connected humans to TDM 3v3 balances teams cleanly (2 vs 1).
+        await hub.handle('h', 'h', dict(t='room.configure',
+                                        settings=dict(mode='tdm', duelSize=0, maxPlayers=6, bots=3)))
+        teams = [m['team'] for m in room.members.values()]
+        self.assertEqual(sorted([teams.count('blue'), teams.count('red')]), [1, 2])
+        self.assertTrue(room.can_start())
+

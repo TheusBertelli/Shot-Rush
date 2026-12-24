@@ -12,8 +12,9 @@ Cada versão pública corresponde a uma tag Git no formato `vX.Y.Z`. A série 2.
 | 2.1.2 | Dez níveis de animação e música para abates na mesma vida, informações secundárias e prévia no laboratório | Conferir leitura e volume em combate com fones, no Windows e em LAN entre computadores |
 | 2.2.0 | Duelo 1v1 e 2v2, salas, ressurgimento e bases, revisão do arsenal | Validar partidas entre computadores, leitura do escudo, áudio de recarga e desempenho no Windows |
 | 2.2.1 | Seleção de mapas, avisos de Duelo, câmera lenta, coberturas e áudio | Conferir leitura dos avisos, ritmo e volume no Windows e em LAN física |
+| 2.3.0 | Arsenal tático em 3 colunas, configurações horizontais, desfechos cinemáticos, opções de Duelo, correção de salas LAN e áudio CC0/CS2 | Validar usabilidade de compra LMB/RMB, transições de modo em LAN física, mixagem com fones e estabilidade a 60 FPS no Windows |
 
-A versão em preparação é a 2.2.1. O [relatório de validação](docs/releases/2.2.1.md) registra os testes e as verificações pendentes antes da publicação.
+A versão em preparação é a 2.3.0. O [relatório de validação](docs/releases/2.3.0.md) registra os testes e as verificações pendentes antes da publicação.
 
 ## Como localizar as entregas antigas
 

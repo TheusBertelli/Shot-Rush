@@ -128,7 +128,7 @@ class Match:
         self.prepare = prepare
         self.settings = settings
         self.options = match_options(settings)
-        self.duel = Duel() if settings.get("duelSize") else None
+        self.duel = Duel(settings.get("duelRounds", settings.get("limit", 10)), settings.get("roundSeconds", 120)) if settings.get("duelSize") else None
         self.extra = False
         layout = map_key(settings['map'], settings['mode'])
         self.map = world(layout)
@@ -736,7 +736,7 @@ class Match:
                 return
             if self.duel.advance(self):
                 return
-            self.left += TICK
+            self.left = self.duel.fight_timer
         else:
             self.left = max(0, self.left-TICK)
         self.aiScans = AI['maxServerScans']

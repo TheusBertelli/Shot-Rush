@@ -114,6 +114,35 @@ const shop = new ShopUI((ids, v) => {
     }
     closeShop();
 }, () => closeShop());
+function syncShopRoster() {
+    const tdm = active ? solo?.mode === 'tdm' : (document.documentElement.dataset.menuView === 'solo' && $('mode-choice').value === 'tdm');
+    if (!tdm) {
+        shop.setRoster([], false);
+        return;
+    }
+    if (active && solo) {
+        const myTeam = solo.proxy?.team || 'blue';
+        const allies = (squad?.items || []).filter(b => b.team === myTeam).map(b => ({
+            nick: b.id,
+            team: b.team,
+            kit: b.arsenal?.loadout || [...DEFAULT_LOADOUT],
+            vest: b.vest ?? (b.armorMax >= 50 ? 2 : b.armorMax >= 25 ? 1 : 0),
+            bot: true
+        }));
+        shop.setRoster([{ nick: 'VOCÊ', team: myTeam, self: true }, ...allies], true);
+        return;
+    }
+    const duel = Number($('duel-size').value) || 0;
+    const allyCount = duel ? duel - 1 : (soloBots ? Math.floor((Number(botQuantity?.value) || 5) / 2) : 0);
+    const allies = Array.from({ length: Math.max(0, Math.min(2, allyCount)) }, (_, idx) => ({
+        nick: `ALIADO ${idx + 1}`,
+        team: 'blue',
+        kit: idx === 0 ? [6, 1] : [0, 1],
+        vest: idx === 0 ? 1 : 0,
+        bot: true
+    }));
+    shop.setRoster([{ nick: 'VOCÊ', team: 'blue', self: true }, ...allies], true);
+}
 function openShop() {
     if (trainingMenuOpen || shopping || starting || !$('fatal').hidden || solo?.ended)
         return;
@@ -121,6 +150,7 @@ function openShop() {
     input.clear();
     pendingAction = {};
     show('pause', false);
+    syncShopRoster();
     shop.open(loadout, active, vest, !!solo?.duel);
     if (active && solo) {
         const status = solo.shopStatus(player.z);
@@ -329,7 +359,8 @@ function updateBoard(force = false) {
         return;
     boardClock = .12;
     const rows = solo.ended ? solo.results : standings(arsenal.kills, solo.deaths, squad.items, solo.mode === 'ffa' && solo.options.overtime, solo.proxy), you = rows.find(p => p.player), tdm = solo.mode === 'tdm';
-    const scores = solo.duel ? solo.scores : teamScores(arsenal.kills, squad.items), clock = solo.duel ? "R" + solo.duel.number : `${Math.floor(Math.ceil(solo.left) / 60)}:${String(Math.ceil(solo.left) % 60).padStart(2, '0')}`;
+    const fmtClock = sec => `${Math.floor(Math.ceil(sec) / 60)}:${String(Math.ceil(sec) % 60).padStart(2, '0')}`;
+    const scores = solo.duel ? solo.scores : teamScores(arsenal.kills, squad.items), clock = solo.duel ? (solo.duel.phase === 'fight' ? `R${solo.duel.number} · ${fmtClock(solo.duel.timer)}` : "R" + solo.duel.number) : fmtClock(solo.left);
     const sig = JSON.stringify([clock, scores, solo.extra, solo.limit, rows.map(p => [p.id, p.kills, p.deaths, p.rank, p.assists, p.ffa]), tdm]);
     if (force || sig !== boardSignature) {
         boardSignature = sig;
@@ -608,7 +639,7 @@ async function start() {
         renderer.scene.add(combatGroup);
         const mode = $('mode-choice').value, botsMode = !['training', 'moving'].includes(mode), tdm = mode === 'tdm';
         const duelSize = tdm ? Number($('duel-size').value) : 0;
-        solo = botsMode ? new SoloMatch({ vest, duelSize, mode: tdm ? 'tdm' : 'ffa', seconds: 60 * Number($('match-time').value), limit: Number($('match-limit').value), overtime: $('match-overtime').value === 'true' }) : null;
+        solo = botsMode ? new SoloMatch({ vest, duelSize, duelRounds: Number($('duel-rounds').value) || 10, roundSeconds: 60 * (Number($('duel-round-time').value) || 2), mode: tdm ? 'tdm' : 'ffa', seconds: 60 * Number($('match-time').value), limit: Number($('match-limit').value), overtime: $('match-overtime').value === 'true' }) : null;
         squad = botsMode ? new BotSquad(map, Number($('bot-count').value), $('bot-difficulty').value, botEvent, Math.random, tdm ? 'tdm' : 'ffa', { duelSize, disabled: !soloBots, teamBots: Number(botQuantity.value) }) : null;
         barrier = duelSize ? buildBarrier(THREE, combatGroup, map) : null;
         targets = squad ? new BotVisuals(combatGroup, squad.items, { respawnSeconds: 1.5 }) : new Targets(combatGroup, map, false);
@@ -714,6 +745,8 @@ let lastMatchMode = 'bots';
 const botQuantity = numberField($('bot-count'), 1, 8);
 numberField($('match-limit'), 5, 200);
 numberField($('match-time'), 1, 30, 60);
+const duelRoundsInput = numberField($('duel-rounds'), 1, 30);
+const duelTimeInput = numberField($('duel-round-time'), 1, 10, 60, 'Tempo da rodada (min)');
 let soloBots = true, ffaCount = 7, teamBots = 5, lastGroup = 'ffa';
 const soloSize = $('duel-size'), botGroup = $('bot-options');
 matchPicker($('combat-mode-label'), $('mode-choice'), soloSize, $('map-choice'), true);
@@ -725,6 +758,7 @@ for (const key of ['bot-count', 'bot-difficulty']) botGroup.append($(key).closes
 function refreshSoloOptions() {
     const tdm = $('mode-choice').value === 'tdm', duel = tdm && Number(soloSize.value) > 0;
     for (const id of ['match-time', 'match-limit', 'match-overtime']) $(id).closest('label').hidden = duel;
+    for (const id of ['duel-rounds', 'duel-round-time']) $(id).closest('label').hidden = !duel;
     const group = duel ? 'duel' : tdm ? 'tdm' : 'ffa';
     if (lastGroup === 'ffa') ffaCount = Number(botQuantity.value);
     if (lastGroup === 'tdm') teamBots = Number(botQuantity.value);
@@ -737,9 +771,12 @@ function refreshSoloOptions() {
     soloToggle.disabled = duel;
     soloToggle.setAttribute('aria-checked', String(duel || soloBots));
     show('team-note', tdm);
-    $('team-note').textContent = duel ? 'Primeiro a 10 rodadas · Arsenal gratuito' :
+    const r = Math.max(1, Number(duelRoundsInput.value) || 10), m = Math.max(1, Number(duelTimeInput.value) || 2);
+    $('team-note').textContent = duel ? `Primeiro a ${r} ${r === 1 ? 'rodada' : 'rodadas'} (melhor de ${r * 2 - 1}) · ${m} min/rodada · Arsenal gratuito` :
         soloBots ? 'Equipes equilibradas automaticamente' : 'Exploração livre';
 }
+duelRoundsInput.addEventListener('change', refreshSoloOptions);
+duelTimeInput.addEventListener('change', refreshSoloOptions);
 $('mode-choice').onchange = () => {
     const mode = $('mode-choice').value;
     if (mode === 'tdm' && lastMatchMode === 'bots' && $('match-limit').value === '50')

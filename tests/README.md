@@ -1,6 +1,6 @@
 # Testes — Shot Rush
 
-Versão atual 2.2.1. Use Node 22.23.5 para reproduzir os testes geométricos. Execute os comandos na raiz do projeto.
+Versão atual 2.3.0. Use Node 22.23.5 para reproduzir os testes geométricos. Execute os comandos na raiz do projeto.
 
 - `javascript/<domínio>/`: testes Node, incluindo simulações locais e verificações estáticas. Alguns arquivos cobrem mais de um subsistema.
 - `python/<domínio>/`: testes unittest de regras, simulação e componentes locais.
@@ -12,7 +12,7 @@ Versão atual 2.2.1. Use Node 22.23.5 para reproduzir os testes geométricos. Ex
 
 - `node --test tests/javascript/gameplay/duel.test.js` cobre as rodadas locais e a saída da base.
 - `python -B -m unittest tests.python.gameplay.test_duel` cobre a autoridade do servidor, a interrupção de conexão, o pareamento e o retorno nos nove mapas.
-- Confira o [roteiro manual da versão 2.2.1](../docs/releases/2.2.1.md) no Windows e em LAN.
+- Confira o [roteiro manual da versão 2.3.0](../docs/releases/2.2.1.md) no Windows e em LAN.
 
 - `python -B tools/validation/check-kill-feedback-138.py` exercita os dez níveis e o 11º abate, movimento reduzido e limpeza em três tamanhos de tela no Solo e na LAN.
 - `python -B tools/validation/check-ffa-hud.py` confere as posições do banner, das medalhas e das assistências no HUD.

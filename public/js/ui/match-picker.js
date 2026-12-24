@@ -45,7 +45,7 @@ export function matchPicker(root, mode, size, map, solo = false, humans = 1) {
         }
         card.prepend(art);
         const note = document.createElement('small');
-        note.textContent = id === 'ffa' ? 'Cada um por si' : id === 'tdm' ? 'Defenda sua equipe' : 'Primeiro a 10 rodadas';
+        note.textContent = id === 'ffa' ? 'Cada um por si' : id === 'tdm' ? 'Defenda sua equipe' : 'Rodadas e tempo configuráveis';
         card.append(note);
         card.onclick = () => {
             modal.close();
@@ -61,12 +61,12 @@ export function matchPicker(root, mode, size, map, solo = false, humans = 1) {
     const sync = () => {
         const training = ['training', 'moving'].includes(mode.value);
         const duel = mode.value === 'tdm' && Number(size.value) > 0;
-        const key = duel ? size.value : mode.value === 'tdm' ? 'tdm' : 'ffa';
+        const key = duel ? String(size.value) : mode.value === 'tdm' ? 'tdm' : 'ffa';
         const group = ['relay', 'kiln'].includes(map.value) ? 'duel' : 'regular';
         saved[group] = map.value;
         map.value = saved[duel ? 'duel' : 'regular'];
         opener.hidden = training;
-        const selected = playlists.find(p => p[0] === key);
+        const selected = playlists.find(p => p[0] === key) || playlists[0];
         opener.querySelector('strong').textContent = selected[1];
         opener.querySelector('span').textContent = selected[2];
         for (const card of buttons)
@@ -93,9 +93,9 @@ export function botSwitch(root, enabled, locked, onChange) {
 }
 
 // Original angular print based on the Shot Rush helmet and ear defenders.
-const operatorPrint = '<svg viewBox="0 0 130 153" aria-hidden="true"><path fill="#131b25" d="M0 153 9 122 42 99 39 77 28 75 28 40 34 39 40 16 57 4 85 4 107 21 114 46 109 48 106 79 92 102 122 126 130 153Z"/><path fill="#637588" d="M34 45 39 19 57 5 84 3 107 21 114 45 78 39Z"/><path fill="#384754" d="M33 45 43 20 70 10 69 37ZM41 98 68 115 42 132 9 123ZM77 126 96 109 119 124 103 137Z"/><path fill="#98a9b3" d="M43 20 57 5 84 3 101 16 72 10Z"/><path fill="currentColor" d="M74 4 86 5 97 23 98 39 79 36 79 22ZM34 44 77 37 114 44 112 47 78 41 34 48ZM10 122 43 129 48 137 9 126Z"/><path fill="#a87c60" d="M54 49 104 48 102 69 86 65 58 70Z"/><path fill="#201e22" d="M58 51 85 57 81 62 68 57ZM88 57 103 50 97 57 89 62Z"/><path fill="#f6dcc7" d="M66 58 80 61 76 63ZM92 61 100 57 97 62Z"/><path fill="#414f5e" d="M53 73 86 64 105 71 94 99 80 109 60 94Z"/><path fill="#273240" d="M53 73 86 80 80 109 60 94ZM86 64 105 71 86 80Z"/><path fill="#151e26" d="M59 80 74 84 76 88 61 84ZM62 87 76 91 77 95 64 91Z"/><path fill="#506779" d="M29 44 48 41 53 50 51 73 31 74ZM59 122 75 131 104 144 92 153 52 153Z"/><path fill="currentColor" d="M31 46 35 45 36 71 32 71ZM115 126 127 133 128 140 116 133Z"/></svg>';
+export const operatorPrint = '<svg viewBox="0 0 130 153" aria-hidden="true"><path fill="#131b25" d="M0 153 9 122 42 99 39 77 28 75 28 40 34 39 40 16 57 4 85 4 107 21 114 46 109 48 106 79 92 102 122 126 130 153Z"/><path fill="#637588" d="M34 45 39 19 57 5 84 3 107 21 114 45 78 39Z"/><path fill="#384754" d="M33 45 43 20 70 10 69 37ZM41 98 68 115 42 132 9 123ZM77 126 96 109 119 124 103 137Z"/><path fill="#98a9b3" d="M43 20 57 5 84 3 101 16 72 10Z"/><path fill="currentColor" d="M74 4 86 5 97 23 98 39 79 36 79 22ZM34 44 77 37 114 44 112 47 78 41 34 48ZM10 122 43 129 48 137 9 126Z"/><path fill="#a87c60" d="M54 49 104 48 102 69 86 65 58 70Z"/><path fill="#201e22" d="M58 51 85 57 81 62 68 57ZM88 57 103 50 97 57 89 62Z"/><path fill="#f6dcc7" d="M66 58 80 61 76 63ZM92 61 100 57 97 62Z"/><path fill="#414f5e" d="M53 73 86 64 105 71 94 99 80 109 60 94Z"/><path fill="#273240" d="M53 73 86 80 80 109 60 94ZM86 64 105 71 86 80Z"/><path fill="#151e26" d="M59 80 74 84 76 88 61 84ZM62 87 76 91 77 95 64 91Z"/><path fill="#506779" d="M29 44 48 41 53 50 51 73 31 74ZM59 122 75 131 104 144 92 153 52 153Z"/><path fill="currentColor" d="M31 46 35 45 36 71 32 71ZM115 126 127 133 128 140 116 133Z"/></svg>';
 
-export function numberField(select, min, max, factor = 1) {
+export function numberField(select, min, max, factor = 1, customLabel = '') {
     const row = document.createElement('span'), input = document.createElement('input');
     row.className = 'step-number';
     input.type = 'number';
@@ -112,7 +112,8 @@ export function numberField(select, min, max, factor = 1) {
     const caption = label.firstChild;
     input.id ||= select.closest('[id]').id + '-' + input.dataset.key;
     label.htmlFor = input.id;
-    if (factor === 60) caption.textContent = 'Duração (min)';
+    if (customLabel) caption.textContent = customLabel;
+    else if (factor === 60) caption.textContent = 'Duração (min)';
     input.setAttribute('aria-label', caption.textContent.trim());
     const clamp = n => Math.max(Number(input.min), Math.min(Number(input.max), Math.round(n || 0)));
     const normalize = () => { input.value = clamp(input.valueAsNumber); };

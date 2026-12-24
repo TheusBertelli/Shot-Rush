@@ -12,7 +12,7 @@ const localRecoil = { recoilPitch: 0, recoilYaw: 0 };
 import { landingDip, RULES } from '../engine/physics.js';
 import { mouseAngles, canAim } from '../entities/mouse-look.js';
 import { outcomeFor } from '../audio/cues.js';
-import { gameConfirm, gameDialog } from '../ui/native-controls.js?v=2.2.1';
+import { gameConfirm, gameDialog } from '../ui/native-controls.js?v=2.3.0';
 import { presentActorConfirmation, presentAssist, assistDelta } from '../ui/hit-feedback.js';
 import { appendKillFeedWeapon, topScore } from '../ui/score-hud.js';
 import { RoomChat } from '../ui/room-chat.js';
@@ -103,7 +103,7 @@ config($('room-config'));
 const updateCreatePreview = bindArenaPreview($('create-preview'), $('room-config'));
 const updateLobbyPreview = bindArenaPreview($('lobby-preview'), $('lobby-config'));
 updateCreatePreview();
-function identity() {
+function identity(withPair = false) {
     const nick = $('nick').value.trim() || 'Jogador';
     try {
         localStorage.setItem('afterglow.nick', nick);
@@ -115,9 +115,9 @@ function identity() {
         ({ kit, vest } = regularKit);
         regularKit = null;
     }
-    return { nick, kit, vest, pair: $('pair-key').value };
+    return withPair ? { nick, kit, vest, pair: $('pair-key').value } : { nick, kit, vest };
 }
-$('quick-pair').onclick = () => send('room.pair', identity());
+$('quick-pair').onclick = () => send('room.pair', identity(true));
 $('room-config').addEventListener('change', () => show('create-pair', readConfig($('room-config')).duelSize === 2));
 $('create-room').onclick = () => send('room.create', { ...identity(), pair: $('host-pair').value, name: $('room-name').value, settings: readConfig($('room-config')) });
 $('refresh-rooms').onclick = () => send('room.list');
@@ -127,10 +127,12 @@ function renderLobby() {
         return;
     chat.setRoom(room.roomId);
     const host = room.hostId === myId, me = room.players.find(p => p.id === myId);
+    const activeHumans = room.players.filter(p => p.connected).length || room.players.length;
     show('room-browser', false);
     show('lobby', true);
     $('lobby-title').textContent = room.name;
-    $('lobby-details').textContent = `${room.settings.duelSize ? 'Duelo ' + room.settings.duelSize + 'v' + room.settings.duelSize : room.settings.mode === 'tdm' ? 'Mata-mata em equipes (até 3v3)' : 'Todos contra todos'} · ${room.players.length}/${room.settings.maxPlayers} humanos · ${room.botsEffective ?? 0} bots ativos · ${room.settings.map}`;
+    const duelInfo = room.settings.duelSize ? `Duelo ${room.settings.duelSize}v${room.settings.duelSize} (${room.settings.duelRounds ?? room.settings.limit}R · ${Math.round((room.settings.roundSeconds ?? 120) / 60)}m)` : '';
+    $('lobby-details').textContent = `${duelInfo || (room.settings.mode === 'tdm' ? 'Mata-mata em equipes (até 3v3)' : 'Todos contra todos')} · ${activeHumans}/${room.settings.maxPlayers} humanos · ${room.botsEffective ?? 0} bots ativos · ${room.settings.map}`;
     const list = $('lobby-players');
     list.replaceChildren();
     for (const p of room.players) {
@@ -144,29 +146,43 @@ function renderLobby() {
     $('team-choice').value = me?.team || 'blue';
     $('team-choice').disabled = room.phase !== 'lobby';
     const sig = JSON.stringify([room.roomId, room.settings, host, room.phase]);
-    if (sig !== configSig || configHumans !== room.players.length) {
-        const draft = sig === configSig && host && room.phase === 'lobby' ? readConfig($('lobby-config')) : room.settings;
+    if (sig !== configSig || configHumans !== activeHumans) {
+        let draft = sig === configSig && host && room.phase === 'lobby' ? readConfig($('lobby-config')) : room.settings;
+        if (draft !== room.settings) {
+            const draftCap = draft.duelSize ? draft.duelSize * 2 : draft.mode === 'tdm' ? 6 : Math.max(Number(draft.maxPlayers) || 8, activeHumans);
+            if (activeHumans > draftCap) draft = room.settings;
+            else if (draft.mode === 'ffa' && Number(draft.maxPlayers) < activeHumans) draft = { ...draft, maxPlayers: activeHumans };
+        }
         configSig = sig;
-        configHumans = room.players.length;
+        configHumans = activeHumans;
         config($('lobby-config'), draft, !host || room.phase !== 'lobby', configHumans);
         updateLobbyPreview();
     }
     updateLobbyActions();
     $('lobby-shop').disabled = room.phase !== 'lobby';
     if (room.settings.duelSize && !regularKit)
-        regularKit = { kit, vest };
-    if (!room.settings.duelSize) regularKit = null;
-    if (me?.kit) {
+        regularKit = { kit: [...kit], vest };
+    if (!room.settings.duelSize && regularKit) {
+        ({ kit, vest } = regularKit);
+        regularKit = null;
+        if (room.phase === 'lobby' && validLoadout(kit, vest) && me?.kit && (me.vest !== vest || me.kit.join(',') !== kit.join(',')))
+            send('room.loadout', { kit, vest });
+    }
+    else if (me?.kit) {
         kit = [...me.kit];
         vest = me.vest ?? 0;
     }
     for (const id of ['stop-room', 'result-stop', 'close-room', 'result-restart'])
         show(id, host);
+    if (shopping)
+        syncShopRoster();
 }
 function updateLobbyActions() {
     if (!room)
         return;
-    const host = room.hostId === myId, editable = host && room.phase === 'lobby', draft = readConfig($('lobby-config')), dirty = configFields.some(([key]) => draft[key] !== room.settings[key]);
+    const host = room.hostId === myId, editable = host && room.phase === 'lobby', draft = readConfig($('lobby-config'));
+    const keys = draft.duelSize ? [...configFields.map(([k]) => k), 'duelRounds', 'roundSeconds'] : configFields.map(([k]) => k);
+    const dirty = keys.some(key => draft[key] !== (room.settings[key] ?? (key === 'duelRounds' ? 10 : key === 'roundSeconds' ? 120 : undefined)));
     $('apply-config').disabled = !editable;
     $('start-room').disabled = !editable || dirty || room.canStart === false;
     $('lobby-note').textContent = !host ? 'Aguardando o anfitrião iniciar.' : dirty && editable ? 'Aplique as configurações antes de iniciar.' : room.waitingPair ? 'Aguardando parceiro com o mesmo código.' : room.canStart === false ? 'Configure bots ou adicione adversários para iniciar.' : 'Somente você pode iniciar e configurar a sala.';
@@ -405,11 +421,55 @@ function shopMessage(status) {
     if (status === 'respawn') return 'Equipamento para o próximo renascimento.';
     return local?.team ? 'Na base até o primeiro ataque.' : 'Troca imediata até o primeiro ataque.';
 }
+function syncShopRoster() {
+    const cfg = matchId ? matchSettings : room?.settings;
+    if (!cfg || cfg.mode !== 'tdm') {
+        shop.setRoster([], false);
+        return;
+    }
+    if (matchId && latest && local) {
+        const myTeam = local.team || 'blue';
+        const squadList = latest.players.filter(p => p.team === myTeam).sort((a, b) => (b.id === myId) - (a.id === myId));
+        shop.setRoster(squadList.map(p => ({
+            nick: p.nick || 'Operador',
+            team: p.team,
+            color: color(p),
+            kit: p.kit || [...DEFAULT_LOADOUT],
+            vest: p.vest ?? (p.armorMax >= 50 ? 2 : p.armorMax >= 25 ? 1 : 0),
+            self: p.id === myId,
+            bot: !!p.bot
+        })), true);
+        return;
+    }
+    if (room) {
+        const me = room.players.find(p => p.id === myId);
+        const myTeam = me?.team || 'blue';
+        const humans = room.players.filter(p => (p.team || 'blue') === myTeam).sort((a, b) => (b.id === myId) - (a.id === myId));
+        const cap = cfg.duelSize || 3;
+        const totalBots = room.botsEffective ?? 0;
+        const enemyHumans = room.players.length - humans.length;
+        const enemyBotsNeeded = Math.max(0, Math.min(totalBots, cap - enemyHumans));
+        const allyBots = Math.max(0, Math.min(cap - humans.length, totalBots - enemyBotsNeeded));
+        const entries = humans.map(p => ({
+            nick: p.nick || 'Jogador',
+            team: myTeam,
+            color: teamColor(myTeam),
+            kit: p.kit || [...DEFAULT_LOADOUT],
+            vest: p.vest ?? 0,
+            self: p.id === myId,
+            offline: !p.connected
+        }));
+        for (let i = 0; i < allyBots; i++)
+            entries.push({ nick: `BOT ${i + 1}`, team: myTeam, color: teamColor(myTeam), kit: [...DEFAULT_LOADOUT], vest: 1, bot: true });
+        shop.setRoster(entries, true);
+    }
+}
 function openShop() {
     if (shopping || loading || ended || (matchId && (entryPending || local?.awaitingEntry)))
         return;
     shopping = true;
     show('pause', false);
+    syncShopRoster();
     shop.open(kit, false, vest, !!room?.settings.duelSize);
     $('shop-context').textContent = 'LAN / EQUIPAMENTO';
     $('shop-note').textContent = matchId ? shopMessage(local?.shop) : room?.settings.duelSize ? 'Arsenal gratuito' : 'Escolha até duas armas, com oito créditos.';
@@ -684,9 +744,12 @@ function acceptSnapshot(s, initial = false) {
         show('pause', false);
         phaseView(seconds > 0 ? 'prepare' : 'ready', seconds, false);
     }
-    if (!s.ended && shopping && previous?.shop !== me.shop) {
-        $('shop-note').textContent = shopMessage(me.shop);
-        shop.setLocked(!['open', 'respawn'].includes(me.shop));
+    if (!s.ended && shopping) {
+        syncShopRoster();
+        if (previous?.shop !== me.shop) {
+            $('shop-note').textContent = shopMessage(me.shop);
+            shop.setLocked(!['open', 'respawn'].includes(me.shop));
+        }
     }
     if (s.ended && !ended) {
         const ads = !!input.ads;
@@ -819,7 +882,8 @@ function hud() {
     paintLanStatus(local, latest, map, player, myId, arsenal, input, ended, connected, waitingResume);
     if (latest.duel && !entryPending && !ended && !latest.prepare)
         paintRound(latest.duel, local.team, audio, input);
-    const rows = rankPlayers(latest.players, matchSettings), clock = latest.duel ? 'R' + latest.duel.number : `${Math.floor(Math.ceil(latest.left) / 60)}:${String(Math.ceil(latest.left) % 60).padStart(2, '0')}`, tdm = matchSettings.mode === 'tdm', sig = JSON.stringify([clock, latest.overtime, rows.map(p => [p.id, p.nick, p.team, p.connected, p.kills, p.deaths, p.assists, p.ffa]), latest.scores, tdm]);
+    const fmtClock = sec => `${Math.floor(Math.ceil(sec) / 60)}:${String(Math.ceil(sec) % 60).padStart(2, '0')}`;
+    const rows = rankPlayers(latest.players, matchSettings), clock = latest.duel ? (latest.duel.phase === 'fight' ? `R${latest.duel.number} · ${fmtClock(latest.duel.timer)}` : 'R' + latest.duel.number) : fmtClock(latest.left), tdm = matchSettings.mode === 'tdm', sig = JSON.stringify([clock, latest.overtime, rows.map(p => [p.id, p.nick, p.team, p.connected, p.kills, p.deaths, p.assists, p.ffa]), latest.scores, tdm]);
     if (sig !== lastBoard) {
         lastBoard = sig;
         topScore({ rows, isSelf: p => p.id === myId, color, clock: latest.overtime ? `PRORR. ${clock}` : clock, limit: matchSettings.limit, tdm, scores: latest.scores });

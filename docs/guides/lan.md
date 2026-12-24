@@ -1,11 +1,11 @@
-# Multiplayer LAN — Shot Rush 2.2.1
+# Multiplayer LAN — Shot Rush 2.3.0
 
 O host escolhe bots em FFA e TDM. Humanos têm prioridade nas vagas e o lobby mostra o total efetivo. FECHAR SALA encerra a sala para todos; SAIR DA SALA preserva a migração de host.
 
 O teclado e o controle usam o mesmo protocolo. O navegador pode restringir a Gamepad API em IP remoto por HTTP. O chat textual usa o teclado.
 
 ## Iniciar e jogar
-1. Prepare a versão 2.2.1 conforme [INSTALACAO.md](../../INSTALACAO.md). Preserve `public/vendor/three.module.js` e `THREE-LICENSE.txt`.
+1. Prepare a versão 2.3.0 conforme [INSTALACAO.md](../../INSTALACAO.md). Preserve `public/vendor/three.module.js` e `THREE-LICENSE.txt`.
 2. Em um único computador, execute `iniciar_lan.bat`. Abra `http://127.0.0.1:3000/`.
 3. Clique em Multiplayer LAN. Defina o apelido e o nome da sala. Abra **Modo de jogo** e escolha o formato. Use as setas da prévia para escolher o mapa. Os campos numéricos aceitam digitação. Ative os bots para preencher vagas disponíveis até o limite escolhido. Crie a sala.
 4. Copie o endereço LAN mostrado na tela e envie aos participantes na mesma rede autorizada. Os amigos só precisam de navegador; não iniciam outro servidor.
@@ -16,12 +16,12 @@ O teclado e o controle usam o mesmo protocolo. O navegador pode restringir a Gam
 
 Abra **Buscar Duelo 2v2** no mesmo servidor. Jogadores avulsos deixam o código vazio. Dois parceiros usam o mesmo código para formar uma dupla. A primeira entrada reserva a segunda vaga e o código fica fora da lista pública. Se não houver uma sala compatível, a busca abre uma nova. O anfitrião inicia o jogo depois que todos entrarem. Em sala personalizada, ative bots se precisar completar as vagas.
 
-Em Relay ou Kiln, a barreira segura cada lado por oito segundos. Pressione **B** e escolha até duas armas e o colete gratuitamente. A faca acompanha o kit. A partida continua até dez vitórias. Um empate repete a rodada. Durante a reconexão o jogo aguarda o participante. Se alguém abandonar a partida ou perder a reserva, a sala volta ao lobby.
+Em Relay ou Kiln, a barreira segura cada lado por oito segundos. Pressione **B** e escolha até duas armas e o escudo gratuitamente (botão esquerdo compra/equipa, botão direito remove). A faca acompanha o kit. O anfitrião pode definir a meta de rodadas (`1–30`, padrão `10`) e a duração de cada rodada (`1–10 min`, padrão `2 min`). Eliminação simultânea ou empate ao estourar o relógio repete a rodada. Durante a reconexão o jogo aguarda o participante. Se alguém abandonar a partida ou perder a reserva, a sala volta ao lobby.
 
 ## Regras dos mata-matas
 
 - FFA: 2–9 participantes, com bots opcionais conforme vagas configuradas. TDM: até 3v3, com bots opcionais distribuídos para reduzir a diferença entre equipes. Sem fogo amigo.
-- A loja (**B**) mantém oito créditos, duas armas e a faca. Em FFA, edite o kit até o primeiro ataque válido de cada vida. Com ambas as vagas ocupadas, o cartão mostra o espaço a substituir. Clique e confirme para sacar a arma escolhida. Para trocar outro espaço, use **Remover** primeiro. A opção respeita os créditos livres e o custo do colete. No TDM, faça isso na faixa da base, até 5 m da linha de nascimento. A troca preserva dano à armadura, vida e munição já gasta. Um disparo ou golpe de faca bloqueia novas compras até a morte. A troca entre armas equipadas permanece livre. Depois de morrer, você pode escolher o kit do próximo retorno.
+- A loja (**B**) mantém oito créditos, duas armas e a faca. Em FFA (duas colunas, sem painel de aliados), edite o kit até o primeiro ataque válido de cada vida. Clique com o **botão esquerdo** para comprar ou equipar armas e escudos e com o **botão direito** para removê-los; o painel direito mostra o manequim de dano por parte do corpo e, nos modos em equipe, o painel esquerdo exibe os aliados. No TDM, faça isso na faixa da base, até 5 m da linha de nascimento. A troca preserva dano à armadura, vida e munição já gasta. Um disparo ou golpe de faca bloqueia novas compras até a morte. A troca entre armas equipadas permanece livre. Depois de morrer, você pode escolher o kit do próximo retorno.
 - Cada vida começa com 100 HP. O retorno demora 1,5 s. No TDM, a proteção da base dura até 15 s e cessa ao sair. Depois do prazo, o jogador sofre 10 de dano a cada 0,5 s até sair. No FFA, a proteção dura até 8 s e cessa ao mover ou atacar. As durações são fixas. O servidor controla dano e pontuação. Esc abre o menu e a sala segue ativa.
 - Tab: placar com equipe e ping; HUD FFA usa cartões por jogador e TDM usa a faixa azul/vermelha.
 - Reconexão: uma queda reserva a vaga por 120 s; o navegador tenta recuperar a sessão automaticamente. O host migra a outro participante conectado. Após expiração, é preciso aguardar o lobby para entrar novamente.

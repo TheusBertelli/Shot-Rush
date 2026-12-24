@@ -21,12 +21,14 @@ export class SoloMatch {
         this.vest = vest;
         this.mode = mode;
         this.duration = seconds;
-        this.limit = this.duelSize ? 10 : limit;
+        this.duelRounds = Math.max(1, Math.min(30, Math.round(Number(options.duelRounds) || 10)));
+        this.roundSeconds = Math.max(60, Math.min(600, Math.round(Number(options.roundSeconds) || 120)));
+        this.limit = this.duelSize ? this.duelRounds : limit;
         this.reset();
     }
     reset() {
-        this.duel = this.duelSize ? { number: 1, phase: 'equip', timer: 8, last: null } : null;
-        this.left = this.duel ? 0 : this.duration;
+        this.duel = this.duelSize ? { number: 1, phase: 'equip', timer: 8, fightTimer: this.roundSeconds, last: null, target: this.duelRounds, roundSeconds: this.roundSeconds } : null;
+        this.left = this.duel ? this.roundSeconds : this.duration;
         this.extra = false;
         this.elapsed = 0;
         this.deaths = 0;
@@ -118,30 +120,50 @@ export class SoloMatch {
             if (round.timer > 1e-8) return;
             if (round.phase === 'equip') {
                 round.phase = 'fight';
-                this.left = 0;
+                round.fightTimer = this.roundSeconds;
+                round.timer = this.roundSeconds;
+                this.left = this.roundSeconds;
             } else {
                 round.number = 1 + this.scores.blue + this.scores.red;
                 round.phase = 'equip';
                 round.timer = 8;
+                round.fightTimer = this.roundSeconds;
                 this.resetLife(onRespawn);
             }
             return;
         }
-        this.left += dt;
-        let blue = this.hp > 0, red = false;
+        round.fightTimer = Math.max(0, round.fightTimer - dt);
+        round.timer = round.fightTimer;
+        this.left = round.fightTimer;
+        let blueCount = this.hp > 0 ? 1 : 0, redCount = 0;
+        let blueVital = this.hp > 0 ? this.hp + (this.proxy.armor ?? 0) : 0, redVital = 0;
         for (const b of bots) {
             if (b.hp <= 0) continue;
-            if (b.team === 'blue') blue = true;
-            else red = true;
+            if (b.team === 'blue') {
+                blueCount++;
+                blueVital += b.hp + (b.armor ?? 0);
+            } else {
+                redCount++;
+                redVital += b.hp + (b.armor ?? 0);
+            }
         }
-        if (blue && red) return;
+        if (blueCount > 0 && redCount > 0 && round.fightTimer > 1e-8) return;
+        let winner = null;
+        if (blueCount === 0 || redCount === 0) {
+            winner = blueCount > 0 ? 'blue' : redCount > 0 ? 'red' : null;
+        } else if (blueCount !== redCount) {
+            winner = blueCount > redCount ? 'blue' : 'red';
+        } else {
+            const bV = Math.round(blueVital * 100), rV = Math.round(redVital * 100);
+            winner = bV === rV ? null : bV > rV ? 'blue' : 'red';
+        }
         round.phase = 'result';
         round.timer = 2.5;
-        round.last = blue ? 'blue' : red ? 'red' : null;
-        if (round.last && ++this.scores[round.last] === 10) {
+        round.last = winner;
+        if (round.last && ++this.scores[round.last] >= this.duelRounds) {
             this.ended = true;
             this.winner = round.last;
-            this.reason = '10 RODADAS';
+            this.reason = `${this.duelRounds} ${this.duelRounds === 1 ? 'RODADA' : 'RODADAS'}`;
             this.results = standings(kills, this.deaths, bots, false, this.proxy);
         }
     }

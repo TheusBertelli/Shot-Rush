@@ -94,3 +94,32 @@ test('leaving base removes protection, damage stops and re-entry does not grant 
     ffa.sync(player);
     assert.equal(ffa.protection, 0);
 });
+
+test('custom duelRounds and roundSeconds resolve round timeouts fairly in SoloMatch', () => {
+    const game = new SoloMatch({ mode: 'tdm', duelSize: 1, duelRounds: 3, roundSeconds: 60 });
+    const bots = [{ team: 'red', id: 'R1', hp: 100, armor: 0 }];
+    const revive = () => { bots[0].hp = 100; bots[0].armor = 0; };
+    assert.equal(game.limit, 3);
+    assert.equal(game.duel.target, 3);
+    assert.equal(game.duel.roundSeconds, 60);
+    // Enter fight phase and expire timer with equal health -> tie replays round 1.
+    game.tick(8, 0, revive, bots);
+    assert.equal(game.duel.phase, 'fight');
+    game.tick(60, 0, revive, bots);
+    assert.equal(game.duel.phase, 'result');
+    assert.equal(game.scores.blue, 0);
+    assert.equal(game.scores.red, 0);
+    game.tick(2.5, 0, revive, bots);
+    assert.equal(game.duel.number, 1);
+    // Win 3 rounds via timeout health advantage.
+    for (let i = 1; i <= 3; i++) {
+        game.tick(8, 0, revive, bots);
+        bots[0].hp = 35;
+        game.tick(60, 0, revive, bots);
+        assert.equal(game.scores.blue, i);
+        if (i < 3) game.tick(2.5, 0, revive, bots);
+    }
+    assert.equal(game.ended, true);
+    assert.equal(game.outcome, 'VITÓRIA');
+});
+

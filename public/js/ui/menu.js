@@ -28,7 +28,7 @@ function animatePanel(node) {
 function resetScroll() {
     shell.scrollTop = 0;
     holder.scrollTop = 0;
-    for (const p of shell.querySelectorAll('.panel,.buy-catalog,.buy-side'))
+    for (const p of shell.querySelectorAll('.panel,.buy-catalog,.buy-side,.buy-teammates'))
         p.scrollTop = 0;
 }
 function focusNav(id) {

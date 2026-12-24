@@ -1,5 +1,14 @@
 # Shot Rush
 
+## 2.3.0 — 24 de dezembro de 2026
+
+- Arsenal remodelado em três colunas táticas: pré-visualização da equipe à esquerda nos modos em equipe (oculta no Todos contra todos), catálogo central categorizado com coluna de escudos vetoriais (compra com botão esquerdo e remoção com botão direito do mouse) e inspetor lateral à direita com manequim de dano regional por faixa de distância.
+- Tela de configurações reorganizada com barra horizontal superior de categorias, marcadores táticos e chaves segmentadas responsivas nos três idiomas (`pt-BR`, `en`, `es`).
+- Apresentação cinemática de vitória, empate e derrota redesenhada com brasões geométricos multicamada e tipografia tática direta.
+- Duelo configurável no Solo e na LAN com meta personalizada de rodadas (`1–30`) e tempo por rodada (`1–10 min`), relógio ativo no HUD e desempate por sobrevivência e integridade vital ao estourar o tempo.
+- Correção estrutural da troca de modo em salas LAN com participantes conectados: limpeza de assentos fantasmas desconectados, reconciliação de capacidade, preservação de código de dupla apenas na busca dedicada e restauração do kit regular ao sair do Duelo.
+- Substituição das trilhas de desfecho/placar sintetizadas em Python por faixas em domínio público (CC0 1.0) e novos sons secos de confirmação de abate estilo CS2 baseados em foley CC0 masterizados a 48 kHz estéreo.
+
 ## 2.2.1 — 22 de dezembro de 2026
 
 - Alinhamento das prévias com as opções de jogo e de sala. Em janelas baixas, a área de desenho mantém uma altura mínima.

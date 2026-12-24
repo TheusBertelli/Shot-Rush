@@ -1,4 +1,4 @@
-# Shot Rush 2.2.1
+# Shot Rush 2.3.0
 
 FPS tático de **Estagiario da Silva**. Jogue sozinho contra bots, treine na Foundry ou reúna a turma em uma rede local. Há nove mapas de mata-mata, duas arenas exclusivas de Duelo, oito armas e uma faca.
 
@@ -20,21 +20,21 @@ Os executáveis incluem o servidor e seu runtime. O jogo usa arquivos locais. O 
 2. Em **Configurações → Controles**, ajuste o mouse, as teclas ou os botões do gamepad.
 3. Escolha **Solo** para jogar com bots ou **Multiplayer** para criar uma sala. Siga o [guia da LAN](docs/guides/lan.md) para adicionar outros computadores.
 4. Abra **Modo de jogo** e escolha o formato. Na **Seleção de mapas**, as setas trocam a arena e os pontos indicam os locais de surgimento. Ative os bots para definir quantidade e dificuldade. Na LAN, humanos têm prioridade nas vagas.
-5. Na LAN, aguarde a contagem e clique em **Entrar na arena**. Nos mata-matas, use **B** antes do primeiro ataque para editar o kit. Com dois espaços ocupados, selecione **Substituir 1** ou **Substituir 2** no cartão da nova arma e confirme. Em equipe, faça isso na base. Ao morrer, você pode escolher o kit do próximo retorno.
+5. Na LAN, aguarde a contagem e clique em **Entrar na arena**. Nos mata-matas, use **B** antes do primeiro ataque para editar o kit. No arsenal tático, clique com o **botão esquerdo** para comprar ou equipar armas e escudos e com o **botão direito** para removê-los; o painel lateral exibe o dano por região do corpo e, nos modos em equipe, o equipamento dos aliados. Em equipe, edite o kit na base. Ao morrer, você pode escolher o kit do próximo retorno.
 
 Nos mata-matas, você volta em 1,5 s. No todos contra todos, a imunidade dura até 8 s e termina ao se mover ou atacar. Em equipe, a sua base protege por até 15 s. Saia da faixa marcada antes de começar a perder vida. O brilho azul-claro indica proteção.
 
 ### Duelo
 
-Escolha **Duelo 1v1** ou **Duelo 2v2**. No Solo, o jogo completa as vagas com bots. Para jogar em dupla na LAN, use **Buscar Duelo 2v2** no mesmo servidor. Informe o mesmo código que seu parceiro ou deixe o campo vazio para o pareamento automático. O anfitrião inicia a partida quando as equipes estão completas.
+Escolha **Duelo 1v1** ou **Duelo 2v2** e defina a meta de rodadas (`1–30`, padrão `10`) e a duração de cada rodada (`1–10` minutos, padrão `2` min). No Solo, o jogo completa as vagas com bots. Para jogar em dupla na LAN, use **Buscar Duelo 2v2** no mesmo servidor. Informe o mesmo código que seu parceiro ou deixe o campo vazio para o pareamento automático. O anfitrião inicia a partida quando as equipes estão completas.
 
-Use **B** nos oito segundos de preparação. Todas as armas são gratuitas. Quando a barreira cair, elimine o outro lado para marcar um ponto. Quem morrer aguarda a próxima rodada. As equipes trocam de lado a cada ponto. Em eliminação simultânea, a rodada se repete. Vence quem conquistar dez rodadas.
+Use **B** nos oito segundos de preparação. Todas as armas são gratuitas. Quando a barreira cair, elimine o outro lado para marcar um ponto antes do fim do relógio da rodada. Quem morrer aguarda a próxima rodada. As equipes trocam de lado a cada ponto. Em eliminação simultânea ou empate exato ao estourar o tempo, a rodada se repete.
 
 No alto da tela, o aviso de compra mostra a tecla configurada e o tempo restante. A vitória ou derrota da equipe recebe uma locução em inglês. Nos dois mata-matas, a ação desacelera antes do placar. A opção de reduzir movimento mantém a câmera fixa.
 
 ### Sequências
 
-A sequência conta os abates na mesma vida. Cada um dos dez primeiros tem um emblema, uma animação e um tema musical próprios. A partir do 11º, o número continua subindo com o emblema e a trilha do décimo. Medalhas e assistências aparecem abaixo do nome da vítima.
+A sequência conta os abates na mesma vida. Cada um dos dez primeiros tem um emblema, uma animação e um impacto sonoro tático progressivo próprios. A partir do 11º, o número continua subindo com o emblema e o som do décimo. Medalhas e assistências aparecem abaixo do nome da vítima.
 
 Para jogar em português, inglês ou espanhol, abra **Configurações → Jogabilidade → Idioma da interface**. A locução da contagem é em inglês.
 
