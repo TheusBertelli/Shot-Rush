@@ -1,18 +1,15 @@
-# Shot Rush 2.3.0
+# Shot Rush 2.3.1
 
 **Estagiario da Silva**
 
-## Arsenal tático, configurações, Duelo e áudio
+## Locuções humanas de contagem e rodada
 
-- O arsenal ganhou organização tática em três colunas nos modos em equipe (duas colunas no Todos contra todos): estado dos aliados com avatares coloridos, coletes e armas à esquerda; catálogo central com escudos vetoriais dedicados (botão esquerdo compra/equipa, botão direito remove); e inspetor à direita com manequim de dano na cabeça, tronco, braços e pernas por distância.
-- A tela de configurações passou a usar navegação horizontal superior com marcadores angulares e controles alinhados por linha, incluindo seletores segmentados nos três idiomas.
-- As telas de vitória, empate e derrota receberam nova composição cinemática menos artificial, acompanhadas de trilhas em domínio público (CC0 1.0), dez confirmações táticas de abate estilo CS2 e novas locuções humanas para a contagem de início de partida (`3, 2, 1, Go`) e desfechos de rodada.
-- O modo Duelo permite escolher quantas rodadas definem a vitória e quantos minutos dura cada rodada no Solo e na LAN.
-- Salas multiplayer LAN agora trocam entre Todos contra todos, Equipes 3v3, Duelo 1v1 e Duelo 2v2 sem travar novas entradas, vazar códigos de dupla ou corromper vagas e equipamentos.
+- As chamadas de vitória e derrota de rodada no Duelo (`round-win.wav`, `round-loss.wav`) e as quatro vozes da contagem regressiva de início de partida (`3, 2, 1, Go!`) foram substituídas por gravações humanas de estúdio em domínio público (`CC0 1.0`), mantendo um único locutor tático unificado em estéreo PCM16 a 48 kHz.
+- Mantém todas as evoluções da série `2.3.x`: arsenal tático em três colunas com manequim de dano regional (compra com botão esquerdo e remoção com botão direito), configurações horizontais, brasões cinemáticos de resultado, opções de rodadas e minutos no Duelo, estabilidade na troca de modos LAN e trilhas/abates CC0 estilo CS2.
 
 ## Atualização do código-fonte
 
-Feche o jogo e pare o servidor. Extraia o conteúdo de `Shot-Rush-2.3.0-PATCH.zip` na raiz da versão 2.2.1, ao lado de `package.json`, substituindo os arquivos. Reinicie o servidor e recarregue todos os clientes. O patch atualiza o código-fonte. Para jogar no aplicativo Windows, gere uma nova compilação. Consulte o [relatório de validação](docs/releases/2.3.0.md).
+Feche o jogo e pare o servidor. Extraia o conteúdo de `Shot-Rush-2.3.1-PATCH.zip` na raiz atual do projeto, ao lado de `package.json`, substituindo os arquivos. Reinicie o servidor e recarregue todos os clientes. O patch atualiza o código-fonte. Para jogar no aplicativo Windows, gere uma nova compilação. Consulte o [relatório de validação](docs/releases/2.3.1.md).
 
 ## Downloads
 

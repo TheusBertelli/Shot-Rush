@@ -1,6 +1,6 @@
 import { matchPicker, botSwitch, numberField } from '../../ui/match-picker.js';
 import { text } from '../../ui/dom-elements.js';
-import { enhanceControls } from '../../ui/native-controls.js?v=2.3.0';
+import { enhanceControls } from '../../ui/native-controls.js?v=2.3.1';
 
 export const configFields = [['mode', 'Modo', [['ffa', 'Todos contra todos'], ['tdm', 'Equipes 3v3']]], ['duelSize', '', null], ['map', 'Mapa', null], ['maxPlayers', 'Vagas', [2, 3, 4, 5, 6, 7, 8, 9]], ['bots', 'Bots (total)', [0, 1, 2, 3, 4, 5, 6, 7, 8]], ['difficulty', 'Dificuldade', [['easy', 'Fácil'], ['medium', 'Médio'], ['hard', 'Difícil'], ['insane', 'Insano']]], ['limit', 'Meta de eliminações', [5, 15, 25, 30, 50, 75, 100, 150, 200]], ['seconds', 'Duração', [['60', '1 minuto'], ['180', '3 minutos'], ['300', '5 minutos'], ['600', '10 minutos'], ['900', '15 minutos'], ['1200', '20 minutos'], ['1800', '30 minutos']]], ['overtime', 'Prorrogação', [['true', 'Morte súbita (até 60 s)'], ['false', 'Desligada']]]];
 const defaults = { mode: 'ffa', map: 'foundry', maxPlayers: 8, bots: 7, difficulty: 'medium', limit: 50, seconds: 600, duelSize: 0, overtime: true, duelRounds: 10, roundSeconds: 120 };

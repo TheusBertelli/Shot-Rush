@@ -1,10 +1,10 @@
-# Shot Rush 2.3.0
+# Shot Rush 2.3.1
 
 [Instalação](../INSTALACAO.md) · [Notas da versão](../RELEASE_NOTES.md) · [Roadmap](../ROADMAP.md) · [Changelog](../CHANGELOG.md)
 
 Os relatórios de versões antigas preservam sua numeração de origem. Use os guias abaixo para instalar, testar ou publicar o jogo.
 
-[Arsenal tático, configurações, Duelo e áudio CC0](releases/2.3.0.md) · [Mapas, avisos de rodada, câmera e áudio](releases/2.2.1.md) · [Duelo, salas, bases e arsenal](releases/2.2.0.md) · [Sequências de abates e áudio](releases/2.1.2.md) · [Loja, rampas, arenas e RPG-7](releases/2.1.1.md) · [Validação da entrada na arena e do combate](releases/2.1.0.md)
+[Locuções humanas de contagem e rodada](releases/2.3.1.md) · [Arsenal tático, configurações, Duelo e áudio CC0](releases/2.3.0.md) · [Mapas, avisos de rodada, câmera e áudio](releases/2.2.1.md) · [Duelo, salas, bases e arsenal](releases/2.2.0.md) · [Sequências de abates e áudio](releases/2.1.2.md) · [Loja, rampas, arenas e RPG-7](releases/2.1.1.md) · [Validação da entrada na arena e do combate](releases/2.1.0.md)
 
 ## Guias
 

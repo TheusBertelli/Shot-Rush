@@ -22,6 +22,6 @@ O utilitário verifica 18 arquivos da versão anterior por caminho e SHA-256, in
 
 ## Produção e fontes CC0
 
-Na 2.3.0, as seis faixas de desfecho e placar (`ag-result-win/loss/tie.wav` e `public/music/board-win/loss/tie.wav`), as dez confirmações progressivas de abate (`ag-confirm-kill-1..10.wav`, com impacto tático seco estilo CS2) e as seis locuções humanas de contagem e rodada (`ag-count-three/two/one/go.wav` e `public/music/round-win/loss.wav`) passaram a utilizar gravações e trilhas em domínio público (CC0 1.0, atribuídas em `THIRD_PARTY_NOTICES.md`), masterizadas em estéreo PCM16 a 48 kHz.
+Na 2.3.0, as seis faixas de desfecho e placar (`ag-result-win/loss/tie.wav` e `public/music/board-win/loss/tie.wav`) e as dez confirmações progressivas de abate (`ag-confirm-kill-1..10.wav`, com impacto tático seco estilo CS2) passaram a utilizar gravações e trilhas em domínio público (`CC0 1.0`). Na 2.3.1, as seis locuções humanas de contagem e rodada (`ag-count-three/two/one/go.wav` e `public/music/round-win/loss.wav`) também foram migradas para gravações humanas `CC0 1.0` (atribuídas em `THIRD_PARTY_NOTICES.md`), masterizadas em estéreo PCM16 a 48 kHz.
 
 O gerador `tools/audio/reload_mechanics.py` usa NumPy e SciPy em ambiente de produção. Ele regrava os 40 eventos de recarga e os nove de troca de arma do banco oficial e atualiza os relatórios de medição. Para jogar, basta o banco incluído.

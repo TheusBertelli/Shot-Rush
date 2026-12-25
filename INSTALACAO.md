@@ -1,9 +1,9 @@
-# Instalar o Shot Rush 2.3.0
+# Instalar o Shot Rush 2.3.1
 
 ## Windows x64
 
 1. Em [Releases](https://github.com/TheusBertelli/arena-afterglow/releases), abra a tag correspondente e baixe um dos executáveis. Escolha **setup** para instalar no seu perfil ou **portable** para abrir diretamente.
-2. Baixe também `SHA256SUMS.txt`. No PowerShell, na pasta dos downloads, execute `Get-FileHash -Algorithm SHA256 .\Shot-Rush-2.3.0-x64-portable.exe` ou troque o arquivo pelo instalador. Compare com a linha correspondente.
+2. Baixe também `SHA256SUMS.txt`. No PowerShell, na pasta dos downloads, execute `Get-FileHash -Algorithm SHA256 .\Shot-Rush-2.3.1-x64-portable.exe` ou troque o arquivo pelo instalador. Compare com a linha correspondente.
 3. Se o hash divergir, descarte o arquivo. Se o sistema exigir assinatura ou autorização, siga a política local. Mantenha as proteções do Windows ativas.
 4. Abra o jogo e escolha Solo ou Campo de treinamento. F11 alterna a tela cheia.
 
