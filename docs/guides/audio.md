@@ -6,7 +6,7 @@ A instalação já inclui o banco oficial em `public/audio/`. O jogo consulta `m
 
 O menu toca o MP3 completo de Silent Extraction em repetição pelo canal de música. O navegador pode aguardar o primeiro clique. Se a reprodução do MP3 falhar, o jogo usa um trecho de 32 segundos da mesma faixa em `ag-menu.wav`. A substituição pessoal desse arquivo continua tendo prioridade.
 
-As locuções de vitória e derrota no Duelo estão em `public/music/round-win.wav` e `public/music/round-loss.wav`. O volume segue os efeitos de interface. A fase de compra e a eliminação simultânea não disparam locução.
+As locuções humanas em inglês da contagem inicial (`ag-count-three/two/one/go.wav`) e dos desfechos de rodada no Duelo (`public/music/round-win.wav` e `public/music/round-loss.wav`) seguem o volume dos efeitos de interface. A fase de compra e a eliminação simultânea não disparam locução.
 
 ## Pacote pessoal opcional
 
@@ -22,6 +22,6 @@ O utilitário verifica 18 arquivos da versão anterior por caminho e SHA-256, in
 
 ## Produção e fontes CC0
 
-Na 2.3.0, as seis faixas de desfecho e placar (`ag-result-win/loss/tie.wav` e `public/music/board-win/loss/tie.wav`) e as dez confirmações progressivas de abate (`ag-confirm-kill-1..10.wav`, com impacto tático seco e leitura estilo CS2) passaram a utilizar gravações e trilhas em domínio público (CC0 1.0, atribuídas em `THIRD_PARTY_NOTICES.md`), masterizadas em estéreo PCM16 a 48 kHz.
+Na 2.3.0, as seis faixas de desfecho e placar (`ag-result-win/loss/tie.wav` e `public/music/board-win/loss/tie.wav`), as dez confirmações progressivas de abate (`ag-confirm-kill-1..10.wav`, com impacto tático seco estilo CS2) e as seis locuções humanas de contagem e rodada (`ag-count-three/two/one/go.wav` e `public/music/round-win/loss.wav`) passaram a utilizar gravações e trilhas em domínio público (CC0 1.0, atribuídas em `THIRD_PARTY_NOTICES.md`), masterizadas em estéreo PCM16 a 48 kHz.
 
 O gerador `tools/audio/reload_mechanics.py` usa NumPy e SciPy em ambiente de produção. Ele regrava os 40 eventos de recarga e os nove de troca de arma do banco oficial e atualiza os relatórios de medição. Para jogar, basta o banco incluído.
