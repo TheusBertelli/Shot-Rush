@@ -15,7 +15,7 @@ FIELD = """async () => {
     for (const id of ['shop-equipment','shop-list','shop-armor'])
         document.getElementById(id).replaceChildren();
     const shop = window.testShop = new ShopUI((ids, level) => window.kit = [ids, level], () => {});
-    shop.setRoster([{nick:'Self',self:true}, {nick:'BOT 02',team:'blue',kit:[4,1],vest:2},
+    shop.setRoster([{nick:'Self',self:true}, {nick:'BOT 02',team:'blue',kit:[4,1],vest:1},
         {nick:'BOT 04',team:'blue',kit:[2,1],vest:2}], true);
     shop.open([2], true);
     panel.hidden = false;
@@ -39,6 +39,24 @@ CHECK = """() => {
     }
     return problems;
 }"""
+
+
+def check_shields(page, lang, width, height, level):
+    page.evaluate("level=>testShop.inspect({type:'armor',level})", level)
+    problems = page.evaluate(CHECK)
+    assert not problems, (lang, width, height, 'armor', level, problems)
+    icons = page.locator('#shop .shield-svg').evaluate_all("""icons => icons.map(icon => {
+        const {width, height} = icon.getBoundingClientRect();
+        const visible = path => getComputedStyle(icon.querySelector(path)).display !== 'none';
+        return [Number(icon.dataset.level), width, height,
+                visible('.shield-single'), visible('.shield-double')];
+    })""")
+    assert [row[0] for row in icons] == [1, 2, 1, 2, level], icons
+    for tier, w, h, single, double in icons:
+        assert w > 0 and abs(w-h) < 1, (lang, width, height, icons)
+        assert (single, double) == (tier == 1, tier == 2), icons
+    for first, second in (icons[:2], icons[2:4]):
+        assert abs(first[1]-second[1]) < 1, icons
 
 
 def run(page, lang):
@@ -74,8 +92,8 @@ def run(page, lang):
             page.evaluate("id=>testShop.inspect({type:'weapon',id})", weapon)
             problems = page.evaluate(CHECK)
             assert not problems, (lang, w, h, weapon, problems)
-        page.evaluate("testShop.inspect({type:'armor',level:2})")
-        assert not page.evaluate(CHECK), (lang, w, h, 'armor', page.evaluate(CHECK))
+        for level in (1, 2):
+            check_shields(page, lang, w, h, level)
         if w >= 850:
             assert not page.locator('#shop .buy-body').evaluate('el=>el.scrollHeight>el.clientHeight+1')
     page.set_viewport_size({'width': 1366, 'height': 768})

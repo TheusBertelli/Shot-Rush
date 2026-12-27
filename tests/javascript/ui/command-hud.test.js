@@ -5,4 +5,16 @@ test('independent graphics choices survive normalization and round trip',()=>{co
 test('invalid graphics values clamp or fall back without mutating defaults',()=>{const s=normalizeSettings({renderScale:999,shadows:'bad',antialias:0,particles:'bad'});assert.equal(s.renderScale,150);assert.equal(s.shadows,'medium');assert.equal(s.antialias,true);assert.equal(particleLimit(s),4);assert.equal(defaults.renderScale,100);const a=new AdaptiveResolution(.5);for(let i=0;i<120;i++)a.sample(.05);assert.equal(a.scale,.5);});
 test('every weapon has its own original SVG silhouette',()=>{const paths=WEAPONS.map(w=>weaponGlyphs[w.id==='laser'?'laser':w.kind]);assert.equal(new Set(paths).size,WEAPONS.length);assert.ok(paths.every(p=>typeof p==='string'&&p.startsWith('M')));});
 test('scoreboard model retains ranks and ties, marks own slot and disconnected players',()=>{const data=[{id:'a',nick:'Alpha',rank:1,kills:5,deaths:2,team:'blue'},{id:'b',nick:'Bravo',rank:1,kills:5,deaths:2,team:'red',connected:false}];const rows=scoreboardModel(data,p=>p.id==='b');assert.deepEqual(rows.map(p=>[p.name,p.rank,p.self,p.connected]),[['Alpha',1,false,true],['VOCÊ',1,true,false]]);assert.equal(data[1].nick,'Bravo');});
-for(const name of ['index','lan'])test(`${name} contains six settings categories, vitals and scoreboard context`,()=>{const s=fs.readFileSync(new URL(`../../../public/${name}.html`,import.meta.url),'utf8');assert.equal((s.match(/data-settings-tab=/g)||[]).length,6);assert.equal((s.match(/data-settings-category=/g)||[]).length,6);assert.equal((s.match(/class="vital-icon"/g)||[]).length,2);assert.match(s,/id="score-context"/);assert.match(s,/command-hud\.css/);});
+for (const name of ['index', 'lan']) {
+    test(`${name} contains six settings categories, vitals and scoreboard context`, () => {
+        const s = fs.readFileSync(new URL(`../../../public/${name}.html`, import.meta.url), 'utf8');
+        assert.equal((s.match(/data-settings-tab=/g) || []).length, 6);
+        assert.equal((s.match(/data-settings-category=/g) || []).length, 6);
+        const icons = [...s.matchAll(/<svg[^>]*class="([^"]+)"[^>]*>/g)]
+            .map(match => match[1].split(/\s+/)).filter(classes => classes.includes('vital-icon'));
+        assert.equal(icons.length, 2);
+        assert.equal(icons.filter(classes => classes.includes('shield-svg')).length, 1);
+        assert.match(s, /id="score-context"/);
+        assert.match(s, /command-hud\.css/);
+    });
+}

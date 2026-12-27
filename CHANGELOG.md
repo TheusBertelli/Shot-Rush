@@ -1,5 +1,10 @@
 # Shot Rush
 
+## 2.4.1 — 27 de dezembro de 2026
+
+- Os escudos leve e pesado agora têm o mesmo contorno e tamanho. Uma marca azul identifica o leve e duas marcas âmbar identificam o pesado.
+- O arsenal, a lista de aliados e o HUD usam o mesmo desenho. O HUD preserva o símbolo do tipo equipado quando o jogador sofre dano.
+
 ## 2.4.0 — 27 de dezembro de 2026
 
 - Arsenal com oito cartões de compra, imagens dos modelos 3D, dois escudos e uma faixa para o equipamento atual. A faca fica no terceiro espaço. O painel de aliados omite o próprio jogador.

@@ -219,11 +219,36 @@
   font-size: 12px;
 }
 #shop .ally-shield svg {
-  width: 15px;
+  flex: none;
+  width: 17px;
   height: 17px;
 }
-#shop .ally-shield.active {
-  color: var(--gold);
+#shop .shield-svg {
+  display: block;
+  pointer-events: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#shop .shield-svg[data-level="1"], #shop .ally-shield[data-vest="1"] {
+  color: #91d3fa;
+}
+#shop .shield-svg[data-level="2"], #shop .ally-shield[data-vest="2"],
+#hud #armor-hud.heavy-armor .shield-svg {
+  color: #ffb369;
+}
+.shield-svg .shield-face {
+  fill: currentColor;
+  fill-opacity: .12;
+}
+.shield-svg .shield-single, .shield-svg .shield-double {
+  display: none;
+}
+#shop [data-level="1"] > .shield-single, #shop [data-level="2"] > .shield-double,
+#armor-hud:not(.no-armor,.heavy-armor) .shield-single, #armor-hud.heavy-armor .shield-double {
+  display: inline;
 }
 #shop .is-offline {
   opacity: .55;
@@ -305,7 +330,7 @@
   font-weight: 700;
   letter-spacing: .04em;
 }
-#shop .armory-card .armory-weapon, #shop .armory-hero > :is(img,svg) {
+#shop .armory-card .armory-weapon, #shop .armory-hero > img {
   width: 100%;
   height: 100%;
   min-height: 0;
@@ -351,7 +376,7 @@
   outline-offset: -3px;
 }
 #shop #shop-armor .shield-card {
-  grid-template: 1fr 1fr / 23% minmax(0,1fr) auto;
+  grid-template: 1fr 1fr / clamp(32px, 4cqw, 48px) minmax(0,1fr) auto;
   column-gap: 8px;
   background-image: linear-gradient(102deg,#597d9436,transparent 72%);
 }
@@ -360,10 +385,11 @@
 }
 #shop .shield-card .shield-svg {
   grid-area: 1 / 1 / 3 / 2;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  transform: scale(1.24);
+  place-self: center;
+  width: min(100%, 6dvh);
+  height: auto;
+  max-height: 100%;
+  aspect-ratio: 1;
 }
 #shop .shield-card .item-name {
   grid-area: 1 / 2;
@@ -466,9 +492,17 @@
     repeating-linear-gradient(90deg,transparent 0 27px,#ffffff06 27px 28px),
     repeating-linear-gradient(0deg,transparent 0 27px,#ffffff06 27px 28px);
 }
-#shop .armory-hero > :is(img,svg) {
+#shop .armory-hero > img {
   width: 96%;
   max-height: 196px;
+}
+#shop .armory-hero > .shield-svg {
+  height: 76%;
+  width: auto;
+  max-height: 104px;
+  max-width: 100%;
+  aspect-ratio: 1;
+  stroke-width: 1.35;
 }
 #shop :is(.spec-grid,.damage-panel,.spec-title) {
   flex: none;

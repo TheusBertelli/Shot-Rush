@@ -2,6 +2,7 @@ import { RULES } from '../engine/movement-rules.js';
 // Shared game-only rules. Server mirrors these for LAN.
 export const SURVIVAL = RULES.survival;
 export const armorCap = v => [0, 25, 50][v] ?? 0;
+const HEAVY_ARMOR_MAX = armorCap(2);
 export function equipArmor(a, v) {
     a.vest = v;
     a.armorMax = armorCap(v);
@@ -80,6 +81,7 @@ export function armorHUD(a, allow = true) {
         label.textContent = line;
     fill.style.width = `${cap ? armor / cap * 100 : 0}%`;
     el.classList.toggle('no-armor', !cap);
+    el.classList.toggle('heavy-armor', cap === HEAVY_ARMOR_MAX);
 }
 export function aimFov(w, fov) {
     return w.kind === 'lmg' ? 2 * Math.atan(Math.tan(fov * Math.PI / 360) / 1.15) * 180 / Math.PI : fov * w.zoom;

@@ -4,7 +4,6 @@ import { armorCap, cadence, mobility } from '../weapons/survival.js';
 import { operatorPrint } from './match-picker.js';
 
 const $ = id => document.getElementById(id);
-const ns = 'http://www.w3.org/2000/svg';
 
 // Keep the fixed blade in the equipment strip, outside the purchasable grid.
 const ORDER = ['pistol', 'smg', 'breach', 'ak', 'laser', 'atlas', 'sniper', 'comet'];
@@ -30,37 +29,19 @@ function thumbnail(weapon) {
     return image;
 }
 
-// Custom Vanguarda geometric shield emblems for Light (+25) and Heavy (+50) shields.
+// Reuse the HUD artwork, keeping the shop preview independent of equipped armor.
 function shieldThumbnail(level) {
-    const svg = document.createElementNS(ns, 'svg');
-    svg.setAttribute('viewBox', '0 0 180 96');
-    svg.setAttribute('aria-hidden', 'true');
-    svg.classList.add('shield-svg');
-    if (level === 1) {
-        svg.innerHTML = `
-            <path fill="#27323d" stroke="#607488" stroke-width="2" d="M90 10 132 24 128 60 90 86 52 60 48 24Z"/>
-            <path fill="#3c4c5c" d="M90 16 124 28 121 56 90 78 59 56 56 28Z"/>
-            <path fill="#7c96ad" fill-opacity=".34" d="M90 16 124 28 121 56 90 78Z"/>
-            <path fill="none" stroke="#7fd4ee" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M72 44 90 33 108 44M77 55 90 47 103 55"/>
-            <circle cx="90" cy="64" r="3.4" fill="#e99948"/>
-        `;
-        return svg;
-    }
-    svg.innerHTML = `
-        <path fill="#202932" stroke="#6e8398" stroke-width="1.8" d="M32 30 56 18 62 46 42 58ZM148 30 124 18 118 46 138 58Z"/>
-        <path fill="#2c3846" stroke="#e99948" stroke-width="2.2" d="M90 7 136 22 132 62 90 90 48 62 44 22Z"/>
-        <path fill="#46586b" d="M90 14 128 27 124 58 90 81 56 58 52 27Z"/>
-        <path fill="#9fb6c9" fill-opacity=".28" d="M90 14 128 27 124 58 90 81Z"/>
-        <path fill="none" stroke="#ffad54" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" d="M68 39 90 26 112 39M68 51 90 38 112 51M76 62 90 54 104 62"/>
-        <path fill="#7fd4ee" d="M90 65 96 70 90 75 84 70Z"/>
-    `;
+    const svg = document.querySelector('#armor-hud .shield-svg').cloneNode(true);
+    svg.classList.remove('vital-icon');
+    svg.dataset.level = String(level);
     return svg;
 }
 
 function miniShieldBadge(vest) {
-    const span = el('span', 'ally-shield' + (vest > 0 ? ' active' : ''));
+    const span = el('span', 'ally-shield');
+    const hp = armorCap(vest);
     span.dataset.vest = String(vest);
-    span.innerHTML = `<svg viewBox="0 0 20 22" aria-hidden="true"><path d="M10 2 18 5.2v6.2C18 15.8 14.5 18.8 10 20.8 5.5 18.8 2 15.8 2 11.4V5.2Z" fill="${vest === 2 ? '#e9994833' : vest === 1 ? '#68b8f030' : 'none'}" stroke="currentColor" stroke-width="1.7"/>${vest === 2 ? '<path d="M6.5 10.2 10 7.8l3.5 2.4M6.5 13.6 10 11.2l3.5 2.4" fill="none" stroke="currentColor" stroke-width="1.5"/>' : vest === 1 ? '<path d="M6.8 11.5 10 9.2l3.2 2.3" fill="none" stroke="currentColor" stroke-width="1.5"/>' : ''}</svg><b>${vest === 2 ? '+50' : vest === 1 ? '+25' : '0'}</b>`;
+    span.append(shieldThumbnail(vest), el('b', '', hp ? '+' + hp : '0'));
     return span;
 }
 
