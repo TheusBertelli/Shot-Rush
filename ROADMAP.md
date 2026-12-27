@@ -14,8 +14,9 @@ Cada versão pública corresponde a uma tag Git no formato `vX.Y.Z`. A série 2.
 | 2.2.1 | Seleção de mapas, avisos de Duelo, câmera lenta, coberturas e áudio | Conferir leitura dos avisos, ritmo e volume no Windows e em LAN física |
 | 2.3.0 | Arsenal tático em 3 colunas, configurações horizontais, desfechos cinemáticos, opções de Duelo, correção de salas LAN e áudio CC0/CS2 | Validar usabilidade de compra LMB/RMB, transições de modo em LAN física, mixagem com fones e estabilidade a 60 FPS no Windows |
 | 2.3.1 | Locuções humanas CC0 para contagem inicial (`3, 2, 1, Go`) e desfechos de rodada (`round-win`, `round-loss`) | Conferir clareza e equilíbrio de volume das novas vozes em fones no Windows e em partidas LAN |
+| 2.3.2 | Anatomia e empunhaduras 3P das 9 armas, transição de mapas, proporções e funcionamento ao vivo do arsenal, economia/regras do Duelo e locuções literais *"Victory"* / *"Defeat"* | Validar proporções e mortes em partida real no Windows, equilíbrio de compra no Duelo em LAN física e volume das locuções em fones |
 
-A versão em preparação é a 2.3.1. O [relatório de validação](docs/releases/2.3.1.md) registra os testes e as verificações pendentes antes da publicação.
+A versão em preparação é a 2.3.2. O [relatório de validação](docs/releases/2.3.2.md) registra os testes e as verificações pendentes antes da publicação.
 
 ## Como localizar as entregas antigas
 

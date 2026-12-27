@@ -1,5 +1,13 @@
 # Shot Rush
 
+## 2.3.2 — 27 de dezembro de 2026
+
+- Revisão anatômica dos operadores em terceira pessoa e recalibração da cinemática inversa e empunhadura das nove armas (`pistol`, `smg`, `rifle`, `laser`, `shotgun`, `sniper`, `lmg`, `launcher` sobre o ombro e `knife` unilateral com guarda tática), eliminando ombros desproporcionais, torções de pulso e braços atravessando o tronco.
+- Correção da transição de seleção de mapas nos menus inicial, Solo e LAN (fim do deslocamento vertical e da escala conflitante, com *cross-dissolve* direcional) e restauração das proporções verticais dos cartões, SVGs e manequim do menu do arsenal em 2 e 3 colunas.
+- O menu do arsenal não pausa mais a simulação no Solo nem no Treino (equiparado à LAN) e fechá-lo retorna diretamente à ação sem abrir o menu de pausa.
+- Regras competitivas do modo Duelo aplicadas no Solo e no servidor autoritativo LAN: economia balanceada de `8 créditos` na fase de compra, bloqueio de abertura da loja durante o combate ativo da rodada, animação direcional completa de morte com permanência no solo até a próxima rodada e remoção da recarga automática de munição ao abater inimigos.
+- Substituição das locuções de desfecho de rodada (`public/music/round-win.wav`, `round-loss.wav`) por gravações humanas em domínio público (`CC0 1.0`) que falam literalmente **"Victory"** e **"Defeat"**, masterizadas em PCM16 a 48 kHz estéreo.
+
 ## 2.3.1 — 25 de dezembro de 2026
 
 - Substituição das locuções robóticas de vitória e derrota de rodada (`public/music/round-win.wav`, `round-loss.wav`) e das quatro chamadas da contagem inicial (`public/audio/ag-count-three.wav`, `ag-count-two.wav`, `ag-count-one.wav`, `ag-count-go.wav`) por gravações humanas de estúdio em domínio público (`CC0 1.0`, Kenney *Voiceover Pack*) masterizadas em PCM16 a 48 kHz estéreo.

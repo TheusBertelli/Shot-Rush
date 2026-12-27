@@ -135,7 +135,7 @@ export class Arsenal {
         return killed;
     }
     rewardElimination() {
-        if (this.owner?.hp <= 0)
+        if (this.owner?.hp <= 0 || this.noKillRefill)
             return;
         if (this.trainingRefill) {
             this.refill();

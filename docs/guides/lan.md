@@ -1,11 +1,11 @@
-# Multiplayer LAN — Shot Rush 2.3.1
+# Multiplayer LAN — Shot Rush 2.3.2
 
 O host escolhe bots em FFA e TDM. Humanos têm prioridade nas vagas e o lobby mostra o total efetivo. FECHAR SALA encerra a sala para todos; SAIR DA SALA preserva a migração de host.
 
 O teclado e o controle usam o mesmo protocolo. O navegador pode restringir a Gamepad API em IP remoto por HTTP. O chat textual usa o teclado.
 
 ## Iniciar e jogar
-1. Prepare a versão 2.3.1 conforme [INSTALACAO.md](../../INSTALACAO.md). Preserve `public/vendor/three.module.js` e `THREE-LICENSE.txt`.
+1. Prepare a versão 2.3.2 conforme [INSTALACAO.md](../../INSTALACAO.md). Preserve `public/vendor/three.module.js` e `THREE-LICENSE.txt`.
 2. Em um único computador, execute `iniciar_lan.bat`. Abra `http://127.0.0.1:3000/`.
 3. Clique em Multiplayer LAN. Defina o apelido e o nome da sala. Abra **Modo de jogo** e escolha o formato. Use as setas da prévia para escolher o mapa. Os campos numéricos aceitam digitação. Ative os bots para preencher vagas disponíveis até o limite escolhido. Crie a sala.
 4. Copie o endereço LAN mostrado na tela e envie aos participantes na mesma rede autorizada. Os amigos só precisam de navegador; não iniciam outro servidor.
@@ -16,7 +16,7 @@ O teclado e o controle usam o mesmo protocolo. O navegador pode restringir a Gam
 
 Abra **Buscar Duelo 2v2** no mesmo servidor. Jogadores avulsos deixam o código vazio. Dois parceiros usam o mesmo código para formar uma dupla. A primeira entrada reserva a segunda vaga e o código fica fora da lista pública. Se não houver uma sala compatível, a busca abre uma nova. O anfitrião inicia o jogo depois que todos entrarem. Em sala personalizada, ative bots se precisar completar as vagas.
 
-Em Relay ou Kiln, a barreira segura cada lado por oito segundos. Pressione **B** e escolha até duas armas e o escudo gratuitamente (botão esquerdo compra/equipa, botão direito remove). A faca acompanha o kit. O anfitrião pode definir a meta de rodadas (`1–30`, padrão `10`) e a duração de cada rodada (`1–10 min`, padrão `2 min`). Eliminação simultânea ou empate ao estourar o relógio repete a rodada. Durante a reconexão o jogo aguarda o participante. Se alguém abandonar a partida ou perder a reserva, a sala volta ao lobby.
+Em Relay ou Kiln, a barreira segura cada lado por oito segundos. Pressione **B** durante a fase de compra e escolha até duas armas e o escudo dentro do orçamento de **8 créditos** (botão esquerdo compra/equipa, botão direito remove; a faca acompanha o kit gratuitamente). Ao cair a barreira, a loja fecha e não pode ser aberta durante o combate da rodada, e abates não restauram munição. O anfitrião pode definir a meta de rodadas (`1–30`, padrão `10`) e a duração de cada rodada (`1–10 min`, padrão `2 min`). Eliminação simultânea ou empate ao estourar o relógio repete a rodada. Durante a reconexão o jogo aguarda o participante. Se alguém abandonar a partida ou perder a reserva, a sala volta ao lobby.
 
 ## Regras dos mata-matas
 

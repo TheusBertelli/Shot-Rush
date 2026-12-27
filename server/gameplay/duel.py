@@ -53,6 +53,8 @@ class Duel:
             if self.phase == 'equip':
                 self.stage(match, a)
                 continue
+            if a['hp'] <= 0 and a['respawn'] > 0:
+                a['respawn'] = max(1e-4, a['respawn'] - TICK)
             while a['queue']:
                 a['ack'] = a['queue'].popleft()['seq']
         self.timer = max(0, self.timer - TICK)

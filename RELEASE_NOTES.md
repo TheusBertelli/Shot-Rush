@@ -1,15 +1,16 @@
-# Shot Rush 2.3.1
+# Shot Rush 2.3.2
 
 **Estagiario da Silva**
 
-## Locuções humanas de contagem e rodada
+## Anatomia 3P, empunhaduras, arsenal em tempo real, regras de Duelo e locuções literais
 
-- As chamadas de vitória e derrota de rodada no Duelo (`round-win.wav`, `round-loss.wav`) e as quatro vozes da contagem regressiva de início de partida (`3, 2, 1, Go!`) foram substituídas por gravações humanas de estúdio em domínio público (`CC0 1.0`), mantendo um único locutor tático unificado em estéreo PCM16 a 48 kHz.
-- Mantém todas as evoluções da série `2.3.x`: arsenal tático em três colunas com manequim de dano regional (compra com botão esquerdo e remoção com botão direito), configurações horizontais, brasões cinemáticos de resultado, opções de rodadas e minutos no Duelo, estabilidade na troca de modos LAN e trilhas/abates CC0 estilo CS2.
+- Operadores em terceira pessoa com proporções atléticas revisadas e novas poses de empunhadura sem torção para todas as nove armas (incluindo bazuca apoiada sobre o ombro e faca em guarda tática unilateral), além de animação completa de morte no modo Duelo.
+- Transições suaves na seleção de mapas, proporções corrigidas no menu de arsenal (2 e 3 colunas), arsenal em tempo real sem pausar a partida e fechamento direto sem acionar o menu de pausa.
+- Duelo competitivo no Solo e na LAN com economia balanceada de `8 créditos`, compra restrita aos 8 segundos de preparação, sem restauração de munição por abate e locuções humanas `CC0 1.0` que pronunciam literalmente **"Victory"** e **"Defeat"**.
 
 ## Atualização do código-fonte
 
-Feche o jogo e pare o servidor. Extraia o conteúdo de `Shot-Rush-2.3.1-PATCH.zip` na raiz atual do projeto, ao lado de `package.json`, substituindo os arquivos. Reinicie o servidor e recarregue todos os clientes. O patch atualiza o código-fonte. Para jogar no aplicativo Windows, gere uma nova compilação. Consulte o [relatório de validação](docs/releases/2.3.1.md).
+Feche o jogo e pare o servidor. Extraia o conteúdo de `Shot-Rush-2.3.2-PATCH.zip` na raiz atual do projeto, ao lado de `package.json`, substituindo os arquivos. Reinicie o servidor e recarregue todos os clientes. O patch atualiza o código-fonte. Para jogar no aplicativo Windows, gere uma nova compilação. Consulte o [relatório de validação](docs/releases/2.3.2.md).
 
 ## Downloads
 

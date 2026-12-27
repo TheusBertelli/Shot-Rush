@@ -6,7 +6,7 @@ export const CAMERA_ARM = Object.freeze({
 });
 
 export const OPERATOR_ARM = Object.freeze({
-    upper: .345, lower: .32, shoulderX: .219, shoulderY: .205, shoulderZ: -.018, clavicle: .097
+    upper: .345, lower: .325, shoulderX: .188, shoulderY: .186, shoulderZ: -.014, clavicle: .115
 });
 
 export const OPERATOR_CAPACITY = 96;

@@ -13,12 +13,93 @@ import { solveTwoBone } from '../weapons/visual-ik.js';
 import { WorldArsenalBatch } from '../models/world-arsenal-batch.js';
 import { WORLD_BINDINGS, WORLD_WEAPONS } from '../weapons/world-model.js';
 // The roster owns two rigid skin layers and the instanced equipment batches.
-const MAX_PARTS = OPERATOR_CAPACITY, color = new THREE.Color(), up = new THREE.Vector3(0, 1, 0), delta = new THREE.Vector3(), mid = new THREE.Vector3(), DOWN = new THREE.Vector3(0, -1, 0);
-function segment(node, a, b) {
-    delta.subVectors(b, a);
-    const len = delta.length();
+const MAX_PARTS = OPERATOR_CAPACITY, color = new THREE.Color(), delta = new THREE.Vector3(), mid = new THREE.Vector3(), DOWN = new THREE.Vector3(0, -1, 0);
+const segX = new THREE.Vector3(), segY = new THREE.Vector3(), segZ = new THREE.Vector3(), handPalm = new THREE.Vector3(), handDir = new THREE.Vector3();
+const WORLD_STANCE = Object.freeze({
+    pistol:   { aim: [.092, .114, -.295], rot: [0, .035, 0], right: [.015, -.062, .022], left: [-.018, -.066, -.018], poleX: .22, poleZ: .12, palmL: [.92, .34, -.18] },
+    smg:      { aim: [.14, .115, -.262], rot: [0, .075, 0], right: [.018, -.062, .02], left: [-.022, -.03, -.285], poleX: .24, poleZ: .14, palmL: [.64, .76, -.1] },
+    rifle:    { aim: [.145, .113, -.254], rot: [0, .082, 0], right: [.018, -.062, .02], left: [-.022, -.034, -.355], poleX: .25, poleZ: .14, palmL: [.62, .78, -.1] },
+    laser:    { aim: [.145, .113, -.254], rot: [0, .082, 0], right: [.018, -.062, .02], left: [-.022, -.03, -.355], poleX: .25, poleZ: .14, palmL: [.62, .78, -.1] },
+    shotgun:  { aim: [.145, .113, -.24], rot: [0, .088, 0], right: [.018, -.062, .02], left: [-.02, -.046, -.425], poleX: .25, poleZ: .14, palmL: [.6, .8, -.08] },
+    sniper:   { aim: [.145, .115, -.248], rot: [0, .082, 0], right: [.018, -.062, .02], left: [-.022, -.042, -.365], poleX: .25, poleZ: .14, palmL: [.62, .78, -.1] },
+    lmg:      { aim: [.15, .108, -.244], rot: [0, .08, 0], right: [.02, -.062, .02], left: [-.026, -.05, -.395], poleX: .27, poleZ: .14, palmL: [.62, .78, -.1] },
+    launcher: { aim: [.158, .146, -.208], rot: [0, .062, 0], right: [.02, -.068, .02], left: [-.018, -.086, -.385], poleX: .28, poleZ: .15, palmL: [.88, .46, -.1] },
+    knife:    { aim: [.158, .052, -.272], rot: [.12, .24, -.15], right: [.01, -.01, -.014], left: [-.152, .012, -.242], guard: true, poleX: .24, poleZ: .14, palmL: [.86, .25, .44] }
+});
+function basisQuaternion(q, xx, xy, xz, yx, yy, yz, zx, zy, zz) {
+    const tr = xx + yy + zz;
+    if (tr > 0) {
+        const s = 2 * Math.sqrt(tr + 1);
+        return q.set((yz - zy) / s, (zx - xz) / s, (xy - yx) / s, .25 * s).normalize();
+    }
+    if (xx > yy && xx > zz) {
+        const s = 2 * Math.sqrt(1 + xx - yy - zz);
+        return q.set(.25 * s, (yx + xy) / s, (zx + xz) / s, (yz - zy) / s).normalize();
+    }
+    if (yy > zz) {
+        const s = 2 * Math.sqrt(1 + yy - xx - zz);
+        return q.set((yx + xy) / s, .25 * s, (zy + yz) / s, (zx - xz) / s).normalize();
+    }
+    const s = 2 * Math.sqrt(1 + zz - xx - yy);
+    return q.set((zx + xz) / s, (zy + yz) / s, .25 * s, (xy - yx) / s).normalize();
+}
+function orientedSegment(node, a, b, pole) {
+    segY.subVectors(b, a);
+    const len = segY.length();
     node.position.copy(mid.addVectors(a, b).multiplyScalar(.5));
-    node.quaternion.setFromUnitVectors(up, delta.multiplyScalar(1 / Math.max(.00001, len)));
+    if (len < 1e-6) {
+        node.quaternion.set(0, 0, 0, 1);
+        return;
+    }
+    segY.multiplyScalar(1 / len);
+    segX.set(pole.y * segY.z - pole.z * segY.y, pole.z * segY.x - pole.x * segY.z, pole.x * segY.y - pole.y * segY.x);
+    let xLen = segX.length();
+    if (xLen < 1e-5) {
+        segX.set(segY.z, 0, -segY.x);
+        xLen = segX.length();
+        if (xLen < 1e-5) {
+            segX.set(1, 0, 0);
+            xLen = 1;
+        }
+    }
+    segX.multiplyScalar(1 / xLen);
+    segZ.set(segX.y * segY.z - segX.z * segY.y, segX.z * segY.x - segX.x * segY.z, segX.x * segY.y - segX.y * segY.x);
+    basisQuaternion(node.quaternion, segX.x, segX.y, segX.z, segY.x, segY.y, segY.z, segZ.x, segZ.y, segZ.z);
+}
+function orientHand(arm, aimQuat, shellQuat, stance, handBlend) {
+    arm.hand.position.copy(arm.end);
+    segY.subVectors(arm.end, arm.elbow);
+    const len = segY.length();
+    if (len < 1e-6) {
+        arm.hand.quaternion.copy(aimQuat);
+        return;
+    }
+    segY.multiplyScalar(1 / len);
+    const frame = stance.guard && arm.sign === -1 ? shellQuat : aimQuat;
+    handDir.set(0, arm.sign === 1 ? .14 : .04, -.99).applyQuaternion(frame);
+    segY.lerp(handDir, .24);
+    const yLen = segY.length() || 1;
+    segY.multiplyScalar(1 / yLen);
+    if (arm.sign === 1) {
+        handPalm.set(-.94, .22, -.24).applyQuaternion(aimQuat);
+    } else {
+        handPalm.set(stance.palmL[0], stance.palmL[1], stance.palmL[2]);
+        if (handBlend > 0) handPalm.lerp(handDir.set(.92, .25, -.3), handBlend);
+        handPalm.applyQuaternion(frame);
+    }
+    segX.set(segY.y * handPalm.z - segY.z * handPalm.y, segY.z * handPalm.x - segY.x * handPalm.z, segY.x * handPalm.y - segY.y * handPalm.x);
+    let xLen = segX.length();
+    if (xLen < 1e-5) {
+        segX.set(segY.z, 0, -segY.x);
+        xLen = segX.length();
+        if (xLen < 1e-5) {
+            segX.set(1, 0, 0);
+            xLen = 1;
+        }
+    }
+    segX.multiplyScalar(1 / xLen);
+    segZ.set(segX.y * segY.z - segX.z * segY.y, segX.z * segY.x - segX.x * segY.z, segX.x * segY.y - segX.y * segY.x);
+    basisQuaternion(arm.hand.quaternion, segX.x, segX.y, segX.z, segY.x, segY.y, segY.z, segZ.x, segZ.y, segZ.z);
 }
 function operatorResources(reference1h) {
     return {
@@ -337,17 +418,25 @@ export class BotVisuals {
                 v.kind = modelKind;
             }
             // Keep hitbox-aligned chest and head anchors. Only limbs and held prop move.
-            v.aim.position.set(.15 + r[0] * .54, .12 + r[1] * .65, -.16);
-            v.aim.rotation.set((b.pitch ?? 0) * .9 + r[3] * .75 - kick * .035 - flinch * .12 + breath * .012, r[4] * .75, r[5] * .8 + Math.sin(phase) * Math.min(.055, speed * .008));
-            if (movement) {
+            const stance = WORLD_STANCE[modelKind] || WORLD_STANCE.rifle;
+            const pitchClamped = Math.max(-1.55, Math.min(1.55, b.pitch ?? 0));
+            let sway = 0;
+            if (!movement) {
+                v.aim.position.set(.15 + r[0] * .54, .12 + r[1] * .65, -.16);
+                v.aim.rotation.set((b.pitch ?? 0) * .9 + r[3] * .75 - kick * .035 - flinch * .12 + breath * .012, r[4] * .75, r[5] * .8 + Math.sin(phase) * Math.min(.055, speed * .008));
+            } else {
+                const pitchPull = 1 - Math.cos(pitchClamped);
                 const live = 1 - eased;
-                const sway = movement.gait * movement.contact;
-                v.aim.position.x += .021 * sway - .09 * eased;
-                v.aim.position.y -= .016 * movement.swing * movement.swing * movement.gait * live
-                    + movement.dip * .74 + .033 * movement.air + .15 * eased;
-                v.aim.rotation.x = v.aim.rotation.x * live - .23 * eased - .07 * movement.air;
-                v.aim.rotation.y = v.aim.rotation.y * live - .22 * movement.turn;
-                v.aim.rotation.z = r[5] * .8 - .048 * sway + .22 * movement.side * eased;
+                sway = movement.gait * movement.contact;
+                v.aim.position.set(stance.aim[0] + r[0] * .54 + .021 * sway - .09 * eased,
+                    stance.aim[1] + r[1] * .65 - pitchClamped * .018 * live
+                        - (.016 * movement.swing * movement.swing * movement.gait * live + movement.dip * .74 + .033 * movement.air + .15 * eased + .014 * crouch * live),
+                    stance.aim[2] + .038 * pitchPull * live + .016 * crouch * live);
+                const rx = stance.rot[0] + (b.pitch ?? 0) * .9 + r[3] * .75 - kick * .035 - flinch * .12 + breath * .012;
+                const ry = stance.rot[1] + r[4] * .75;
+                v.aim.rotation.set(rx * live - .23 * eased - .07 * movement.air,
+                    ry * live - .22 * movement.turn,
+                    (stance.rot[2] + r[5] * .8 - .048 * sway) * live + .22 * movement.side * eased);
             }
             if (dead && movement && !this.legacyFall) {
                 const brace = movement.collapse;
@@ -400,28 +489,38 @@ export class BotVisuals {
             v.flashLeft = dead ? 0 : Math.max(0, v.flashLeft - dt);
             for (const arm of v.arms) {
                 const { sign, grip, start, elbow } = arm;
-                grip.set(sign === 1 ? .03 : -.04, -.055, sign === 1 ? .018 : spec.support);
-                if (sign === -1) {
-                    if (kind !== 'launcher' && anchor && p.hand > 0) {
+                if (stance.guard && sign === -1) {
+                    const live = 1 - eased;
+                    grip.set(
+                        stance.left[0] - .015 * sway * live,
+                        stance.left[1] + pitchClamped * .055 * live - .09 * eased,
+                        stance.left[2] - Math.abs(pitchClamped) * .025 * live + .08 * eased
+                    ).applyQuaternion(v.shell.quaternion);
+                } else {
+                    const base = sign === 1 ? stance.right : stance.left;
+                    grip.set(base[0], base[1], base[2]);
+                    if (sign === -1) {
+                        if (kind !== 'launcher' && anchor && p.hand > 0) {
+                            v.handTarget.set(...p.grip).applyQuaternion(v.magRotation).add(v.magTarget);
+                            grip.lerp(v.handTarget, p.hand);
+                        }
+                        if (kind === 'shotgun')
+                            grip.z += mech[2] * (1 - p.hand);
+                        else if (mechanism && p.actionHand > 0)
+                            grip.lerp(v.mechTarget.copy(mechanism.node.position).add(v.handTarget.set(-.015, -.025, .015)), p.actionHand);
+                    }
+                    else if (kind === 'launcher' && anchor && p.hand > 0) {
                         v.handTarget.set(...p.grip).applyQuaternion(v.magRotation).add(v.magTarget);
                         grip.lerp(v.handTarget, p.hand);
                     }
-                    if (kind === 'shotgun')
-                        grip.z += mech[2] * (1 - p.hand);
-                    else if (mechanism && p.actionHand > 0)
-                        grip.lerp(v.mechTarget.copy(mechanism.node.position).add(v.handTarget.set(-.015, -.025, .015)), p.actionHand);
+                    else if (mechanism && p.rightHand > 0) {
+                        grip.lerp(v.mechTarget.copy(mechanism.node.position).add(v.handTarget.set(.035, -.025, .015)), p.rightHand);
+                        const arc = 4 * p.rightHand * (1 - p.rightHand);
+                        grip.x += .060 * arc;
+                        grip.y -= .028 * arc;
+                    }
+                    grip.add(v.gun.position).applyQuaternion(v.aim.quaternion).add(v.aim.position);
                 }
-                else if (kind === 'launcher' && anchor && p.hand > 0) {
-                    v.handTarget.set(...p.grip).applyQuaternion(v.magRotation).add(v.magTarget);
-                    grip.lerp(v.handTarget, p.hand);
-                }
-                else if (mechanism && p.rightHand > 0) {
-                    grip.lerp(v.mechTarget.copy(mechanism.node.position).add(v.handTarget.set(.035, -.025, .015)), p.rightHand);
-                    const arc = 4 * p.rightHand * (1 - p.rightHand);
-                    grip.x += .060 * arc;
-                    grip.y -= .028 * arc;
-                }
-                grip.add(v.gun.position).applyQuaternion(v.aim.quaternion).add(v.aim.position);
                 start.copy(arm.shoulder).applyQuaternion(v.shell.quaternion);
                 if (directed && sign === -1) {
                     const release = smoothPhase((eased - .16) / .66);
@@ -437,12 +536,11 @@ export class BotVisuals {
                     start.add(delta.multiplyScalar(glide / distance));
                 }
                 const relaxed = directed ? movement.rest : 0;
-                arm.pole.set(sign * .49 * (1 - relaxed), -1, .08 - relaxed * (movement?.downX ? .61 : .08));
+                arm.pole.set(sign * stance.poleX * (1 - relaxed), -1, stance.poleZ - relaxed * (movement?.downX ? .65 : stance.poleZ));
                 arm.reachError = solveTwoBone(start, grip, arm.pole, OPERATOR_ARM.upper, OPERATOR_ARM.lower, elbow, arm.end);
-                segment(arm.upper, start, elbow);
-                segment(arm.lower, elbow, arm.end);
-                arm.hand.position.copy(arm.end);
-                arm.hand.quaternion.copy(v.aim.quaternion);
+                orientedSegment(arm.upper, start, elbow, arm.pole);
+                orientedSegment(arm.lower, elbow, arm.end, arm.pole);
+                orientHand(arm, v.aim.quaternion, v.shell.quaternion, stance, sign === -1 ? p.hand : 0);
             }
             v.root.updateMatrixWorld(true);
             if (movement && eased > 0) {

@@ -158,7 +158,10 @@ class Match:
                 counts[team] += 1
             self.add({'id':f'bot-{i}', 'nick':f'BOT {i+1:02}', 'team': team, 'kit': KITS[i%len(KITS)], 'bot': True})
     def add(self, m):
-        a = dict(id = m['id'], nick = m['nick'], team = m.get('team') if self.settings['mode'] == 'tdm' else None, kit = list(m.get('kit', [0, 1])), vest = m.get('vest', 0), bot = m.get('bot', False), ping = 0, color = next(i for i in range(9) if i not in [v['color'] for v in self.actors.values()]), kills = 0, deaths = 0, assists = 0, damageDone = 0, streak = 0, bestStreak = 0, multi = 0, lastKill = -999, shots = 0, hits = 0, ack = 0, queue = deque(maxlen = 8), connected = True, gen = 0, auto = True)
+        raw_kit, raw_vest = list(m.get('kit', [0, 1])), m.get('vest', 0)
+        if not valid_kit(raw_kit, raw_vest):
+            raw_kit, raw_vest = [0, 1], 0
+        a = dict(id = m['id'], nick = m['nick'], team = m.get('team') if self.settings['mode'] == 'tdm' else None, kit = raw_kit, vest = raw_vest, bot = m.get('bot', False), ping = 0, color = next(i for i in range(9) if i not in [v['color'] for v in self.actors.values()]), kills = 0, deaths = 0, assists = 0, damageDone = 0, streak = 0, bestStreak = 0, multi = 0, lastKill = -999, shots = 0, hits = 0, ack = 0, queue = deque(maxlen = 8), connected = True, gen = 0, auto = True)
         if self.settings['mode'] == 'ffa':
             a['ffa'] = new_ffa()
         if self.duel:
@@ -193,7 +196,7 @@ class Match:
         return 'open'
 
     def change_loadout(self, actor, kit, vest):
-        if not valid_kit(kit, vest, bool(self.duel)):
+        if not valid_kit(kit, vest):
             return False
         status = self.loadout_status(actor)
         if status == 'respawn':
@@ -745,7 +748,7 @@ class Match:
             if not a['connected'] or a.get('awaitingEntry'):
                 continue
             if a['hp'] <= 0:
-                a['respawn'] = max(0, a['respawn'] - TICK)
+                a['respawn'] = max(1e-4 if self.duel else 0, a['respawn'] - TICK)
                 if not self.duel and a['respawn'] <= 1e-8:
                     self.spawn(a)
                 continue

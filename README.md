@@ -1,4 +1,4 @@
-# Shot Rush 2.3.1
+# Shot Rush 2.3.2
 
 FPS tático de **Estagiario da Silva**. Jogue sozinho contra bots, treine na Foundry ou reúna a turma em uma rede local. Há nove mapas de mata-mata, duas arenas exclusivas de Duelo, oito armas e uma faca.
 
@@ -28,9 +28,9 @@ Nos mata-matas, você volta em 1,5 s. No todos contra todos, a imunidade dura at
 
 Escolha **Duelo 1v1** ou **Duelo 2v2** e defina a meta de rodadas (`1–30`, padrão `10`) e a duração de cada rodada (`1–10` minutos, padrão `2` min). No Solo, o jogo completa as vagas com bots. Para jogar em dupla na LAN, use **Buscar Duelo 2v2** no mesmo servidor. Informe o mesmo código que seu parceiro ou deixe o campo vazio para o pareamento automático. O anfitrião inicia a partida quando as equipes estão completas.
 
-Use **B** nos oito segundos de preparação. Todas as armas são gratuitas. Quando a barreira cair, elimine o outro lado para marcar um ponto antes do fim do relógio da rodada. Quem morrer aguarda a próxima rodada. As equipes trocam de lado a cada ponto. Em eliminação simultânea ou empate exato ao estourar o tempo, a rodada se repete.
+Use **B** nos oito segundos de preparação para montar até duas armas e um escudo dentro do limite de **8 créditos** (a faca é gratuita). Durante o combate ativo da rodada a loja fica bloqueada e abates não restauram munição automaticamente. Quando a barreira cair, elimine o outro lado para marcar um ponto antes do fim do relógio da rodada. Quem morrer aguarda a próxima rodada. As equipes trocam de lado a cada ponto. Em eliminação simultânea ou empate exato ao estourar o tempo, a rodada se repete.
 
-No alto da tela, o aviso de compra mostra a tecla configurada e o tempo restante. A vitória ou derrota da equipe recebe uma locução em inglês. Nos dois mata-matas, a ação desacelera antes do placar. A opção de reduzir movimento mantém a câmera fixa.
+No alto da tela, o aviso de compra mostra a tecla configurada e o tempo restante. A vitória ou derrota da equipe recebe as locuções **"Victory"** e **"Defeat"** em inglês. Nos dois mata-matas, a ação desacelera antes do placar. A opção de reduzir movimento mantém a câmera fixa.
 
 ### Sequências
 

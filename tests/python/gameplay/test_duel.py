@@ -20,7 +20,9 @@ class Rounds(unittest.TestCase):
             a, b, c, d = m.actors.values()
             self.assertEqual((a['x'], a['z']), (-b['x'], -b['z']))
             self.assertEqual((a['z'], a['x']), (c['z'], -c['x']))
-            self.assertTrue(m.change_loadout(a, [2, 4], 2))
+            # Duel now enforces the standard 8-credit tactical buy budget.
+            self.assertFalse(m.change_loadout(a, [2, 4], 2))
+            self.assertTrue(m.change_loadout(a, [2, 1], 1))
             self.assertFalse(m.change_loadout(a, [2, 2], 0))
             self.assertFalse(m.change_loadout(a, [99], 0))
             self.assertEqual(m.hurt(a, b, 999, W[2]), 0)
@@ -33,18 +35,27 @@ class Rounds(unittest.TestCase):
             self.assertEqual(a['shots'], 0)
             self.assertEqual(m.duel.phase, 'fight')
             self.assertFalse(m.change_loadout(a, [2], 0))
+            a['slots'][a['weapon']]['ammo'] = 2
             m.hurt(a, b, 999, W[2])
+            # Killing an opponent in Duel must NOT restore magazine ammo.
+            self.assertEqual(a['slots'][a['weapon']]['ammo'], 2)
             for _ in range(60):
                 m.step()
             self.assertEqual((b['hp'], m.scores['blue']), (0, 0))
+            # First eliminated 2v2 player stays > 0 so corpse remains visible on floor.
+            self.assertGreater(b['respawn'], 0)
             m.hurt(c, d, 999, W[2])
+            d_initial_respawn = d['respawn']
             m.step()
             self.assertEqual((m.duel.phase, m.scores['blue']), ('result', 1))
-            for _ in range(75):
+            m.step()
+            self.assertLess(d['respawn'], d_initial_respawn - 1 / 30)
+            self.assertGreater(d['respawn'], 0)
+            for _ in range(74):
                 m.step()
             self.assertEqual((b['hp'], b['gen'], m.duel.number), (100, 2, 2))
             self.assertGreater(a['z'], 0)
-            self.assertEqual(a['kit'], [2, 4])
+            self.assertEqual(a['kit'], [2, 1])
             self.assertEqual(m.snapshot('0')['duel']['phase'], 'equip')
 
     def test_disconnect_is_not_a_kill(self):

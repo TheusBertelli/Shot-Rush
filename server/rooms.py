@@ -97,7 +97,7 @@ class Room:
     def rebalance_members(self, force_teams = False):
         s = self.settings
         for m in self.members.values():
-            if not valid_kit(m['kit'], m['vest'], s['duelSize']):
+            if not valid_kit(m['kit'], m['vest']):
                 m.update(kit = [0, 1], vest = 0)
         if s['mode'] != 'tdm':
             for m in self.members.values():
@@ -317,7 +317,7 @@ class Hub:
                     return id
             kit = msg.get('kit')
             vest = msg.get('vest', 0)
-            kit, vest = (kit, vest) if valid_kit(kit, vest, r.settings['duelSize']) else ([0, 1], 0)
+            kit, vest = (kit, vest) if valid_kit(kit, vest) else ([0, 1], 0)
             team = r.team(None if r.settings['duelSize'] else msg.get('team'))
             if r.settings['duelSize'] == 2:
                 plan = r.duo_plan(id, pair)
@@ -425,7 +425,7 @@ class Hub:
         elif t == 'room.loadout':
             kit = msg.get('kit')
             vest = msg.get('vest', 0)
-            if not valid_kit(kit, vest, r.settings['duelSize']):
+            if not valid_kit(kit, vest):
                 await err('INVALID_LOADOUT')
                 return id
             if r.match:

@@ -47,7 +47,7 @@ export function paintRound(round, team, audio, input, root = document) {
         line('small', text('Rodada') + ' ' + String(round.number).padStart(2, '0'));
         line('strong', text(titles[kind]));
         if (kind === 'buy') {
-            line('span', keyName(input?.bindings?.shop || 'KeyB') + ' · ' + text('Arsenal gratuito'));
+            line('span', keyName(input?.bindings?.shop || 'KeyB') + ' · ' + text('8 créditos'));
             line('time', '');
             plate.lastChild.setAttribute('aria-hidden', 'true');
         } else {

@@ -114,8 +114,15 @@ export class SoloMatch {
     }
     tickDuel(dt, kills, onRespawn, bots) {
         const round = this.duel;
-        this.respawn = Math.max(0, this.respawn - dt);
+        this.respawn = this.hp <= 0 && this.respawn > 0 ? Math.max(1e-4, this.respawn - dt) : 0;
         if (round.phase !== 'fight') {
+            if (round.phase === 'result') {
+                for (const b of bots) {
+                    if (b.hp <= 0 && b.respawn > 0)
+                        b.respawn = Math.max(1e-4, b.respawn - dt);
+                    b.arsenal?.advanceProjectiles?.(dt);
+                }
+            }
             round.timer = Math.max(0, round.timer - dt);
             if (round.timer > 1e-8) return;
             if (round.phase === 'equip') {

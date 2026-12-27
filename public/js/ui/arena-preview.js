@@ -11,8 +11,42 @@ const get = (id, mode) => {
         }));
     return cache.get(key);
 };
+function shouldAnimateArena(canvas) {
+    if (!canvas?.animate || !canvas.parentElement || typeof document === 'undefined')
+        return false;
+    if (canvas.closest?.('[hidden]'))
+        return false;
+    if (document.documentElement?.classList.contains('reduced-motion') || document.body?.classList.contains('reduced-motion'))
+        return false;
+    return !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+}
+function snapshotGhost(canvas, w, h) {
+    const parent = canvas.parentElement;
+    let ghost = parent.querySelector('canvas.arena-ghost');
+    if (!ghost) {
+        ghost = document.createElement('canvas');
+        ghost.className = 'arena-ghost';
+        ghost.setAttribute('aria-hidden', 'true');
+        parent.insertBefore(ghost, canvas.nextSibling);
+    }
+    if (ghost.width !== w) ghost.width = w;
+    if (ghost.height !== h) ghost.height = h;
+    const gc = ghost.getContext('2d');
+    gc.clearRect(0, 0, w, h);
+    gc.drawImage(canvas, 0, 0);
+    return ghost;
+}
 export function drawArena(canvas, map, mode = "ffa", duelSize = 0) {
     const c = canvas.getContext('2d'), w = canvas.width, h = canvas.height, scale = Math.min(w / (map.width + map.depth) * .79, h / (.43 * (map.width + map.depth) + 8) * .87), origin = [w * .5, h * .53];
+    const nextKey = `${map.id || map.name}:${mode}:${duelSize}`;
+    const prevKey = canvas.dataset?.arenaKey || '';
+    if (canvas.dataset)
+        canvas.dataset.arenaKey = nextKey;
+    const host = canvas.closest?.('.map-preview, .arena-card');
+    const dir = Number(host?.dataset?.stepDir || 0) || 1;
+    if (host?.dataset)
+        delete host.dataset.stepDir;
+    const ghost = prevKey && prevKey !== nextKey && shouldAnimateArena(canvas) ? snapshotGhost(canvas, w, h) : null;
     const p = (x, y, z) => [origin[0] + (x - z) * scale, origin[1] + (x + z) * scale * .43 - y * scale];
     function face(points, color, stroke = '#b29d8738') {
         c.beginPath();
@@ -77,6 +111,14 @@ export function drawArena(canvas, map, mode = "ffa", duelSize = 0) {
         c.fillStyle = mode === 'tdm' ? (s.team === 'blue' ? '#65caff' : '#ff726c') : '#ffbc54';
         c.fill();
     }
+    if (ghost) {
+        const timing = { duration: 210, easing: 'cubic-bezier(.22, 1, .36, 1)' };
+        ghost.getAnimations().forEach(a => a.cancel());
+        canvas.getAnimations().forEach(a => a.cancel());
+        ghost.style.opacity = '0';
+        ghost.animate([{ opacity: .92, translate: '0 0' }, { opacity: 0, translate: `${-dir * 14}px 0` }], timing);
+        canvas.animate([{ opacity: .18, translate: `${dir * 14}px 0` }, { opacity: 1, translate: '0 0' }], timing);
+    }
 }
 export function arenaSize(map) {
     const area = map.width * map.depth;
@@ -92,13 +134,15 @@ export function mapPosition(id) {
 // on each action so a change of host cannot leave stale editing permissions.
 export function bindMapStepper(root, field) {
     const buttons = [...root.querySelectorAll('.map-step button')];
-    function choose(index) {
+    function choose(index, direction = 1) {
         const input = field();
         if (!input || input.disabled)
             return;
         const keys = arenasFor(input.value);
         const id = keys[(index + keys.length) % keys.length];
         if (id !== input.value) {
+            if (root?.dataset)
+                root.dataset.stepDir = String(direction);
             input.value = id;
             input.dispatchEvent(new Event('change', { bubbles: true }));
         }
@@ -106,7 +150,7 @@ export function bindMapStepper(root, field) {
     function step(direction) {
         const current = field();
         if (current)
-            choose(arenasFor(current.value).indexOf(current.value) + direction);
+            choose(arenasFor(current.value).indexOf(current.value) + direction, direction);
     }
     for (const [i, button] of buttons.entries()) {
         button.onclick = () => step(i ? 1 : -1);
@@ -116,8 +160,8 @@ export function bindMapStepper(root, field) {
             switch (event.key) {
                 case 'ArrowLeft': step(-1); break;
                 case 'ArrowRight': step(1); break;
-                case 'Home': choose(0); break;
-                case 'End': choose(arenasFor(field().value).length - 1); break;
+                case 'Home': choose(0, -1); break;
+                case 'End': choose(arenasFor(field().value).length - 1, 1); break;
                 default: return;
             }
             event.preventDefault();
@@ -163,7 +207,8 @@ export function bindArenaPreview(root, config) {
             return;
         current = key;
         const run = ++request;
-        root.querySelector('h3').textContent = 'Carregando arena…';
+        if (!canvas.dataset.arenaKey)
+            root.querySelector('h3').textContent = 'Carregando arena…';
         try {
             const map = await get(id, mode);
             if (run !== request)
@@ -171,9 +216,6 @@ export function bindArenaPreview(root, config) {
             root.querySelector('h3').textContent = map.name.split(' / ')[0];
             root.querySelector('.arena-size').textContent = arenaSize(map);
             drawArena(canvas, map, mode, size);
-            canvas.getAnimations().forEach(a => a.cancel());
-            if (!document.documentElement.classList.contains('reduced-motion') && !matchMedia('(prefers-reduced-motion: reduce)').matches)
-                canvas.animate([{ opacity: .35, transform: 'scale(.98)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 230, easing: 'ease-out' });
         }
         catch {
             if (run === request) {

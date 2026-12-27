@@ -12,7 +12,7 @@ const localRecoil = { recoilPitch: 0, recoilYaw: 0 };
 import { landingDip, RULES } from '../engine/physics.js';
 import { mouseAngles, canAim } from '../entities/mouse-look.js';
 import { outcomeFor } from '../audio/cues.js';
-import { gameConfirm, gameDialog } from '../ui/native-controls.js?v=2.3.1';
+import { gameConfirm, gameDialog } from '../ui/native-controls.js?v=2.3.2';
 import { presentActorConfirmation, presentAssist, assistDelta } from '../ui/hit-feedback.js';
 import { appendKillFeedWeapon, topScore } from '../ui/score-hud.js';
 import { RoomChat } from '../ui/room-chat.js';
@@ -301,10 +301,16 @@ const input = new Input(canvas, locked => {
         show('pause', false);
         phaseView(latest?.prepare > 0 ? 'prepare' : 'ready', latest?.prepare ?? 0, false);
     }
-    else
-        show('pause', !shopping && !settingsOpen);
+    else if (!shopping && !settingsOpen) {
+        $('pause-shop').hidden = !canOpenDuelShop();
+        show('pause', true);
+    }
     if (!locked)
         show('scoreboard', false);
+});
+canvas.addEventListener('pointerdown', () => {
+    if (matchId && !ended && !input.locked && !shopping && !settingsOpen && !chat.active && $('pause').hidden && $('controls').hidden && !entryPending && !(latest?.prepare > 0))
+        lock(true);
 });
 chat.onClose = () => {
     input.suspended = false;
@@ -340,16 +346,18 @@ bindAction(e => {
         chat.open();
     }
 }, true);
-function lock() {
+function lock(silent = false) {
     if (!player || ended || !connected || waitingResume || latest?.prepare > 0 || performance.now() < entryAt)
         return;
     audio.unlock();
     input.lock().catch(() => {
+        if (silent === true)
+            return;
         $('lock-error').textContent = 'Clique em Continuar para capturar o mouse.';
     });
 }
-$('phase-enter').onclick = lock;
-$('resume').onclick = lock;
+$('phase-enter').onclick = () => lock();
+$('resume').onclick = () => lock();
 $('pause-settings').onclick = () => {
     settingsOpen = true;
     show('pause', false);
@@ -358,8 +366,10 @@ $('pause-settings').onclick = () => {
 $('settings').querySelector('[data-close]').onclick = () => {
     settingsOpen = false;
     show('settings', false);
-    if (matchId)
+    if (matchId) {
+        $('pause-shop').hidden = !canOpenDuelShop();
         show('pause', true);
+    }
 };
 function applySettings() {
     applyHUDSettings(settings);
@@ -392,17 +402,12 @@ const shop = new ShopUI((ids, v) => {
         $('shop-note').textContent = 'Sem conexão. Tente novamente.';
         return;
     }
-    if (matchId) {
-        shop.setLocked(true);
-        return;
-    }
     saveKit(ids, v);
     closeShop();
 }, () => closeShop());
 function saveKit(ids, v) {
     kit = ids;
     vest = v;
-    if (room?.settings.duelSize) return;
     try {
         localStorage.setItem('afterglow.vest', String(v));
     }
@@ -415,7 +420,7 @@ function saveKit(ids, v) {
     }
 }
 function shopMessage(status) {
-    if (matchSettings?.duelSize) return status === 'open' ? 'Arsenal gratuito' : 'Troca na próxima rodada';
+    if (matchSettings?.duelSize) return status === 'open' ? 'Fase de compra · escolha até duas armas e escudo com 8 créditos.' : 'Compra encerrada nesta rodada.';
     if (status === 'locked') return 'Você já atacou. Troca disponível ao morrer.';
     if (status === 'base') return 'Volte à base para trocar de equipamento.';
     if (status === 'respawn') return 'Equipamento para o próximo renascimento.';
@@ -464,25 +469,31 @@ function syncShopRoster() {
         shop.setRoster(entries, true);
     }
 }
+function canOpenDuelShop() {
+    return !matchId || !matchSettings?.duelSize || latest?.duel?.phase === 'equip';
+}
 function openShop() {
-    if (shopping || loading || ended || (matchId && (entryPending || local?.awaitingEntry)))
+    if (shopping || loading || ended || (matchId && (entryPending || local?.awaitingEntry)) || !canOpenDuelShop())
         return;
     shopping = true;
     show('pause', false);
     syncShopRoster();
-    shop.open(kit, false, vest, !!room?.settings.duelSize);
+    shop.open(kit, false, vest, false);
     $('shop-context').textContent = 'LAN / EQUIPAMENTO';
-    $('shop-note').textContent = matchId ? shopMessage(local?.shop) : room?.settings.duelSize ? 'Arsenal gratuito' : 'Escolha até duas armas, com oito créditos.';
+    $('shop-note').textContent = matchId ? shopMessage(local?.shop) : 'Escolha até duas armas, com oito créditos.';
     if (matchId) shop.setLocked(!['open','respawn'].includes(local?.shop));
     show('shop', true);
     if (input.locked)
         input.release();
 }
 function closeShop() {
+    if (!shopping)
+        return;
     shopping = false;
     show('shop', false);
-    if (matchId && !ended)
-        show('pause', true);
+    show('pause', false);
+    if (matchId && !ended && !entryPending)
+        lock(true);
 }
 $('lan-arsenal').onclick = openShop;
 $('lobby-shop').onclick = openShop;
@@ -490,12 +501,19 @@ $('pause-shop').onclick = openShop;
 bindAction(e => {
     if (e.repeat || chat.active || ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target?.tagName))
         return;
-    if (input.action(e) === 'shop' && (input.locked || (shopping && e.code))) {
+    if (shopping && ((e.code && input.action(e) === 'shop') || e.code === 'Escape')) {
         e.preventDefault();
-        shopping ? closeShop() : openShop();
-    }
-    if (e.code === 'Escape' && shopping)
         closeShop();
+    }
+    else if (matchId && !ended && !shopping && !settingsOpen && $('pause').hidden && $('controls').hidden && input.action(e) === 'shop') {
+        e.preventDefault();
+        openShop();
+    }
+    else if (e.code === 'Escape' && matchId && !ended && !input.locked && !shopping && !settingsOpen && $('pause').hidden && $('controls').hidden && !entryPending && !(latest?.prepare > 0)) {
+        e.preventDefault();
+        $('pause-shop').hidden = !canOpenDuelShop();
+        show('pause', true);
+    }
 });
 function facade(p, slots = []) {
     return { index: p.weapon, weapon: WEAPONS[p.weapon], slot: slots[p.weapon] || { ammo: 0, reserve: 0 }, loadout: p.kit, equipped: [...p.kit, KNIFE], drawLeft: p.drawLeft, reloadLeft: p.reloadLeft, reloadTotal: p.reloadTotal, recoil: p.recoil, attackAge: p.attackAge, attackVariant: p.attackVariant, bloom: p.bloom, held: p.held ?? 0, chain: p.chain ?? 0 };
@@ -948,6 +966,8 @@ function frame(now) {
             else
                 phaseView(null);
         }
+        if (shopping && matchSettings?.duelSize && latest?.duel && latest.duel.phase !== 'equip')
+            closeShop();
         if (barrier) barrier.visible = latest?.duel?.phase === 'equip';
         const alive = local.hp > 0 && !ended, control = !latest?.duel?.waiting && latest?.duel?.phase !== 'result' && !local.awaitingEntry && !entryPending && !(latest?.prepare > 0) && connected && !waitingResume && alive && input.locked && !chat.active && !shopping && !settingsOpen && !!fireFeedback.state;
         const [dx, dy] = input.consumeMouse(elapsed), w = arsenal.weapon, [yawDelta, pitchDelta] = mouseAngles(dx, dy, settings, w, canAim(w, input, arsenal), fov);

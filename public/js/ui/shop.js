@@ -226,31 +226,31 @@ export function computeWeaponDamageTable(w) {
 function buildMannequinSvg() {
     const wrap = el('div', 'damage-dummy');
     wrap.innerHTML = `
-        <svg viewBox="0 0 116 212" aria-hidden="true" class="dummy-svg">
+        <svg viewBox="0 0 116 216" aria-hidden="true" class="dummy-svg">
             <g class="dummy-grid" stroke="#ffffff12" stroke-width="1">
-                <line x1="8" y1="30" x2="114" y2="30" stroke-dasharray="2 3"/>
-                <line x1="8" y1="78" x2="114" y2="78" stroke-dasharray="2 3"/>
-                <line x1="8" y1="118" x2="114" y2="118" stroke-dasharray="2 3"/>
+                <line x1="8" y1="28" x2="114" y2="28" stroke-dasharray="2 3"/>
+                <line x1="8" y1="76" x2="114" y2="76" stroke-dasharray="2 3"/>
+                <line x1="8" y1="114" x2="114" y2="114" stroke-dasharray="2 3"/>
                 <line x1="8" y1="168" x2="114" y2="168" stroke-dasharray="2 3"/>
             </g>
             <g class="dummy-zone zone-head" data-zone="head">
-                <path d="M52 10 64 10 71 18 70 34 63 42 53 42 46 34 45 18Z"/>
-                <path class="zone-visor" d="M49 22 67 22 65 28 51 28Z"/>
-                <circle cx="98" cy="26" r="2.6"/><line x1="72" y1="26" x2="96" y2="26"/>
+                <path d="M51 9 61 9 67 16 66 31 60 39 52 39 46 31 45 16Z"/>
+                <path class="zone-visor" d="M48 20 64 20 62 25 50 25Z"/>
+                <circle cx="99" cy="24" r="2.5"/><line x1="68" y1="24" x2="97" y2="24"/>
             </g>
             <g class="dummy-zone zone-torso" data-zone="torso">
-                <path d="M40 47 76 47 81 62 75 112 41 112 35 62Z"/>
-                <circle cx="98" cy="78" r="2.6"/><line x1="80" y1="78" x2="96" y2="78"/>
+                <path d="M41 44 71 44 75 58 70 107 42 107 37 58Z"/>
+                <circle cx="99" cy="76" r="2.5"/><line x1="75" y1="76" x2="97" y2="76"/>
             </g>
             <g class="dummy-zone zone-arm" data-zone="arm">
-                <path d="M24 50 34 48 33 84 29 116 19 114 21 82Z"/>
-                <path d="M82 48 92 50 95 82 97 114 87 116 83 84Z"/>
-                <circle cx="98" cy="115" r="2.6"/><line x1="94" y1="115" x2="98" y2="115"/>
+                <path d="M27 47 35 45 34 80 30 113 22 111 24 79Z"/>
+                <path d="M77 45 85 47 88 79 90 111 82 113 78 80Z"/>
+                <circle cx="99" cy="112" r="2.5"/><line x1="90" y1="112" x2="97" y2="112"/>
             </g>
             <g class="dummy-zone zone-leg" data-zone="leg">
-                <path d="M41 117 56 117 54 162 52 200 38 200 39 160Z"/>
-                <path d="M60 117 75 117 77 160 78 200 64 200 62 162Z"/>
-                <circle cx="98" cy="168" r="2.6"/><line x1="78" y1="168" x2="96" y2="168"/>
+                <path d="M42 112 55 112 53 160 51 205 39 205 40 158Z"/>
+                <path d="M57 112 70 112 72 158 73 205 61 205 59 160Z"/>
+                <circle cx="99" cy="168" r="2.5"/><line x1="73" y1="168" x2="97" y2="168"/>
             </g>
         </svg>
     `;

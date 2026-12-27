@@ -2,7 +2,7 @@ import { RULES } from '../engine/movement-rules.js';
 // Visual-only sagittal two-bone IK. Forward is -Z, +X hip rotation
 // moves the knee forward; negative knee rotation folds the lower leg back.
 // Both segments retain their length and the boot stays level.
-export const LEG = .357, ANKLE = .065, HIP_X = .111;
+export const LEG = .357, ANKLE = .065, HIP_X = .102;
 export function legPose(crouch, phase, speed, sign, out = {}) {
     const c = Math.max(0, Math.min(1, crouch)), gait = Math.min(1, Math.max(0, speed) / RULES.sprint), s = Math.sin(phase) * sign;
     const pelvisY = .795 - .455 * c + Math.abs(Math.sin(phase)) * .018 * gait;

@@ -1,6 +1,6 @@
 import { matchPicker, botSwitch, numberField } from '../../ui/match-picker.js';
 import { text } from '../../ui/dom-elements.js';
-import { enhanceControls } from '../../ui/native-controls.js?v=2.3.1';
+import { enhanceControls } from '../../ui/native-controls.js?v=2.3.2';
 
 export const configFields = [['mode', 'Modo', [['ffa', 'Todos contra todos'], ['tdm', 'Equipes 3v3']]], ['duelSize', '', null], ['map', 'Mapa', null], ['maxPlayers', 'Vagas', [2, 3, 4, 5, 6, 7, 8, 9]], ['bots', 'Bots (total)', [0, 1, 2, 3, 4, 5, 6, 7, 8]], ['difficulty', 'Dificuldade', [['easy', 'Fácil'], ['medium', 'Médio'], ['hard', 'Difícil'], ['insane', 'Insano']]], ['limit', 'Meta de eliminações', [5, 15, 25, 30, 50, 75, 100, 150, 200]], ['seconds', 'Duração', [['60', '1 minuto'], ['180', '3 minutos'], ['300', '5 minutos'], ['600', '10 minutos'], ['900', '15 minutos'], ['1200', '20 minutos'], ['1800', '30 minutos']]], ['overtime', 'Prorrogação', [['true', 'Morte súbita (até 60 s)'], ['false', 'Desligada']]]];
 const defaults = { mode: 'ffa', map: 'foundry', maxPlayers: 8, bots: 7, difficulty: 'medium', limit: 50, seconds: 600, duelSize: 0, overtime: true, duelRounds: 10, roundSeconds: 120 };
@@ -88,7 +88,7 @@ export function config(root, s = defaults, disabled = false, humans = 1) {
     const updateRule = () => {
         const r = Math.max(1, Number(duelRounds.value) || 10);
         const m = Math.max(1, Number(roundSeconds.value) || 2);
-        rule.textContent = `Primeiro a ${r} ${r === 1 ? 'rodada' : 'rodadas'} (melhor de ${r * 2 - 1}) · ${m} min/rodada · Arsenal gratuito`;
+        rule.textContent = `Primeiro a ${r} ${r === 1 ? 'rodada' : 'rodadas'} (melhor de ${r * 2 - 1}) · ${m} min/rodada · 8 créditos`;
     };
     const toggle = () => {
         const limit = root.querySelector('[data-key=limit]');

@@ -145,6 +145,7 @@ export class BotSquad {
         }, this.rng, b.kit);
         b.arsenal.owner = b;
         b.arsenal.aiControlled = true;
+        b.arsenal.noKillRefill = !!this.duelSize;
         b.arsenal.selfSplash = .65;
         b.arsenal.onDamage = e => {
             if (e.killed)
@@ -319,7 +320,7 @@ export class BotSquad {
                     a.targets.push(t);
             if (b.hp <= 0) {
                 a.advanceProjectiles(dt);
-                b.respawn -= dt;
+                b.respawn = Math.max(this.duelSize ? 1e-4 : 0, b.respawn - dt);
                 if (!this.duelSize && b.respawn <= 1e-8)
                     this.spawn(b, proxy, this.items.filter(t => t !== b && t.hp > 0));
                 continue;

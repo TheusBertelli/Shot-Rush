@@ -143,15 +143,18 @@ function syncShopRoster() {
     }));
     shop.setRoster([{ nick: 'VOCÊ', team: 'blue', self: true }, ...allies], true);
 }
+function canOpenDuelShop() {
+    return !active || !solo?.duel || solo.duel.phase === 'equip';
+}
 function openShop() {
-    if (trainingMenuOpen || shopping || starting || !$('fatal').hidden || solo?.ended)
+    if (trainingMenuOpen || shopping || starting || !$('fatal').hidden || solo?.ended || !canOpenDuelShop())
         return;
     shopping = true;
     input.clear();
     pendingAction = {};
     show('pause', false);
     syncShopRoster();
-    shop.open(loadout, active, vest, !!solo?.duel);
+    shop.open(loadout, active, vest, false);
     if (active && solo) {
         const status = solo.shopStatus(player.z);
         shop.setLocked(status === 'locked' || status === 'base');
@@ -160,7 +163,7 @@ function openShop() {
             status === 'respawn' ? 'Equipamento para o próximo renascimento.' :
             solo.mode === 'tdm' ? 'Na base até o primeiro ataque.' : 'Troca imediata até o primeiro ataque.';
     }
-    if (solo?.duel) $('shop-note').textContent = solo.duel.phase === 'equip' ? 'Arsenal gratuito' : 'Troca na próxima rodada';
+    if (solo?.duel) $('shop-note').textContent = solo.duel.phase === 'equip' ? 'Fase de compra · escolha até duas armas e escudo com 8 créditos.' : 'Compra encerrada nesta rodada.';
     show('shop', true);
     if (input.locked)
         input.release();
@@ -170,23 +173,27 @@ function closeShop() {
         return;
     shopping = false;
     show('shop', false);
-    if (active) {
-        show('pause', true);
-        lock();
-    }
+    show('pause', false);
+    if (active && !solo?.ended && !entryPending)
+        lock(true);
 }
 $('shop-open').onclick = openShop;
 $('pause-shop').onclick = openShop;
 bindAction(e => {
-    if (e.repeat)
+    if (e.repeat || ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target?.tagName))
         return;
     if (shopping && ((e.code && input.action(e) === 'shop') || e.code === 'Escape')) {
         e.preventDefault();
         closeShop();
     }
-    else if (active && input.locked && input.action(e) === 'shop') {
+    else if (active && !shopping && !trainingMenuOpen && $('pause').hidden && $('settings').hidden && $('controls').hidden && input.action(e) === 'shop') {
         e.preventDefault();
         openShop();
+    }
+    else if (e.code === 'Escape' && active && !input.locked && !shopping && !trainingMenuOpen && $('pause').hidden && $('settings').hidden && $('controls').hidden && !entryPending && !(preparing > 0) && !solo?.ended) {
+        e.preventDefault();
+        $('pause-shop').hidden = !canOpenDuelShop();
+        show('pause', true);
     }
 });
 function syncSlots() {
@@ -464,6 +471,7 @@ const input = new Input(canvas, locked => {
         phaseView('ready', 0, false);
     }
     else if ($('settings').hidden && $('fatal').hidden) {
+        $('pause-shop').hidden = !canOpenDuelShop();
         show('pause', true);
     }
     accumulator = 0;
@@ -476,6 +484,10 @@ const input = new Input(canvas, locked => {
         renderCombat();
     }
 });
+canvas.addEventListener('pointerdown', () => {
+    if (active && !input.locked && !shopping && !trainingMenuOpen && $('pause').hidden && $('settings').hidden && $('controls').hidden && $('fatal').hidden && !entryPending && !(preparing > 0) && !solo?.ended)
+        lock(true);
+});
 bindSettings(settings, syncSettings);
 const controller = setupGamepad(input, action => {
     if (action === 'inspect') viewmodel?.inspect();
@@ -484,7 +496,7 @@ const controller = setupGamepad(input, action => {
 });
 syncSettings();
 bindProfileExport(settings, 'solo');
-async function lock() {
+async function lock(silent = false) {
     if (solo?.ended)
         return;
     audio.unlock();
@@ -492,14 +504,18 @@ async function lock() {
         await input.lock();
     }
     catch {
+        if (silent === true)
+            return;
         $('lock-error').textContent = 'Não foi possível capturar o mouse. Clique em Continuar ou use um navegador desktop compatível.';
         if (entryPending)
             phaseView('ready', 0, false);
-        else
+        else {
+            $('pause-shop').hidden = !canOpenDuelShop();
             show('pause', true);
+        }
     }
 }
-$('phase-enter').onclick = lock;
+$('phase-enter').onclick = () => lock();
 function drawMap() {
     document.querySelector('.map-head small').textContent = mapPosition($('map-choice').value);
     $('map-title').textContent = map.name.split(' / ')[0];
@@ -513,10 +529,6 @@ function drawMap() {
         notes.textContent = (map.tags || []).join(' · ');
     const preview = $('map-preview');
     drawArena(preview, map, $('mode-choice').value, Number($('duel-size').value));
-    if (preview.dataset.ready === 'true' && !settings.reducedMotion && !matchMedia('(prefers-reduced-motion: reduce)').matches && !document.getElementById('menu').hidden) {
-        preview.getAnimations().forEach(a => a.cancel());
-        preview.animate([{ opacity: .7, transform: 'scale(.99)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 210, easing: 'cubic-bezier(.22,1,.36,1)' });
-    }
     preview.dataset.ready = 'true';
 }
 function reset() {
@@ -653,7 +665,8 @@ async function start() {
         effects.limit = settings.reducedMotion ? 2 : particleLimit(settings);
         effects.setBloomMode(settings.bloom);
         arsenal = new Arsenal(map, targets.items, combatEvent, Math.random, loadout);
-        arsenal.free = !!duelSize;
+        arsenal.free = false;
+        arsenal.noKillRefill = !!duelSize;
         arsenal.autoReload = settings.autoReload;
         arsenal.trainingRefill = !botsMode;
         syncSlots();
@@ -685,7 +698,7 @@ async function start() {
     }
 }
 $('play').onclick = start;
-$('resume').onclick = lock;
+$('resume').onclick = () => lock();
 $('reset').onclick = () => {
     reset();
     renderCombat();
@@ -772,7 +785,7 @@ function refreshSoloOptions() {
     soloToggle.setAttribute('aria-checked', String(duel || soloBots));
     show('team-note', tdm);
     const r = Math.max(1, Number(duelRoundsInput.value) || 10), m = Math.max(1, Number(duelTimeInput.value) || 2);
-    $('team-note').textContent = duel ? `Primeiro a ${r} ${r === 1 ? 'rodada' : 'rodadas'} (melhor de ${r * 2 - 1}) · ${m} min/rodada · Arsenal gratuito` :
+    $('team-note').textContent = duel ? `Primeiro a ${r} ${r === 1 ? 'rodada' : 'rodadas'} (melhor de ${r * 2 - 1}) · ${m} min/rodada · 8 créditos` :
         soloBots ? 'Equipes equilibradas automaticamente' : 'Exploração livre';
 }
 duelRoundsInput.addEventListener('change', refreshSoloOptions);
@@ -844,7 +857,8 @@ document.addEventListener('visibilitychange', () => {
 });
 function frame(now) {
     controller.poll();
-    if (trainingMenuOpen || shopping || solo?.ended || !active || !renderer || !player || !input.locked || !$('fatal').hidden) {
+    const pausedOverlay = trainingMenuOpen || !$('pause').hidden || !$('settings').hidden || !$('controls').hidden;
+    if (pausedOverlay || solo?.ended || !active || !renderer || !player || (entryPending && !(preparing > 0)) || !$('fatal').hidden) {
         last = now;
         pacer.reset();
         visualPose.reset();
@@ -882,32 +896,38 @@ function frame(now) {
             goUntil = 0;
             phaseView(null);
         }
+        if (shopping && solo?.duel && solo.duel.phase !== 'equip')
+            closeShop();
         let alive = solo ? solo.hp > 0 : (trainingBody?.hp ?? 100) > 0;
-        const [dx, dy] = input.consumeMouse(elapsed), [yawDelta, pitchDelta] = mouseAngles(dx, dy, settings, arsenal.weapon, canAim(arsenal.weapon, input, arsenal), fov);
-        if (alive) {
+        const control = alive && input.locked && !shopping;
+        const [rawDx, rawDy] = input.consumeMouse(elapsed), dx = control ? rawDx : 0, dy = control ? rawDy : 0, [yawDelta, pitchDelta] = mouseAngles(dx, dy, settings, arsenal.weapon, control && canAim(arsenal.weapon, input, arsenal), fov);
+        if (control) {
             const padDt = input.pad.aim(dt, canAim(arsenal.weapon, input, arsenal), arsenal.weapon.kind === 'sniper');
             moveAim(player, arsenal, -yawDelta - input.pad.yaw * padDt,
                 -pitchDelta - input.pad.pitch * padDt);
         }
         else
             input.mouse.reset();
-        const action = alive ? input.consumeCombat() : {};
+        const consumed = input.consumeCombat(), action = control ? consumed : {};
         if (arsenal.reloadLeft || arsenal.drawLeft)
             action.ads = false;
-        pendingAction = { ...action, press: pendingAction.press || action.press, reload: pendingAction.reload || action.reload, select: action.select ?? pendingAction.select, cycle: action.cycle || pendingAction.cycle || 0 };
+        pendingAction = control ? { ...action, press: pendingAction.press || action.press, reload: pendingAction.reload || action.reload, select: action.select ?? pendingAction.select, cycle: action.cycle || pendingAction.cycle || 0 } : {};
         combatAccumulator = Math.min(.075, combatAccumulator + dt);
         while (combatAccumulator >= FIXED_DT) {
             visualPose.beforeStep(player);
             const stepAlive = solo ? solo.hp > 0 : (trainingBody?.hp ?? 100) > 0;
+            const stepControl = stepAlive && input.locked && !shopping;
             if (solo?.duel && solo.duel.phase !== 'fight') {
                 if (solo.duel.phase === 'equip') {
-                    const command = input.sample(settings.sprint);
+                    const command = stepControl ? input.sample(settings.sprint) : {};
                     command.speedScale = mobility(arsenal.weapon, false, solo.proxy.vest);
                     stepPlayer(player, command, map, FIXED_DT);
                     contain(player, Math.sign(solo.baseZ) * map.barrier);
                     solo.sync(player);
                 }
                 solo.tick(FIXED_DT, arsenal.kills, respawnPlayer, squad.items, arsenal);
+                if (shopping && solo.duel.phase !== 'equip')
+                    closeShop();
                 pendingAction = {};
                 combatAccumulator -= FIXED_DT;
                 continue;
@@ -930,9 +950,10 @@ function frame(now) {
                 player.vest = body?.vest ?? vest;
                 const before = [player.x, player.z], baseYaw = player.yaw;
                 player.yaw = aimAngles(player, arsenal).yaw;
-                stepPlayer(player, { ...input.sample(settings.sprint), speedScale: mobility(arsenal.weapon, pendingAction.ads, solo?.proxy.vest ?? vest) }, map, FIXED_DT);
+                const moveSample = stepControl ? input.sample(settings.sprint) : {};
+                stepPlayer(player, { ...moveSample, speedScale: mobility(arsenal.weapon, stepControl && pendingAction.ads, solo?.proxy.vest ?? vest) }, map, FIXED_DT);
                 player.yaw = baseYaw;
-                const motionEvents = audio.movement(FIXED_DT, player, map, true, input.movement(settings.sprint), before);
+                const motionEvents = audio.movement(FIXED_DT, player, map, true, stepControl ? input.movement(settings.sprint) : {}, before);
                 if (squad)
                     for (const e of motionEvents) {
                         e.origin = [player.x, player.y, player.z];
@@ -944,11 +965,15 @@ function frame(now) {
                 solo.sync(player);
                 squad.tick(FIXED_DT, player, solo.proxy, solo.vulnerable);
                 if (solo.hp > 0)
-                    arsenal.tick(FIXED_DT, pendingAction, player, [player.x, player.y + eye, player.z]);
+                    arsenal.tick(FIXED_DT, stepControl ? pendingAction : {}, player, [player.x, player.y + eye, player.z]);
                 else
                     arsenal.advanceProjectiles(FIXED_DT);
                 solo.tick(FIXED_DT, arsenal.kills, respawnPlayer, squad.items, arsenal);
                 if (solo.ended) {
+                    if (shopping) {
+                        shopping = false;
+                        show('shop', false);
+                    }
                     updateSoloHud();
                     updateCombatHud(false);
                     endSolo();
@@ -964,7 +989,7 @@ function frame(now) {
                         for (const i of arsenal.loadout)
                             arsenal.slots[i].reserve = WEAPONS[i].reserve;
                     }
-                    arsenal.tick(FIXED_DT, pendingAction, player, [player.x, player.y + eye, player.z]);
+                    arsenal.tick(FIXED_DT, stepControl ? pendingAction : {}, player, [player.x, player.y + eye, player.z]);
                     if (targets.config.hostile)
                         for (const t of targets.items)
                             tickCounter(map, t, trainingBody, FIXED_DT);
@@ -1004,10 +1029,11 @@ function frame(now) {
                     }
                 }
             }
-            pendingAction = { fire: !!input.fire, ads: !!input.ads && !arsenal.reloadLeft && !arsenal.drawLeft };
+            pendingAction = stepControl ? { fire: !!input.fire, ads: !!input.ads && !arsenal.reloadLeft && !arsenal.drawLeft } : {};
             combatAccumulator -= FIXED_DT;
         }
         alive = solo ? solo.hp > 0 : (trainingBody?.hp ?? 100) > 0;
+        const liveControl = alive && input.locked && !shopping;
         const velocity = Math.hypot(player.vx, player.vz);
         audio.listener({ ...player, ...aimAngles(player, arsenal) }, eye);
         wasGrounded = player.grounded;
@@ -1019,7 +1045,7 @@ function frame(now) {
         paintDamage(damageFlash, dt, settings.reducedMotion);
         radar(map, player, solo?.mode === 'tdm' ? squad.items : undefined, undefined, 'blue');
         updateSoloHud();
-        const aim = alive && input.ads && arsenal.weapon.kind !== 'knife' && !arsenal.reloadLeft && !arsenal.drawLeft;
+        const aim = liveControl && input.ads && arsenal.weapon.kind !== 'knife' && !arsenal.reloadLeft && !arsenal.drawLeft;
         const scopedNow = isScoped(arsenal.weapon) && aim;
         show('scope', scopedNow);
         show('crosshair', !scopedNow && alive);

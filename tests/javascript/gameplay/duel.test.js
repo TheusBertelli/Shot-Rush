@@ -95,6 +95,9 @@ test('leaving base removes protection, damage stops and re-entry does not grant 
     assert.equal(ffa.protection, 0);
 });
 
+import { Arsenal } from '../../../public/js/weapons/arsenal.js';
+import { WEAPONS } from '../../../public/js/weapons/config.js';
+
 test('custom duelRounds and roundSeconds resolve round timeouts fairly in SoloMatch', () => {
     const game = new SoloMatch({ mode: 'tdm', duelSize: 1, duelRounds: 3, roundSeconds: 60 });
     const bots = [{ team: 'red', id: 'R1', hp: 100, armor: 0 }];
@@ -121,5 +124,38 @@ test('custom duelRounds and roundSeconds resolve round timeouts fairly in SoloMa
     }
     assert.equal(game.ended, true);
     assert.equal(game.outcome, 'VITÓRIA');
+});
+
+test('duel enforces 8-credit buy balance, no kill ammo refill, and advances death collapse timer without hiding corpse', () => {
+    assert.equal(validLoadout([2, 1], 1), true);
+    assert.equal(validLoadout([2, 4], 2), false);
+    const map = JSON.parse(readFileSync('public/data/maps/relay.json'));
+    const squad = new BotSquad(map, 1, 'medium', () => {}, Math.random, 'tdm', { duelSize: 1 });
+    const game = new SoloMatch({ mode: 'tdm', duelSize: 1, duelRounds: 3 });
+    const player = createPlayer(squad.spawnPoint([], 'blue'));
+    game.sync(player);
+    squad.reset(game.proxy);
+    const enemy = squad.items[0];
+    assert.equal(enemy.arsenal.noKillRefill, true);
+    const arsenal = new Arsenal(map, squad.items, () => {}, Math.random, [6, 1]);
+    arsenal.owner = game.proxy;
+    arsenal.noKillRefill = true;
+    arsenal.slots[6].ammo = 12;
+    game.tick(8, 0, () => {}, squad.items, arsenal);
+    assert.equal(game.duel.phase, 'fight');
+    assert.equal(game.shopStatus(player.z), 'locked');
+    enemy.protect = 0;
+    arsenal.hurt(enemy, 999, WEAPONS[6]);
+    assert.equal(enemy.hp, 0);
+    // Ammo is NOT restored on kill in Duel mode.
+    assert.equal(arsenal.slots[6].ammo, 12);
+    const startRespawn = enemy.respawn;
+    assert.ok(startRespawn > 1);
+    game.tick(.01, arsenal.kills, () => {}, squad.items, arsenal);
+    assert.equal(game.duel.phase, 'result');
+    // During result phase, dead bot respawn timer advances for collapse animation and stays > 0.
+    for (let i = 0; i < 120; i++)
+        game.tick(1 / 60, arsenal.kills, () => squad.reset(game.proxy), squad.items, arsenal);
+    assert.ok(enemy.respawn > 0 && enemy.respawn < startRespawn);
 });
 

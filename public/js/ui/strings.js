@@ -579,6 +579,9 @@ Código da dupla (opcional)|Duo code (optional)|Código de pareja (opcional)
 Buscar Duelo 2v2|Find a 2v2 Duel|Buscar Duelo 2v2
 Dupla fechada. Use outro código.|Duo full. Use another code.|Pareja completa. Usa otro código.
 Arsenal gratuito|Free loadout|Arsenal gratuito
+8 créditos|8 credits|8 créditos
+Fase de compra · escolha até duas armas e escudo com 8 créditos.|Buy phase · choose up to two weapons and shield with 8 credits.|Fase de compra · elige hasta dos armas y escudo con 8 créditos.
+Compra encerrada nesta rodada.|Buy phase closed for this round.|Compra cerrada en esta ronda.
 GRÁTIS|FREE|GRATIS
 Troca na próxima rodada|Change gear next round|Cambia de equipo en la próxima ronda
 Aguarde a próxima rodada|Wait for the next round|Espera la próxima ronda

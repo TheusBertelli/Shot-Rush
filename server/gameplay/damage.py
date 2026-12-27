@@ -72,7 +72,8 @@ def apply_damage(self, a, b, n, w, selfhit = False, wallbang = False, impact = N
                     helper = self.actors.get(id)
                     if helper is not None and helper is not a and helper['team'] == a['team'] and damage >= 20 and self.tick-at <= 240:
                         helper['assists'] += 1
-            elimination_ammo(a)
+            if not self.duel:
+                elimination_ammo(a)
             if a['team'] and not self.duel:
                 self.scores[a['team']] += 1
         ffa_events = ffa_death(a, b, b['contrib'], self.actors, self.tick) if b.get('ffa') is not None else []

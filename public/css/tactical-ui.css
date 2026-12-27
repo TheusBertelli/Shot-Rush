@@ -6,13 +6,16 @@
 /* --- 1. TACTICAL ARSENAL (#shop) --- */
 #shop .buy-window,
 .ev-shell #menu-section #shop.inline-menu .buy-window {
-  width: min(1340px, 97vw);
+  width: min(1240px, 96vw);
   max-width: 100%;
-  max-height: min(92vh, 880px);
+  height: auto;
+  min-height: min(610px, calc(100dvh - 36px));
+  max-height: min(88dvh, 770px);
+  margin: auto;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: clamp(12px, 1.4vw, 18px);
+  padding: clamp(13px, 1.45vw, 18px);
   background:
     radial-gradient(circle at 50% 0%, rgba(233, 153, 72, 0.09), transparent 52%),
     linear-gradient(180deg, #151b23 0%, #10151c 100%);
@@ -26,9 +29,9 @@
   user-select: none;
 }
 
-.ev-shell #menu-section #shop.inline-menu .buy-window {
-  width: 100%;
-  max-height: calc(100vh - 24px);
+#shop .buy-window:has(.buy-body[data-team="false"]),
+.ev-shell #menu-section #shop.inline-menu .buy-window:has(.buy-body[data-team="false"]) {
+  width: min(1040px, 95vw);
 }
 
 #shop .buy-header,
@@ -423,14 +426,16 @@
   flex: 1 1 auto;
 }
 
-#shop .shop-card {
+#shop .shop-card,
+.ev-shell #menu-section #shop.inline-menu .shop-card {
   position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 3px;
-  min-height: 92px;
-  padding: 7px 9px;
+  flex: 1 1 0;
+  gap: 4px;
+  min-height: 106px;
+  padding: 8px 10px;
   background:
     linear-gradient(165deg, rgba(40, 50, 62, 0.55) 0%, rgba(22, 28, 36, 0.92) 100%);
   border: 1px solid rgba(255, 255, 255, 0.11);
@@ -512,13 +517,15 @@
 #shop .shop-card-art {
   display: grid;
   place-items: center;
-  height: 40px;
+  flex: 1 1 auto;
+  min-height: 48px;
   width: 100%;
 }
 
-#shop .shop-card .weapon-svg {
-  width: min(100%, 130px);
-  height: 38px;
+#shop .shop-card .weapon-svg,
+.ev-shell #menu-section #shop.inline-menu .shop-card .weapon-svg {
+  width: min(100%, 144px);
+  height: 48px;
   display: block;
   filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.45));
   transition: transform 0.16s cubic-bezier(.22,1,.36,1);
@@ -529,17 +536,20 @@
   transform: scale(1.04);
 }
 
-#shop .shield-card {
-  min-height: 112px;
+#shop .shield-card,
+.ev-shell #menu-section #shop.inline-menu .shield-card {
+  flex: 1 1 0;
+  min-height: 128px;
 }
 
 #shop .shield-card .shop-card-art {
-  height: 52px;
+  min-height: 60px;
 }
 
-#shop .shield-card .shield-svg {
-  width: 98px;
-  height: 50px;
+#shop .shield-card .shield-svg,
+.ev-shell #menu-section #shop.inline-menu .shield-card .shield-svg {
+  width: 108px;
+  height: 56px;
   display: block;
   filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45));
   transition: transform 0.16s ease;
@@ -784,7 +794,7 @@
 #shop .inspector-stage {
   display: grid;
   place-items: center;
-  height: 68px;
+  height: 80px;
   padding: 6px 10px;
   background:
     linear-gradient(180deg, rgba(12, 16, 22, 0.72), rgba(22, 30, 39, 0.72));
@@ -793,8 +803,8 @@
 }
 
 #shop .inspector-stage svg {
-  width: min(100%, 196px);
-  height: 58px;
+  width: min(100%, 208px);
+  height: 66px;
   filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
 }
 
@@ -1022,40 +1032,46 @@
 @media (max-height: 800px) {
   #shop .buy-window,
   .ev-shell #menu-section #shop.inline-menu .buy-window {
+    min-height: min(550px, calc(100dvh - 28px));
+    max-height: calc(100dvh - 22px);
     gap: 6px;
-    padding: 10px 12px;
+    padding: 10px 13px;
   }
   #shop .buy-header {
     padding-bottom: 6px;
   }
-  #shop .shop-card {
-    min-height: 78px;
-    padding: 5px 8px;
+  #shop .shop-card,
+  .ev-shell #menu-section #shop.inline-menu .shop-card {
+    min-height: 88px;
+    padding: 6px 9px;
   }
   #shop .shop-card-art {
-    height: 36px;
+    min-height: 40px;
   }
-  #shop .shop-card .weapon-svg {
-    height: 34px;
-  }
-  #shop .shield-card {
-    min-height: 92px;
-  }
-  #shop .shield-card .shop-card-art {
-    height: 44px;
-  }
-  #shop .shield-card .shield-svg {
+  #shop .shop-card .weapon-svg,
+  .ev-shell #menu-section #shop.inline-menu .shop-card .weapon-svg {
     height: 42px;
   }
+  #shop .shield-card,
+  .ev-shell #menu-section #shop.inline-menu .shield-card {
+    min-height: 104px;
+  }
+  #shop .shield-card .shop-card-art {
+    min-height: 48px;
+  }
+  #shop .shield-card .shield-svg,
+  .ev-shell #menu-section #shop.inline-menu .shield-card .shield-svg {
+    height: 48px;
+  }
   #shop .inspector-stage {
-    height: 52px;
+    height: 62px;
   }
   #shop .inspector-stage svg {
-    height: 44px;
+    height: 52px;
   }
   #shop .dummy-svg {
-    height: 112px;
-    width: 64px;
+    height: 118px;
+    width: 66px;
   }
   #shop .damage-layout {
     grid-template-columns: 66px minmax(0, 1fr);

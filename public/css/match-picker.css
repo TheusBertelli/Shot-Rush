@@ -98,13 +98,41 @@
   #menu.solo-page .map-preview .initial-map-frame,
   .ev-shell #create-panel #create-preview .arena-art {position:relative;height:auto;min-height:0;align-self:stretch;overflow:hidden}
   #menu.solo-page .initial-map-frame #map-preview,
-  .ev-shell #create-panel #create-preview canvas {position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+  .ev-shell #create-panel #create-preview canvas {position:absolute;inset:0;width:100%;height:100%;object-fit:contain;margin:0}
   .ev-shell #create-panel .create-layout {align-items:stretch}
   .ev-shell #create-panel #create-preview {display:grid;grid-template-rows:auto minmax(170px,1fr) auto;align-self:stretch;min-height:0}
   .ev-shell #lobby .lan-columns {align-items:start}
   .ev-shell #lobby .lobby-aside {align-self:stretch;grid-template-rows:auto minmax(150px,1fr)}
   .ev-shell #lobby .arena-art {overflow:hidden}
-  .ev-shell #lobby .arena-art canvas {transform:scale(1.21)}
+  .ev-shell #lobby .arena-art canvas {scale:1.21;transform:none}
+}
+
+.ev-shell .initial-map-frame {
+  overflow:hidden;
+  border:1px solid var(--line);
+  border-radius:3px;
+  background:radial-gradient(ellipse at 70% 20%,#3c2c21,#191615 72%);
+}
+.ev-shell .initial-map-frame #map-preview {
+  margin:0!important;
+  border:0!important;
+  background:transparent!important;
+}
+.ev-shell :is(.initial-map-frame,.arena-art) canvas.arena-ghost {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  pointer-events:none;
+  opacity:0;
+  z-index:1;
+}
+.ev-shell :is(.arena-art,.initial-map-frame) .map-step {
+  z-index:3;
+}
+.ev-shell :is(.arena-art,.initial-map-frame) .map-step button:focus:not(:focus-visible) {
+  outline:none;
 }
 
 /* A separate, noninteractive lane below the team ribbon keeps the reticle clear. */
@@ -141,5 +169,5 @@
 @media(min-width:1000px) and (min-height:650px) {
   #menu:not(.solo-page) .menu-content > .map-preview {grid-template-rows:auto auto minmax(158px,1fr) auto}
   #menu:not(.solo-page) .initial-map-frame {height:auto;min-height:0;align-self:stretch}
-  #menu:not(.solo-page) .initial-map-frame #map-preview {position:absolute;inset:0;height:100%;object-fit:contain}
+  #menu:not(.solo-page) .initial-map-frame #map-preview {position:absolute;inset:0;width:100%;height:100%;object-fit:contain;margin:0}
 }
