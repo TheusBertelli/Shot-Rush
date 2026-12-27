@@ -1,4 +1,4 @@
-# Shot Rush 2.3.2
+# Shot Rush 2.4.0
 
 FPS tático de **Estagiario da Silva**. Jogue sozinho contra bots, treine na Foundry ou reúna a turma em uma rede local. Há nove mapas de mata-mata, duas arenas exclusivas de Duelo, oito armas e uma faca.
 
@@ -20,7 +20,7 @@ Os executáveis incluem o servidor e seu runtime. O jogo usa arquivos locais. O 
 2. Em **Configurações → Controles**, ajuste o mouse, as teclas ou os botões do gamepad.
 3. Escolha **Solo** para jogar com bots ou **Multiplayer** para criar uma sala. Siga o [guia da LAN](docs/guides/lan.md) para adicionar outros computadores.
 4. Abra **Modo de jogo** e escolha o formato. Na **Seleção de mapas**, as setas trocam a arena e os pontos indicam os locais de surgimento. Ative os bots para definir quantidade e dificuldade. Na LAN, humanos têm prioridade nas vagas.
-5. Na LAN, aguarde a contagem e clique em **Entrar na arena**. Nos mata-matas, use **B** antes do primeiro ataque para editar o kit. No arsenal tático, clique com o **botão esquerdo** para comprar ou equipar armas e escudos e com o **botão direito** para removê-los; o painel lateral exibe o dano por região do corpo e, nos modos em equipe, o equipamento dos aliados. Em equipe, edite o kit na base. Ao morrer, você pode escolher o kit do próximo retorno.
+5. Na LAN, aguarde a contagem e clique em **Entrar na arena**. Nos mata-matas, use **B** antes do primeiro ataque para editar o kit. No arsenal tático, clique com o **botão esquerdo** para comprar ou equipar armas e escudos e com o **botão direito** para removê-los. Selecione um cartão para conferir os atributos. Nos modos em equipe, a faixa superior mostra os aliados. A faca ocupa o terceiro espaço e é gratuita. Em equipe, edite o kit na base. Ao morrer, você pode escolher o kit do próximo retorno.
 
 Nos mata-matas, você volta em 1,5 s. No todos contra todos, a imunidade dura até 8 s e termina ao se mover ou atacar. Em equipe, a sua base protege por até 15 s. Saia da faixa marcada antes de começar a perder vida. O brilho azul-claro indica proteção.
 
@@ -56,6 +56,6 @@ Em **Gamepad**, pressione um botão para ativar o dispositivo. Para remapear, se
 
 O cliente usa Three.js, o servidor autoritativo usa Python e o aplicativo Windows usa Electron. O produto segue uma única versão definida em `package.json`. O protocolo LAN continua na versão 1. A identificação de compatibilidade `version` de `/api/status` continua em 1.0.0. Leia `buildVersion` para identificar a versão jogável.
 
-Use `python -B -m server.app` na raiz e acesse [o servidor local](http://127.0.0.1:3000/). Os laboratórios de [animação](http://127.0.0.1:3000/labs/animation-preview.html?inspect=death) e [áudio](http://127.0.0.1:3000/labs/audio-preview.html) fazem parte do código-fonte. No laboratório de áudio, use **Abates na mesma vida** para escolher um nível ou **Reproduzir de 1 a 10** para ouvir a sequência completa.
+Use `python -B -m server.app` na raiz e acesse [o servidor local](http://127.0.0.1:3000/). Os laboratórios de [animação](http://127.0.0.1:3000/labs/animation-preview.html?inspect=death), [inspeção de armas](http://127.0.0.1:3000/labs/animation-preview.html?inspect=armory) e [áudio](http://127.0.0.1:3000/labs/audio-preview.html) fazem parte do código-fonte. No laboratório de áudio, use **Abates na mesma vida** para escolher um nível ou **Reproduzir de 1 a 10** para ouvir a sequência completa.
 
 Consulte os [testes](tests/README.md), a [publicação por tag](docs/guides/distribution.md), a [licença](LICENSE) e os [avisos de terceiros](THIRD_PARTY_NOTICES.md).

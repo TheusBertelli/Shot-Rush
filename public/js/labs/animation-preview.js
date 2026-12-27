@@ -1,4 +1,5 @@
 import * as THREE from '/vendor/three.module.js';
+import { translate } from '../ui/strings.js';
 import { drawEquipment } from './arsenal-camera.js';
 import { ViewModel } from '../weapons/viewmodel.js';
 
@@ -100,6 +101,16 @@ for (const [i, item] of WEAPONS.entries()) {
 }
 weapon.value = '6';
 const inspect = new URLSearchParams(location.search).get('inspect');
+if (inspect === 'armory') {
+    $('focus').checked = true;
+    $('perspective').value = 'first';
+    $('camera').value = 'player';
+    weapon.value = String(WEAPONS.findIndex(item => item.kind === 'rifle' && item.id !== 'laser'));
+    action.value = 'inspect';
+    let lang = 'pt-BR';
+    try { lang = localStorage.getItem('shot-rush.language'); } catch { /* Local storage may be disabled. */ }
+    $('intro').textContent = translate('Escolha uma arma e pause a inspeção para conferir a empunhadura.', lang);
+}
 if (inspect === 'death') {
     $('perspective').value = 'third';
     $('camera').value = 'three';

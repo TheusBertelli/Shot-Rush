@@ -927,7 +927,8 @@ export class ViewModel {
                 g.rotation.y += r[4];
                 g.rotation.z += r[5];
                 if (m.tool) {
-                    m.tool.rotation.set(.86 - .22 * Math.abs(motion.knifeTool), .52 + .65 * motion.knifeTool, -.55 + .72 * motion.knifeTool);
+                    const tilt = reduced && motion.state === 'inspect' ? motion.knifeTool * .52 : motion.knifeTool;
+                    m.tool.rotation.set(.86 - .22 * Math.abs(tilt), .52 + .65 * tilt, -.55 + .72 * tilt);
                 }
                 if (m.magPose) {
                     applyOffset(m.magPose, motion.mag);

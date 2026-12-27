@@ -1,39 +1,18 @@
 import { uiCue } from '../audio/cues.js';
 import { PENETRATION_LABELS, WEAPONS, KNIFE, BUDGET, DEFAULT_LOADOUT, validLoadout, MAX_SLOTS, KNIFE_KEY } from '../weapons/config.js';
+import { armorCap, cadence, mobility } from '../weapons/survival.js';
 import { operatorPrint } from './match-picker.js';
 
 const $ = id => document.getElementById(id);
 const ns = 'http://www.w3.org/2000/svg';
 
-// Categorized columns mirroring competitive tactical FPS buy menus (Short Range, Rifles & Blade, Precision & Heavy).
-const CATALOG_COLUMNS = Object.freeze([
-    { title: 'CURTO ALCANCE', sub: 'PISTOLA · SMG · ESCOPETA', ids: [1, 0, 5] },
-    { title: 'FUZIS & LÂMINA', sub: 'ASSALTO · ENERGIA · FACA', ids: [8, 6, 7] },
-    { title: 'PRECISÃO & APOIO', sub: 'LMG · SNIPER · BAZUCA', ids: [3, 2, 4] }
-]);
-
-const SHIELDS = Object.freeze([
-    {
-        level: 1,
-        cost: 1,
-        hp: 25,
-        name: 'ESCUDO LEVE',
-        short: 'LEVE +25',
-        role: 'Colete balístico tático',
-        description: 'Placa frontal Vanguarda de resposta rápida. Absorve até 25 de dano antes da integridade vital sem penalizar deslocamento.',
-        mobility: '100%'
-    },
-    {
-        level: 2,
-        cost: 2,
-        hp: 50,
-        name: 'ESCUDO PESADO',
-        short: 'PESADO +50',
-        role: 'Carapaça reforçada Vanguarda',
-        description: 'Blindagem completa de peito e ombros para confrontos diretos. Eleva a sobrevida total para 150 pontos combinados.',
-        mobility: '97%'
-    }
-]);
+// Keep the fixed blade in the equipment strip, outside the purchasable grid.
+const ORDER = ['pistol', 'smg', 'breach', 'ak', 'laser', 'atlas', 'sniper', 'comet'];
+const CATALOG = ORDER.map(id => WEAPONS.findIndex(item => item.id === id));
+const SHIELDS = ['Escudo leve', 'Escudo pesado'].map((name, i) => ({
+    name, level: i + 1, cost: i + 1, hp: armorCap(i + 1),
+    mobility: Math.round(mobility({ speed: 1 }, false, i + 1) * 100) + '%'
+}));
 
 const BODY_ZONES = Object.freeze([
     { key: 'head', label: 'Cabeça', mult: 2.5 },
@@ -42,91 +21,13 @@ const BODY_ZONES = Object.freeze([
     { key: 'leg', label: 'Pernas', mult: 0.75 }
 ]);
 
-// Tactical vector silhouettes for the inventory, squad cards, and right-hand inspector.
-function thumbnail(w) {
-    const svg = document.createElementNS(ns, 'svg');
-    svg.setAttribute('viewBox', '0 0 220 88');
-    svg.setAttribute('aria-hidden', 'true');
-    svg.classList.add('weapon-svg');
-    const shape = (d, c, op) => {
-        const p = document.createElementNS(ns, 'path');
-        p.setAttribute('d', d);
-        p.setAttribute('fill', c);
-        if (op) p.setAttribute('fill-opacity', op);
-        svg.append(p);
-    };
-    const metal = '#b4c1cb', dark = '#4c5a67', light = '#dde6ed', accent = '#e99948';
-    if (w.kind === 'knife') {
-        shape('M25 49H89L102 43L176 12L204 17L150 54L98 60H25Z', light);
-        shape('M102 43L176 12L192 15L124 47Z', metal);
-        shape('M25 46H92V64H25Q16 55 25 46Z', dark);
-        shape('M90 39H99V69H90Z', accent);
-        return svg;
-    }
-    if (w.kind === 'pistol') {
-        shape('M56 22H164L181 31V43H99L87 79H58L66 43H56Z', metal);
-        shape('M60 43H99L87 79H58Z', dark);
-        shape('M63 25H163V30H63Z', light);
-        shape('M138 33H160V37H138Z', accent);
-        shape('M99 45H123V59H95V54H117V45Z', dark);
-        return svg;
-    }
-    if (w.kind === 'launcher') {
-        shape('M28 20H178L195 29V49L178 57H28Z', metal);
-        shape('M20 17H38V60H20ZM177 16H198V62H177Z', dark);
-        shape('M77 52H100L87 78H67Z', dark);
-        shape('M48 26H161V31H48Z', accent);
-        shape('M52 36H156V40H52Z', light, '0.45');
-        return svg;
-    }
-    if (w.kind === 'smg') {
-        shape('M9 28H49L62 23H153L165 35H189V44H163L151 52H55L44 62H9V53H34V37H9Z', metal);
-        shape('M54 52H73L62 81H42ZM103 51H123L131 81H110Z', dark);
-        shape('M65 20H150V25H65Z', light);
-        shape('M127 33H151V38H127Z', accent);
-        shape('M169 34H190V46H169Z', dark);
-        return svg;
-    }
-    if (w.kind === 'sniper') {
-        shape('M8 34H51L69 29H128L140 39H204V45H137L122 53H67L49 63H8Z', metal);
-        shape('M8 34H49V63H8ZM66 52H85L73 79H55ZM101 52H120V67H99Z', dark);
-        shape('M73 14H134V25H73ZM62 11H80V28H62ZM132 9H149V29H132ZM82 25H89V30H82ZM124 25H131V30H124Z', dark);
-        shape('M145 39H204V43H145Z', light);
-        shape('M86 17H121V20H86Z', accent);
-        return svg;
-    }
-    if (w.kind === 'shotgun') {
-        shape('M8 31H49L68 25H133L145 34H211V42H136L127 51H65L48 62H8Z', metal);
-        shape('M8 31H49V62H8ZM66 51H84L75 78H56ZM120 43H173V57H120Z', dark);
-        shape('M144 35H211V39H144Z', light);
-        shape('M124 46H170V50H124Z', accent);
-        return svg;
-    }
-    if (w.id === 'laser') {
-        shape('M8 30H52L68 23H149L164 32H204V45H151L137 54H65L48 63H8Z', dark);
-        shape('M68 23H149L160 30H68Z', metal);
-        shape('M71 31H154V39H71Z', '#5adbe8');
-        shape('M98 53H126V75H98Z', '#5adbe8');
-        shape('M69 52H89L78 77H58Z', metal);
-        return svg;
-    }
-    if (w.kind === 'rifle') {
-        shape('M8 30H55L68 23H141L151 32H183L198 38H214V44H145L133 52H60L48 64H8Z', metal);
-        shape('M8 30H48V64H8ZM136 29H180V48H136ZM72 52H90L80 76H63Z', '#b57b4c');
-        shape('M72 26H134V30H72Z', light);
-        shape('M99 51H119Q120 66 138 78L125 86Q102 71 99 51Z', dark);
-        return svg;
-    }
-    if (w.kind === 'lmg') {
-        shape('M7 27H48L58 23H137L153 32H190V42H211V48H150L139 57H61L46 65H7Z', metal);
-        shape('M7 27H48V65H7ZM62 56H81L71 80H53Z', dark);
-        shape('M88 49H139V84H88Z', dark);
-        shape('M88 49H139V56H88Z', light);
-        shape('M61 19H135V24H61ZM105 34H134V39H105Z', accent);
-        shape('M190 37H211V51H190Z', dark);
-        return svg;
-    }
-    return svg;
+// Side views are baked from the live model once with tools/generators/armory-previews.py.
+function thumbnail(weapon) {
+    const image = el('img', 'armory-weapon');
+    image.alt = '';
+    image.draggable = false;
+    image.src = '/armory/' + weapon.id + '.webp';
+    return image;
 }
 
 // Custom Vanguarda geometric shield emblems for Light (+25) and Heavy (+50) shields.
@@ -189,7 +90,7 @@ function distanceDamage(w, mult, dist) {
 
 export function computeWeaponDamageTable(w) {
     if (w.kind === 'knife') {
-        const bands = [{ label: '0–1,8m', dist: 1 }];
+        const bands = [{ label: '0–' + String(w.range).replace('.', ',') + 'm', dist: 1 }];
         return {
             bands,
             note: 'Alcance corpo a corpo · 118% velocidade de movimento',
@@ -273,6 +174,7 @@ export class ShopUI {
         this.free = false;
         this.locked = false;
         this.roster = [];
+        this.cards = [];
         this.showTeammates = false;
         this.rosterSig = '';
         this.inspected = { type: 'weapon', id: DEFAULT_LOADOUT[0] };
@@ -330,9 +232,9 @@ export class ShopUI {
         this.inspected = { type: 'weapon', id: this.draft[0] ?? DEFAULT_LOADOUT[0] };
         this.rosterSig = '';
         if ($('shop-context'))
-            $('shop-context').textContent = inMatch ? 'PARTIDA / LOJA DE CAMPO' : 'PREPARAÇÃO / ARSENAL';
+            $('shop-context').textContent = inMatch ? 'Loja de campo' : 'Preparação';
         if ($('shop-note'))
-            $('shop-note').textContent = inMatch ? 'Treino pausado. Trocas preservam munição, reservas e estatísticas.' : 'Monte seu equipamento antes de entrar na arena.';
+            $('shop-note').textContent = inMatch ? 'Trocas preservam munição e estatísticas.' : 'Até 2 armas + faca gratuita.';
         this.render();
     }
 
@@ -341,17 +243,13 @@ export class ShopUI {
             return;
         this.inspected = item;
         this.syncInspectedHighlight();
-        this.renderInspector(true);
+        this.renderInspector();
     }
 
     syncInspectedHighlight() {
-        for (const card of document.querySelectorAll('#shop [data-inspect-weapon]')) {
-            const active = this.inspected.type === 'weapon' && Number(card.dataset.inspectWeapon) === this.inspected.id;
-            card.classList.toggle('inspected', active);
-        }
-        for (const card of document.querySelectorAll('#shop [data-inspect-shield]')) {
-            const active = this.inspected.type === 'armor' && Number(card.dataset.inspectShield) === this.inspected.level;
-            card.classList.toggle('inspected', active);
+        for (const { button, item } of this.cards) {
+            button.classList.toggle('inspected', item.type === this.inspected.type &&
+                item.id === this.inspected.id && item.level === this.inspected.level);
         }
     }
 
@@ -446,375 +344,244 @@ export class ShopUI {
         const panel = $('shop-teammates'), list = $('shop-teammate-list'), body = document.querySelector('#shop .buy-body');
         if (!panel || !list || !body)
             return;
-        const visible = this.showTeammates && this.roster.length > 0;
+        // The player's own kit is already visible in the strip below.
+        const normalized = this.roster.filter(m => !m.self);
+        const visible = this.showTeammates && normalized.length > 0;
         panel.hidden = !visible;
         body.dataset.team = String(visible);
         if (!visible) {
             this.rosterSig = 'hidden';
             return;
         }
-        const normalized = this.roster.map(m => ({
-            nick: m.nick || 'Operador',
-            team: m.team || 'blue',
-            color: m.color || (m.team === 'red' ? '#ef716d' : '#68b8f0'),
-            kit: m.self ? [...this.draft] : (Array.isArray(m.kit) ? m.kit : [...DEFAULT_LOADOUT]),
-            vest: m.self ? this.vest : (m.vest ?? 0),
-            self: !!m.self,
-            bot: !!m.bot,
-            offline: !!m.offline
-        }));
-        const sig = JSON.stringify([normalized, this.free]);
-        if (sig === this.rosterSig)
-            return;
+        const sig = JSON.stringify(normalized.map(({ nick, team, color, kit, vest, offline }) =>
+            [nick,team,color,kit,vest,offline]));
+        if (sig === this.rosterSig) return;
         this.rosterSig = sig;
         const badge = $('shop-team-badge');
-        if (badge) {
-            const team = normalized[0]?.team || 'blue';
-            badge.textContent = team === 'red' ? 'EQUIPE VERMELHA' : 'EQUIPE AZUL';
-            badge.dataset.teamColor = team;
-        }
+        const red = normalized[0].team === 'red';
+        badge.textContent = red ? 'Equipe vermelha' : 'Equipe azul';
+        badge.dataset.teamColor = red ? 'red' : 'blue';
         list.replaceChildren();
         for (const ally of normalized) {
-            const card = el('article', 'teammate-card' + (ally.self ? ' is-self' : '') + (ally.offline ? ' is-offline' : ''));
-            card.style.setProperty('--ally-color', ally.color);
-
+            const card = el('article', 'teammate-card' + (ally.offline ? ' is-offline' : ''));
             const avatar = el('div', 'teammate-avatar');
-            avatar.style.color = ally.color;
+            avatar.style.color = ally.color || (red ? '#ef716d' : '#68b8f0');
             avatar.innerHTML = operatorPrint;
 
-            const info = el('div', 'teammate-info');
-            const top = el('div', 'teammate-head');
-            const nameWrap = el('div', 'teammate-name-wrap');
-            nameWrap.append(el('strong', 'teammate-name', ally.nick));
-            if (ally.self) nameWrap.append(el('small', 'ally-tag self-tag', 'VOCÊ'));
-            else if (ally.bot) nameWrap.append(el('small', 'ally-tag', 'BOT'));
-            top.append(nameWrap, miniShieldBadge(ally.vest));
-
-            const gear = el('div', 'teammate-weapons');
-            const weaponIds = ally.kit.filter(k => WEAPONS[k] && k !== KNIFE);
-            if (weaponIds.length) {
-                for (const wid of weaponIds) {
-                    const w = WEAPONS[wid];
-                    const chip = el('span', 'ally-weapon-chip');
-                    chip.append(thumbnail(w), el('b', '', w.short || w.name));
-                    gear.append(chip);
-                }
-            } else {
-                const chip = el('span', 'ally-weapon-chip knife-only');
-                chip.append(thumbnail(WEAPONS[KNIFE]), el('b', '', WEAPONS[KNIFE].name));
-                gear.append(chip);
+            const name = el('strong', 'ally-name', ally.nick || 'Operador');
+            name.title = name.textContent;
+            name.translate = false;
+            const gear = el('div', 'ally-gear');
+            const kit = (Array.isArray(ally.kit) ? ally.kit : DEFAULT_LOADOUT).filter(k => WEAPONS[k] && k !== KNIFE);
+            for (const id of kit.length ? kit : [KNIFE]) {
+                const image = thumbnail(WEAPONS[id]);
+                image.alt = image.title = WEAPONS[id].name;
+                gear.append(image);
             }
-
-            info.append(top, gear);
-            card.append(avatar, info);
+            card.append(avatar, name, gear, miniShieldBadge(ally.vest || 0));
             list.append(card);
         }
     }
 
-    renderInspector(animate = false) {
+    renderInspector() {
         const box = $('shop-inspector');
-        if (!box)
+        const armor = this.inspected.type === 'armor';
+        const item = armor ? SHIELDS[this.inspected.level - 1] : WEAPONS[this.inspected.id];
+        const header = el('div', 'spec-title');
+        const mode = item.kind === 'knife' ? '' : item.blast ? 'Lançador explosivo' :
+            item.kind === 'sniper' ? 'Ferrolho' : item.kind === 'shotgun' ? 'Ação por bomba' :
+            item.auto ? 'Automática' : 'Semiautomática';
+        header.append(el('small', '', armor ? 'Defesa tática' : item.role + (mode ? ' · ' + mode : '')),
+            el('h3', '', item.name));
+        const hero = el('div', 'armory-hero');
+        hero.append(armor ? shieldThumbnail(item.level) : thumbnail(item));
+        const specs = el('div', 'spec-grid');
+        function stat(title, value) {
+            const pair = el('div', 'spec-pair');
+            pair.append(el('small', '', title), el('strong', '', value));
+            specs.append(pair);
+        }
+        if (armor) {
+            stat('Vida combinada', (100 + item.hp) + ' HP');
+            stat('Mobilidade base', item.mobility);
+            const compare = el('div', 'damage-panel');
+            compare.append(el('h4', '', 'Integridade + escudo'));
+            for (const s of SHIELDS) {
+                const row = el('div', 'shield-compare' + (s === item ? ' highlighted' : ''));
+                const track = el('div', 'shield-track');
+                const bonus = el('b', '', '+' + s.hp);
+                bonus.style.width = (100 * s.hp / (100 + armorCap(2))) + '%';
+                track.append(el('b', '', '100 HP'), bonus);
+                row.append(el('span', '', s.name), track);
+                compare.append(row);
+            }
+            box.replaceChildren(header, hero, specs, compare);
             return;
-        box.replaceChildren();
-
-        if (this.inspected.type === 'armor') {
-            const shield = SHIELDS.find(s => s.level === this.inspected.level) || SHIELDS[0];
-            const equipped = this.vest === shield.level;
-            const head = el('div', 'inspector-head');
-            const tags = el('div', 'inspector-tags');
-            tags.append(
-                el('span', 'inspector-pill', 'DEFESA TÁTICA'),
-                el('span', 'inspector-cost', this.free ? 'GRÁTIS' : `${shield.cost} CR`)
-            );
-            if (equipped) tags.append(el('span', 'inspector-pill equipped', 'EQUIPADO'));
-            head.append(tags, el('h3', 'inspector-title', shield.name), el('p', 'inspector-desc', shield.description));
-
-            const stage = el('div', 'inspector-stage shield-stage');
-            stage.append(shieldThumbnail(shield.level));
-
-            const stats = el('div', 'inspector-stats');
-            for (const [k, v] of [
-                ['ABSORÇÃO', `+${shield.hp} ESCUDO`],
-                ['VIDA COMBINADA', `${100 + shield.hp} TOTAL`],
-                ['MOBILIDADE BASE', shield.mobility],
-                ['CUSTO', this.free ? 'GRÁTIS' : `${shield.cost} CR`]
-            ]) {
-                const cell = el('div', 'inspector-stat');
-                cell.append(el('small', '', k), el('strong', '', v));
-                stats.append(cell);
-            }
-
-            const vitals = el('div', 'shield-breakdown');
-            vitals.append(
-                el('div', 'buy-col-head', ''),
-                el('div', 'shield-bar-wrap')
-            );
-            vitals.firstChild.innerHTML = '<span>INTEGRIDADE + ESCUDO</span><small>SOBREVIDA EM COMBATE</small>';
-            const bar = vitals.lastChild;
-            bar.innerHTML = `
-                <div class="vital-preview-track">
-                    <i class="vp-hp" style="width:${Math.round(100 / 150 * 100)}%"><b>100 HP</b></i>
-                    <i class="vp-armor" style="width:${Math.round(shield.hp / 150 * 100)}%"><b>+${shield.hp}</b></i>
-                </div>
-                <small class="inspector-footnote">Clique esquerdo equipa o escudo · Clique direito remove a proteção atual.</small>
-            `;
-            box.append(head, stage, stats, vitals);
-        } else {
-            const wid = this.inspected.id ?? DEFAULT_LOADOUT[0];
-            const w = WEAPONS[wid] || WEAPONS[0];
-            const equipped = wid === KNIFE || this.draft.includes(wid);
-            const fireMode = w.kind === 'knife' ? 'CORPO A CORPO' : w.blast ? 'LANÇADOR EXPLOSIVO' : w.kind === 'sniper' ? 'FERROLHO · LUNETA' : w.kind === 'shotgun' ? 'AÇÃO POR BOMBA' : w.auto ? 'AUTOMÁTICA' : 'SEMIAUTOMÁTICA';
-
-            const head = el('div', 'inspector-head');
-            const tags = el('div', 'inspector-tags');
-            tags.append(
-                el('span', 'inspector-pill', fireMode),
-                el('span', 'inspector-cost', wid === KNIFE ? 'FIXA' : this.free ? 'GRÁTIS' : `${w.cost} CR`)
-            );
-            if (equipped) tags.append(el('span', 'inspector-pill equipped', wid === KNIFE ? 'SEMPRE ATIVA' : 'EQUIPADA'));
-            head.append(tags, el('h3', 'inspector-title', w.name), el('p', 'inspector-desc', w.description));
-
-            const stage = el('div', 'inspector-stage');
-            stage.append(thumbnail(w));
-
-            const cadence = `${(1 / w.interval).toFixed(1).replace('.', ',')}/s`;
-            const reloadText = w.kind === 'knife' ? '—' : w.reloadPerShell ? `${(w.reloadStart + w.reloadPerShell + w.reloadEnd).toFixed(2).replace('.', ',')}–${w.reload.toFixed(2).replace('.', ',')} s` : `${w.reload.toFixed(2).replace('.', ',')} s`;
-            const ammoText = w.kind === 'knife' ? 'ILIMITADA' : `${w.mag} / ${w.reserve}`;
-            const penLabel = w.blast ? `${w.blast.toFixed(2).replace('.', ',')} m` : PENETRATION_LABELS[w.penetration];
-            const penTitle = w.blast ? 'RAIO EXPLOSIVO' : 'PENETRAÇÃO';
-
-            const stats = el('div', 'inspector-stats');
-            for (const [label, value, ratio] of [
-                ['CADÊNCIA', cadence, Math.min(1, (1 / w.interval) / 11)],
-                ['MOBILIDADE', `${Math.round(w.speed * 100)}%`, Math.min(1, w.speed / 1.18)],
-                ['MUNIÇÃO', ammoText, w.kind === 'knife' ? 1 : Math.min(1, w.mag / 100)],
-                ['RECARGA', reloadText, w.kind === 'knife' ? 1 : Math.max(0.15, 1 - w.reload / 5)],
-                [penTitle, penLabel, w.blast ? 0.92 : ({ none: 0.12, low: 0.38, medium: 0.68, high: 1 }[w.penetration] || 0.2)],
-                ['ALCANCE', `${String(w.range).replace('.', ',')} m`, Math.min(1, w.range / 100)]
-            ]) {
-                const cell = el('div', 'inspector-stat');
-                const meter = el('i', 'stat-bar');
-                meter.style.setProperty('--fill', `${Math.round(ratio * 100)}%`);
-                cell.append(el('small', '', label), el('strong', '', value), meter);
-                stats.append(cell);
-            }
-
-            const dmgInfo = computeWeaponDamageTable(w);
-            const dmgPanel = el('div', 'damage-panel');
-            const dmgHead = el('div', 'buy-col-head');
-            dmgHead.append(el('span', '', 'DANO POR REGIÃO'), el('small', '', dmgInfo.bands.length > 1 ? 'DISTÂNCIA' : 'ALCANCE'));
-
-            const dmgLayout = el('div', 'damage-layout');
-            const dummy = buildMannequinSvg();
-            const table = el('table', 'damage-table');
-            const thead = document.createElement('thead');
-            const htr = document.createElement('tr');
-            htr.append(el('th', '', 'PARTE'));
-            for (const band of dmgInfo.bands)
-                htr.append(el('th', '', band.label));
-            thead.append(htr);
-
-            const tbody = document.createElement('tbody');
-            for (const row of dmgInfo.rows) {
-                const tr = document.createElement('tr');
-                tr.dataset.zone = row.key;
-                tr.append(el('td', 'zone-name', row.label));
-                for (const val of row.values) {
-                    const td = el('td', 'zone-val' + (val >= 100 ? ' lethal' : ''), String(val));
-                    tr.append(td);
-                }
-                tr.onpointerenter = () => dummy.dataset.activeZone = row.key;
-                tr.onpointerleave = () => delete dummy.dataset.activeZone;
-                tbody.append(tr);
-            }
-            table.append(thead, tbody);
-            dmgLayout.append(dummy, table);
-            dmgPanel.append(dmgHead, dmgLayout, el('small', 'inspector-footnote', dmgInfo.note));
-
-            box.append(head, stage, stats, dmgPanel);
         }
-
-        if (animate && !document.documentElement.classList.contains('reduced-motion') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            box.getAnimations().forEach(a => a.cancel());
-            box.animate([{ opacity: 0.72, transform: 'translateY(4px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 150, easing: 'cubic-bezier(.22,1,.36,1)' });
+        const w = item;
+        const melee = w.kind === 'knife';
+        const decimal = value => String(value).replace('.', document.documentElement.lang === 'en' ? '.' : ',');
+        const rate = w.kind === 'lmg' ?
+            (1 / cadence(w, 0, false)).toFixed(1) + '–' + Math.round(1 / cadence(w, 0, true)) :
+            (1 / w.interval).toFixed(1);
+        stat('Cadência', decimal(rate) + '/s');
+        stat('Mobilidade', Math.round(w.speed * 100) + '%');
+        if (!melee) {
+            stat('Munição', w.mag + ' / ' + w.reserve);
+            const min = w.reloadPerShell ? decimal((w.reloadStart + w.reloadPerShell + w.reloadEnd).toFixed(2)) + '–' : '';
+            stat('Recarga', min + decimal(w.reload.toFixed(2)) + ' s');
+            if (w.blast) stat('Raio explosivo', decimal(w.blast.toFixed(2)) + ' m');
+            else stat('Penetração', PENETRATION_LABELS[w.penetration]);
         }
+        stat('Alcance', decimal(w.range) + ' m');
+        if (melee) stat('Dano', String(w.damage));
+        const panel = el('div', 'damage-panel');
+        if (melee) {
+            panel.append(el('p', 'spec-note', 'Sempre disponível no terceiro espaço. Não consome créditos.'));
+            box.replaceChildren(header, hero, specs, panel);
+            return;
+        }
+        const info = computeWeaponDamageTable(w);
+        const layout = el('div', 'damage-layout');
+        const table = el('table', 'damage-table');
+        const head = table.createTHead().insertRow();
+        head.append(el('th', '', w.blast ? 'Impacto' : 'Parte'));
+        for (const band of info.bands) head.append(el('th', '', document.documentElement.lang === 'en' ? band.label.replace(',', '.') : band.label));
+        const dummy = w.blast ? null : buildMannequinSvg();
+        const body = table.createTBody();
+        for (const row of info.rows) {
+            const tr = body.insertRow();
+            tr.dataset.zone = row.key;
+            tr.append(el('th', '', w.blast ? 'Dano' : row.label));
+            for (const val of row.values) tr.append(el('td', val >= 100 ? 'lethal' : '', String(val)));
+            if (w.blast) break;
+            tr.onpointerenter = () => dummy.dataset.activeZone = row.key;
+            tr.onpointerleave = () => delete dummy.dataset.activeZone;
+        }
+        if (!w.blast) layout.append(dummy);
+        layout.append(table);
+        panel.append(el('h4', '', w.blast ? 'Dano por distância' : 'Dano por região'), layout);
+        if (w.pellets) {
+            const note = el('small', 'spec-note');
+            note.append(el('span', '', 'Salva completa'), ' × ' + w.pellets);
+            panel.append(note);
+        }
+        if (w.blast) panel.append(el('small', 'spec-note', 'Sem multiplicador regional'));
+        box.replaceChildren(header, hero, specs, panel);
+    }
+
+    // Keep the same focus targets and decoded images across purchases and LAN updates.
+    mountCard(parent, id, shield = null) {
+        const weapon = shield ? null : WEAPONS[id];
+        const fixed = id === KNIFE;
+        const item = shield ? { type: 'armor', level: shield.level } : { type: 'weapon', id };
+        const button = el('button', 'armory-card' + (shield ? ' shield-card' : fixed ? ' blade-card' : ''));
+        button.type = 'button';
+        if (shield) button.dataset.inspectShield = String(shield.level);
+        else button.dataset.inspectWeapon = String(id);
+        const name = el('strong', 'item-name', (shield || weapon).name);
+        const price = el('span', 'item-price');
+        const badge = el('span', 'item-status');
+        const art = shield ? shieldThumbnail(shield.level) : thumbnail(weapon);
+        button.append(name, price, art);
+        if (!fixed) button.append(badge);
+        if (shield) button.append(el('span', 'armor-value', '+' + shield.hp));
+        button.onpointerenter = button.onfocus = () => this.inspect(item);
+        button.onclick = () => shield ? this.buyShield(shield.level) : this.buyWeapon(id);
+        const remove = () => shield ? this.removeShield(shield.level) : this.removeWeapon(id);
+        button.oncontextmenu = e => {
+            e.preventDefault();
+            if (!fixed) remove();
+        };
+        button.onkeydown = e => {
+            if (!fixed && (e.key === 'Delete' || e.key === 'Backspace')) {
+                e.preventDefault();
+                remove();
+            }
+        };
+        parent.append(button);
+        this.cards.push({ button, badge, price, item, shield, id, fixed });
+    }
+
+    mountCatalog() {
+        for (const id of CATALOG) this.mountCard($('shop-list'), id);
+        for (const shield of SHIELDS) this.mountCard($('shop-armor'), null, shield);
+        for (let i = 0; i < MAX_SLOTS; i++) {
+            const slot = el('div', 'armory-slot');
+            const inspect = el('button', 'slot-item');
+            const name = el('strong', 'slot-name');
+            inspect.append(el('span', 'slot-number', String(i + 1)), name);
+            inspect.type = 'button';
+            inspect.onfocus = inspect.onclick = () => {
+                const id = this.draft[i];
+                if (id != null) this.inspect({ type: 'weapon', id });
+            };
+            const remove = el('button', 'slot-remove', '×');
+            remove.type = 'button';
+            remove.setAttribute('aria-label', i === 0 ? 'Remover arma primária' : 'Remover arma secundária');
+            remove.onclick = () => {
+                const id = this.draft[i];
+                if (id == null) return;
+                this.removeWeapon(id);
+                if (remove.hidden) this.cards.find(c => c.id === id)?.button.focus({ preventScroll: true });
+            };
+            slot.oncontextmenu = e => {
+                e.preventDefault();
+                if (!remove.hidden) remove.click();
+            };
+            slot.append(inspect, remove);
+            $('shop-equipment').append(slot);
+        }
+        this.mountCard($('shop-equipment'), KNIFE);
+        const clear = el('button', 'slot-remove', '×');
+        clear.id = 'clear-shield';
+        clear.type = 'button';
+        clear.setAttribute('aria-label', 'Remover escudo');
+        clear.onclick = () => {
+            const level = this.vest;
+            this.removeShield(level);
+            this.cards.find(c => c.shield?.level === level)?.button.focus({ preventScroll: true });
+        };
+        $('shop-armor').append(clear);
     }
 
     render() {
-        const cost = this.draft.reduce((n, i) => n + WEAPONS[i].cost, 0) + this.vest;
-        const emptyDraft = this.draft.length === 0;
-        $('shop-budget').textContent = this.free ? 'GRÁTIS' : `${BUDGET - cost} / ${BUDGET} CR`;
+        const cost = this.draft.reduce((sum, id) => sum + WEAPONS[id].cost, 0) + this.vest;
+        if (!this.cards.length) this.mountCatalog();
+        $('shop-budget').textContent = this.free ? 'Grátis' : (BUDGET - cost) + ' / ' + BUDGET + ' CR';
         const meter = $('shop-credit-meter');
-        meter.replaceChildren();
-        for (let i = 0; !this.free && i < BUDGET; i++)
-            meter.append(el('i', i < BUDGET - cost ? 'free' : 'spent'));
-
-        const list = $('shop-list');
-        list.replaceChildren();
-        for (const col of CATALOG_COLUMNS) {
-            const colEl = el('div', 'buy-category-col');
-            const head = el('div', 'buy-col-head');
-            head.append(el('span', '', col.title), el('small', '', col.sub));
-            colEl.append(head);
-
-            const stack = el('div', 'buy-col-cards');
-            for (const i of col.ids) {
-                const w = WEAPONS[i];
-                const isKnife = i === KNIFE;
-                const chosen = isKnife || this.draft.includes(i);
-                const slotIdx = this.draft.indexOf(i);
-                const repSlot = isKnife ? -1 : replacementSlot(this.draft, this.vest, i, this.free);
-                const canAppend = !isKnife && this.draft.length < MAX_SLOTS && (this.free || cost + w.cost <= BUDGET);
-                const denied = !chosen && !canAppend && repSlot < 0;
-
-                const b = el('button', 'shop-card' + (chosen ? ' chosen' : '') + (isKnife ? ' permanent-card' : ''));
-                b.type = 'button';
-                b.dataset.inspectWeapon = String(i);
-                b.setAttribute('aria-disabled', String(denied));
-                b.classList.toggle('denied', denied);
-                b.setAttribute('aria-pressed', String(chosen));
-
-                const cardTop = el('div', 'weapon-card-head');
-                const priceText = isKnife ? 'SEMPRE ATIVA' : this.free ? 'GRÁTIS' : `¤ ${w.cost} CR`;
-                cardTop.append(
-                    el('small', 'shop-price', priceText),
-                    el('small', 'weapon-slot-badge', isKnife ? `TECLA ${KNIFE_KEY}` : chosen ? `SLOT ${slotIdx + 1}` : denied ? 'SEM CR' : repSlot >= 0 ? `TROCA ${repSlot + 1}` : '')
-                );
-
-                const artWrap = el('div', 'shop-card-art');
-                artWrap.append(thumbnail(w));
-
-                const cardFoot = el('div', 'weapon-card-foot');
-                cardFoot.append(
-                    el('strong', 'shop-name', w.name),
-                    el('small', 'weapon-role', w.role)
-                );
-
-                b.append(cardTop, artWrap, cardFoot);
-                b.onpointerenter = () => this.inspect({ type: 'weapon', id: i });
-                b.onfocus = () => this.inspect({ type: 'weapon', id: i });
-                b.onclick = () => this.buyWeapon(i);
-                b.oncontextmenu = e => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    this.removeWeapon(i);
-                };
-                b.onkeydown = e => {
-                    if ((e.key === 'Delete' || e.key === 'Backspace') && chosen && !isKnife) {
-                        e.preventDefault();
-                        this.removeWeapon(i);
-                    }
-                };
-                stack.append(b);
-            }
-            colEl.append(stack);
-            list.append(colEl);
+        if (!meter.childElementCount) {
+            for (let i = 0; i < BUDGET; i++) meter.append(el('i'));
         }
-
-        const armorPanel = $('shop-armor');
-        if (armorPanel) {
-            armorPanel.replaceChildren();
-            for (const s of SHIELDS) {
-                const chosen = this.vest === s.level;
-                const denied = !chosen && !this.free && cost - this.vest + s.cost > BUDGET;
-                const b = el('button', 'shop-card shield-card' + (chosen ? ' chosen' : ''));
-                b.type = 'button';
-                b.dataset.inspectShield = String(s.level);
-                b.setAttribute('aria-disabled', String(denied));
-                b.classList.toggle('denied', denied);
-                b.setAttribute('aria-pressed', String(chosen));
-
-                const top = el('div', 'weapon-card-head');
-                top.append(
-                    el('small', 'shop-price', this.free ? 'GRÁTIS' : `¤ ${s.cost} CR`),
-                    el('small', 'weapon-slot-badge', chosen ? 'ATIVO' : `+${s.hp} HP`)
-                );
-                const art = el('div', 'shop-card-art');
-                art.append(shieldThumbnail(s.level));
-                const foot = el('div', 'weapon-card-foot');
-                foot.append(el('strong', 'shop-name', s.name), el('small', 'weapon-role', `+${s.hp} Pontos de escudo`));
-
-                b.append(top, art, foot);
-                b.onpointerenter = () => this.inspect({ type: 'armor', level: s.level });
-                b.onfocus = () => this.inspect({ type: 'armor', level: s.level });
-                b.onclick = () => this.buyShield(s.level);
-                b.oncontextmenu = e => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    this.removeShield(s.level);
-                };
-                b.onkeydown = e => {
-                    if ((e.key === 'Delete' || e.key === 'Backspace') && chosen) {
-                        e.preventDefault();
-                        this.removeShield(s.level);
-                    }
-                };
-                armorPanel.append(b);
-            }
-
-            const status = el('div', 'shield-status-pill' + (this.vest > 0 ? ' active' : ''));
-            status.append(
-                miniShieldBadge(this.vest),
-                el('span', '', this.vest === 2 ? 'Escudo Pesado equipado' : this.vest === 1 ? 'Escudo Leve equipado' : 'Sem escudo equipado')
-            );
-            if (this.vest > 0) {
-                const clearBtn = el('button', 'slot-remove', '×');
-                clearBtn.type = 'button';
-                clearBtn.setAttribute('aria-label', 'Remover escudo');
-                clearBtn.onclick = () => this.removeShield(this.vest);
-                status.append(clearBtn);
-            }
-            status.oncontextmenu = e => {
-                e.preventDefault();
-                e.stopPropagation();
-                if (this.vest > 0) this.removeShield(this.vest);
-            };
-            armorPanel.append(status);
+        meter.hidden = this.free;
+        Array.from(meter.children).forEach((tick, i) => tick.classList.toggle('free', i < BUDGET - cost));
+        for (const { button, price, badge, id, shield, fixed } of this.cards) {
+            const slot = this.draft.indexOf(id);
+            const chosen = shield ? this.vest === shield.level : slot >= 0;
+            const swap = shield || fixed ? -1 : replacementSlot(this.draft, this.vest, id, this.free);
+            const denied = !this.free && !chosen && !fixed && (shield ?
+                cost - this.vest + shield.cost > BUDGET : swap < 0 && cost + WEAPONS[id].cost > BUDGET);
+            button.classList.toggle('chosen', chosen);
+            button.classList.toggle('denied', denied);
+            button.setAttribute('aria-disabled', String(denied));
+            if (!fixed) button.setAttribute('aria-pressed', String(chosen));
+            price.textContent = fixed ? String(KNIFE_KEY) : this.free ? 'Grátis' : (shield || WEAPONS[id]).cost + ' CR';
+            if (!fixed) badge.textContent = denied ? 'Sem CR' : chosen ?
+                (shield ? 'Equipado' : '✓ ' + (slot + 1)) : swap >= 0 ? 'Troca ' + (swap + 1) : '';
         }
-
-        const slots = $('shop-equipment');
-        if (slots) {
-            slots.replaceChildren();
-            for (let i = 0; i <= MAX_SLOTS; i++) {
-                const permanent = i === MAX_SLOTS, id = permanent ? KNIFE : this.draft[i];
-                const row = el('div', 'shop-slot' + (permanent ? ' permanent' : '') + (id == null ? ' empty' : ''));
-                const top = el('div', 'slot-head');
-                top.append(
-                    el('small', '', permanent ? `${KNIFE_KEY} · CORPO A CORPO` : `${i + 1} · ARMA ${i === 0 ? 'PRIMÁRIA' : 'SECUNDÁRIA'}`),
-                    el('small', 'slot-cost', id == null ? 'LIVRE' : permanent ? 'FIXA' : this.free ? 'GRÁTIS' : `${WEAPONS[id].cost} CR`)
-                );
-                row.append(top);
-
-                if (id != null) {
-                    const main = el('div', 'slot-main');
-                    main.append(thumbnail(WEAPONS[id]), el('strong', '', WEAPONS[id].name));
-                    if (!permanent) {
-                        const remove = el('button', 'slot-remove', '×');
-                        remove.type = 'button';
-                        remove.title = 'Remover arma (Botão direito)';
-                        remove.setAttribute('aria-label', `Remover ${WEAPONS[id].name}`);
-                        remove.onclick = e => {
-                            e.stopPropagation();
-                            this.removeWeapon(id);
-                        };
-                        main.append(remove);
-                        row.oncontextmenu = e => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            this.removeWeapon(id);
-                        };
-                    }
-                    row.onclick = () => this.inspect({ type: 'weapon', id });
-                    row.append(main);
-                } else {
-                    row.append(el('p', 'slot-empty-label', emptyDraft && i === 0 ? 'Escolha ao menos 1 arma' : 'Clique esquerdo para equipar'));
-                }
-                slots.append(row);
-            }
-        }
-
+        const clear = $('clear-shield');
+        clear.hidden = !this.vest;
+        clear.dataset.level = String(this.vest);
+        const slots = $('shop-equipment').querySelectorAll('.armory-slot');
+        slots.forEach((slot, i) => {
+            const w = WEAPONS[this.draft[i]];
+            slot.classList.toggle('empty', !w);
+            slot.querySelector('.slot-item').disabled = !w;
+            slot.querySelector('.slot-name').textContent = w?.name || (!i ? 'Escolha uma arma' : 'Espaço livre');
+            slot.querySelector('.slot-remove').hidden = !w;
+        });
         this.syncInspectedHighlight();
-        this.renderInspector(false);
+        this.renderInspector();
         this.renderTeammates();
         this.setLocked(this.locked);
     }

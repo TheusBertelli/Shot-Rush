@@ -1,3 +1,4 @@
+import { guard, precisionStock, carbineStock, supportHandle, pumpStock, launcherTube } from './weapon-features.js';
 import { DetailPlan, MEDIUM, DISTANT } from './model-detail.js';
 import { ArsenalProfile, finish } from './arsenal-profile.js';
 import { WORLD_WEAPONS } from '../weapons/world-model.js';
@@ -73,7 +74,8 @@ class WorldProfile extends ArsenalProfile {
 }
 
 function swift({ body: b, insert: i, action: a }, spec, pivot) {
-    b.shoulder(.259,gunmetal);
+    carbineStock(b,.269);
+    guard(b,-.108,-.09,false);
     b.handle();
     b.shell([[.045,.039,-.035,.036],[.012,.055,-.053,.067],
         [-.225,.055,-.053,.067],[-.256,.058,-.048,.054],[-.38,.058,-.048,.054]],
@@ -83,10 +85,11 @@ function swift({ body: b, insert: i, action: a }, spec, pivot) {
     b.streaks(.058,-.27,-.024,4,.048,glint,.025,.012);
     b.nose(spec.tip,-.364,.025,gunmetal);
     b.block(steel,0,.074,-.136,.064,.017,.246);
-    b.block(amber,0,.073,-.329,.025,.045,.023);
-    i.drop([[-.035,.037,-.121,-.208],[-.21,.036,-.14,-.225],[-.228,.039,-.136,-.229]],
-        [slate,amber]);
-    i.streaks(.036,-.158,-.182,2,.081,graphite,.027,-.008);
+    b.block(graphite,0,.074,-.361,.034,.078,.024);
+    b.block(steel,0,.09,-.018,.038,.033,.038);
+    i.drop([[-.035,.029,-.13,-.199],[-.151,.029,-.147,-.216],[-.232,.028,-.18,-.244],
+        [-.247,.030,-.185,-.252]],[gunmetal,graphite,rubber]);
+    i.streaks(.029,-.164,-.165,2,.071,slate,.022,.013);
     a.tab(pivot.action);
 }
 
@@ -94,6 +97,9 @@ function dart({ body: b, insert: i, action: a }, spec) {
     b.shell([[.041,.034,-.022,.014],[.02,.045,-.044,.014],[-.165,.045,-.044,.014],
         [-.252,.038,-.027,.013]], [rubber,graphite,gunmetal]);
     b.drop([[-.02,.038,.046,-.05],[-.14,.04,.064,-.026]],[slate]);
+    guard(b,-.138,-.09,false);
+    b.block(steel,.044,0,-.058,.009,.012,.068);
+    b.block(graphite,0,.03,.042,.025,.045,.026);
     b.band(.025,[[-.192,.021],[spec.tip[2],.021]],[ink]);
     a.shell([[.037,.035,.005,.055],[.018,.044,.005,.074],
         [-.244,.044,.005,.074],[-.27,.035,.009,.06]], [rubber,cool,graphite]);
@@ -106,19 +112,20 @@ function dart({ body: b, insert: i, action: a }, spec) {
 }
 
 function glacier({ body: b, insert: i, action: a }, spec, pivot) {
-    b.shoulder(.296,moss,sage);
-    b.handle(moss);
-    b.shell([[.07,.046,-.068,.029],[.026,.056,-.079,.056],
-        [-.344,.056,-.079,.056],[-.412,.04,-.027,.053]], [moss,[moss,sage],graphite]);
+    precisionStock(b,.272,.047);
+    guard(b,-.098,-.106,false);
+    b.block(graphite,0,.019,-.119,.111,.082,.316);
+    b.block(gunmetal,0,.049,.155,.069,.029,.149);
     b.paint(.056,[[.011,.021],[-.027,-.042],[-.217,-.042],[-.168,.021]],graphite);
     b.mark(.057,-.081,-.009);
     b.streaks(.056,-.241,-.056,3,.048,ink,.028);
     b.nose(spec.tip,-.392,.026,graphite);
     for (const z of [-.114,-.282]) b.block(graphite,0,.082,z,.064,.068,.043);
-    b.band(.144,[[-.024,.038],[-.033,.052],[-.058,.052],[-.067,.052],
+    b.band(.144,[[-.024,.038],[-.039,.052],
         [-.102,.036],[-.285,.036],[-.341,.06],[-.398,.06],[-.411,.049]],
-        [ink,gunmetal,amber,slate,graphite,steel,graphite,ink]);
-    b.band(.144,[[-.023,.032],[-.412,.032]],[0x3c7083]);
+        [ink,gunmetal,graphite,steel,graphite,ink]);
+    b.block(graphite,0,.198,-.175,.042,.042,.046);
+    b.block(0x3c7083,0,.144,-.024,.045,.044,.004);
     i.drop([[-.051,.036,-.098,-.216],[-.141,.036,-.11,-.225],
         [-.157,.033,-.111,-.224]],[graphite,steel]);
     a.tab(pivot.action);
@@ -127,6 +134,10 @@ function glacier({ body: b, insert: i, action: a }, spec, pivot) {
 
 function bastion({ body: b, insert: i, action: a }, spec, pivot) {
     b.shoulder(.307);
+    supportHandle(b);
+    guard(b,-.084,-.104,false);
+    b.block(ink,0,.067,-.565,.03,.095,.034);
+    b.block(rubber,0,-.048,-.536,.067,.022,.197);
     b.handle();
     b.shell([[.047,.042,-.038,.034],[.007,.072,-.068,.086],
         [-.338,.072,-.068,.086],[-.39,.052,-.038,.059]], [steel,cool,dark]);
@@ -147,29 +158,22 @@ function bastion({ body: b, insert: i, action: a }, spec, pivot) {
 function ember({ body: b, insert: i }, spec) {
     b.handle();
     b.drop([[-.012,.036,-.357,-.43],[-.145,.033,-.341,-.417]],[graphite]);
-    b.band(.045,[[.086,.079],[.042,.079],[.023,.071],[-.064,.071],
-        [-.085,.082],[-.303,.082],[-.318,.073],[-.535,.073],[-.551,.084],
-        [-.573,.089],[-.61,.089],[spec.tip[2],.078]],
-        [graphite,amber,steel,gunmetal,slate,graphite,gunmetal,steel,copper,graphite,steel]);
-    b.shell([[-.069,.084,-.028,.099],[-.109,.09,-.05,.106],
-        [-.299,.09,-.05,.106],[-.34,.076,-.029,.086]], [graphite,dark,slate]);
-    b.mark(.09,-.158,.024);
-    b.streaks(.09,-.216,.002,3,.046,amber,.029,-.018);
-    b.block(graphite,.024,.128,-.20,.08,.065,.119);
-    b.block(amber,.024,.163,-.20,.055,.01,.083);
+    launcherTube(b, spec.tip[2], true);
+    guard(b,-.098,-.083,false);
+    b.block(graphite,0,-.015,-.386,.059,.074,.06);
     i.band(.045,[[.172,.042],[.151,.054],[.1,.054],[.041,.049]],[graphite,copper,steel]);
 }
 
 function rift({ body: b, insert: i, action: a }, spec) {
-    b.shoulder(.305,gunmetal);
-    b.handle();
+    pumpStock(b);
+    guard(b,-.102,-.1,false);
     b.shell([[.062,.034,-.031,.04],[.019,.051,-.062,.068],
         [-.264,.051,-.062,.068],[-.304,.046,-.043,.058]], [graphite,dark,steel]);
     b.mark(.051,-.079,.004);
     b.streaks(.051,-.134,-.024,3,.047,steel,.029,-.014);
     b.nose(spec.tip,-.286,.028,graphite);
     b.band(-.028,[[-.266,.024],[-.633,.024],[-.65,.02]],[slate,rubber]);
-    b.block(amber,0,.069,-.755,.024,.022,.024);
+    b.block(steel,0,.063,-.776,.016,.016,.021);
     a.shell([[-.306,.043,-.063,.015],[-.332,.061,-.079,.02],
         [-.528,.061,-.079,.02],[-.552,.048,-.067,.012]], [graphite,[copper,grain],graphite]);
     a.streaks(.061,-.367,-.051,5,.047,walnut,.032,-.016);
@@ -179,6 +183,9 @@ function rift({ body: b, insert: i, action: a }, spec) {
 function redwood({ body: b, insert: i, action: a, lower }, spec, pivot) {
     b.shoulder(.29,copper,grain);
     b.handle(walnut);
+    guard(b,-.096,-.098,false);
+    b.block(ink,0,.084,-.243,.039,.046,.053);
+    b.block(steel,0,.028,-.545,.011,.011,.148);
     b.shell([[.052,.034,-.033,.046],[.021,.051,-.058,.085],
         [-.248,.051,-.058,.085],[-.296,.044,-.04,.073]], [graphite,dark,steel]);
     b.paint(.051,[[-.007,.039],[-.037,-.029],[-.217,-.029],[-.185,.039]],gunmetal);
@@ -200,7 +207,11 @@ function redwood({ body: b, insert: i, action: a, lower }, spec, pivot) {
 }
 
 function radiance({ body: b, insert: i, action: a }, spec) {
-    b.shoulder(.289,pearl,glint);
+    b.block(pearl,0,.046,.155,.064,.039,.253);
+    b.block(graphite,0,-.036,.155,.058,.026,.247);
+    b.block(gunmetal,0,-.016,.267,.071,.131,.043);
+    guard(b,-.093,-.098,false);
+    b.block(slate,0,.101,-.082,.057,.039,.027);
     b.handle();
     b.shell([[.059,.038,-.036,.039],[.023,.055,-.06,.088],
         [-.244,.055,-.06,.088],[-.292,.046,-.041,.066]], [slate,[graphite,pearl],steel]);
@@ -225,7 +236,7 @@ function shard({ body: b }, spec) {
     b.streaks(.034,.033,-.014,4,.026,ink,.028,.006);
     // Two distinct planes on each side of the blade meet along a tapered ridge.
     const base = [[-.007,.029,-.124],[.007,.029,-.124],[.012,.002,-.124],[0,-.036,-.124],[-.012,.002,-.124]];
-    const bevel = [[-.004,.028,-.308],[.004,.028,-.308],[.008,.009,-.308],[0,-.022,-.308],[-.008,.009,-.308]];
+    const bevel = [[-.004,.023,-.328],[.004,.023,-.328],[.007,.001,-.328],[0,-.026,-.328],[-.007,.001,-.328]];
     const colors = [slate,steel,pearl,pearl,steel];
     for (let k = 0; k < 5; k++) {
         const next = (k+1) % 5;

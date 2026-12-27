@@ -607,7 +607,17 @@ Andar|Walk|Caminar
 Controle|Controller|Mando
 Conexão restabelecida. Clique em Continuar.|Reconnected. Click Resume.|Conexión restablecida. Pulsa Continuar.
 Clique em Continuar para capturar o mouse.|Click Resume to capture the mouse.|Pulsa Continuar para capturar el ratón.
+Escolha uma arma e pause a inspeção para conferir a empunhadura.|Choose a weapon and pause the inspection to check the grip.|Elige un arma y pausa la inspección para ver el agarre.
 Arsenal tático|Tactical armory|Arsenal táctico
+Trocas preservam munição e estatísticas.|Changes retain ammo and stats.|Los cambios conservan la munición y las estadísticas.
+Impacto|Impact|Impacto
+Dano por distância|Damage by distance|Daño por distancia
+Salva completa|Full burst|Descarga completa
+Sempre disponível no terceiro espaço. Não consome créditos.|Always available in slot three. Costs no credits.|Siempre disponible en el tercer espacio. No consume créditos.
+Remover arma primária|Remove primary weapon|Quitar arma principal
+Remover arma secundária|Remove secondary weapon|Quitar arma secundaria
+Escolha uma arma|Choose a weapon|Elige un arma
+Espaço livre|Empty slot|Espacio libre
 Atalhos do mouse|Mouse shortcuts|Atajos del ratón
 B. ESQ|LMB|CLIC IZQ.
 B. DIR|RMB|CLIC DER.

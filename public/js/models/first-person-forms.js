@@ -226,7 +226,7 @@ function addArticulatedDigit(g, joints, radii, upHint, plateColor = slate) {
         const basis = frame(a, b, upHint);
         rings.push(section(joints[i], basis, radii[i][0], radii[i][1], pent));
     }
-    // 4 rings -> 3 bands: armored proximal phalanx, PIP rubber flexion ring, closed distal phalanx.
+    // Four bands from the knuckle to a tapered, closed fingertip.
     // Facet 2 connects palmar corners (+U); facets 0 and 4 form the two-plane dorsal armor ridge (-U).
     tubeStrip(g, rings, (band, facet) => {
         if (band === 1) return rubber;
@@ -236,136 +236,80 @@ function addArticulatedDigit(g, joints, radii, upHint, plateColor = slate) {
     }, false, true);
 }
 
-// Closed tactical Vanguarda glove with articulated dorsal armor, dedicated palm pad,
-// dedicated 2-phalanx thumb volume and four closed articulated fingers.
+// Shells share the IK wrist seal, then diverge into a trigger grip, an open
+// fore-end cradle or a closed knife grip. All joints are baked at model load.
 function buildGlove(left = false, knife = false) {
     const g = new ProfileGeometry();
-    const s = left ? -1 : 1;
-    const ky = knife ? -.016 : 0;
-
-    // 1. Wrist seal & metacarpal glove shell aligned to CAMERA_ARM.wristY / wristZ.
-    const bodyCenters = knife ? [
-        [0, CAMERA_ARM.wristY - .004, CAMERA_ARM.wristZ + .012],
-        [0, -.024, .038],
-        [.004, -.010, -.014],
-        [.004, -.004, -.066]
-    ] : [
-        [0, CAMERA_ARM.wristY - .004, CAMERA_ARM.wristZ + .012],
-        [0, -.020, .042],
-        [s * .004, -.003, -.004],
-        [s * .005, .004, -.044]
+    const side = left ? -1 : 1;
+    const up = [0, 1, 0];
+    const axis = frame([0, 0, 0], [0, 0, -1], up);
+    const seal = [0, CAMERA_ARM.wristY, CAMERA_ARM.wristZ + .013];
+    const shell = [
+        section(seal, axis, .041, .039),
+        section([0, -.024, .053], axis, .042, .038),
+        section([side * .008, -.011, .019], axis, .041, .044),
+        section([side * .015, -.004, -.015], axis, .038, left || knife ? .034 : .044),
+        section([side * .020, -.004, left || knife ? -.071 : -.035], axis, .026, .033)
     ];
-    const bodySizes = knife ? [
-        [.044, .045],
-        [.045, .044],
-        [.045, .042],
-        [.040, .036]
-    ] : [
-        [.044, .045],
-        [.044, .043],
-        [.043, .041],
-        [.039, .035]
-    ];
-    const bodyBasis = frame(bodyCenters[0], bodyCenters[3], [0, 1, 0]);
-    const bodyRings = bodyCenters.map((c, i) => section(c, bodyBasis, bodySizes[i][0], bodySizes[i][1], oct));
-    tubeStrip(g, bodyRings, (band, facet) => {
-        if (band === 0) return rubber;
-        if (facet === 4) return palm;
-        if (facet === 0 || facet === 7 || facet === 1) return slate;
-        return graphite;
-    }, true, true);
+    tubeStrip(g, shell, (band, face) => {
+        if (!band) return rubber;
+        if (face === 4) return palm;
+        return face === (left ? 6 : 2) ? slate : graphite;
+    });
 
-    // 2. Dedicated palm grip pad volume (volume próprio de palma).
-    const px = knife ? -.004 : -s * .004;
-    applique(g, palm, rubber, [
-        [px - .027, .036, .026], [px + .027, .036, .026],
-        [px + .031, .041, -.016], [px + .023, .038, knife ? -.062 : -.038],
-        [px - .023, .038, knife ? -.062 : -.038], [px - .031, .041, -.016]
-    ], [0, .009, .001], .16);
-
-    // 3. Articulated dorsal armor plate + Vanguarda diagonal inset + steel knuckle bridge.
-    const zFront = knife ? -.050 : -.028;
+    // A shaped pad follows the back of the hand. Its two end facets sit inside
+    // the glove so the trim stays attached even when seen against the sky.
+    const pad = (x, y, z) => [side * x, y, z];
+    const end = left || knife ? -.053 : -.020;
     applique(g, graphite, rubber, [
-        [-.031, -.034 + ky, .030], [.031, -.034 + ky, .030],
-        [.035, -.027 + ky, zFront], [-.035, -.027 + ky, zFront]
-    ], [0, -.010, -.002], .15);
+        pad(.036, -.033, .047), pad(.038, .003, .038), pad(.047, .018, -.005),
+        pad(.044, .008, end), pad(.045, -.021, end), pad(.045, -.033, .002)
+    ], pad(.012, 0, 0), .09);
     applique(g, slate, steel, [
-        [-s * .025, -.043 + ky, .021], [s * .024, -.043 + ky, .009],
-        [s * .027, -.036 + ky, zFront + .008], [-s * .022, -.038 + ky, -.009]
-    ], [0, -.0045, -.001], .12);
-    applique(g, steel, graphite, [
-        [-.027, -.033 + ky, zFront + .004], [.027, -.033 + ky, zFront + .004],
-        [.027, -.030 + ky, zFront - .007], [-.027, -.030 + ky, zFront - .007]
-    ], [0, -.0045, -.001], .08);
+        pad(.046, -.019, .028), pad(.046, .001, .023),
+        pad(.054, .008, -.009), pad(.054, -.014, -.014)
+    ], pad(.004, 0, 0), .14);
+    applique(g, amber, graphite, [
+        pad(.039, -.026, .046), pad(.041, -.009, .042),
+        pad(.042, -.010, .035), pad(.041, -.027, .039)
+    ], pad(.004, 0, 0), .10);
 
-    // Radial camera-facing dorsal side shield so the thumb-web arch reads crisply in 1st person.
-    const rx = -s;
-    applique(g, slate, graphite, [
-        [rx * .038, -.016 + ky * .5, .028], [rx * .041, .016 + ky * .2, .020],
-        [rx * .040, .022 + ky * .2, knife ? -.044 : -.020], [rx * .036, -.012 + ky * .5, knife ? -.048 : -.026]
-    ], [rx * .006, .001, .001], .15);
-
-    // 4. Dedicated 2-phalanx closed articulated thumb volume (volume próprio de polegar).
-    const thumbJoints = knife ? [
-        [-.030, -.002, .014],
-        [-.043, .013, -.018],
-        [-.042, .020, -.048],
-        [-.027, .023, -.078]
+    const thumb = left ? [
+        [-.018, .008, .033], [-.030, .037, .006], [-.023, .059, -.019],
+        [-.012, .069, -.054], [-.007, .066, -.064]
+    ] : knife ? [
+        [-.017, .003, .010], [-.040, .020, -.011], [-.044, .041, -.039],
+        [-.032, .052, -.069], [-.023, .052, -.075]
     ] : [
-        [rx * .026, .008, .018],
-        [rx * .038, .020, -.005],
-        [rx * .038, .025, -.022],
-        [rx * .026, .028, -.053]
+        [-.016, .009, .039], [-.040, .033, .018], [-.052, .042, -.013],
+        [-.052, .042, -.049], [-.047, .038, -.057]
     ];
-    addArticulatedDigit(g, thumbJoints, knife ? [
-        [.018, .019], [.0175, .0185], [.016, .017], [.0115, .012]
-    ] : [
-        [.0165, .0175], [.0155, .0165], [.014, .015], [.010, .0105]
-    ], [0, 1, 0], steel);
+    addArticulatedDigit(g, thumb, [[.021,.021],[.018,.019],[.016,.016],
+        [.013,.014],[.009,.008]], up, slate);
 
-    // 5. Four closed articulated fingers with PIP rubber joints and ergonomic progression.
-    const fingerSpecs = [
-        { y: .023, reach: -.055, r: .0115 },
-        { y: .005, reach: -.059, r: .0118 },
-        { y: -.013, reach: -.055, r: .0112 },
-        { y: -.030, reach: -.048, r: .0104 }
-    ];
-    for (let i = 0; i < fingerSpecs.length; i++) {
-        const f = fingerSpecs[i];
-        if (knife) {
-            // Stagger index->little along the ribbed handle behind the crossguard,
-            // wrapping around +X and curling over the +Y spine into camera view.
-            const zSlot = -.080 + i * .020;
-            const joints = [
-                [.032, -.008, zSlot + .008],
-                [.042, .018, zSlot + .003],
-                [.028, .048, zSlot],
-                [-.006, .047, zSlot - .002]
-            ];
-            addArticulatedDigit(g, joints, [
-                [f.r * 1.05, f.r],
-                [f.r, f.r * .95],
-                [f.r * .95, f.r * .90],
-                [f.r * .78, f.r * .74]
-            ], [0, 0, -1], i === 0 ? steel : slate);
-            continue;
-        }
-        const fx = s * .037;
-        const inward = s * .015;
-        const joints = [
-            [fx * .86, f.y - .002, -.010],
-            [fx * 1.05, f.y + .001, -.026],
-            [fx - inward * .35, f.y + .005, -.039],
-            [fx - inward, f.y + .011, f.reach]
+    for (let i = 0; i < 4; i++) {
+        const r = [.0125,.013,.0118,.010][i];
+        const z = -.064 + .022 * i;
+        const y = .031 - .022 * i;
+        const tip = [.066,.074,.071,.061][i];
+        // Close the fingers around the axis of the actual grip. The support
+        // fingers cross below the barrel while the thumb rises on its left flank.
+        const joints = left ? [
+            [-.023,-.012,z], [.017,-.026,z], [tip-.009,-.022,z-.002],
+            [tip,.008,z-.004], [tip-.004,.018,z-.004]
+        ] : knife ? [
+            [.027,-.012,z], [.044,.014,z], [.035,.045,z-.003],
+            [.005,.059,z-.005], [-.011,.055,z-.005]
+        ] : i === 0 ? [
+            [.029,.023,-.013], [.031,.040,-.046], [.021,.051,-.077],
+            [-.001,.052,-.084], [-.012,.049,-.076]
+        ] : [
+            [.031,y,-.007], [.039,y,-.029], [.021,y+.002,-tip+.009],
+            [-.037,y+.003,-tip+.008], [-.051,y+.004,-tip+.034]
         ];
-        addArticulatedDigit(g, joints, [
-            [f.r, f.r * .95],
-            [f.r * .96, f.r * .90],
-            [f.r * .90, f.r * .85],
-            [f.r * .68, f.r * .66]
-        ], [0, 1, 0], i === 0 ? steel : slate);
+        addArticulatedDigit(g, joints, [[r*1.1,r],[r,r],[r*.95,r*.92],
+            [r*.87,r*.81],[r*.58,r*.56]], left || knife ? [0,0,-1] : up);
     }
-
     return g.build();
 }
 

@@ -1,1128 +1,822 @@
-/* ==========================================================================
-   Shot Rush 2.3.0 — Tactical Arsenal (3-Column) & Valorant-Inspired Settings
-   Ember Vector / Vanguarda Visual Identity (#12171E / #1B222C / #E99948)
-   ========================================================================== */
-
-/* --- 1. TACTICAL ARSENAL (#shop) --- */
+/* Ember Vector armory. Layout depends on room beside the sidebar, not screen width. */
+#shop:not(.inline-menu) {
+  padding: clamp(6px, 2vmin, 24px);
+  background: #070d15c9;
+}
 #shop .buy-window,
 .ev-shell #menu-section #shop.inline-menu .buy-window {
-  width: min(1240px, 96vw);
-  max-width: 100%;
-  height: auto;
-  min-height: min(610px, calc(100dvh - 36px));
-  max-height: min(88dvh, 770px);
-  margin: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: clamp(13px, 1.45vw, 18px);
-  background:
-    radial-gradient(circle at 50% 0%, rgba(233, 153, 72, 0.09), transparent 52%),
-    linear-gradient(180deg, #151b23 0%, #10151c 100%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-top: 2px solid #e99948;
-  border-radius: 6px;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.62);
-  color: #eef2f6;
+  --gap: clamp(8px, 1.45vmin, 16px);
+  --pad: clamp(12px, 2.4vmin, 24px);
+  --line: #ffffff1b;
+  --dim: #abb9c7;
+  --gold: #ffb369;
+  container: armory / inline-size;
   box-sizing: border-box;
+  width: min(100%, 1290px);
+  height: min(790px, 91dvh);
+  max-width: 100%;
+  max-height: 100%;
+  min-height: 0;
+  margin: auto;
+  padding: var(--pad);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: var(--gap);
+  background: linear-gradient(120deg,#19212b,#10161e 68%);
+  border: 1px solid #ffffff26;
+  border-radius: 8px;
+  box-shadow: 0 18px 62px #0007;
+  color: #f4f7fa;
+  font-family: Barlow, sans-serif;
+  font-variant-numeric: tabular-nums;
   overflow: hidden;
   user-select: none;
 }
-
-#shop .buy-window:has(.buy-body[data-team="false"]),
-.ev-shell #menu-section #shop.inline-menu .buy-window:has(.buy-body[data-team="false"]) {
-  width: min(1040px, 95vw);
+.ev-shell #menu-section #shop.inline-menu .buy-window {
+  height: min(780px, calc(100dvh - 118px));
+  box-shadow: none;
 }
-
-#shop .buy-header,
-.ev-shell #menu-section #shop.inline-menu .buy-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 0 0 10px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
-  flex-wrap: wrap;
+#shop .buy-window :where(div, section, button, strong, aside, p) {
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
 }
-
-#shop .buy-title-block .eyebrow {
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  color: #e99948;
-  margin-bottom: 2px;
-}
-
-#shop .buy-header h2 {
+#shop :is(h2,h3,h4,p) {
   margin: 0;
-  font-size: clamp(18px, 2.2vh, 24px);
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  line-height: 1.05;
-  color: #f6f8fa;
+  color: inherit;
+  line-height: 1.08;
+  letter-spacing: 0;
 }
-
-#shop .buy-header h2 span {
-  color: #e99948;
+#shop :is(h2,h3,h4,.item-name,.slot-name,#shop-budget) {
+  font-family: Rajdhani, Barlow, sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
 }
-
-#shop .buy-mouse-legend {
+#shop .buy-window small, #shop h4, #shop-team-badge {
+  font-size: clamp(10px, 1.04cqw, 13px);
+  letter-spacing: .075em;
+  text-transform: uppercase;
+  line-height: 1.15;
+  font-weight: 700;
+  color: var(--dim);
+}
+#shop .armory-top, #shop .armory-actions, #shop .mouse-pill, #shop .buy-mouse-legend,
+#shop .teammate-card, #shop .ally-shield, #shop .ally-gear {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--gap);
+}
+#shop .armory-top {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: var(--gap);
+}
+#shop .armory-title {
   margin-right: auto;
-  padding-left: 8px;
+  border-left: 3px solid var(--gold);
+  padding-left: var(--gap);
 }
-
+#shop #shop-context {
+  color: var(--gold);
+  display: block;
+}
+#shop h2, #shop h3 {
+  font-size: clamp(23px, 2.55cqw, 33px);
+  font-style: normal;
+}
 #shop .mouse-pill {
-  display: inline-flex;
-  align-items: center;
   gap: 5px;
-  padding: 4px 9px;
-  background: rgba(28, 36, 46, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 3px;
-  font-size: 11px;
-  color: #c8d2dc;
+  font: 500 13px Barlow, sans-serif;
+  color: #d0dae4;
 }
-
 #shop .mouse-pill svg {
-  width: 13px;
-  height: 17px;
-  flex: none;
-  color: #93a3b3;
+  width: 15px;
+  height: 20px;
 }
-
 #shop .mouse-pill b {
   font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  color: #f3f6f9;
+  color: var(--dim);
 }
-
 #shop .buy-credit {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 5px 12px;
-  background: linear-gradient(135deg, rgba(233, 153, 72, 0.14), rgba(22, 29, 37, 0.92));
-  border: 1px solid rgba(233, 153, 72, 0.38);
-  border-radius: 4px;
-}
-
-#shop .buy-credit small {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: #c6d0da;
-}
-
-#shop .buy-credit #shop-budget {
-  font-size: clamp(15px, 1.9vh, 20px);
-  font-weight: 800;
-  color: #ffbc6e;
-  letter-spacing: 0.03em;
-  font-variant-numeric: tabular-nums;
-}
-
-#shop .credit-meter {
-  display: flex;
-  gap: 3px;
-}
-
-#shop .credit-meter i {
-  width: 7px;
-  height: 14px;
-  display: block;
-  transform: skewX(-14deg);
-  border-radius: 1px;
-  transition: background-color 0.16s ease, box-shadow 0.16s ease;
-}
-
-#shop .credit-meter i.free {
-  background: #e99948;
-  box-shadow: 0 0 8px rgba(233, 153, 72, 0.45);
-}
-
-#shop .credit-meter i.spent {
-  background: rgba(255, 255, 255, 0.12);
-}
-
-/* 3-Column Body (collapses cleanly to 2 columns in FFA / Training) */
-#shop .buy-body,
-.ev-shell #menu-section #shop.inline-menu .buy-body {
+  padding: 0 var(--gap);
+  margin-left: var(--gap);
   display: grid;
-  grid-template-columns: minmax(168px, 192px) minmax(0, 1fr) minmax(244px, 276px);
-  gap: 9px;
-  min-height: 0;
-  flex: 1 1 auto;
-  overflow: hidden;
-  align-items: stretch;
-}
-
-#shop .buy-body[data-team="false"],
-.ev-shell #menu-section #shop.inline-menu .buy-body[data-team="false"] {
-  grid-template-columns: minmax(0, 1fr) minmax(268px, 316px);
-}
-
-#shop .buy-teammates[hidden] {
-  display: none !important;
-}
-
-#shop .buy-col-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px;
-  padding: 0 2px 5px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  margin-bottom: 6px;
-  min-width: 0;
-}
-
-#shop .buy-teammates .buy-col-head,
-#shop .buy-category-col .buy-col-head,
-#shop .buy-armor-col .buy-col-head {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1px;
-}
-
-#shop .buy-col-head span {
-  font-size: 10.5px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: #e6ecf2;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-#shop .buy-col-head small {
-  font-size: 8.5px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  color: #8f9eae;
-  text-transform: uppercase;
-  white-space: nowrap;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-#shop #shop-team-badge[data-team-color="blue"] {
-  color: #7cc6f8;
-}
-
-#shop #shop-team-badge[data-team-color="red"] {
-  color: #ff8c87;
-}
-
-/* Left Column: Teammates Preview */
-#shop .buy-teammates {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 0;
-  padding: 8px;
-  background: rgba(18, 24, 32, 0.82);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 4px;
-  overflow-y: auto;
-}
-
-#shop .teammate-list {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-
-#shop .teammate-card {
-  --ally-color: #68b8f0;
-  display: grid;
-  grid-template-columns: 38px minmax(0, 1fr);
-  gap: 6px;
-  align-items: center;
-  padding: 6px 7px;
-  background:
-    linear-gradient(110deg, color-mix(in srgb, var(--ally-color) 16%, transparent), transparent 70%),
-    rgba(27, 35, 45, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-left: 3px solid var(--ally-color);
-  border-radius: 4px;
-  transition: border-color 0.16s ease, transform 0.16s ease;
-}
-
-#shop .teammate-card.is-self {
-  border-color: rgba(233, 153, 72, 0.44);
-  border-left-color: #e99948;
-  background:
-    linear-gradient(110deg, rgba(233, 153, 72, 0.16), transparent 72%),
-    rgba(30, 38, 49, 0.95);
-}
-
-#shop .teammate-card.is-offline {
-  opacity: 0.55;
-}
-
-#shop .teammate-avatar {
-  width: 38px;
-  height: 46px;
-  display: grid;
-  place-items: end center;
-  background: rgba(11, 15, 21, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 3px;
-  overflow: hidden;
-}
-
-#shop .teammate-avatar svg {
-  width: 35px;
-  height: 43px;
-  display: block;
-}
-
-#shop .teammate-info {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
   gap: 5px;
+  background: none;
+  border: 0;
+  border-left: 1px solid var(--line);
 }
-
-#shop .teammate-head {
+#shop .buy-credit > div:first-child {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 4px;
-  min-width: 0;
-}
-
-#shop .teammate-name-wrap {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-}
-
-#shop .teammate-name {
-  font-size: 12px;
-  font-weight: 750;
-  color: #f2f5f8;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-#shop .ally-tag {
-  font-size: 9px;
-  font-weight: 800;
-  padding: 1px 4px;
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.1);
-  color: #b9c5d1;
-  letter-spacing: 0.05em;
-  flex: none;
-}
-
-#shop .ally-tag.self-tag {
-  background: rgba(233, 153, 72, 0.25);
-  color: #ffc57d;
-}
-
-#shop .ally-shield {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  font-size: 10px;
-  color: #7e8e9f;
-  flex: none;
-  font-variant-numeric: tabular-nums;
-}
-
-#shop .ally-shield.active[data-vest="1"] {
-  color: #7fd4ee;
-}
-
-#shop .ally-shield.active[data-vest="2"] {
-  color: #ffba6b;
-}
-
-#shop .ally-shield svg {
-  width: 13px;
-  height: 14px;
-}
-
-#shop .teammate-weapons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
-#shop .ally-weapon-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 5px;
-  background: rgba(13, 18, 24, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 3px;
-  min-width: 0;
-}
-
-#shop .ally-weapon-chip svg {
-  width: 30px;
-  height: 13px;
-  flex: none;
-}
-
-#shop .ally-weapon-chip b {
-  font-size: 10px;
-  font-weight: 700;
-  color: #cfd8e2;
-  letter-spacing: 0.03em;
-}
-
-/* Center Column: Categorized Arsenal + Shields + Loadout Strip */
-#shop .buy-catalog,
-.ev-shell #menu-section #shop.inline-menu .buy-catalog {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 8px;
-  min-width: 0;
-  min-height: 0;
-  padding: 9px 10px;
-  background: rgba(18, 24, 32, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 4px;
-  overflow-y: auto;
-}
-
-#shop .buy-columns {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(132px, 1fr);
   gap: 10px;
-  min-width: 0;
-  flex: 1 1 auto;
 }
-
-#shop .buy-weapon-cols {
+#shop #shop-budget {
+  font-size: clamp(17px, 1.85cqw, 24px);
+  white-space: nowrap;
+  line-height: 1;
+  color: var(--gold);
+}
+#shop #shop-credit-meter:not([hidden]) {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  min-width: 0;
-}
-
-#shop .buy-category-col,
-#shop .buy-armor-col {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-#shop .buy-col-cards,
-#shop #shop-armor {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  flex: 1 1 auto;
-}
-
-#shop .shop-card,
-.ev-shell #menu-section #shop.inline-menu .shop-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  flex: 1 1 0;
-  gap: 4px;
-  min-height: 106px;
-  padding: 8px 10px;
-  background:
-    linear-gradient(165deg, rgba(40, 50, 62, 0.55) 0%, rgba(22, 28, 36, 0.92) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  border-radius: 4px;
-  color: #edf2f7;
-  text-align: left;
-  cursor: pointer;
-  transition: transform 0.14s cubic-bezier(.22,1,.36,1), border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
-}
-
-#shop .shop-card:hover:not(.denied),
-#shop .shop-card.inspected {
-  border-color: rgba(233, 153, 72, 0.65);
-  background:
-    linear-gradient(165deg, rgba(60, 74, 90, 0.66) 0%, rgba(27, 35, 45, 0.96) 100%);
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.34);
-}
-
-#shop .shop-card.chosen {
-  border-color: #e99948;
-  background:
-    linear-gradient(145deg, rgba(233, 153, 72, 0.22) 0%, rgba(26, 35, 44, 0.96) 72%);
-  box-shadow: inset 0 0 0 1px rgba(233, 153, 72, 0.35), 0 6px 18px rgba(0, 0, 0, 0.32);
-}
-
-#shop .shop-card.permanent-card {
-  border-style: dashed;
-  border-color: rgba(159, 182, 201, 0.36);
-}
-
-#shop .shop-card.permanent-card.inspected {
-  border-style: solid;
-  border-color: #e99948;
-}
-
-#shop .shop-card.denied {
-  opacity: 0.46;
-  cursor: not-allowed;
-}
-
-#shop .weapon-card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  grid-template-columns: repeat(8, 1fr);
   gap: 3px;
-  width: 100%;
-  min-width: 0;
 }
-
-#shop .shop-price {
-  font-size: 9.5px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  color: #ffbe73;
-  font-variant-numeric: tabular-nums;
+#shop #shop-credit-meter i {
+  height: 4px;
+  background: #34404c;
+}
+#shop #shop-credit-meter .free {
+  background: var(--gold);
+}
+#shop :is(.armory-actions,.armory-top) button {
+  width: auto;
+  height: auto;
+  min-height: 38px;
+  padding: 8px clamp(10px, 1.6cqw, 22px);
+  border-radius: 4px;
+  font: 700 clamp(13px,1.3cqw,16px) Rajdhani, sans-serif;
+  line-height: 1.1;
+  text-transform: uppercase;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  letter-spacing: .025em;
 }
-
-#shop .weapon-slot-badge {
-  font-size: 8.5px;
-  font-weight: 800;
-  letter-spacing: 0.05em;
-  padding: 1px 4px;
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #b7c4d1;
-  white-space: nowrap;
-  flex: none;
+#shop #shop-confirm {
+  background: #ffae60;
+  color: #1c1813;
+  border: 1px solid #ffc487;
 }
-
-#shop .shop-card.chosen .weapon-slot-badge {
-  background: #e99948;
-  color: #141920;
+#shop #shop-confirm:hover:enabled {
+  background: #ffc687;
 }
-
-#shop .shop-card-art {
+#shop #shop-note {
+  flex: 1;
+  color: #c6d1dc;
+  font: 500 clamp(12px, 1.25cqw, 15px)/1.25 Barlow, sans-serif;
+  text-transform: none;
+}
+#shop .buy-body, .ev-shell #menu-section #shop.inline-menu .buy-body {
   display: grid;
-  place-items: center;
-  flex: 1 1 auto;
-  min-height: 48px;
-  width: 100%;
+  grid-template-columns: minmax(0, 1fr) 30%;
+  grid-auto-rows: minmax(360px, 1fr);
+  gap: var(--gap);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #596572 transparent;
+  padding: 0;
+  margin: 0;
 }
-
-#shop .shop-card .weapon-svg,
-.ev-shell #menu-section #shop.inline-menu .shop-card .weapon-svg {
-  width: min(100%, 144px);
-  height: 48px;
-  display: block;
-  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.45));
-  transition: transform 0.16s cubic-bezier(.22,1,.36,1);
-}
-
-#shop .shop-card:hover .weapon-svg,
-#shop .shop-card.inspected .weapon-svg {
-  transform: scale(1.04);
-}
-
-#shop .shield-card,
-.ev-shell #menu-section #shop.inline-menu .shield-card {
-  flex: 1 1 0;
-  min-height: 128px;
-}
-
-#shop .shield-card .shop-card-art {
-  min-height: 60px;
-}
-
-#shop .shield-card .shield-svg,
-.ev-shell #menu-section #shop.inline-menu .shield-card .shield-svg {
-  width: 108px;
-  height: 56px;
-  display: block;
-  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45));
-  transition: transform 0.16s ease;
-}
-
-#shop .shield-card:hover .shield-svg,
-#shop .shield-card.inspected .shield-svg {
-  transform: scale(1.05);
-}
-
-#shop .weapon-card-foot {
+#shop .armory-catalog {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 1px;
-  width: 100%;
-  min-width: 0;
+  gap: var(--gap);
 }
-
-#shop .shop-name {
-  width: 100%;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.025em;
-  line-height: 1.15;
-  color: #f4f7fa;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-#shop .weapon-role {
-  width: 100%;
-  font-size: 9.5px;
-  line-height: 1.15;
-  color: #96a5b4;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-#shop .shield-status-pill {
+#shop #shop-teammates:not([hidden]), #shop #shop-teammate-list {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 8px;
-  margin-top: auto;
-  background: rgba(14, 19, 26, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 4px;
-  font-size: 10.5px;
-  color: #9fb0c0;
+  gap: var(--gap);
 }
-
-#shop .shield-status-pill.active {
-  border-color: rgba(233, 153, 72, 0.42);
-  color: #eef3f8;
+#shop #shop-team-badge {
+  color: #88ceff;
 }
-
-#shop .shield-status-pill span:nth-child(2) {
-  flex: 1 1 auto;
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+#shop #shop-team-badge[data-team-color="red"] {
+  color: #ff9490;
 }
-
-/* Active Loadout Bottom Strip */
-#shop .buy-loadout-bar {
-  padding-top: 6px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+#shop #shop-teammate-list {
+  flex: 1;
 }
-
-#shop #shop-equipment {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-
-#shop .shop-slot {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 4px;
-  padding: 6px 9px;
-  min-height: 54px;
-  background: rgba(14, 19, 26, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-left: 2px solid #e99948;
-  border-radius: 4px;
-  cursor: pointer;
-}
-
-#shop .shop-slot.empty {
-  border-left-color: rgba(255, 255, 255, 0.18);
-  border-style: dashed;
-}
-
-#shop .shop-slot.permanent {
-  border-left-color: #7c95ad;
-}
-
-#shop .slot-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px;
-}
-
-#shop .slot-head small {
-  font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: 0.07em;
-  color: #93a3b3;
-}
-
-#shop .slot-head .slot-cost {
-  color: #ffbe73;
-}
-
-#shop .slot-main {
-  display: flex;
-  align-items: center;
+#shop .teammate-card {
+  border-left: 1px solid var(--line);
+  padding-left: var(--gap);
+  flex: 1;
+  font-size: clamp(12px,1.25cqw,16px);
   gap: 7px;
-  min-width: 0;
 }
-
-#shop .slot-main svg {
-  width: 52px;
-  height: 21px;
+#shop .teammate-avatar, #shop .teammate-avatar svg {
+  display: block;
+  height: 35px;
+  width: 32px;
   flex: none;
 }
-
-#shop .slot-main strong {
-  font-size: 12px;
-  font-weight: 750;
-  color: #f1f5f9;
-  white-space: nowrap;
+#shop .ally-name {
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
   margin-right: auto;
 }
-
-#shop .slot-empty-label {
-  margin: 2px 0 0;
-  font-size: 11px;
-  color: #7f8f9f;
-}
-
-#shop .slot-remove {
-  width: 22px;
-  height: 22px;
-  min-height: 22px;
-  padding: 0;
-  display: grid;
-  place-items: center;
-  border-radius: 3px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(239, 113, 109, 0.14);
-  color: #ff9c98;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1;
-  cursor: pointer;
-  flex: none;
-}
-
-#shop .slot-remove:hover {
-  background: rgba(239, 113, 109, 0.32);
-  border-color: #ef716d;
-  color: #fff;
-}
-
-/* Right Column: Weapon & Body-Part Damage Inspector */
-#shop .buy-inspector,
-.ev-shell #menu-section #shop.inline-menu .buy-inspector {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-  min-height: 0;
-  padding: 10px 11px;
-  background:
-    radial-gradient(circle at 80% 16%, rgba(233, 153, 72, 0.11), transparent 55%),
-    rgba(18, 24, 32, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 4px;
-  overflow-y: auto;
-}
-
-#shop .inspector-head {
-  display: flex;
-  flex-direction: column;
+#shop .ally-gear {
   gap: 3px;
 }
-
-#shop .inspector-tags {
+#shop .ally-gear img {
+  width: clamp(30px,4.5cqw,60px);
+  height: 28px;
+  filter: brightness(1.65);
+  object-fit: contain;
+}
+#shop .ally-shield {
+  gap: 3px;
+  color: var(--dim);
+  font-size: 12px;
+}
+#shop .ally-shield svg {
+  width: 15px;
+  height: 17px;
+}
+#shop .ally-shield.active {
+  color: var(--gold);
+}
+#shop .is-offline {
+  opacity: .55;
+}
+#shop #shop-list, #shop #shop-armor, #shop #shop-equipment {
+  display: grid;
+  gap: var(--gap);
+  overflow: visible;
+  max-height: none;
+  padding: 0;
+  margin: 0;
+  background: none;
+  border: 0;
+}
+#shop #shop-list {
+  flex: 1;
+  grid-template: repeat(2,minmax(0,1fr)) / repeat(4,minmax(0,1fr));
+}
+#shop #shop-armor {
+  position: relative;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  height: clamp(62px, 10dvh, 94px);
+  flex: none;
+}
+#shop #shop-equipment {
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  border-top: 1px solid var(--line);
+  padding-top: var(--gap);
+  flex: none;
+}
+#shop button:is(.armory-card,.slot-remove,.slot-item) {
+  position: relative;
+  margin: 0;
+  max-width: none;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  font: 600 13px/1.1 Barlow, sans-serif;
+  letter-spacing: 0;
+  box-shadow: none;
+  text-align: left;
+  text-transform: none;
+  transform: none;
+  color: inherit;
+  transition: border-color .12s, background-color .12s;
+}
+#shop .buy-window button::before, #shop .buy-window button::after {
+  content: none;
+}
+#shop button.armory-card {
+  display: grid;
+  grid-template: auto minmax(0,1fr) auto / 1fr auto;
+  gap: 3px;
+  background: radial-gradient(ellipse at 50% 48%, #53657877, transparent 72%), #202b38;
+  border: 1px solid #8da4b32e;
+  border-radius: 5px;
+  padding: clamp(7px,1cqw,14px);
+  overflow: hidden;
+  align-items: center;
+}
+#shop .item-name, #shop .slot-name {
+  font-size: clamp(15px,1.61cqw,22px);
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+  letter-spacing: .015em;
+}
+#shop .item-price, #shop .armor-value {
+  font-size: clamp(12px,1.25cqw,16px);
+  color: #ffbf7d;
+  font-weight: 700;
+}
+#shop .item-status {
+  font-size: clamp(10px,1.1cqw,13px);
+  color: #cad4e0;
+  min-height: 1em;
+  text-transform: uppercase;
+  justify-self: start;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+#shop .armory-card .armory-weapon, #shop .armory-hero > :is(img,svg) {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  grid-column: 1 / -1;
+  filter: drop-shadow(0 6px 5px #0005) brightness(1.21);
+  pointer-events: none;
+}
+#shop .armory-card:not(.blade-card) .armory-weapon {
+  transform: rotate(-8deg);
+}
+#shop .armory-card.chosen {
+  background-color: #463529;
+  border-color: #efa75e;
+  box-shadow: inset 0 -3px #efa75e;
+}
+/* Only announce the prospective swap on the item under examination. */
+#shop #shop-list button:not(.chosen,.inspected,:hover,:focus-visible) .item-status {
+  visibility: hidden;
+}
+#shop .chosen .item-status {
+  color: #ffbf78;
+}
+#shop .armory-card.denied {
+  color: #aeb8c5;
+}
+#shop .denied .item-status {
+  color: #ff9494;
+}
+#shop .denied img {
+  opacity: .65;
+}
+#shop button.armory-card:is(.inspected,:hover) {
+  border-color: #e4efff;
+  background-color: #334556;
+}
+#shop button.chosen:is(.inspected,:hover) {
+  background-color: #56412e;
+  border-color: #ffc788;
+}
+#shop .buy-window button:focus-visible {
+  outline: 2px solid #ffcc90;
+  outline-offset: -3px;
+}
+#shop #shop-armor .shield-card {
+  grid-template: 1fr 1fr / 23% minmax(0,1fr) auto;
+  column-gap: 8px;
+  background-image: linear-gradient(102deg,#597d9436,transparent 72%);
+}
+#shop #shop-armor .shield-card.chosen {
+  padding-right: 38px;
+}
+#shop .shield-card .shield-svg {
+  grid-area: 1 / 1 / 3 / 2;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  transform: scale(1.24);
+}
+#shop .shield-card .item-name {
+  grid-area: 1 / 2;
+  align-self: end;
+}
+#shop .shield-card .item-price {
+  grid-area: 1 / 3 / 3 / 4;
+}
+#shop .shield-card .armor-value {
+  grid-area: 2 / 2;
+  align-self: start;
+  color: #a6dafa;
+}
+#shop .shield-card .item-status {
+  grid-area: 2 / 2;
+  padding-left: 38px;
+  align-self: start;
+  line-height: 1.3;
+}
+#shop .armory-slot, #shop button.slot-item, #shop button.blade-card {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-
-#shop .inspector-pill {
-  font-size: 9.5px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  padding: 2px 6px;
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.09);
-  color: #c8d3de;
-}
-
-#shop .inspector-pill.equipped {
-  background: rgba(233, 153, 72, 0.24);
-  color: #ffc57d;
-  border: 1px solid rgba(233, 153, 72, 0.45);
-}
-
-#shop .inspector-cost {
-  margin-left: auto;
-  font-size: 11px;
-  font-weight: 800;
-  color: #ffbc6e;
-}
-
-#shop .inspector-title {
-  margin: 2px 0 0;
-  font-size: 19px;
-  font-weight: 850;
-  letter-spacing: 0.03em;
-  color: #f8fafc;
-}
-
-#shop .inspector-desc {
-  margin: 0;
-  font-size: 11.5px;
-  line-height: 1.32;
-  color: #a6b4c2;
-}
-
-#shop .inspector-stage {
-  display: grid;
-  place-items: center;
-  height: 80px;
-  padding: 6px 10px;
-  background:
-    linear-gradient(180deg, rgba(12, 16, 22, 0.72), rgba(22, 30, 39, 0.72));
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  gap: 8px;
+  padding: 0 8px;
+  height: clamp(44px,7.2dvh,69px);
+  border: 1px solid var(--line);
   border-radius: 4px;
+  background: #0f161f;
 }
-
-#shop .inspector-stage svg {
-  width: min(100%, 208px);
-  height: 66px;
-  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
+#shop button.slot-item {
+  padding: 0;
+  border: none;
+  background: none;
+  height: 100%;
 }
-
-#shop .inspector-stats {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 5px 7px;
-}
-
-#shop .inspector-stat {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+#shop .slot-number, #shop .blade-card .item-price {
+  color: var(--gold);
+  font-weight: 700;
+  background: #ffa85417;
   padding: 5px 7px;
-  background: rgba(13, 18, 24, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.07);
   border-radius: 3px;
 }
-
-#shop .inspector-stat small {
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: #8b9bab;
+#shop .blade-card .item-name {
+  order: 1;
 }
 
-#shop .inspector-stat strong {
-  font-size: 12px;
-  font-weight: 800;
-  color: #eef3f8;
-  font-variant-numeric: tabular-nums;
+#shop .blade-card img.armory-weapon {
+  width: 25%;
+  height: 70%;
+  filter: brightness(1.2);
 }
-
-#shop .stat-bar {
-  display: block;
-  height: 3px;
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 2px;
-  overflow: hidden;
-  position: relative;
+#shop .empty {
+  border-style: dashed;
 }
-
-#shop .stat-bar::after {
-  content: "";
+#shop button.slot-remove {
+  align-self: center;
+  width: 28px;
+  height: 30px;
+  flex: none;
+  text-align: center;
+  padding: 0;
+  color: #d1dfec;
+  background: #ffffff0c;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  font-size: 20px;
+}
+#shop button.slot-remove:hover {
+  color: #ff9696;
+  background: #f3737328;
+}
+#shop #clear-shield {
   position: absolute;
-  inset: 0 auto 0 0;
-  width: var(--fill, 50%);
-  background: linear-gradient(90deg, #e99948, #ffc778);
+  top: 50%;
+  transform: translateY(-50%);
+  right: 6px;
 }
-
-/* Body Silhouette & Regional Damage Matrix */
-#shop .damage-panel,
-#shop .shield-breakdown {
+#shop #clear-shield[data-level="1"] {
+  right: calc(50% + var(--gap) / 2 + 6px);
+}
+#shop #shop-inspector {
+  border-left: 1px solid var(--line);
+  padding: 4px 0 4px var(--pad);
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  margin-top: auto;
-  padding: 8px 9px;
-  background: rgba(12, 16, 22, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 4px;
+  gap: var(--gap);
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
-
-#shop .damage-layout {
-  display: grid;
-  grid-template-columns: 76px minmax(0, 1fr);
-  gap: 6px;
-  align-items: center;
+#shop .spec-title small {
+  color: var(--gold);
 }
-
-#shop .damage-dummy {
+#shop .armory-hero {
   display: grid;
   place-items: center;
+  grid-template-rows: minmax(0,1fr);
+  flex: 1 1 0;
+  min-height: 55px;
+  background: radial-gradient(ellipse,#52677c5e,transparent 72%),
+    repeating-linear-gradient(90deg,transparent 0 27px,#ffffff06 27px 28px),
+    repeating-linear-gradient(0deg,transparent 0 27px,#ffffff06 27px 28px);
 }
-
-#shop .dummy-svg {
-  width: 74px;
-  height: 132px;
-  display: block;
+#shop .armory-hero > :is(img,svg) {
+  width: 96%;
+  max-height: 196px;
 }
-
-#shop .dummy-zone path {
-  stroke-width: 1.5;
-  transition: fill 0.14s ease, filter 0.14s ease;
+#shop :is(.spec-grid,.damage-panel,.spec-title) {
+  flex: none;
 }
-
-#shop .dummy-zone line,
-#shop .dummy-zone circle {
-  stroke: rgba(255, 255, 255, 0.25);
-  fill: rgba(233, 153, 72, 0.75);
+#shop .spec-grid {
+  display: grid;
+  gap: 8px 12px;
+  grid-template-columns: repeat(2,minmax(0,1fr));
 }
-
-#shop .zone-head path {
-  fill: rgba(255, 173, 84, 0.42);
-  stroke: #ffbe6b;
+#shop .spec-pair {
+  display: grid;
+  gap: 3px;
+  border-left: 2px solid #536477;
+  padding-left: 8px;
 }
-
-#shop .zone-head .zone-visor {
-  fill: #fff3df;
-  stroke: none;
+#shop .spec-pair strong {
+  font-size: clamp(14px,1.42cqw,19px);
+  line-height: 1.1;
 }
-
-#shop .zone-torso path {
-  fill: rgba(233, 153, 72, 0.27);
-  stroke: #e99948;
+#shop .damage-panel {
+  border-top: 1px solid var(--line);
+  padding-top: var(--gap);
+  font-size: 12px;
 }
-
-#shop .zone-arm path {
-  fill: rgba(124, 149, 173, 0.26);
-  stroke: #89a5c0;
+#shop .damage-layout {
+  display: flex;
+  gap: 5px;
+  margin-top: 5px;
 }
-
-#shop .zone-leg path {
-  fill: rgba(91, 114, 136, 0.26);
-  stroke: #6f89a3;
+#shop .damage-dummy {
+  display: grid;
+  align-items: center;
+  width: 22%;
 }
-
-#shop .damage-dummy[data-active-zone="head"] .zone-head path,
-#shop .damage-dummy[data-active-zone="torso"] .zone-torso path,
-#shop .damage-dummy[data-active-zone="arm"] .zone-arm path,
-#shop .damage-dummy[data-active-zone="leg"] .zone-leg path {
-  fill: rgba(255, 189, 102, 0.72);
-  stroke: #fff0d6;
-  filter: drop-shadow(0 0 6px rgba(233, 153, 72, 0.65));
-}
-
-#shop .damage-table {
+#shop .damage-dummy svg {
   width: 100%;
-  border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
+  max-height: 126px;
 }
-
-#shop .damage-table th {
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 0.05em;
-  color: #8f9fae;
+#shop .dummy-zone {
+  fill: #96aec3;
+  stroke: #cdd9e2;
+}
+#shop .zone-head, #shop .dummy-zone circle {
+  fill: var(--gold);
+}
+#shop .zone-visor {
+  fill: #28374a;
+}
+#shop .damage-table {
+  flex: 1;
   text-align: right;
-  padding: 2px 4px 4px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-collapse: collapse;
+  font-size: clamp(12px,1.2cqw,16px);
+  line-height: 1.2;
 }
-
+#shop .damage-table :is(th,td) {
+  text-align: right;
+  padding: 3px;
+  border-bottom: 1px solid #ffffff0f;
+  white-space: nowrap;
+}
+#shop .damage-table th {
+  font-weight: 500;
+  font-size: .89em;
+  color: #c0cddb;
+}
 #shop .damage-table th:first-child {
   text-align: left;
 }
-
-#shop .damage-table td {
-  padding: 4px 4px;
-  font-size: 11.5px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-  text-align: right;
-  color: #dce4ec;
+#shop .damage-table tr:hover {
+  background: #e999481c;
 }
-
-#shop .damage-table tr:hover td {
-  background: rgba(233, 153, 72, 0.1);
-}
-
-#shop .damage-table td.zone-name {
-  text-align: left;
-  font-size: 11px;
+#shop .damage-table .lethal {
   font-weight: 700;
-  color: #b7c4d1;
+  color: var(--gold);
 }
-
-#shop .damage-table tr[data-zone="head"] td.zone-val {
-  color: #ffc67a;
-  font-weight: 800;
+#shop .damage-dummy[data-active-zone="head"] .zone-head,
+#shop .damage-dummy[data-active-zone="torso"] .zone-torso,
+#shop .damage-dummy[data-active-zone="arm"] .zone-arm,
+#shop .damage-dummy[data-active-zone="leg"] .zone-leg {
+  fill: #ff9845;
+  stroke: #ffe0be;
 }
-
-#shop .damage-table td.zone-val.lethal {
-  color: #ffad54;
-  font-weight: 850;
-}
-
-#shop .vital-preview-track {
-  display: flex;
-  height: 24px;
-  border-radius: 3px;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: #0d1218;
-}
-
-#shop .vital-preview-track i {
-  display: grid;
-  place-items: center;
-  font-style: normal;
-  font-size: 10.5px;
-  font-weight: 800;
-}
-
-#shop .vital-preview-track .vp-hp {
-  background: linear-gradient(90deg, #2d6a4f, #489f78);
-  color: #f2fbf6;
-}
-
-#shop .vital-preview-track .vp-armor {
-  background: linear-gradient(90deg, #cf8338, #f2aa58);
-  color: #161a20;
-}
-
-#shop .inspector-footnote {
-  font-size: 10px;
-  line-height: 1.25;
-  color: #8797a7;
-}
-
-#shop .buy-footer,
-.ev-shell #menu-section #shop.inline-menu .buy-footer {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding-top: 8px;
-  border-top: 1px solid rgba(255, 255, 255, 0.09);
-}
-
-#shop .buy-footer p {
-  margin: 0 auto 0 0;
+#shop .buy-window .spec-note {
+  display: inline-block;
+  margin-top: 7px;
+  text-transform: none;
+  letter-spacing: 0;
   font-size: 12px;
-  color: #b7c3cf;
+  color: var(--dim);
 }
-
-/* Arsenal Responsive Breakpoints */
-@media (max-height: 800px) {
-  #shop .buy-window,
+#shop .shield-compare {
+  margin-top: 12px;
+  color: var(--dim);
+}
+#shop .shield-compare.highlighted {
+  color: var(--gold);
+}
+#shop .shield-track {
+  display: flex;
+  background: #2b343f;
+  margin-top: 5px;
+}
+#shop .shield-track b {
+  padding-block: 6px;
+  color: #111922;
+  text-align: center;
+  width: 66.6667%;
+  background: #94c5df;
+}
+#shop .shield-track b + b {
+  background: var(--gold);
+}
+@container armory (max-width: 975px) {
+  #shop .mouse-pill b, #shop .damage-dummy {
+    display: none;
+  }
+  #shop .item-name, #shop .slot-name {
+    font-size: 14px;
+  }
+  #shop #shop-inspector {
+    padding-left: var(--gap);
+  }
+}
+@container armory (max-width: 840px) {
+  #shop .buy-mouse-legend, #shop .teammate-avatar, #shop .blade-card img.armory-weapon {
+    display: none;
+  }
+  #shop .buy-body, .ev-shell #menu-section #shop.inline-menu .buy-body {
+    grid-template-columns: minmax(0,1fr) 235px;
+  }
+  #shop button.armory-card:not(.shield-card,.blade-card) {
+    grid-template: auto minmax(0,1fr) auto / auto 1fr;
+  }
+  #shop .armory-card:not(.shield-card,.blade-card) .item-name {
+    grid-column: 1 / -1;
+  }
+  #shop .armory-card:not(.shield-card,.blade-card) .armory-weapon {
+    grid-row: 2;
+  }
+  #shop .armory-card:not(.shield-card,.blade-card) .item-price {
+    grid-area: 3 / 1;
+  }
+  #shop .armory-card:not(.shield-card,.blade-card) .item-status {
+    grid-area: 3 / 2;
+    justify-self: end;
+  }
+}
+@container armory (max-width: 730px) {
+  #shop .buy-body, .ev-shell #menu-section #shop.inline-menu .buy-body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  #shop .armory-catalog, #shop #shop-inspector {
+    flex: none;
+  }
+  #shop #shop-list {
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    grid-auto-rows: 108px;
+    grid-template-rows: none;
+  }
+  #shop #shop-inspector {
+    padding: 12px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  #shop .spec-grid {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+  }
+  #shop .armory-hero {
+    flex: none;
+    height: 128px;
+  }
+  #shop .damage-dummy {
+    display: block;
+    max-width: 66px;
+  }
+  #shop .buy-credit small, #shop .armory-top .keycap, #shop #shop-team-badge {
+    display: none;
+  }
+  #shop .armory-actions {
+    flex-wrap: wrap;
+  }
+  #shop #shop-note {
+    flex: 1 0 100%;
+  }
+  #shop .armory-actions button {
+    flex: 1 1 auto;
+    white-space: normal;
+    line-height: 1.12;
+  }
+}
+@container armory (max-width: 490px) {
+  #shop #shop-list {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+  #shop :is(#shop-armor,#shop-equipment) {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+  #shop #shop-armor .shield-card {
+    height: 60px;
+  }
+  #shop #shop-armor #clear-shield {
+    right: 6px;
+    top: 30px;
+  }
+  #shop #shop-armor #clear-shield[data-level="2"] {
+    top: calc(90px + var(--gap));
+  }
+  #shop #shop-teammate-list {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  #shop .spec-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+  #shop h2 {
+    font-size: 18px;
+  }
+  #shop .buy-credit {
+    border: none;
+    margin: 0;
+    padding: 0;
+  }
+  #shop :is(.armory-actions,.armory-top) button {
+    font-size: 12px;
+    padding-inline: 6px;
+  }
+}
+@media (max-height: 645px) {
+  #shop .buy-window, .ev-shell #menu-section #shop.inline-menu .buy-window {
+    --gap: 7px;
+    height: calc(100dvh - 22px);
+    padding: 10px;
+  }
+  #shop .spec-grid {
+    row-gap: 4px;
+  }
+  #shop .damage-table :is(th,td) {
+    padding-block: 2px;
+  }
+  #shop .damage-dummy svg {
+    max-height: 104px;
+  }
+  #shop #shop-inspector {
+    gap: 5px;
+  }
+}
+@media (max-height: 565px) {
+  #shop .buy-body .damage-dummy {
+    display: none;
+  }
+  #shop .spec-grid, #shop .spec-pair {
+    row-gap: 2px;
+  }
+  #shop .armory-hero {
+    min-height: 44px;
+  }
+  #shop .spec-title h3 {
+    font-size: 21px;
+  }
+  #shop .spec-pair strong, #shop .damage-table {
+    font-size: 12px;
+  }
+}
+/* On a narrow menu the navigation sits above the catalog. Reserve its
+   actual height, so only the catalog scrolls between header and actions. */
+@media (max-width: 760px) {
+  .screen.ev-shell.section-open:has(#shop.inline-menu) {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    min-height: 0;
+    padding-block: 0 8px;
+    gap: 8px;
+  }
+  .ev-shell:has(#shop.inline-menu) > .ev-sidebar {
+    margin-bottom: 0;
+    flex: none;
+  }
+  .ev-shell #menu-section:has(#shop.inline-menu) {
+    width: 100%;
+    min-height: 0;
+    margin: 0 auto;
+    flex: 1 1 0;
+  }
+  .ev-shell #menu-section #shop.inline-menu,
   .ev-shell #menu-section #shop.inline-menu .buy-window {
-    min-height: min(550px, calc(100dvh - 28px));
-    max-height: calc(100dvh - 22px);
-    gap: 6px;
-    padding: 10px 13px;
+    height: 100%;
   }
-  #shop .buy-header {
-    padding-bottom: 6px;
+}
+@media (max-width: 760px) and (max-height: 680px) {
+  .ev-shell:has(#shop.inline-menu) .wordmark {
+    display: none;
   }
-  #shop .shop-card,
-  .ev-shell #menu-section #shop.inline-menu .shop-card {
-    min-height: 88px;
-    padding: 6px 9px;
+  .ev-shell:has(#shop.inline-menu) .menu-nav {
+    display: flex;
+    flex-direction: row;
+    overflow: auto;
+    scrollbar-width: thin;
   }
-  #shop .shop-card-art {
-    min-height: 40px;
+  .ev-shell:has(#shop.inline-menu) .menu-nav > * {
+    flex: none;
+    width: auto;
+    white-space: nowrap;
   }
-  #shop .shop-card .weapon-svg,
-  .ev-shell #menu-section #shop.inline-menu .shop-card .weapon-svg {
-    height: 42px;
+}
+@media (min-width: 761px) and (max-height: 649px) {
+  .screen.ev-shell.section-open:has(#shop.inline-menu) {
+    padding-block: 8px;
   }
-  #shop .shield-card,
-  .ev-shell #menu-section #shop.inline-menu .shield-card {
-    min-height: 104px;
+  .ev-shell #menu-section:has(#shop.inline-menu) {
+    margin-block: 0;
   }
-  #shop .shield-card .shop-card-art {
-    min-height: 48px;
+  .ev-shell #menu-section #shop.inline-menu .buy-window {
+    height: calc(100dvh - 16px);
   }
-  #shop .shield-card .shield-svg,
-  .ev-shell #menu-section #shop.inline-menu .shield-card .shield-svg {
-    height: 48px;
+}
+@container armory (max-width: 320px) {
+  #shop .armory-title {
+    flex: 1;
   }
-  #shop .inspector-stage {
-    height: 62px;
+  #shop h2 {
+    font-size: 15px;
   }
-  #shop .inspector-stage svg {
-    height: 52px;
+  #shop #shop-budget {
+    font-size: 14px;
   }
-  #shop .dummy-svg {
-    height: 118px;
-    width: 66px;
+  #shop .buy-credit, #shop #shop-cancel {
+    flex: none;
   }
-  #shop .damage-layout {
-    grid-template-columns: 66px minmax(0, 1fr);
+  #shop #shop-note {
+    font-size: 11px;
   }
-  #shop .damage-table td {
-    padding: 3px 4px;
+  #shop .armory-actions button {
     font-size: 11px;
   }
 }
-
-@media (max-width: 1160px) {
-  #shop .buy-mouse-legend {
-    display: none;
-  }
-  #shop .buy-body,
-  .ev-shell #menu-section #shop.inline-menu .buy-body {
-    grid-template-columns: minmax(164px, 190px) minmax(0, 1fr) minmax(236px, 268px);
-  }
-  #shop .buy-columns {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  #shop #shop-armor {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  #shop .shield-status-pill {
-    grid-column: 1 / -1;
+@media (prefers-reduced-motion: reduce) {
+  #shop button.armory-card {
+    transition: none;
   }
 }
-
-@media (max-width: 900px) {
-  #shop .buy-window,
-  .ev-shell #menu-section #shop.inline-menu .buy-window {
-    max-height: none;
-    overflow-y: auto;
-  }
-  #shop .buy-body,
-  #shop .buy-body[data-team="false"],
-  .ev-shell #menu-section #shop.inline-menu .buy-body,
-  .ev-shell #menu-section #shop.inline-menu .buy-body[data-team="false"] {
-    grid-template-columns: minmax(0, 1fr);
-    overflow: visible;
-  }
-  #shop .buy-weapon-cols {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  #shop #shop-equipment {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.reduced-motion #shop button.armory-card {
+  transition: none;
 }
-
 
 /* --- 2. TACTICAL SETTINGS SCREEN (#settings — Image 4 Inspired) --- */
 #settings .panel.wide,
@@ -1553,19 +1247,9 @@ html[lang^="es"] #settings .mouse-grid label.check:has(input:checked)::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #shop .shop-card,
-  #shop .shop-card .weapon-svg,
-  #shop .shield-card .shield-svg,
   #settings .panel .settings-tabs button,
   #settings .panel .settings-tabs button::after {
     transition: none !important;
     transform: none !important;
   }
-}
-
-.reduced-motion #shop .shop-card,
-.reduced-motion #shop .shop-card .weapon-svg,
-.reduced-motion #shop .shield-card .shield-svg {
-  transition: none !important;
-  transform: none !important;
 }

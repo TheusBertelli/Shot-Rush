@@ -1,5 +1,12 @@
 # Shot Rush
 
+## 2.4.0 — 27 de dezembro de 2026
+
+- Arsenal com oito cartões de compra, imagens dos modelos 3D, dois escudos e uma faixa para o equipamento atual. A faca fica no terceiro espaço. O painel de aliados omite o próprio jogador.
+- Revisão das silhuetas, acabamentos e empunhaduras em primeira e terceira pessoa. Novas luvas para gatilho, apoio e faca. A inspeção tem duas poses por item e respeita a redução de movimento.
+- Ajustes de ombros, colete, quadril e botas. A altura e as regiões de dano permanecem iguais.
+- Nuvens por ambiente, sol nas arenas diurnas e lua com estrelas nos cenários noturnos. O céu usa a textura panorâmica existente.
+
 ## 2.3.2 — 27 de dezembro de 2026
 
 - Revisão anatômica dos operadores em terceira pessoa e recalibração da cinemática inversa e empunhadura das nove armas (`pistol`, `smg`, `rifle`, `laser`, `shotgun`, `sniper`, `lmg`, `launcher` sobre o ombro e `knife` unilateral com guarda tática), eliminando ombros desproporcionais, torções de pulso e braços atravessando o tronco.

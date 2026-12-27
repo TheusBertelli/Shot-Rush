@@ -1,16 +1,18 @@
-# Shot Rush 2.3.2
+# Shot Rush 2.4.0
 
 **Estagiario da Silva**
 
-## Anatomia 3P, empunhaduras, arsenal em tempo real, regras de Duelo e locuções literais
+## Arsenal, operadores e céu das arenas
 
-- Operadores em terceira pessoa com proporções atléticas revisadas e novas poses de empunhadura sem torção para todas as nove armas (incluindo bazuca apoiada sobre o ombro e faca em guarda tática unilateral), além de animação completa de morte no modo Duelo.
-- Transições suaves na seleção de mapas, proporções corrigidas no menu de arsenal (2 e 3 colunas), arsenal em tempo real sem pausar a partida e fechamento direto sem acionar o menu de pausa.
-- Duelo competitivo no Solo e na LAN com economia balanceada de `8 créditos`, compra restrita aos 8 segundos de preparação, sem restauração de munição por abate e locuções humanas `CC0 1.0` que pronunciam literalmente **"Victory"** e **"Defeat"**.
+Abra o arsenal com **B**. Passe o ponteiro sobre uma arma ou selecione o cartão com o teclado para conferir dano, alcance e recarga. A indicação de troca mostra qual espaço será substituído. A compra continua no botão esquerdo e a remoção no direito. Também é possível remover pelo **×** ou com **Delete** no cartão.
+
+Use **F** durante a partida para ver a nova inspeção. Cada uma das oito armas e a faca tem uma silhueta própria nas duas perspectivas. A Helios L-1 mantém o desenho de arma de energia. As luvas acompanham o gatilho, o apoio dianteiro e o cabo da faca.
+
+Os operadores receberam ajustes no volume das roupas e das botas. Os mapas ganharam nuvens e iluminação celeste orientada pela luz de cada arena. As regras, os preços, o dano e as áreas de acerto foram preservados.
 
 ## Atualização do código-fonte
 
-Feche o jogo e pare o servidor. Extraia o conteúdo de `Shot-Rush-2.3.2-PATCH.zip` na raiz atual do projeto, ao lado de `package.json`, substituindo os arquivos. Reinicie o servidor e recarregue todos os clientes. O patch atualiza o código-fonte. Para jogar no aplicativo Windows, gere uma nova compilação. Consulte o [relatório de validação](docs/releases/2.3.2.md).
+Feche o jogo e pare o servidor. Extraia o conteúdo de `Shot-Rush-2.4.0-PATCH.zip` na raiz do projeto 2.3.2, ao lado de `package.json`, substituindo os arquivos. Nenhuma exclusão manual é necessária. Reinicie o servidor e recarregue todos os clientes. O patch atualiza o código-fonte. Para jogar no aplicativo Windows, gere uma nova compilação. Consulte o [relatório de validação](docs/releases/2.4.0.md).
 
 ## Downloads
 

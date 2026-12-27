@@ -300,7 +300,7 @@ export class AudioManager extends ProceduralAudio {
         });
         root.addEventListener('click', e => {
             const b = target(e);
-            if (!b || b.disabled || b.matches('.game-select,.game-color,.game-option,.game-color-chip,.game-dialog button,.game-popup button,.shop-card,.slot-remove,#shop-armor button'))
+            if (!b || b.disabled || b.matches('.game-select,.game-color,.game-option,.game-color-chip,.game-dialog button,.game-popup button,.shop-card,.armory-card,.slot-remove,#shop-armor button,#shop-default'))
                 return;
             this.ui(b.matches('.ev-sidebar a,.ev-sidebar button,[data-settings-tab],[data-room-panel]') ? 'tab' : 'click');
         }, true);
@@ -333,7 +333,7 @@ export class AudioManager extends ProceduralAudio {
         const ticket = this.boardLoad = new AbortController();
         const key = this.boardKey = 'board-' + outcome;
         try {
-            const response = await fetch('./music/' + key + '.wav?v=2.3.2', { signal: ticket.signal });
+            const response = await fetch('./music/' + key + '.wav?v=2.4.0', { signal: ticket.signal });
             if (!response.ok) return;
             const buffer = await decodeSample(this.ctx, await response.arrayBuffer());
             if (this.boardLoad !== ticket || this.menu) return;

@@ -52,8 +52,8 @@ function bands(g, rings, colors, caps = true) {
 // Lateral envelopes for the two rigs, applied to every fitted component
 // before flat normals and LOD buffers are built. Keep Z, sights and tips fixed.
 const widths = {
-    smg: [.91, .93], pistol: [.87, .90], sniper: [.965, .95], lmg: [.96, .95],
-    launcher: [.985, .98], shotgun: [.92, .94], rifle: [.93, .94], laser: [.945, .95], knife: [.96, .95]
+    smg: [.755, .72], pistol: [.71, .72], sniper: [.91, .87], lmg: [.86, .84],
+    launcher: [.96, .94], shotgun: [.78, .76], rifle: [.78, .77], laser: [.87, .96], knife: [.89, .85]
 };
 export class ArsenalProfile extends ProfileGeometry {
     fit(kind, world = false) {

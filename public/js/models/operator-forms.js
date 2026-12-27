@@ -106,7 +106,7 @@ function vest(g, { accent, shirt, panel, band }) {
         ring(-.267,.168,.12,oct),ring(-.117,.186,.132,oct),
         ring(.195,.226,.136,oct),ring(.292,.148,.104,oct)
     ], [rubber,shirt,shirt], false);
-    strip(g, [ring(.22,.152,.128),ring(.35,.11,.102)], [slate], false);
+    strip(g, [ring(.22,.157,.128),ring(.339,.10,.098)], [slate], false);
     const chest = [[-.106,.158],[.106,.158],[.184,.042],[.162,-.106],[.088,-.156],[-.088,-.156],[-.162,-.106],[-.184,.042]];
     g.panel(plate, chest.map(([x,y]) => [x,y,-.154]), [0,0,.082]);
     graphic(g, panel, [[-.098,.142],[.098,.142],[.174,.036],[.152,-.098],[-.174,.03]], -.157);
@@ -139,16 +139,16 @@ function arm(emit, index, { accent, shirt, band }) {
     const u = OPERATOR_ARM.upper / 2, l = OPERATOR_ARM.lower / 2, s = index === 0 ? -1 : 1;
     emit(v => v.arms[index].upper, g => {
         const sleeve = [
-            ring(-u-.024,.044,.047), ring(-u+.012,.065,.07),ring(-u+.092,.06,.064),
-            ring(-u+.118,.058,.062),ring(u+.016,.048,.05)
+            ring(-u-.030,.052,.054), ring(-u+.012,.076,.078),ring(-u+.092,.069,.07),
+            ring(-u+.118,.063,.066),ring(u+.016,.049,.053)
         ];
         strip(g, sleeve, [accent,accent,plate,shirt], true, true,
             [sleeve[0],sleeve[1],sleeve[3],sleeve[4]]);
     });
     emit(v => v.arms[index].lower, g => {
         const cuff = [
-            ring(-l-.016,.044,.046),ring(-l+.048,.052,.055),
-            ring(.078,.045,.047),ring(.118,.042,.044),ring(l+.01,.038,.04)
+            ring(-l-.016,.044,.046),ring(-l+.048,.056,.059),
+            ring(.078,.044,.046),ring(.118,.042,.044),ring(l+.01,.038,.04)
         ];
         strip(g, cuff, [rubber,slate,band,rubber], true, true,
             [cuff[0],cuff[1],cuff[4]]);
@@ -180,20 +180,20 @@ function leg(emit, index, { accent, band }) {
         graphic(g, band, [[-.037,.016],[.037,.016],[.031,.003],[-.031,.003]], -.101);
     });
     emit(v => v.legs[index].ankle, g => {
-        strip(g, [ring(-.065,.075,.128,hex,-.048), ring(-.035,.078,.13,hex,-.048),
-            ring(.009,.074,.122,hex,-.045), ring(.111,.066,.07,hex,0)],
+        strip(g, [ring(-.065,.069,.125,hex,-.048), ring(-.035,.071,.126,hex,-.048),
+            ring(.009,.066,.119,hex,-.045), ring(.111,.062,.068,hex,0)],
         [shadow,plate,rubber]);
-        graphic(g, slate, [[-.041,.068],[.041,.068],[.043,.029],[-.043,.029]], (x,y) => -.182 + y);
+        graphic(g, slate, [[-.041,.068],[.041,.068],[.043,.029],[-.043,.029]], (x,y) => -.179 + y);
     });
 }
 
 export function operatorForms(palette, emit) {
     emit(v => v.helmet, g => helmet(g, palette), [.82, .905, .875]);
     emit(v => v.neck, g => strip(g, [ring(-.119,.076,.08),ring(.116,.072,.076)], [rubber], false, false));
-    emit(v => v.shell, g => vest(g, palette), [.88, 1, .96]);
-    emit(v => v.hips, g => strip(g, [ring(-.078,.138,.094),ring(.046,.168,.118)], [pants]));
+    emit(v => v.shell, g => vest(g, palette), [.956, 1, .96]);
+    emit(v => v.hips, g => strip(g, [ring(-.078,.145,.101),ring(.046,.175,.121)], [pants]));
     emit(v => v.belt, g => {
-        strip(g, [ring(-.03,.176,.128),ring(.03,.176,.128)], [rubber], false);
+        strip(g, [ring(-.03,.181,.128),ring(.03,.181,.128)], [rubber], false);
         graphic(g, steel, [[-.046,.027],[.046,.027],[.046,-.026],[-.046,-.026]], -.136);
         graphic(g, plate, [[-.028,.015],[.028,.015],[.028,-.014],[-.028,-.014]], -.138);
     });

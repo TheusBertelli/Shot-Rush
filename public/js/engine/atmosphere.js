@@ -1,15 +1,16 @@
+import { cloudPanorama } from './sky-clouds.js';
 import { NIGHT, DAY_PROFILES } from './night-light.js';
 // sRGB art colors; lighting values are deliberately conservative. No atmospheric pass.
 export const ATMOSPHERES = Object.freeze({
-    industrial: { name: 'Fundição · luz quente', colors: ['#45677f', '#bbc9ce', '#d4c3a5', '#69716e'], ambientColor: 0xd2dbe3, contact: .10, roof: .18 },
-    desert: { name: 'Oasis · sol seco', colors: ['#6e99b2', '#dfccb0', '#edcc99', '#a99a83'], ambientColor: 0xe6d6bb, contact: .11, roof: .17 },
-    neon: { name: 'Metro · noite fria / âmbar', colors: ['#18253d', '#687d98', '#897c80', '#343e4c'], ambientColor: 0xbacbe3, contact: .08, roof: .12 },
-    arctic: { name: 'Outpost · céu polar', colors: ['#819fb8', '#d8e7ed', '#e4ebef', '#a5b8c4'], ambientColor: 0xd3e6f5, contact: .08, roof: .14 },
-    modern: { name: 'Courtyard · dia suave', colors: ['#6c94b0', '#d3dce0', '#e6d6bf', '#929b92'], ambientColor: 0xe3e2d8, contact: .09, roof: .16 },
-    yard: { name: 'Industrial Zone · luz de pátio', colors: ['#6e8ea4', '#c5d0d1', '#e0caa6', '#777c73'], ambientColor: 0xd9ddd6, contact: .10, roof: .18 },
-    maze: { name: 'Maze · luz neutra', colors: ['#7891a3', '#c5d0d2', '#d9c2a8', '#7b746a'], ambientColor: 0xd8dce0, contact: .09, roof: .14 },
-    compound: { name: 'Compound · luz natural', colors: ['#648aa5', '#c0ced6', '#dfd0b6', '#7e8277'], ambientColor: 0xdce2d3, contact: .10, roof: .17 },
-    forge: { name: 'Resoforge · calor industrial', colors: ['#65788d', '#c9bca6', '#ebbc88', '#605a54'], ambientColor: 0xdaccc0, contact: .10, roof: .18 },
+    industrial: { name: 'Fundição · luz quente', colors: ['#355777', '#bbc9ce', '#d4c3a5', '#69716e'], ambientColor: 0xd2dbe3, contact: .10, roof: .18 },
+    desert: { name: 'Oasis · sol seco', colors: ['#407eaf', '#dfccb0', '#edcc99', '#a99a83'], ambientColor: 0xe6d6bb, contact: .11, roof: .17 },
+    neon: { name: 'Metro · noite fria / âmbar', colors: ['#0b1633', '#4e6588', '#897c80', '#343e4c'], ambientColor: 0xbacbe3, contact: .08, roof: .12 },
+    arctic: { name: 'Outpost · céu polar', colors: ['#4a799e', '#d8e7ed', '#e4ebef', '#a5b8c4'], ambientColor: 0xd3e6f5, contact: .08, roof: .14 },
+    modern: { name: 'Courtyard · dia suave', colors: ['#376b9f', '#d3dce0', '#e6d6bf', '#929b92'], ambientColor: 0xe3e2d8, contact: .09, roof: .16 },
+    yard: { name: 'Industrial Zone · luz de pátio', colors: ['#3c6a93', '#c5d0d1', '#e0caa6', '#777c73'], ambientColor: 0xd9ddd6, contact: .10, roof: .18 },
+    maze: { name: 'Maze · luz neutra', colors: ['#446780', '#c5d0d2', '#d9c2a8', '#7b746a'], ambientColor: 0xd8dce0, contact: .09, roof: .14 },
+    compound: { name: 'Compound · luz natural', colors: ['#326998', '#c0ced6', '#dfd0b6', '#7e8277'], ambientColor: 0xdce2d3, contact: .10, roof: .17 },
+    forge: { name: 'Resoforge · calor industrial', colors: ['#515f7f', '#c9bca6', '#ebbc88', '#605a54'], ambientColor: 0xdaccc0, contact: .10, roof: .18 },
 });
 export function arenaAtmosphere(map) {
     const night = map.theme === 'neon', art = ATMOSPHERES[map.theme] ?? ATMOSPHERES.industrial, light = night ? NIGHT : DAY_PROFILES[map.theme] ?? DAY_PROFILES.industrial;
@@ -36,12 +37,13 @@ export function paintSky(ctx, width, height, p) {
         if (cx + r < 0 || cx - r > width)
             continue;
         const glow = ctx.createRadialGradient(cx, y, 0, cx, y, r);
-        glow.addColorStop(0, p.night ? 'rgba(211,228,255,.48)' : 'rgba(255,241,205,.84)');
-        glow.addColorStop(.18, p.night ? 'rgba(186,210,255,.18)' : 'rgba(255,234,193,.55)');
+        glow.addColorStop(0, p.night ? 'rgba(211,228,255,.48)' : 'rgba(255,232,175,.52)');
+        glow.addColorStop(.18, p.night ? 'rgba(186,210,255,.18)' : 'rgba(255,230,182,.33)');
         glow.addColorStop(1, 'rgba(255,222,177,0)');
         ctx.fillStyle = glow;
         ctx.fillRect(0, 0, width, height);
     }
+    if (ctx.getImageData && ctx.putImageData) cloudPanorama(ctx, width, height, p);
     if (ctx.beginPath && ctx.closePath && ctx.fill) paintHorizon(ctx, width, height, p);
 }
 

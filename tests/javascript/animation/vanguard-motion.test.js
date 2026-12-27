@@ -245,3 +245,27 @@ test('2.1 world impulse sets fall direction regardless of actor facing and reach
         }
     }
 });
+
+test('inspection reduces both the wrist turn and blade tilt, and releases on aim', () => {
+    const normal = new ViewModel(), reduced = new ViewModel();
+    for (const [i, weapon] of WEAPONS.entries()) {
+        const a = state(i);
+        for (const view of [normal, reduced]) {
+            const step = aim => view.update(dt, a, still, aim, 0, 0, 0, view === reduced);
+            step(false);
+            view.inspect();
+            for (let frame = 0; frame < 99; frame++) step(false);
+            assert.equal(view.choreography.state, 'inspect');
+        }
+        const full = normal.models[i], small = reduced.models[i];
+        assert.ok(Math.abs(small.rootBlend[5]) < Math.abs(full.rootBlend[5]) * .6, weapon.id);
+        if (weapon.kind === 'knife')
+            assert.ok(Math.abs(small.tool.rotation.y - .52) < Math.abs(full.tool.rotation.y - .52) * .6);
+        for (const view of [normal, reduced]) {
+            for (let frame = 0; frame < 21; frame++)
+                view.update(dt, a, still, true, 0, 0, 0, view === reduced);
+            assert.equal(view.inspectLeft, 0);
+            assert.ok(view.models[i].rootBlend.every(x => Math.abs(x) < 1e-6));
+        }
+    }
+});

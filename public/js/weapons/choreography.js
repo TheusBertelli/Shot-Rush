@@ -35,6 +35,46 @@ const profiles = {
     launcher: { root: [.035, .035, -.13, .12, .12, -.20], mag: [-.065, -.04, .25, .12, .25, -.12], grip: [-.06, -.04, .025], timing: [.12, .24, .46, .58, .76, .85], inspect: [-.035, .075, -.15, .12, -.28, -.51], kick: [.105, .20], equip: [.06, -.18, -.02, .30, .12, .10] },
     knife: { root: zero, mag: zero, grip: [0, 0, 0], timing: [.1, .2, .4, .55, .73, .83], inspect: [-.14, .15, -.12, -.22, .63, 1.0], kick: [0, 0], equip: [.10, -.20, .08, .75, -.40, .70] }
 };
+// First pause frames the broad face. Second pause rotates the hardware into
+// the light. Travel and delay depend on both length and center of mass.
+const inspection = {
+    //          settle   x       y      z     pitch   yaw    roll    return roll
+    pistol:     [.28,  -.174,  .182,  .013,    .15,   1.23,  -.73,    .74],
+    smg:        [.31,  -.157,  .175, -.075,    .19,   1.14,  -.57,    .55],
+    rifle:      [.34,  -.127,  .162, -.110,    .25,   1.12,  -.63,    .59],
+    laser:      [.30,  -.115,  .155, -.107,    .14,   1.17,  -.72,    .68],
+    shotgun:    [.33,  -.125,  .155, -.120,    .20,   1.10,  -.53,    .44],
+    sniper:     [.37,  -.085,  .144, -.142,    .16,   1.03,  -.52,    .39],
+    lmg:        [.38,  -.115,  .160, -.148,    .19,   1.04,  -.49,    .423],
+    launcher:   [.39,  -.110,  .170, -.071,    .22,   1.07,  -.47,    .395]
+};
+function inspectionTrack(kind) {
+    if (kind === 'knife') {
+        // Thumb-side grip, edge tilt, then a short return with the tip high.
+        return [
+            key(0, ...zero),
+            key(.09, .008,-.011,-.014, -.07,.04,-.05),
+            key(.29, -.083,.101,.022, -.28,.32,.46),
+            key(.46, -.123,.151,.055, .03,.18,.49),
+            key(.55, -.130,.156,.051, .08,.16,.48),
+            key(.73, -.144,.111,.005, -.08,-.22,-.53),
+            key(.82, -.105,.080,-.006, -.04,-.19,-.43),
+            key(1, ...zero)
+        ];
+    }
+    const [settle, x, y, z, pitch, yaw, roll, tilt] = inspection[kind];
+    return [
+        key(0, ...zero),
+        key(.075, .008,-.013,-.010, -.042,.032,.033),
+        key(settle, x+.020,y-.010,z-.014, pitch+.050,yaw-.088,roll*.88),
+        key(.51, x,y,z, pitch,yaw,roll),
+        key(.575, x-.011,y+.003,z+.007, pitch-.031,yaw-.006,roll*.86),
+        key(.735, x-.024,y*.89,z+.018, .069,yaw*.77,tilt),
+        key(.79, x-.014,y*.82,z+.013, .059,yaw*.70,tilt*.93),
+        key(.958, .003,-.004,-.004, -.013,-.005,-.014),
+        key(1, ...zero)
+    ];
+}
 for (const [kind, p] of Object.entries(profiles)) {
     const [reach, grasp, extract, exchange, , release] = p.timing;
     const seat = .68;
@@ -49,39 +89,10 @@ for (const [kind, p] of Object.entries(profiles)) {
     exchangePose[2] += .035;
     // The hand has completed its approach before the prop leaves the receiver.
     p.magTrack = [key(0, ...zero), key(.28, ...zero), key(extract, ...extraction), key(exchange, ...exchangePose), key(seat, ...zero), key(1, ...zero)];
-    // Lead with the wrist, display the broad face, roll over the spine and recover.
-    // Long barrels stay forward. Compact tools pivot closer to the eye.
-    const blade = kind === 'knife', short = kind === 'pistol' || kind === 'smg';
-    const heavy = kind === 'launcher' || kind === 'lmg' || kind === 'sniper';
-    const turn = heavy ? 1.00 : short ? 1.23 : 1.13;
-    const lift = (heavy ? .106 : short ? .143 : .122) + p.inspect[1] * .2;
-    const offset = kind === 'pistol' ? -.163 : short ? -.103 : -.066;
-    const depth = (heavy ? -.033 : short ? -.027 : -.048) + p.inspect[2] * .2;
-    const show = p.inspect.map((v, j) => v * (j === 2 ? .14 : j === 5 ? .82 : .78));
     const previous = p.inspect.map((v, i) => v * (i === 2 ? .20 : i === 5 ? .70 : .68));
     p.previousInspect = [key(0, ...zero), key(.25, ...previous), key(.58, ...previous),
         key(.80, ...previous.map(v => v * .42)), key(1, ...zero)];
-    p.inspectTrack = blade ? [
-        key(0, ...zero),
-        key(.085, .013, -.027, -.012, -.073, -.046, -.086),
-        key(.285, ...show),
-        key(.455, -.139, .105, -.014, .071, .44, .92),
-        key(.60, -.155, .123, -.028, .22, .16, .074),
-        key(.735, -.094, .085, -.015, .104, -.18, -.49),
-        key(.83, -.063, .061, -.008, .034, -.11, -.32),
-        key(.955, .004, -.009, -.005, -.018, .015, .028),
-        key(1, ...zero)
-    ] : [
-        key(0, ...zero),
-        key(.085, .013, -.027, -.012, -.073, -.046, .086),
-        key(heavy ? .325 : .285, offset, lift, depth, .25, turn * .91, -.23),
-        key(.455, offset - .024, lift + .012, depth, .32, turn, -.59),
-        key(.60, offset - .04, lift, depth + .01, .07, turn * .93, .30),
-        key(.735, offset - .02, lift * .86, depth + .018, .13, turn * .77, .84),
-        key(.83, offset * .62, lift * .61, depth * .5, .096, turn * .53, .56),
-        key(.955, .004, -.009, -.005, -.018, -.015, -.028),
-        key(1, ...zero)
-    ];
+    p.inspectTrack = inspectionTrack(kind);
     p.equipTrack = [key(0, ...p.equip), key(.74, 0, .018, -.016, -.065, 0, 0), key(1, ...zero)];
     p.reach = reach;
     p.grasp = grasp;
@@ -188,7 +199,8 @@ export function choreography(a, inspectLeft = 0, aim = false, out = createChoreo
         out.state = 'inspect';
         out.progress = t;
         track(t, previousInspect ? p.previousInspect : p.inspectTrack, out.root);
-        out.knifeTool = kind === 'knife' ? Math.sin(Math.PI * t) : 0;
+        if (kind === 'knife') out.knifeTool = previousInspect ? Math.sin(Math.PI * t) :
+            .78 * envelope(t, .065, .33, .54, .83) - .15 * envelope(t, .63, .76, .82, 1);
         return out;
     }
     if (age >= 0 && age < Math.min(w.interval, .30)) {

@@ -1,6 +1,6 @@
 # Testes — Shot Rush
 
-Versão atual 2.3.2. Use Node 22.23.5 para reproduzir os testes geométricos. Execute os comandos na raiz do projeto.
+Versão atual 2.4.0. Use Node 22.23.5 para reproduzir os testes geométricos. Execute os comandos na raiz do projeto.
 
 - `javascript/<domínio>/`: testes Node, incluindo simulações locais e verificações estáticas. Alguns arquivos cobrem mais de um subsistema.
 - `python/<domínio>/`: testes unittest de regras, simulação e componentes locais.
@@ -12,7 +12,7 @@ Versão atual 2.3.2. Use Node 22.23.5 para reproduzir os testes geométricos. Ex
 
 - `node --test tests/javascript/gameplay/duel.test.js` cobre as rodadas locais e a saída da base.
 - `python -B -m unittest tests.python.gameplay.test_duel` cobre a autoridade do servidor, a interrupção de conexão, o pareamento e o retorno nos nove mapas.
-- Confira o [roteiro manual da versão 2.3.2](../docs/releases/2.2.1.md) no Windows e em LAN.
+- Confira o [roteiro manual da versão 2.4.0](../docs/releases/2.4.0.md) no Windows e em LAN.
 
 - `python -B tools/validation/check-kill-feedback-138.py` exercita os dez níveis e o 11º abate, movimento reduzido e limpeza em três tamanhos de tela no Solo e na LAN.
 - `python -B tools/validation/check-ffa-hud.py` confere as posições do banner, das medalhas e das assistências no HUD.
@@ -80,6 +80,12 @@ python -B -m unittest discover -s tests/integration/python -t . -v
 ```
 
 No PowerShell, por exemplo, `$env:PORT = '31987'`. No cmd, `set PORT=31987`. Em Bash, `export PORT=31987`. Use a mesma porta ao iniciar o servidor.
+
+## Arsenal e apresentação
+
+Com o servidor ativo, execute `python -B tools/validation/check-armory-layout.py` para verificar menu, compra, remoção, idioma e foco em seis resoluções. O teste usa Playwright e Chromium. A variável `CHROMIUM_PATH` permite selecionar um executável existente.
+
+Depois de alterar as malhas em primeira pessoa, regenere as nove miniaturas com `python -B tools/generators/armory-previews.py` usando o servidor local na porta 3000. O gerador usa o renderizador WebGL do jogo. O cliente lê os WebP prontos e funciona offline.
 
 ## Manutenção
 

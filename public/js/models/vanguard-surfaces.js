@@ -9,12 +9,12 @@ const cloth = [242, 0, 146, 1];
 const seal = [228, 0, 101, 4];
 const palm = [213, 0, 116, 4];
 const ceramic = [154, 23, 143, 0];
-const paint = [157, 47, 122, 2];
-const frame = [139, 108, 139, 2];
-const steel = [103, 176, 164, 2];
+const paint = [175, 37, 127, 2];
+const frame = [156, 91, 136, 2];
+const steel = [121, 154, 146, 2];
 const edge = [69, 193, 160, 2];
 const lens = [54, 72, 148, 0];
-const timber = [176, 0, 148, 3];
+const timber = [189, 0, 137, 3];
 const inlay = [119, 61, 140, 0];
 const marker = [183, 0, 128, 0];
 const recess = [221, 0, 88, 0];
@@ -39,7 +39,7 @@ function recipe(hex, group, kind) {
     if (group === 'cuff') {
         return hex === finish.graphite || hex === finish.slate ? paint : marker;
     }
-    if (group === 'glove') return hex === finish.palm ? palm : ceramic;
+    if (group === 'glove') return hex === finish.palm ? palm : hex === finish.graphite ? cloth : ceramic;
     if (hex === finish.walnut || hex === finish.grain ||
         (kind === 'rifle' && (hex === finish.ochre || hex === finish.copper)) ||
         (kind === 'shotgun' && hex === finish.copper && group === 'action')) return timber;
@@ -76,10 +76,10 @@ export function packSurface(attributes, group, kind, roles = null) {
         const hard = base === frame || base === paint || base === ceramic || base === steel;
         const y = position.getY(i);
         const gradient = Math.max(-1, Math.min(1, y * 9));
-        const lift = hard ? bevel * 24 + ny * 12 + gradient * 9 :
+        const lift = hard ? bevel * 17 + ny * 9 + gradient * 6 :
             base === cloth ? ny * 9 - Math.abs(gradient) * 12 : ny * 7 + gradient * 6;
         data[offset + 2] = Math.round(base[2] + lift);
-        if (hard) data[offset] -= Math.round(bevel * 19);
+        if (hard) data[offset] -= Math.round(bevel * 13);
     }
     return data;
 }
@@ -106,8 +106,8 @@ function makeArtwork() {
             const u = (x + .5) / size, i = (y * size + x) * 4;
             const thread = .45 * wave(21 * (u + v)) + .22 * wave(29 * (u - v));
             const grid = (x % 32 < 2 || y % 32 < 2) ? .40 : -.055;
-            const bend = .27 * wave(2*u + wave(v)) + .12 * wave(3*u - v);
-            const grain = 8*v + bend + .22 * wave(v * 3);
+            const bend = .17 * wave(u + .5 * wave(v)) + .06 * wave(3*u - v);
+            const grain = 9*v + bend + .17 * wave(v * 3);
             const pore = Math.max(0, wave(grain)) ** 8;
             const dot = Math.max(0, wave(16*(u+v)) * wave(16*(u-v)));
             data[i] = value(thread + grid);
@@ -140,12 +140,12 @@ const coordinates = `
     vec2 afPlane = afAxis.x >= max(afAxis.y, afAxis.z) ? position.zy :
         (afAxis.y >= afAxis.z ? position.zx : position.xy);
     float afWood = 1.0 - min(1.0, abs(afSurface.w - 3.0));
-    vAfUV = afPlane * mix(vec2(8.0), vec2(2.7, 6.5), afWood);
+    vAfUV = afPlane * mix(vec2(6.0, 7.0), vec2(1.65, 5.4), afWood);
 `;
 const grain = `
     vec4 afMask = max(vec4(0.0), 1.0 - abs(vAfFinish.w - vec4(1., 2., 3., 4.)));
     vec4 afSample = texture2D(afTile, vAfUV) * 2.0 - 1.0;
-    float afDetail = dot(afMask * vec4(.34, .19, .57, .34), afSample);
+    float afDetail = dot(afMask * vec4(.22, .105, .35, .19), afSample);
     diffuseColor.rgb *= 1.0 + afDetail;
 `;
 
@@ -167,7 +167,7 @@ export function dressMaterial(material, tile = null) {
                 diffuseColor.rgb *= vAfFinish.z;
                 ${tile ? grain : ''}`)
             .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-                roughnessFactor = ${tile ? 'clamp(vAfFinish.x - .18 * afDetail, .20, 1.0)' : 'vAfFinish.x'};`)
+                roughnessFactor = ${tile ? 'clamp(vAfFinish.x - .12 * afDetail, .20, 1.0)' : 'vAfFinish.x'};`)
             .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
                 metalnessFactor = vAfFinish.y;`);
     };
