@@ -55,9 +55,13 @@ const widths = {
     m4a1: [.83, .8], revolver: [.86, .82], smg: [.755, .72], pistol: [.71, .72], sniper: [.91, .87], lmg: [.86, .84],
     launcher: [.96, .94], shotgun: [.78, .76], rifle: [.78, .77], laser: [.87, .96], knife: [.89, .85]
 };
+export function profileWidth(kind, world) {
+    return widths[kind][world ? 1 : 0];
+}
+
 export class ArsenalProfile extends ProfileGeometry {
     fit(kind, world = false) {
-        const width = widths[kind][world ? 1 : 0];
+        const width = profileWidth(kind, world);
         for (let k = 0; k < this.positions.length; k += 3)
             this.positions[k] *= width;
     }

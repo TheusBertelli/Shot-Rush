@@ -1,11 +1,11 @@
 // The high and low detail meshes share contours in the held pose. Moving parts
 // are converted to their own pivot spaces after the lateral fit, once per build.
-import { finish } from './arsenal-profile.js';
+import { finish, profileWidth } from './arsenal-profile.js';
 import { guard } from './weapon-features.js';
 
-const { graphite, rubber, slate, steel, gunmetal, ink, glint, pearl, honey, walnut, grain,
+const { graphite, rubber, slate, steel, gunmetal, ink, glint, honey, walnut, grain,
     copper, moss, sage } = finish;
-const blued = [graphite, slate], satin = [gunmetal, steel], stainless = [0x929ba0, pearl];
+const blued = [graphite, slate], satin = [gunmetal, steel];
 const forest = 0x384237;
 const ochreTip = 0xb57b47;
 const edge = 0xc9d0d2;
@@ -187,81 +187,210 @@ function beltFed({ body: b, trim: t, part: p, insert: i }, tip, far) {
     panel(b,.058,[[-.02,.013],[-.044,-.032],[-.259,-.032],[-.27,.013]],graphite,steel);
 }
 
-function carbine({ body: b, trim: t, part: p, insert: i }, tip, far) {
-    // Adjustable wedge stock, straight receiver and curved detachable magazine.
-    t.shell([[.299,.03,-.102,.039],[.28,.035,-.101,.042],[.163,.03,-.027,.042],
-        [.113,.03,-.012,.041]], [rubber,blued,graphite]);
-    tube(b,.018,[[.146,.022],[.014,.022]], [gunmetal]);
-    b.shell([[.052,.036,-.032,.048],[.009,.042,-.039,.059],[-.229,.042,-.039,.059],
-        [-.256,.036,-.021,.053]], [graphite,satin,graphite]);
-    b.block(graphite,0,-.038,-.173,.086,.05,.116);
-    t.drop([[-.031,.031,.027,-.044],[-.142,.03,.083,.013],[-.156,.031,.084,.013]],
-        [rubber,graphite]);
-    guard(t,-.111,-.089,!far);
-    i.drop([[-.044,.030,-.124,-.218],[-.139,.032,-.13,-.227],[-.221,.032,-.154,-.248],
-        [-.235,.035,-.155,-.252]], [gunmetal,graphite,ink]);
-    panel(i,.032,[[-.145,-.077],[-.165,-.077],[-.187,-.202],[-.163,-.205]],slate);
-    t.shell([[-.246,.035,-.024,.048],[-.264,.05,-.043,.061],
-        [-.455,.043,-.034,.056],[-.473,.035,-.023,.045]], [graphite,blued,rubber]);
-    tube(b,.017,[[-.45,.016],[tip+.069,.016],[tip+.063,.022],[tip,.022]],
-        [gunmetal,steel,graphite]);
-    // Open front triangle, rail and rear aperture.
-    b.block(graphite,0,.067,-.098,.045,.017,.244);
-    b.block(graphite,0,.094,-.008,.034,.04,.03);
-    b.block(ink,0,.065,-.488,.018,.111,.017);
-    b.shell([[-.491,.009,.079,.102],[-.55,.01,.013,.039]], [graphite]);
-    p.block(slate,0,.049,.028,.103,.018,.025);
-    if (far) { t.streaks(.046,-.30,-.018,5,.024,ink,.026,0); return; }
-    b.block(ink,0,.008,-.525,.041,.042,.088);
-    b.block(steel,0,.106,-.487,.031,.009,.018);
-    for (let k=0;k<10;k++) {
-        t.shell([[-.273-k*.018,.051-k*.00064,-.043+k*.0009,.063-k*.00045],
-            [-.282-k*.018,.051-k*.00064,-.043+k*.0009,.063-k*.00045]], [rubber]);
-        b.block(gunmetal,0,.078,-.028-k*.019,.054,.008,.011);
+// An unbroken wall between annular ends. Also used for the open rear sight.
+// The sight needs an open centre, whereas the muzzle has a recessed dark face.
+function collar(g, y, back, front, outer, inner, tone, closed) {
+    const n = 10;
+    const ring = (r, z) => Array.from({ length: n }, (_, i) => {
+        const a = i * 2 * Math.PI / n;
+        return [r * Math.cos(a), y + r * Math.sin(a), z];
+    });
+    const rows = [ring(outer,back), ring(outer,front), ring(inner,front), ring(inner,back)];
+    for (let k = 0; k < rows.length; k++) {
+        const a = rows[k], b = rows[(k + 1) % rows.length];
+        g.tint.set([tone, steel, ink, graphite][k]);
+        for (let j = 0; j < n; j++) {
+            const next = (j + 1) % n;
+            g.triangle(a[j],b[j],b[next]);
+            g.triangle(a[j],b[next],a[next]);
+        }
     }
-    grooves(i,.033,-.143,-.198,3,.024,.126,-.019);
-    b.block(ink,.042,.019,-.148,.006,.026,.119);
-    b.block(steel,.045,.021,-.14,.003,.016,.081);
-    b.block(slate,0,-.012,-.056,.098,.014,.032);
-    t.block(ink,0,-.03,.203,.062,.016,.085);
-    p.block(ink,0,.050,.04,.078,.015,.014);
+    if (closed) {
+        g.tint.set(ink);
+        for (let j = 1; j < n-1; j++) g.triangle(rows[3][0], rows[3][j+1], rows[3][j]);
+    }
+}
+
+const square = [[-1,-1],[1,-1],[1,1],[-1,1]];
+const satinFrame = 0x868f99;
+const brushed = 0x687582;
+const highlight = 0xaab6bf;
+
+function carbine({ body: b, trim: t, part: p, insert: i }, tip, far) {
+    // Rubber heel and raised comb, with a daylight gap above the lower brace.
+    t.shell([[.299,.037,-.106,.037],[.282,.041,-.106,.043],[.268,.039,-.092,.044]],
+        [rubber, graphite], far ? square : undefined);
+    t.shell([[.275,.037,-.026,.043],[.157,.033,-.019,.043],[.120,.030,-.009,.035]],
+        [blued,graphite], far ? square : undefined);
+    t.shell([[.279,.021,-.097,-.073],[.158,.019,-.028,-.011]], [graphite], square);
+    tube(b,.017,[[.139,.023],[.026,.023]], [gunmetal]);
+    // Distinct upper, magwell and lower. Keep the seams off the port cover.
+    b.shell([[.048,.033,-.026,.046],[.014,.040,-.036,.059],[-.225,.040,-.036,.059],
+        [-.256,.034,-.026,.048]], [graphite,satin,graphite]);
+    b.shell([[-.107,.044,-.057,-.012],[-.221,.044,-.070,-.012],[-.237,.04,-.062,-.013]],
+        [blued,graphite], square);
+    t.drop([[-.028,.030,.025,-.042],[-.140,.03,.083,.009],[-.155,.032,.087,.010]],
+        [rubber,graphite]);
+    guard(t,-.107,-.089,!far);
+    i.drop([[-.048,.031,-.121,-.216],[-.132,.032,-.127,-.223],
+        [-.211,.032,-.150,-.245],[-.229,.034,-.158,-.255]], [gunmetal,blued,rubber]);
+    t.shell([[-.246,.036,-.021,.046],[-.264,.048,-.039,.059],
+        [-.452,.042,-.033,.054],[-.469,.035,-.024,.044]], [graphite,blued,rubber]);
+    // The unbroken oval section holds the support glove. Only the camera
+    // sees the relief of individual ribs. Distant operators use flat strips.
+    b.block(graphite,0,.065,-.098,.048,.014,.244);
+    b.block(ink,0,.065,-.488,.019,.107,.017);
+    b.shell([[-.491,.009,.083,.105],[-.548,.010,.011,.034]], [graphite], square);
+    p.block(slate,0,.045,.032,.103,.016,.024);
+    if (far) {
+        tube(b,.017,[[-.45,.016],[tip+.069,.016],[tip+.063,.022],[tip,.022]],
+            [gunmetal,steel,graphite]);
+        b.block(graphite,0,.093,-.007,.046,.044,.037);
+        b.paint(.040,[[-.064,.031],[-.194,.031],[-.194,.004],[-.064,.004]],ink);
+        t.streaks(.046,-.285,-.016,6,.041,ink,.027,0);
+        i.streaks(.032,-.142,-.175,3,.09,slate,.024,-.013);
+        return;
+    }
+    b.drum(.017,[[-.457,.017],[-.57,.017],[-.573,.014],[tip+.074,.014],
+        [tip+.069,.019],[tip+.062,.019],[tip+.060,.016]], [gunmetal,slate,steel,slate,ink,steel]);
+    collar(b,.017,tip+.061,tip,.022,.012,graphite,true);
+    t.shell([[-.072,.041,-.043,-.017],[-.098,.042,-.044,-.015],[-.118,.043,-.047,-.013]],
+        [gunmetal,graphite]);
+    t.shell([[.270,.028,-.029,.028],[.232,.021,-.023,.027]], [rubber]);
+    t.block(ink,0,-.024,.193,.041,.014,.078);
+    panel(t,.037,[[.290,.016],[.286,-.079],[.276,-.072],[.277,.015]],gunmetal);
+    b.block(gunmetal,0,.018,.075,.044,.037,.021);
+    b.drum(.017,[[.064,.028],[.055,.028],[.052,.025],[.035,.025]], [slate,steel,graphite]);
+    // Rear peep, front ears and a central blade. These are cosmetic parts.
+    b.block(graphite,0,.076,-.008,.062,.019,.046);
+    collar(b,.098,.003,-.017,.020,.010,graphite,false);
+    for (const sign of [-1,1]) {
+        b.block(gunmetal,sign*.026,.093,-.009,.010,.032,.032);
+        b.block(graphite,sign*.014,.118,-.487,.007,.029,.017);
+    }
+    b.block(slate,0,.106,-.488,.036,.008,.021);
+    b.block(steel,0,.119,-.487,.005,.024,.006);
+    b.block(ink,0,.012,-.493,.046,.039,.041);
+    for (let k = 0; k < 10; k++) {
+        const z = -.274 - k*.018;
+        const w = .050 - k*.00058;
+        t.shell([[z,w,-.041+k*.00055,.061-k*.00042],
+            [z-.009,w,-.041+k*.00055,.061-k*.00042]], [rubber]);
+        b.block(gunmetal,0,.075,-.042-k*.018,.050,.008,.011);
+    }
+    grooves(i,.032,-.143,-.13,3,.024,.051,-.004);
+    grooves(i,.032,-.145,-.196,3,.024,.062,-.016);
+    i.drop([[-.220,.034,-.151,-.251],[-.231,.035,-.156,-.256]], [slate]);
+    b.inlay([[.040,.034,-.062],[.040,.034,-.179],[.040,.025,-.191],
+        [.040,.006,-.191],[.040,.006,-.062]],0,.002,ink,graphite);
+    b.inlay([[-.040,.028,-.063],[-.040,.028,-.198],[-.040,.018,-.198],
+        [-.040,.018,-.063]],0,-.0018,graphite,steel);
+    b.inlay([[.042,.029,-.072],[.042,.029,-.175],[.042,.010,-.175],[.042,.010,-.072]],
+        0,.002,steel,gunmetal);
+    b.block(slate,.043,.003,-.127,.011,.006,.129);
+    b.block(graphite,-.042,.019,-.121,.007,.038,.027);
+    b.block(slate,-.046,.014,-.120,.004,.014,.020);
+    b.block(gunmetal,0,-.011,-.053,.095,.012,.038);
+    for (const z of [-.023,-.211]) {
+        b.sides(z === -.023 ? .040 : .044,[[z+.006,-.014],[z,-.008],[z-.006,-.014],[z,-.020]],
+            steel,ink,.002);
+    }
+    p.block(ink,0,.044,.048,.080,.013,.014);
+}
+
+// Six concave flutes share vertices with the cylinder rather than sitting on
+// top as separate rods. Compensate for the lateral fit before rotation, so
+// the outer envelope stays circular while the cylinder indexes by 60 degrees.
+function cylinder(g, far) {
+    const segments = far ? 12 : 30;
+    const width = profileWidth('revolver', far);
+    const ring = (z, radius, cut) => Array.from({ length: segments }, (_, k) => {
+        const a = k * Math.PI * 2 / segments;
+        const r = radius - (k % (segments / 6) === 0 ? cut : 0);
+        return [Math.cos(a) * r / width, .015 + Math.sin(a)*r, z];
+    });
+    const rows = far ? [ring(-.064,.042,0), ring(-.085,.045,0), ring(-.165,.045,.006)] :
+        [ring(-.063,.041,0), ring(-.072,.046,0), ring(-.090,.046,0),
+            ring(-.103,.046,.006), ring(-.156,.046,.006), ring(-.166,.042,.004)];
+    if (far) g.detail.bands(g.positions.length / 3, rows);
+    for (let j = 0; j < rows.length-1; j++) {
+        const a = rows[j], b = rows[j+1];
+        for (let k = 0; k < segments; k++) {
+            const n = (k+1) % segments;
+            const phase = k % (segments/6);
+            const recess = phase === 0 || phase === segments/6 - 1;
+            const flute = (far ? j > 0 && phase === 0 : j >= 2 && recess);
+            g.tint.set(flute ? (phase ? steel : brushed) :
+                j === 0 || j === rows.length-2 ? highlight : satinFrame);
+            g.triangle(a[k],b[k],b[n]);
+            g.triangle(a[k],b[n],a[n]);
+        }
+    }
+    for (const end of [0,rows.length-1]) {
+        const row = rows[end];
+        const center = [0,.015,row[0][2]];
+        g.tint.set(end ? steel : graphite);
+        for (let k = 0; k < segments; k++) {
+            const n = (k+1) % segments;
+            g.triangle(center,row[end ? n : k],row[end ? k : n]);
+        }
+    }
 }
 
 function revolver({ body: b, trim: t, part: p, insert: i }, tip, far) {
-    // Polished frame, full underlug, exposed hammer and separate fluted cylinder.
-    t.drop([[.008,.034,.036,-.052],[-.038,.039,.063,-.025],[-.079,.041,.088,-.012],
-        [-.141,.042,.097,-.008],[-.161,.039,.087,-.006],[-.165,.032,.079,.002]],
-        [rubber,graphite,rubber,graphite,rubber]);
-    panel(t,.041,[[.049,-.055],[.081,-.14],[.008,-.148],[-.006,-.066]],rubber,slate);
-    b.shell([[.044,.025,-.016,.043],[.007,.039,-.054,.067],[-.068,.038,-.046,.069]],
-        [steel,stainless]);
-    b.block(edge,0,.064,-.117,.048,.014,.175);
-    b.block(glint,0,-.026,-.115,.052,.025,.167);
-    b.block(pearl,0,.013,-.184,.061,.096,.029);
-    b.shell([[-.183,.032,-.008,.061],[tip+.015,.026,-.008,.06],[tip,.023,-.004,.054]],
-        [stainless,steel]);
-    tube(b,.04,[[-.189,.022],[tip,.022]], [pearl]);
-    b.block(ink,0,.069,tip+.031,.012,.018,.038);
-    b.block(graphite,0,.074,.004,.042,.014,.039);
-    b.block(steel,0,.041,.042,.024,.048,.032);
-    b.block(glint,0,.063,.061,.02,.014,.04);
-    triggerLoop(b,-.113,-.092,glint,far);
-    b.block(steel,0,-.076,-.017,.026,.039,.019);
-    tube(p,.015,[[-.061,.041],[-.074,.048],[-.156,.048],[-.167,.043]],[steel,pearl,glint]);
-    // Circular cartridge carrier shares the cylinder axis.
-    tube(i,.015,[[-.054,.038],[-.068,.039]], [gunmetal]);
-    if (far) { b.streaks(.036,-.026,-.006,2,.017,slate,.012,0); return; }
-    b.block(ink,0,.04,tip-.0004,.023,.023,.001);
-    b.block(steel,0,.060,(tip-.18)*.5,.025,.006,-tip-.185);
-    b.block(0xe48756,0,.069,tip+.052,.008,.011,.003);
-    b.block(glint,0,.022,-.017,.086,.018,.032);
-    for (let k=0;k<6;k++) {
-        const a = Math.PI*k/3, x=Math.cos(a), y=Math.sin(a);
-        p.drum(.015+y*.041,[[-.088,.003],[-.102,.006],[-.155,.006]], [glint,steel],x*.041);
-        i.drum(.015+y*.024,[[-.046,.009],[-.058,.009],[-.12,.007]], [honey,copper],x*.024);
+    // Curved backstrap with a dark rubber insert, bevelled toe and thumb rest.
+    t.drop([[.004,.031,.041,-.043],[-.038,.036,.066,-.022],[-.078,.043,.081,-.008],
+        [-.139,.042,.102,-.003],[-.157,.039,.096,.002],[-.164,.032,.083,.012]],
+        [graphite,rubber,graphite,rubber,graphite]);
+    panel(t,.041,[[.051,-.063],[.076,-.128],[.067,-.142],[.020,-.141],
+        [.004,-.079],[.012,-.063]],0x22252a,slate);
+    b.shell([[.048,.023,-.013,.041],[.018,.035,-.041,.065],[-.047,.039,-.044,.070],
+        [-.062,.037,-.029,.059]], [brushed,[satinFrame,highlight],steel]);
+    b.block(satinFrame,0,.065,-.123,.049,.014,.161);
+    b.block(brushed,0,-.035,-.117,.048,.017,.161);
+    b.shell([[-.168,.034,-.038,.061],[-.189,.032,-.029,.066],[-.205,.028,-.014,.060]],
+        [satinFrame,brushed]);
+    b.shell([[-.187,.030,-.008,.061],[tip+.025,.026,-.005,.059],[tip,.024,.003,.055]],
+        [[satinFrame,highlight],brushed]);
+    b.shell([[-.195,.021,-.020,.005],[tip+.032,.017,-.020,.008],[tip+.006,.012,-.005,.009]],
+        [brushed,steel], square);
+    b.block(graphite,0,.069,tip+.030,.012,.019,.041);
+    b.block(ink,0,.072,.004,.042,.012,.039);
+    b.shell([[.067,.012,.051,.066],[.039,.013,.033,.068],[.014,.011,.019,.046]],
+        [brushed,steel],square);
+    triggerLoop(b,-.11,-.092,brushed,far);
+    cylinder(p,far);
+    tube(i,.015,[[-.055,.038],[-.067,.039]], [gunmetal]);
+    panel(b,.039,[[-.005,.029],[-.037,.025],[-.039,.010],[-.010,.009]],brushed,steel);
+    if (far) {
+        t.streaks(.043,.058,-.119,3,.032,slate,.015,-.007);
+        b.paint(.029,[[-.210,.021],[tip+.028,.021],[tip+.028,.011],[-.210,.011]],steel);
+        b.block(0xeb8242,0,.071,tip+.051,.01,.012,.004);
+        return;
     }
-    b.block(gunmetal,0,.004,-.028,.081,.009,.009);
-    t.block(steel,0,-.092,.04,.087,.008,.008);
+    collar(b,.033,tip+.0008,tip-.003,.021,.012,brushed,true);
+    b.block(brushed,0,.063,(tip-.185)*.5,.026,.008,-tip-.185);
+    b.block(0xeb8242,0,.069,tip+.052,.008,.012,.004);
+    for (const sign of [-1,1]) {
+        b.block(graphite,sign*.014,.082,.010,.012,.016,.022);
+        b.block(highlight,sign*.014,.083,.022,.006,.005,.003);
+    }
+    b.block(steel,0,.064,.056,.024,.009,.031);
+    for (let k = 0; k < 3; k++) b.block(gunmetal,0,.069,.047+k*.008,.023,.003,.003);
+    b.sides(.039,[[-.010,.003],[-.016,-.003],[-.010,-.009],[-.004,-.003]],gunmetal,steel,.002);
+    t.sides(.044,[[.047,-.096],[.041,-.089],[.035,-.096],[.041,-.103]],steel,graphite,.002);
+    for (let k = 0; k < 6; k++) {
+        const a = Math.PI*k/3;
+        i.drum(.015+Math.sin(a)*.024,[[-.046,.009],[-.058,.009],[-.12,.007]],
+            [honey,copper],Math.cos(a)*.026);
+        if (k === 2 || k === 3) continue;
+        const y = -.074 - k*.011, z = .018 + k*.002;
+        panel(t,.043,[[z,y-.004],[z,y],[z+.031,y+.005],[z+.031,y+.001]],slate,rubber);
+    }
+    for (const sign of [-1,1]) {
+        b.inlay([[sign*.028,.021,-.211],[sign*.025,.019,tip+.026],
+            [sign*.025,.012,tip+.026],[sign*.028,.011,-.211]], 0,sign*.003,steel,brushed);
+    }
 }
 
 function launcher({ body: b, trim: t, insert: i }, tip, far) {

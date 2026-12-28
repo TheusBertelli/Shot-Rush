@@ -1,5 +1,11 @@
 # Shot Rush
 
+## 2.5.1 — 28 de dezembro de 2026
+
+- A mão esquerda em guarda ganhou dedos com comprimentos e curvaturas próprios. O polegar direito envolve o cabo da faca com o punho alinhado ao antebraço. Removidas faces sobrepostas na luva direita que podiam piscar durante o movimento.
+- Ajustados os apoios dos pulsos, a orientação dos cotovelos e a junção com os punhos das mangas nas poses de primeira pessoa.
+- Revisados os modelos da M4A1 e do R-357 em primeira e terceira pessoa, incluindo as imagens do arsenal. A M4A1 tem coronha vazada e miras mais definidas. O R-357 tem tambor com sulcos, cabo texturizado e acabamento inox acetinado.
+
 ## 2.5.0 — 28 de dezembro de 2026
 
 - A faca agora fica na mão direita com a esquerda em guarda. A luva de apoio acompanha o guarda-mão da MP5 e a empunhadura vertical da RPG-7.

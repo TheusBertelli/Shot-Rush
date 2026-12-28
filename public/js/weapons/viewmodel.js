@@ -94,7 +94,13 @@ function updateArm(arm, g, scratch) {
     arm.inv.set(-q.x, -q.y, -q.z, q.w);
     arm.start.copy(arm.shoulder).sub(g.position).applyQuaternion(arm.inv);
     arm.localPole.copy(arm.pole).applyQuaternion(arm.inv);
-    arm.target.set(0, CAMERA_ARM.wristY, CAMERA_ARM.wristZ).applyQuaternion(arm.h.quaternion).add(arm.h.position);
+    // The back of the firing hand lies outside the grip, not on its central axis.
+    if (arm.sign > 0 && !arm.tool) {
+        arm.target.set(CAMERA_ARM.triggerX, CAMERA_ARM.triggerY, CAMERA_ARM.triggerZ);
+    } else {
+        arm.target.set(0, CAMERA_ARM.wristY, CAMERA_ARM.wristZ);
+    }
+    arm.target.applyQuaternion(arm.h.quaternion).add(arm.h.position);
     if (arm.tool)
         arm.target.applyQuaternion(arm.tool.quaternion).add(arm.tool.position);
     arm.reachError = solveTwoBone(arm.start, arm.target, arm.localPole, CAMERA_ARM.upper, CAMERA_ARM.lower, arm.elbow, arm.end);
@@ -160,8 +166,8 @@ function bindKnife(g, tool) {
     if (rig) {
         if (!g.userData.historical) {
             // Roll the closed fist around the handle axis, keeping the palm under the knuckles.
-            hand.rotation.set(0, 0, 1.90);
-            hand.position.set(.003, -.033, .018).applyQuaternion(hand.quaternion);
+            hand.rotation.set(0, 0, 1.16);
+            hand.position.set(.002, -.033, .018).applyQuaternion(hand.quaternion);
         }
         rig.populateHand(hand, false, true);
     }
@@ -282,8 +288,11 @@ function model(w, legacy = false, rig = null, forms = null, historical = false) 
                 const guard = hand(g, 0, 0, 0, true);
                 rig.setGrip(guard, 'gloveGuard');
                 m.guard = guard;
-                m.guardRest = new THREE.Quaternion().setFromEuler(new THREE.Euler(.18,-.57,.28));
+                m.guardRest = new THREE.Quaternion().setFromEuler(new THREE.Euler(.12,-.94,-.46));
                 m.arms.push(rig.makeArm(g, guard, -1));
+                // Tuck both elbows back to align each wrist with its knuckles.
+                m.arms[0].pole.set(.64, -1, 1.10);
+                m.arms[1].pole.set(-.66, -1, .78);
             }
         }
         delete g.userData.rig;
@@ -966,7 +975,7 @@ export class ViewModel {
                         const guard = m.guard, q = g.quaternion;
                         const retreat = Math.abs(tilt);
                         this.armRotation.set(-q.x,-q.y,-q.z,q.w);
-                        guard.position.set(-.234 + this.swayX, -.224 + bob + breath - .079 * retreat,
+                        guard.position.set(-.216 + this.swayX, -.182 + bob + breath - .079 * retreat,
                             -.435 + .035 * retreat).sub(g.position).applyQuaternion(this.armRotation);
                         guard.quaternion.copy(m.guardRest).premultiply(this.armRotation);
                     }

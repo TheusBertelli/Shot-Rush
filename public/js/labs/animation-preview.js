@@ -365,6 +365,16 @@ function weaponStats(model, camera) {
     const width = Math.max(0, Math.min(1, hi.x) - Math.max(-1, lo.x)), height = Math.max(0, Math.min(1, hi.y) - Math.max(-1, lo.y));
     return { area: width * height * 25, center: lo.x <= 0 && hi.x >= 0 && lo.y <= 0 && hi.y >= 0, minDepth, meshes, triangles, armMeshes, armTriangles };
 }
+// Compare both vectors in weapon space, including the blade's extra pivot.
+const forearmAxis = new THREE.Vector3();
+const palmAxis = new THREE.Vector3();
+function wristAngle(arm) {
+    forearmAxis.subVectors(arm.end, arm.elbow);
+    palmAxis.set(0,0,-.024).applyQuaternion(arm.h.quaternion).add(arm.h.position);
+    if (arm.tool) palmAxis.applyQuaternion(arm.tool.quaternion).add(arm.tool.position);
+    return THREE.MathUtils.radToDeg(palmAxis.sub(arm.end).angleTo(forearmAxis)).toFixed(1);
+}
+
 function draw() {
     const solo = $('focus').checked, third = $('perspective').value === 'third', width = Math.max(320, Math.min(1400, $('stage').clientWidth)), height = Math.max(268, Math.round(width * (solo ? .5 : .39))), half = solo ? width : Math.floor(width / 2);
     const item = !third && $('camera').value === 'item';
@@ -457,6 +467,10 @@ function draw() {
         status.textContent += `\nBraços e luvas (meshes ${stats[0].armMeshes} → ${stats[1].armMeshes} | triângulos ${stats[0].armTriangles} → ${stats[1].armTriangles} | centro no bbox da arma: ${stats[1].center ? 'sim' : 'não'})`;
         if (debug) {
             status.textContent += `\nErro de alcance: ${cm(Math.max(0, ...b.arms.map(a => a.reachError)))}`;
+            for (const arm of b.arms) {
+                const side = arm.sign > 0 ? 'direito' : 'esquerdo';
+                status.textContent += ` | Punho ${side} ${wristAngle(arm)}°`;
+            }
             if (b.magazine?.visible) {
                 const h = w.kind === 'launcher' ? b.right : b.support;
                 status.textContent += ` | Prop: ${b.magazine.parent === h ? 'mão' : 'receptor'}`;

@@ -1,18 +1,18 @@
-# Shot Rush 2.5.0
+# Shot Rush 2.5.1
 
 **Estagiario da Silva**
 
+## Luvas e empunhaduras
+
+A mão direita segura a faca com o polegar sobre os dedos e o pulso mais alinhado ao antebraço. O ajuste removeu a sobreposição de superfícies que podia fazer a luva piscar. A mão esquerda em guarda ganhou uma curvatura própria em cada dedo. As poses das armas de fogo também receberam novos pontos de apoio para os punhos.
+
 ## M4A1 e R-357
 
-A M4A1 é uma carabina automática de 30 disparos por carregador e custa 5 créditos. O R-357 tem tambor de seis tiros, acabamento inox e custa 2 créditos. As duas armas cabem no mesmo conjunto com o escudo leve. Experimente a dupla no campo de treinamento.
-
-## Empunhaduras e modelos
-
-A mão esquerda fica em guarda ao usar a faca. A MP5 ganhou uma pose de apoio ajustada ao guarda-mão e a RPG-7 ganhou novas proporções e uma pegada vertical. A M249 exibe a fita de munição e a caixa verde. A M870 tem coronha e telha de madeira. A USP-45 ganhou ferrolho, guarda-mato e empunhadura redesenhados. Os modelos em terceira pessoa acompanham as mudanças.
+A M4A1 tem coronha vazada, guarda-mão com relevos, miras abertas e carregador com sulcos. O R-357 ganhou um tambor com seis sulcos, empunhadura texturizada e acabamento acetinado. As mudanças aparecem nos modelos em primeira e terceira pessoa e nas imagens do arsenal. As regras de combate e os preços continuam iguais.
 
 ## Atualização do código-fonte
 
-Feche o jogo e pare o servidor. Extraia o conteúdo de `Shot-Rush-2.5.0-PATCH.zip` na raiz do projeto 2.4.1, ao lado de `package.json`, substituindo os arquivos. Nenhuma exclusão manual é necessária. Atualize o servidor e todos os clientes juntos, pois versões anteriores desconhecem as duas armas. Reinicie o servidor e recarregue as páginas. O patch atualiza o código-fonte. Para jogar no aplicativo Windows, gere uma nova compilação. Consulte o [relatório de validação](docs/releases/2.5.0.md).
+Feche o jogo e pare o servidor. Extraia `Shot-Rush-2.5.1-PATCH.zip` na pasta de `package.json` da versão 2.5.0, mantendo as subpastas e substituindo os arquivos. Nenhuma exclusão manual é necessária. Reinicie o servidor e recarregue os clientes. Para usar a versão desktop, gere uma nova compilação. Consulte o [relatório de validação](docs/releases/2.5.1.md).
 
 ## Downloads
 

@@ -230,3 +230,59 @@ test('operator identity updates sleeves and cuff pips in place, reuses buffers p
     assert.ok(b.models[6].arms.every(arm => arm.reachError < 1e-7));
     resB.dispose();
 });
+
+test('knife guard and fist have no coplanar patches fighting for the same pixels', () => {
+    const view = new ViewModel();
+    // Project only parallel faces on the same plane. A common edge is fine,
+    // but an intersection with positive area will alternate in the depth buffer.
+    const axis = new THREE.Vector3();
+    const separated = (a, b, normal) => {
+        for (let i = 0; i < 3; i++) {
+            axis.subVectors(a[(i+1)%3], a[i]).cross(normal).normalize();
+            if (Math.min(...b.map(v => axis.dot(v))) >= axis.dot(a[i]) - 1e-7) return true;
+        }
+        return false;
+    };
+    for (const name of ['gloveGuard','gloveKnife','gloveLeft','gloveRight','gloveVertical','gloveCradle']) {
+        const geo = view.armRig.staticGeometries[name];
+        const faces = [];
+        const count = geo.index?.count ?? geo.attributes.position.count;
+        for (let k = 0; k < count; k += 3) {
+            const p = [0,1,2].map(j => new THREE.Vector3().fromBufferAttribute(
+                geo.attributes.position, geo.index ? geo.index.getX(k+j) : k+j));
+            const n = new THREE.Triangle(...p).getNormal(new THREE.Vector3());
+            const d = n.dot(p[0]);
+            for (const other of faces) {
+                if (n.dot(other.n) < .99999999 || other.p.some(v => Math.abs(n.dot(v)-d) > 1e-7)) continue;
+                assert.ok(separated(p,other.p,n) || separated(other.p,p,n), name+' '+k+' / '+other.k);
+            }
+            faces.push({ p, n, k });
+        }
+    }
+});
+
+test('knife wrists stay aligned and both hands remain in view when breathing and walking', () => {
+    const view = new ViewModel();
+    const i = WEAPONS.findIndex(w => w.kind === 'knife');
+    const a = state(i);
+    const walk = { ...player, vz: -3.016, moveMode: 'walk', height: 1.72 };
+    view.camera.aspect = 16/9;
+    view.camera.updateProjectionMatrix();
+    const palm = new THREE.Vector3(), forearm = new THREE.Vector3();
+    for (let tick = 0; tick < 240; tick++) {
+        view.update(1/120, a, tick < 120 ? player : walk, false, 0, 0, 0);
+        const m = view.models[i];
+        m.g.updateMatrixWorld(true);
+        assert.equal(m.arms.length, 2);
+        for (const arm of m.arms) {
+            forearm.subVectors(arm.end,arm.elbow);
+            palm.set(0,0,-.024).applyQuaternion(arm.h.quaternion).add(arm.h.position);
+            if (arm.tool) palm.applyQuaternion(arm.tool.quaternion).add(arm.tool.position);
+            const radians = palm.sub(arm.end).angleTo(forearm);
+            assert.ok(radians < Math.PI / 6, 'wrist '+arm.sign+' frame '+tick+' bend '+radians);
+            assert.ok(arm.h.visible && arm.h.children[0].visible);
+            palm.set(0,0,0).applyMatrix4(arm.h.matrixWorld).project(view.camera);
+            assert.ok(Math.max(Math.abs(palm.x), Math.abs(palm.y), Math.abs(palm.z)) < 1);
+        }
+    }
+});

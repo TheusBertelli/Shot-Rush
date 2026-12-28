@@ -12,6 +12,7 @@ const ceramic = [154, 23, 143, 0];
 const paint = [175, 37, 127, 2];
 const frame = [156, 91, 136, 2];
 const steel = [121, 154, 146, 2];
+const satinSteel = [136, 132, 129, 2];
 const edge = [69, 193, 160, 2];
 const lens = [54, 72, 148, 0];
 const timber = [189, 0, 137, 3];
@@ -45,7 +46,9 @@ function recipe(hex, group, kind) {
         (kind === 'shotgun' && hex === finish.copper && group === 'action')) return timber;
     if (optics.has(hex)) return lens;
     if (hex === finish.copper || hex === finish.ochre) return inlay;
-    if (kind === 'revolver' && (hex === finish.pearl || hex === 0xc9d0d2 || hex === 0x929ba0)) return steel;
+    if (kind === 'revolver' && (hex === 0x868f99 || hex === 0x687582 || hex === 0xaab6bf)) {
+        return satinSteel;
+    }
     if (hex === finish.pearl || hex === 0xe4eef2 || hex === 0xa6b7c3) {
         return kind === 'knife' ? edge : ceramic;
     }

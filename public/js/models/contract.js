@@ -2,7 +2,8 @@
 // All descriptors are shared constants. Solvers keep their own mutable vectors.
 export const CAMERA_ARM = Object.freeze({
     upper: .46, lower: .43, shoulderX: .21, shoulderY: -.46, shoulderZ: -.15,
-    wristY: -.035, wristZ: .075
+    wristY: -.035, wristZ: .075,
+    triggerX: .044, triggerY: -.049, triggerZ: .071
 });
 
 export const OPERATOR_ARM = Object.freeze({
