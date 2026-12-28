@@ -1,5 +1,12 @@
 # Shot Rush
 
+## 2.5.0 — 28 de dezembro de 2026
+
+- A faca agora fica na mão direita com a esquerda em guarda. A luva de apoio acompanha o guarda-mão da MP5 e a empunhadura vertical da RPG-7.
+- Novas proporções para a RPG-7 e novos modelos da M249, da M870 e da USP-45 em primeira e terceira pessoa.
+- Entraram a carabina M4A1 e o revólver R-357, com inspeção, recarga e recuo próprios. As duas armas aparecem no arsenal, no treino e nas partidas Solo e LAN.
+- O arsenal exibe dez opções de compra em duas fileiras nas telas com espaço para os atributos ao lado. A faca continua gratuita no terceiro espaço.
+
 ## 2.4.1 — 27 de dezembro de 2026
 
 - Os escudos leve e pesado agora têm o mesmo contorno e tamanho. Uma marca azul identifica o leve e duas marcas âmbar identificam o pesado.

@@ -45,7 +45,7 @@ function cost(scene) {
     return { triangles, calls };
 }
 
-test('all nine world forms have distinct visible geometry, finite normals and one rigid weight per face', () => {
+test('all eleven world forms have distinct visible geometry, finite normals and one rigid weight per face', () => {
     const { rig, actors: [actor], mesh } = setup([0]);
     const g = mesh.geometry, { position, normal, color, skinIndex, skinWeight } = g.attributes;
     const hashes = new Set(), vertices = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
@@ -79,7 +79,7 @@ test('all nine world forms have distinct visible geometry, finite normals and on
         assert.ok(front <= spec.support && rear >= spec.support, weapon.id);
         hashes.add(hash.digest('hex'));
     }
-    assert.equal(hashes.size, 9);
+    assert.equal(hashes.size, WEAPONS.length);
 });
 
 test('world 1i and 1h keep hands, movable pivots, effects and muzzle in step at 120 Hz', () => {

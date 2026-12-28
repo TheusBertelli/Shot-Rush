@@ -45,6 +45,7 @@ function recipe(hex, group, kind) {
         (kind === 'shotgun' && hex === finish.copper && group === 'action')) return timber;
     if (optics.has(hex)) return lens;
     if (hex === finish.copper || hex === finish.ochre) return inlay;
+    if (kind === 'revolver' && (hex === finish.pearl || hex === 0xc9d0d2 || hex === 0x929ba0)) return steel;
     if (hex === finish.pearl || hex === 0xe4eef2 || hex === 0xa6b7c3) {
         return kind === 'knife' ? edge : ceramic;
     }

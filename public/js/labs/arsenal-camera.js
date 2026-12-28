@@ -15,7 +15,7 @@ function measure(model) {
     const cached = equipment.get(model);
     if (cached) return cached;
     const root = model.tool ?? model.g;
-    const hidden = [model.right, model.support, model.knifeHand].filter(Boolean);
+    const hidden = [model.right, model.support, model.knifeHand, model.guard].filter(Boolean);
     for (const arm of model.arms ?? []) hidden.push(arm.upper, arm.lower, arm.cuff);
     model.g.updateMatrixWorld(true);
     const inverse = root.matrixWorld.clone().invert();

@@ -1,4 +1,5 @@
-import { guard, precisionStock, carbineStock, supportHandle, pumpStock, launcherTube } from './weapon-features.js';
+import { fieldShapes } from './field-arsenal.js';
+import { guard, precisionStock, carbineStock } from './weapon-features.js';
 import { dressGeometry, dressMaterial } from './vanguard-surfaces.js';
 import { ArsenalProfile, finish } from './arsenal-profile.js';
 import { modelKey } from './contract.js';
@@ -81,37 +82,6 @@ function swift({ body: b, trim: t, part: p, insert: i }) {
         [-.027,.014,-.011,.011,-.012]], [steel,graphite]);
 }
 
-function dart({ body: b, trim: t, part: p, insert: i }) {
-    t.shell([[.046,.029,-.024,.010],[.018,.038,-.039,.027],[-.172,.038,-.037,.027],
-        [-.256,.036,-.025,.025],[-.274,.030,-.018,.021]], [ink,[graphite,slate],rubber,graphite]);
-    t.drop([[.002,.033,.035,-.057],[-.066,.036,.043,-.052],
-        [-.158,.034,.047,-.031],[-.174,.035,.049,-.035]], [rubber,gunmetal,ink]);
-    guard(t,-.136,-.093);
-    t.sides(.035,[[.024,-.069],[-.039,-.064],[-.024,-.148],[.036,-.151]],rubber,ink,.002);
-    for (const z of [-.171,-.201,-.231]) t.block(graphite,0,-.025,z,.073,.012,.012);
-    b.shell([[.058,.014,.007,.026],[.028,.016,.003,.042]], [gunmetal]);
-    b.block(steel,.038,.006,-.048,.014,.012,.075);
-    b.drum(.043,[[-.204,.019],[-.266,.019],[-.271,.021],[-.28,.021],[-.283,.017]],
-        [ink,steel,graphite,glint]);
-    p.shell([[.035,.034,.026,.072],[.023,.041,.019,.081],[-.185,.041,.019,.081],
-        [-.254,.039,.020,.078],[-.272,.034,.023,.071]], [graphite,[slate,glint],gunmetal,steel]);
-    p.sides(.041, [[-.068,.064],[-.164,.064],[-.18,.047],[-.18,.032],[-.086,.032]],
-        graphite,ink,.002);
-    p.sides(.043, [[-.085,.056],[-.156,.056],[-.169,.049],[-.096,.049]],steel,ink,.0015);
-    p.back(.038,[[-.012,.056],[.012,.056],[.012,.052],[-.012,.052]],amber,copper,.0015);
-    notches(p,.041,.019,.032,6,.011,.030,.007,ink);
-    p.top(.081,[[-.021,.008],[.021,.008],[.021,-.108],[.008,-.16],[-.021,-.16]],rubber,steel,.003);
-    crest(p,.084,-.055,.016);
-    p.back(.035,[[-.023,.033],[.023,.033],[.023,.058],[.015,.07],[-.015,.07],[-.023,.058]],ink,steel);
-    for (const s of [-1,1]) {
-        p.block(graphite,s*.023,.084,.010,.015,.021,.026);
-        p.block(pearl,s*.023,.088,.024,.006,.005,.002);
-    }
-    p.block(steel,0,.084,-.244,.009,.017,.019);
-    i.drop([[.089,.025,.024,-.029],[.006,.026,.026,-.028],[-.004,.034,.044,-.033],
-        [-.019,.035,.038,-.032],[-.024,.029,.036,-.027]], [steel,ink,graphite,amber]);
-}
-
 function glacier({ body: b, trim: t, part: p, insert: i }) {
     // Recess the stock inside the receiver. Sharing x = ±.043 made the
     // two side walls compete for the same depth as the camera moved.
@@ -157,92 +127,6 @@ function glacier({ body: b, trim: t, part: p, insert: i }) {
     i.drop([[.04,.029,.053,-.055],[-.058,.031,.057,-.057],[-.072,.034,.060,-.061]],
         [gunmetal,rubber]);
     notches(i,.031,.046,-.052,3,.031,.052,.011);
-}
-
-function bastion({ body: b, trim: t, part: p, insert: i }) {
-    t.shell([[.282,.053,-.084,.039],[.248,.058,-.074,.052],[.19,.05,-.043,.048],
-        [.075,.049,-.046,.057]], [rubber,gunmetal,graphite]);
-    b.shell([[.114,.051,-.057,.054],[.053,.061,-.073,.070],[-.242,.061,-.073,.070],
-        [-.343,.056,-.065,.055],[-.501,.048,-.05,.044]], [slate,[graphite,steel],gunmetal,graphite]);
-    b.shell([[.074,.049,.041,.087],[.039,.068,.044,.108],[-.246,.068,.044,.108],
-        [-.306,.053,.043,.087],[-.357,.047,.028,.062]], [graphite,[steel,glint],slate,gunmetal]);
-    t.top(.108,[[-.037,.016],[.037,.016],[.037,-.22],[.012,-.247],[-.037,-.222]],rubber,ink,.005);
-    flutes(b,.113,-.074,.029,6,.024,gunmetal);
-    supportHandle(b);
-    guard(t,-.106,-.105);
-    b.block(ink,0,.069,-.587,.029,.097,.028);
-    b.block(steel,0,.117,-.587,.041,.008,.024);
-    for (const s of [-1,1]) {
-        b.block(ink,s*.042,-.05,-.505,.019,.018,.241);
-        b.block(graphite,s*.042,-.034,-.604,.022,.042,.034);
-    }
-
-    t.sides(.061,[[.033,.035],[-.10,.035],[-.16,-.036],[-.027,-.036]],slate,ink,.005);
-    insignia(b,.066,-.046,0,1.45);
-    for (let j = 0; j < 3; j++) {
-        const z = -.134-j*.035;
-        b.sides(.061,[[z,.032],[z-.019,.032],[z-.054,-.018],[z-.035,-.018]],ochre,copper);
-    }
-    t.shell([[-.286,.054,-.062,.057],[-.323,.063,-.070,.064],[-.458,.063,-.070,.064],
-        [-.485,.058,-.061,.058]], [ink,[gunmetal,steel],ink]);
-    notches(t,.063,-.327,-.033,6,.020,.063,.006);
-    spine(b,.012,-.45,-.8375,.026);
-    b.drum(.012,[[-.473,.048],[-.499,.051],[-.586,.046],[-.623,.032]], [steel,graphite,glint]);
-    wrap(t,.008);
-    p.shell([[.028,.017,-.012,.010],[.018,.021,-.014,.014],[-.028,.021,-.014,.014]],
-        [steel,rubber]);
-    i.drop([[.09,.072,.084,-.083],[.076,.091,.093,-.098],[.055,.091,.093,-.098],
-        [.042,.094,.099,-.099],[-.094,.094,.099,-.099],[-.118,.083,.092,-.092]],
-        [graphite,steel,ink,moss,graphite]);
-    i.back(.099,[[-.068,.021],[.068,.021],[.068,-.065],[-.042,-.065],[-.068,-.039]],sage,graphite,.006);
-    for (const x of [-.043,.043]) i.block(rubber,x,-.022,.105,.019,.136,.01);
-    notches(i,.094,.074,-.069,4,.037,.089,.017,graphite);
-}
-
-function ember({ body: b, trim: t, insert: i }) {
-    launcherTube(b, -.6775, false);
-    wrap(t,-.093,walnut,grain);
-    wrap(t,-.397);
-    guard(t,-.205,-.085);
-    b.block(graphite,0,-.012,-.39,.048,.083,.066);
-    b.drum(.13,[[-.105,.024],[-.122,.028],[-.208,.024],[-.223,.028]],
-        [rubber,gunmetal,steel],.026);
-    b.block(steel,.024,.104,-.172,.032,.058,.046);
-    b.back(-.104,[[.013,.142],[.039,.142],[.04,.119],[.014,.119]],0x244360,ink,.002);
-    for (const z of [-.14,-.265]) t.drum(.045,[[z+.007,.05],[z-.007,.05]], [graphite]);
-    i.drum(0,[[.097,.040],[.088,.052],[.068,.052],[.063,.046],[.024,.046],
-        [.017,.044],[-.059,.044]], [graphite,gunmetal,ink,copper,amber,steel]);
-    i.back(.097,[[-.025,.004],[0,.030],[.025,.004],[.025,-.012],[0,-.029],[-.025,-.012]],
-        rubber,glint,.004);
-    for (const s of [-1,1]) {
-        i.back(.101,[[s*.002,-.009],[s*.002,-.001],[s*.016,.012],[s*.016,.003]],amber,copper,.002);
-    }
-}
-
-function rift({ body: b, trim: t, part: p, insert: i }) {
-    pumpStock(t);
-    guard(t,-.109,-.093);
-    b.shell([[.09,.030,-.048,.041],[.047,.045,-.061,.064],[-.213,.045,-.061,.064],
-        [-.268,.04,-.051,.053],[-.305,.035,-.042,.038]], [steel,[slate,glint],gunmetal,ink]);
-    b.sides(.045,[[.028,.029],[-.196,.029],[-.19,.007],[-.139,-.026],[-.008,-.026]],
-        graphite,ink,.005);
-    b.sides(.05,[[-.039,.021],[-.158,.021],[-.146,.004],[-.04,.004]],gunmetal,steel,.002);
-    t.top(.064,[[-.022,.036],[.022,.036],[.022,-.167],[0,-.201],[-.022,-.167]],rubber,ink,.004);
-
-    t.block(steel,0,.07,-.115,.009,.005,.117);
-    spine(b,.033,-.225,-.81,.023,gunmetal);
-    t.drum(-.027,[[-.221,.022],[-.626,.022],[-.656,.024],[-.667,.017]],[graphite,steel,ink]);
-    t.shell([[-.611,.023,-.049,.056],[-.629,.032,-.055,.061],[-.653,.031,-.05,.061]],
-        [steel,graphite]);
-    b.block(amber,0,.063,-.641,.009,.014,.019);
-    b.block(steel,.043,.015,-.177,.011,.037,.123);
-    b.block(ink,.049,.015,-.167,.005,.031,.091);
-    b.block(glint,0,.057,-.786,.008,.014,.016);
-    p.shell([[.111,.044,-.036,.037],[.091,.054,-.046,.046],[-.084,.054,-.046,.046],
-        [-.111,.046,-.04,.04]], [slate,[walnut,grain],graphite]);
-    notches(p,.054,.088,-.025,6,.027,.05,.013,grain);
-    for (const z of [.072,-.071]) p.block(copper,0,.046,z,.067,.006,.011);
-    i.drum(0,[[.037,.011],[.031,.014],[.019,.014],[.016,.012],[-.032,.012]], [honey,ochre,ink,copper]);
 }
 
 function redwood({ body: b, trim: t, part: p, insert: i }) {
@@ -349,7 +233,7 @@ function radiance({ body: b, trim: t, part: p, insert: i, light: l, cell: c }) {
 }
 
 function shard({ body: b, trim: t }) {
-    t.shell([[.091,.020,-.019,.017],[.078,.033,-.027,.025],[.056,.029,-.022,.023],
+    t.shell([[.066,.020,-.019,.017],[.058,.03,-.025,.024],[.047,.028,-.022,.023],
         [.039,.026,-.021,.022],[-.079,.026,-.021,.022],[-.092,.031,-.023,.025],
         [-.113,.029,-.022,.023]], [steel,graphite,amber,rubber,slate,ink]);
     flutes(t,.022,.03,.016,6,.018,graphite);
@@ -398,8 +282,8 @@ function shard({ body: b, trim: t }) {
 }
 
 const shapes = Object.freeze({
-    smg: swift, pistol: dart, sniper: glacier, lmg: bastion, launcher: ember,
-    shotgun: rift, rifle: redwood, knife: shard, laser: radiance
+    smg: swift, sniper: glacier,
+    rifle: redwood, knife: shard, laser: radiance
 });
 
 // Build only when a slot is first seen. Materials belong to a single ViewModel.
@@ -419,18 +303,24 @@ export class ArsenalForms {
         }
     }
 
-    attach(weapon, root, moving, insert) {
+    attach(weapon, root, moving, insert, muzzle) {
         const key = modelKey(weapon);
         const { THREE } = this;
         const body = new ArsenalProfile(), trim = new ArsenalProfile();
         const part = moving && new ArsenalProfile(), cellBody = insert && new ArsenalProfile();
         const light = key === 'laser' && new ArsenalProfile();
         const cell = light && new ArsenalProfile();
-        shapes[key]({ body, trim, part, insert: cellBody, light, cell });
+        const layers = { body, trim, part, insert: cellBody, light, cell };
+        if (fieldShapes[key]) fieldShapes[key](layers, muzzle[2], false);
+        else shapes[key](layers);
         function add(parent, profile, material, name) {
             if (!profile) return;
             profile.fit(key);
             const geometry = profile.build();
+            if (fieldShapes[key] && parent !== root) {
+                const { x, y, z } = parent.position;
+                geometry.translate(-x, -y, -z);
+            }
             if (material.afTile) dressGeometry(geometry, name === 'moving' ? 'action' : name, key);
             const mesh = new THREE.Mesh(geometry, material);
             mesh.name = 'vanguard-' + key + '-' + name;

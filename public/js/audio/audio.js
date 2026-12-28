@@ -333,7 +333,7 @@ export class AudioManager extends ProceduralAudio {
         const ticket = this.boardLoad = new AbortController();
         const key = this.boardKey = 'board-' + outcome;
         try {
-            const response = await fetch('./music/' + key + '.wav?v=2.4.1', { signal: ticket.signal });
+            const response = await fetch('./music/' + key + '.wav?v=2.5.0', { signal: ticket.signal });
             if (!response.ok) return;
             const buffer = await decodeSample(this.ctx, await response.arrayBuffer());
             if (this.boardLoad !== ticket || this.menu) return;
@@ -625,7 +625,9 @@ export class AudioManager extends ProceduralAudio {
     }
     shot(w, pos = null) {
         const level = ({ pistol: .61, smg: .49, rifle: .68, shotgun: .83, sniper: .85, lmg: .62, launcher: .72, knife: .44 })[w.kind] ?? .55;
-        if (!this.sample('shot-' + (w.id === 'laser' ? 'laser' : w.kind), pos, level))
+        // The carbine and the six-shot sidearm reuse the offline bank with distinct tunings.
+        const pitch = w.id === 'm4a1' ? 1.085 : w.id === 'revolver' ? .81 : 1;
+        if (!this.sample('shot-' + (w.id === 'laser' ? 'laser' : w.kind), pos, level, pitch))
             super.shot(w, pos);
     }
     footstep(pos = null, mode = 'walk', material = 'stone', actor = 'local') {

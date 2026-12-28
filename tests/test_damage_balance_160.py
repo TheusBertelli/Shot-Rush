@@ -14,7 +14,9 @@ class DamageBalance160(unittest.TestCase):
     def test_only_intended_changes_and_budget(self):
         baseline=json.loads((ROOT/'damage-balance-baseline.json').read_text(encoding='utf-8'))
         changes={'comet': {'damage': 150, 'splashScale': .846}, 'smg': {'spread': 0.0058, 'description': 'Leve e ágil. Spray curto, com pouca subida.', 'falloff': 0.4}, 'pistol': {'spread': 0.0039}, 'atlas': {'cost': 4, 'spread': 0.009, 'description': 'Fogo contínuo. A mira estabiliza o spray prolongado.'}, 'ak': {'cost': 5, 'description': 'Rajadas precisas. Puxe para baixo e compense o arco lateral.', 'falloffStart': 16, 'falloff': 0.6}, 'laser': {'cost': 4, 'damage': 38}}
-        self.assertEqual(W,[dict(w,**changes.get(w['id'],{})) for w in baseline])
+        self.assertEqual([(w['id'],w['damage'],w['mag'],w['cost']) for w in W[len(baseline):]],
+                         [('m4a1',34,30,5),('revolver',56,6,2)])
+        self.assertEqual(W[:len(baseline)],[dict(w,**changes.get(w['id'],{})) for w in baseline])
         for a in range(len(W)):
             for b in range(len(W)):
                 for vest in range(3):

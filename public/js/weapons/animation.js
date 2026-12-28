@@ -46,7 +46,8 @@ export function shellGesture(progress) {
 const SHOT = { pistol: { kick: .58, decay: 23, flash: .040 }, smg: { kick: .43, decay: 25, flash: .035 }, rifle: { kick: .70, decay: 21, flash: .045 }, lmg: { kick: .62, decay: 20, flash: .045 }, sniper: { kick: .94, decay: 13, flash: .055 }, shotgun: { kick: 1, decay: 12, flash: .065 }, launcher: { kick: 1, decay: 10, flash: .075 }, knife: { kick: 0, decay: 22, flash: 0 } };
 // Helios is an energy weapon, not the conventional rifle presentation.
 const HELIOS_SHOT = Object.freeze({ kick: .36, decay: 29, flash: .030 });
-export const shotPresentation = weapon => weapon?.id === 'laser' ? HELIOS_SHOT : SHOT[weapon?.kind ?? weapon] ?? SHOT.rifle;
+const CYLINDER_SHOT = Object.freeze({ kick: .88, decay: 16, flash: .055 });
+export const shotPresentation = weapon => weapon?.id === 'revolver' ? CYLINDER_SHOT : weapon?.id === 'laser' ? HELIOS_SHOT : SHOT[weapon?.kind ?? weapon] ?? SHOT.rifle;
 // Cosmetic kick only; camera and projectile direction are not modified here.
 export function presentationKickScale(aimBlend, reduced = false) {
     return (1 - .65 * clamp(aimBlend)) * (reduced ? .35 : 1);

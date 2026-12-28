@@ -84,9 +84,10 @@ test('1g and 1h comparisons preserve 1c remote equipment for all nine IDs and th
     const before = pair(OldView, OldActors);
     const preserved = pair(ViewModel, BotVisuals, { reference1g: true, reference1j: true });
     const now = pair(ViewModel, BotVisuals);
-    assert.equal(WEAPONS.length, 9);
-    assert.equal(new Set(WEAPONS.map(modelKey)).size, 9);
-    for (const [index, weapon] of WEAPONS.entries()) {
+    assert.equal(WEAPONS.length, 11);
+    assert.equal(new Set(WEAPONS.map(modelKey)).size, WEAPONS.length);
+    // The frozen 1c reference predates the two additions.
+    for (const [index, weapon] of WEAPONS.slice(0, 9).entries()) {
         assert.ok(WORLD_WEAPONS[modelKey(weapon)]);
         for (const phase of [0, .2, .5, .85, 1]) {
             const a = { index, weapon, reloadLeft: weapon.reload * (1 - phase), reloadTotal: weapon.reload,

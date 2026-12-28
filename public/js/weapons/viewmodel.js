@@ -158,6 +158,11 @@ function bindKnife(g, tool) {
     hand.rotation.set(-.12, .10, -.15);
     const rig = g.userData.rig;
     if (rig) {
+        if (!g.userData.historical) {
+            // Roll the closed fist around the handle axis, keeping the palm under the knuckles.
+            hand.rotation.set(0, 0, 1.90);
+            hand.position.set(.003, -.033, .018).applyQuaternion(hand.quaternion);
+        }
         rig.populateHand(hand, false, true);
     }
     else {
@@ -218,15 +223,17 @@ function hand(g, x, y, z, left = false) {
     }
     return h;
 }
-// Frozen 1g presentation anchors. They are deliberately distinct from the
+// First-person hand and animation anchors are deliberately distinct from the
 // third-person descriptors, whose local origin and scale differ from the camera.
 const cameraMounts = {
-    smg:      [[.016,-.12,.012], [-.049,-.065,-.30], [0,-.09,-.19], [-.051,.055,-.24], [0,.024,-.5375]],
-    pistol:   [[.015,-.12,.015], [-.057,-.11,-.005], [0,-.17,.006], [0,0,0], [0,.042,-.283]],
+    m4a1:     [[.013,-.096,.018], [-.023,-.048,-.335], [0,-.103,-.174], [0,.049,.028], [0,.017,-.678]],
+    revolver: [[.014,-.100,.021], [-.039,-.094,.015], [0,.015,-.062], [0,.015,-.112], [0,.040,-.353]],
+    smg:      [[.016,-.098,.012], [-.022,-.048,-.294], [0,-.09,-.19], [-.051,.055,-.24], [0,.024,-.5375]],
+    pistol:   [[.016,-.099,.016], [-.043,-.098,.012], [0,-.17,.006], [0,0,0], [0,.042,-.283]],
     sniper:   [[.015,-.12,.025], [-.045,-.071,-.34], [0,-.08,-.16], [.055,.031,-.08], [0,.034,-.85]],
-    lmg:      [[.02,-.12,.012], [-.061,-.087,-.41], [.022,-.12,-.20], [.071,.045,-.16], [0,.012,-.8375]],
-    launcher: [[.022,-.14,-.085], [-.052,-.10,-.40], [0,.045,.09], null, [0,.045,-.6775]],
-    shotgun:  [[.018,-.12,.014], [-.055,-.062,-.43], [0,-.072,-.16], [0,-.03,-.43], [0,.033,-.81]],
+    lmg:      [[.018,-.097,.019], [-.030,-.062,-.378], [.022,-.12,-.20], [.071,.045,-.16], [0,.012,-.8375]],
+    launcher: [[.015,-.087,-.067], [-.015,-.078,-.329], [0,.045,.09], null, [0,.045,-.6775]],
+    shotgun:  [[.016,-.055,.048], [-.022,-.060,-.401], [0,-.072,-.16], [0,-.03,-.43], [0,.033,-.81]],
     rifle:    [[.015,-.10,.015], [-.035,-.05,-.36], [0,-.04,-.15], [0,0,0], [0,.045,-.700]],
     laser:    [[.015,-.10,.015], [-.042,-.055,-.36], [0,-.115,-.15], [0,.045,-.51], [0,.045,-.7075]]
 };
@@ -244,17 +251,20 @@ function cameraModel(w, rig, forms) {
     const magazine = pivot(insert);
     magazine.visible = w.kind !== 'shotgun';
     const part = moving && pivot(moving);
-    forms.attach(w, g, part, magazine);
+    forms.attach(w, g, part, magazine, muzzle);
     const support = hand(g, ...left, true);
     hand(g, ...right);
     const slide = w.kind === 'pistol' ? part : null;
     return bindModel(w, g, false, rig, slide, magazine, slide ? null : part, support, muzzle);
 }
 
-function model(w, legacy = false, rig = null, forms = null) {
+function model(w, legacy = false, rig = null, forms = null, historical = false) {
+    // These two have no historical box mesh in the reference viewer.
+    if (!forms && rig && (w.id === 'revolver' || w.id === 'm4a1')) forms = new ArsenalForms(THREE);
     if (forms && w.kind !== 'knife') return cameraModel(w, rig, forms);
     const g = new THREE.Group();
     g.userData.rig = rig;
+    g.userData.historical = historical;
     if (w.kind === 'knife') {
         let m;
         if (forms) {
@@ -268,6 +278,13 @@ function model(w, legacy = false, rig = null, forms = null) {
         if (!legacy) {
             m.arms = [rig ? rig.makeArm(g, m.knifeHand, 1) : makeArm(g, m.knifeHand, 1)];
             m.arms[0].tool = m.tool;
+            if (rig && !historical) {
+                const guard = hand(g, 0, 0, 0, true);
+                rig.setGrip(guard, 'gloveGuard');
+                m.guard = guard;
+                m.guardRest = new THREE.Quaternion().setFromEuler(new THREE.Euler(.18,-.57,.28));
+                m.arms.push(rig.makeArm(g, guard, -1));
+            }
         }
         delete g.userData.rig;
         return m;
@@ -592,6 +609,16 @@ function model(w, legacy = false, rig = null, forms = null) {
 
 function bindModel(w, g, legacy, rig, slide, magazine, mechanism, support, muzzle) {
     const right = g.userData.rightHand;
+    if (rig && !g.userData.historical) {
+        const [trigger, fore] = cameraMounts[modelKey(w)];
+        support.position.set(...fore);
+        right.position.set(...trigger);
+        if (w.kind === 'launcher') {
+            rig.setGrip(support, 'gloveVertical');
+        } else if (w.kind === 'smg' || w.kind === 'shotgun' || w.kind === 'lmg' || w.id === 'm4a1') {
+            rig.setGrip(support, 'gloveCradle');
+        }
+    }
     const arms = [];
     compact(g); // only immutable detail meshes are merged; arm segments stay independent.
     if (!legacy) {
@@ -792,7 +819,7 @@ export class ViewModel {
         if (this.movement) refineHandling(motion, a.weapon.kind);
         for (let i = 0; i < this.models.length; i++) {
             if (!this.models[i] && i === a.index) {
-                this.models[i] = model(a.weapon, this.legacy, this.armRig, this.forms);
+                this.models[i] = model(a.weapon, this.legacy, this.armRig, this.forms, !this.movement && !this.forms);
                 this.scene.add(this.models[i].g);
                 this.models[i].rootBlend = new Float64Array(6);
                 this.models[i].rootFrom = new Float64Array(6);
@@ -815,6 +842,10 @@ export class ViewModel {
             if (launcher) {
                 g.position.x += .035 * (1 - focus);
                 g.position.y -= .065 * (1 - focus);
+            }
+            if (!g.userData.historical) {
+                if (a.weapon.kind === 'shotgun') g.position.z -= .044;
+                if (a.weapon.kind === 'pistol') g.position.y += .034 * (1 - focus);
             }
             if (!reduced && this.movement) this.movement.apply(g, focus);
             g.rotation.z += inspect * .72 + this.strafe;
@@ -928,7 +959,17 @@ export class ViewModel {
                 g.rotation.z += r[5];
                 if (m.tool) {
                     const tilt = reduced && motion.state === 'inspect' ? motion.knifeTool * .52 : motion.knifeTool;
-                    m.tool.rotation.set(.86 - .22 * Math.abs(tilt), .52 + .65 * tilt, -.55 + .72 * tilt);
+                    if (m.guard) m.tool.rotation.set(.39 - .19 * Math.abs(tilt), .94 + .62 * tilt, .34 + .72 * tilt);
+                    else m.tool.rotation.set(.86 - .22 * Math.abs(tilt), .52 + .65 * tilt, -.55 + .72 * tilt);
+                    if (m.guard) {
+                        // Counter-rotate the guard from camera space so it never rides the blade.
+                        const guard = m.guard, q = g.quaternion;
+                        const retreat = Math.abs(tilt);
+                        this.armRotation.set(-q.x,-q.y,-q.z,q.w);
+                        guard.position.set(-.234 + this.swayX, -.224 + bob + breath - .079 * retreat,
+                            -.435 + .035 * retreat).sub(g.position).applyQuaternion(this.armRotation);
+                        guard.quaternion.copy(m.guardRest).premultiply(this.armRotation);
+                    }
                 }
                 if (m.magPose) {
                     applyOffset(m.magPose, motion.mag);

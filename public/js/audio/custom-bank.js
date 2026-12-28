@@ -29,7 +29,7 @@ export async function loadCustomPack(names, fetcher = globalThis.fetch, profile 
     }
 }
 export async function loadSlot(name, custom, decode, fetcher = globalThis.fetch) {
-    const stock = `./audio/${name}?v=2.4.1`, alternate = custom.get(name);
+    const stock = `./audio/${name}?v=2.5.0`, alternate = custom.get(name);
     for (const url of alternate ? [alternate, stock] : [stock]) {
         try {
             const res = await fetcher(url);

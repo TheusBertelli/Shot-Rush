@@ -13,7 +13,7 @@ export const OPERATOR_CAPACITY = 96;
 
 // A gameplay class can host visually unrelated equipment. Never key Helios by class alone.
 export function modelKey(weapon) {
-    return weapon.id === 'laser' ? 'laser' : weapon.kind;
+    return weapon.id === 'laser' || weapon.id === 'm4a1' || weapon.id === 'revolver' ? weapon.id : weapon.kind;
 }
 
 export const FABRIC = Object.freeze({

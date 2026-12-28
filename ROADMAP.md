@@ -17,8 +17,9 @@ Cada versão pública corresponde a uma tag Git no formato `vX.Y.Z`. A série 2.
 | 2.3.2 | Anatomia e empunhaduras 3P das 9 armas, transição de mapas, proporções e funcionamento ao vivo do arsenal, economia/regras do Duelo e locuções literais *"Victory"* / *"Defeat"* | Validar proporções e mortes em partida real no Windows, equilíbrio de compra no Duelo em LAN física e volume das locuções em fones |
 | 2.4.0 | Arsenal responsivo, armas nas duas perspectivas, luvas, inspeção, ajustes de proporção e céu das arenas | Conferir leitura do equipamento, mira e transições no Windows com Intel UHD, controle físico e partidas LAN |
 | 2.4.1 | Ícones de escudo no arsenal, na equipe e no HUD | Conferir a leitura de cada nível durante o combate no Windows e em LAN física |
+| 2.5.0 | Empunhaduras, modelos das armas, M4A1 e R-357 | Avaliar recuo, custo das duas armas novas, leitura das mãos em movimento e desempenho na Intel UHD em partidas Solo e LAN |
 
-A versão em preparação é a 2.4.1. O [relatório de validação](docs/releases/2.4.1.md) registra os testes e as verificações pendentes antes da publicação.
+A versão em preparação é a 2.5.0. O [relatório de validação](docs/releases/2.5.0.md) registra os testes e as verificações pendentes antes da publicação.
 
 ## Como localizar as entregas antigas
 

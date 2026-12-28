@@ -265,7 +265,7 @@
 }
 #shop #shop-list {
   flex: 1;
-  grid-template: repeat(2,minmax(0,1fr)) / repeat(4,minmax(0,1fr));
+  grid-template: repeat(2,minmax(0,1fr)) / repeat(5,minmax(0,1fr));
 }
 #shop #shop-armor {
   position: relative;
@@ -627,13 +627,24 @@
     padding-left: var(--gap);
   }
 }
-@container armory (max-width: 840px) {
+@container armory (max-width: 1150px) {
+  #shop #shop-list .item-name {
+    font-size: clamp(13px,1.46cqw,17px);
+  }
+  #shop #shop-list .item-price {
+    font-size: 12px;
+    white-space: nowrap;
+  }
+}
+@container armory (max-width: 1000px) {
   #shop .buy-mouse-legend, #shop .teammate-avatar, #shop .blade-card img.armory-weapon {
     display: none;
   }
   #shop .buy-body, .ev-shell #menu-section #shop.inline-menu .buy-body {
     grid-template-columns: minmax(0,1fr) 235px;
   }
+}
+@container armory (max-width: 1640px) {
   #shop button.armory-card:not(.shield-card,.blade-card) {
     grid-template: auto minmax(0,1fr) auto / auto 1fr;
   }
@@ -651,7 +662,7 @@
     justify-self: end;
   }
 }
-@container armory (max-width: 730px) {
+@container armory (max-width: 720px) {
   #shop .buy-body, .ev-shell #menu-section #shop.inline-menu .buy-body {
     display: flex;
     flex-direction: column;
@@ -661,7 +672,7 @@
     flex: none;
   }
   #shop #shop-list {
-    grid-template-columns: repeat(4,minmax(0,1fr));
+    grid-template-columns: repeat(2,minmax(0,1fr));
     grid-auto-rows: 108px;
     grid-template-rows: none;
   }

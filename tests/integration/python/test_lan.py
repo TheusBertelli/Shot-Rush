@@ -118,6 +118,39 @@ class NetworkTest(unittest.IsolatedAsyncioTestCase):
         return await asyncio.wait_for(read(),5)
     async def send(self,ws,t,**kw):await ws.send(json.dumps(dict(t=t,**kw)))
     async def hello(self,ws):await self.send(ws,'hello',v=1);return (await self.get(ws,'welcome'))['id']
+    async def test_carbine_and_revolver_on_both_clients(self):
+        async with connect(URL) as host, connect(URL) as guest:
+            first, second = await self.hello(host), await self.hello(guest)
+            await self.send(host, 'room.create', nick='One', name='Armory', kit=[9, 10], vest=1,
+                            settings=dict(mode='ffa', bots=0))
+            room = await self.get(host, 'room.state')
+            await self.send(guest, 'room.join', nick='Two', roomId=room['roomId'], kit=[10, 9], vest=1)
+            await self.get(host, 'room.state', lambda s: len(s['players']) == 2)
+            await self.send(host, 'room.start')
+            match_id = (await self.get(host, 'room.start'))['matchId']
+
+            def player(snapshot, identity):
+                return next(a for a in snapshot['players'] if a['id'] == identity)
+
+            async def ready(ws, identity):
+                snap = await self.get(ws, 'snapshot', lambda s: s['prepareSecond'] == 0)
+                self.assertEqual(player(snap, first)['kit'], [9, 10])
+                self.assertEqual(player(snap, second)['kit'], [10, 9])
+                await self.send(ws, 'match.enter', matchId=match_id, gen=player(snap, identity)['gen'])
+                await self.get(ws, 'snapshot', lambda s: not player(s, identity)['awaitingEntry']
+                               and not player(s, identity)['drawLeft'])
+
+            await asyncio.gather(ready(host, first), ready(guest, second))
+            for ws in (host, guest):
+                await self.send(ws, 'input', matchId=match_id, seq=1, press=True, fire=True)
+                await self.send(ws, 'input', matchId=match_id, seq=2, fire=False)
+            for ws, selected, remaining in ((host, 9, 29), (guest, 10, 5)):
+                snap = await self.get(ws, 'snapshot', lambda s: s['ack'] >= 2 and
+                                      all(player(s, uid)['shots'] for uid in (first, second)))
+                self.assertEqual(snap['slots'][selected]['ammo'], remaining)
+                self.assertEqual(player(snap, first)['weapon'], 9)
+                self.assertEqual(player(snap, second)['weapon'], 10)
+
     async def test_two_clients_room_snapshot_reconnect_and_host_permissions(self):
         async with connect(URL) as a,connect(URL) as b:
             ida=await self.hello(a);idb=await self.hello(b);await self.send(a,'room.create',nick='Alpha',name='Test',settings=dict(mode='tdm',bots=4));sa=await self.get(a,'session');r=await self.get(a,'room.state');rid=r['roomId'];await self.send(b,'room.list');self.assertTrue(any(x['id']==rid for x in (await self.get(b,'room.list'))['rooms']));await self.send(b,'room.join',roomId=rid,nick='Beta');sb=await self.get(b,'session');await self.get(b,'room.state');await self.get(a,'room.state',lambda m:len(m['players'])==2);await self.send(b,'room.start');self.assertEqual((await self.get(b,'error'))['code'],'HOST_ONLY');await self.send(a,'room.start');start=await self.get(a,'room.start');mid=start['matchId'];await self.get(b,'room.start');

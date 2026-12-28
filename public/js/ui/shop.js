@@ -6,7 +6,7 @@ import { operatorPrint } from './match-picker.js';
 const $ = id => document.getElementById(id);
 
 // Keep the fixed blade in the equipment strip, outside the purchasable grid.
-const ORDER = ['pistol', 'smg', 'breach', 'ak', 'laser', 'atlas', 'sniper', 'comet'];
+const ORDER = ['pistol', 'revolver', 'smg', 'breach', 'laser', 'ak', 'm4a1', 'atlas', 'sniper', 'comet'];
 const CATALOG = ORDER.map(id => WEAPONS.findIndex(item => item.id === id));
 const SHIELDS = ['Escudo leve', 'Escudo pesado'].map((name, i) => ({
     name, level: i + 1, cost: i + 1, hp: armorCap(i + 1),

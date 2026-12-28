@@ -25,6 +25,12 @@ const rest = [key(0, ...zero), key(1, ...zero)];
 const move = (pose, peak = .24, hold = .76) => [key(0, ...zero), key(peak, ...pose), key(hold, ...pose), key(1, ...zero)];
 // Each weapon has its own staging, silhouette and hand-off timing.
 const profiles = {
+    m4a1: { root: [-.11,.15,-.15,.17,.29,-.72], mag: [-.048,-.21,.036,.15,.08,-.17],
+        grip: [-.038,-.064,.017], timing: [.1,.21,.43,.55,.72,.82], inspect: [-.13,.12,-.16,.21,-.42,-.83],
+        kick: [.041,.098], equip: [.072,-.19,.055,.47,.20,.29] },
+    revolver: { root: [-.088,.16,-.135,.3,.31,-.72], mag: [-.12,-.073,.16,.17,0,-.11],
+        grip: [-.032,-.021,.045], timing: [.09,.21,.41,.53,.73,.89], inspect: [-.11,.15,-.13,.21,-.39,-.92],
+        kick: [.067,.185], equip: [.076,-.16,.039,.59,.28,.34] },
     pistol: { root: [-.105, .205, -.16, .13, .22, -.82], mag: [-.025, -.145, .025, 0, 0, -.16], grip: [-.042, -.025, .018], timing: [.10, .20, .40, .53, .72, .80], inspect: [-.09, .11, -.10, .18, -.28, -.92], kick: [.038, .11], equip: [.07, -.16, .035, .65, .18, .35] },
     smg: { root: [-.12, .14, -.13, .14, .30, -.66], mag: [-.045, -.19, .055, 0, .10, -.23], grip: [-.045, -.075, .035], timing: [.10, .22, .43, .56, .73, .82], inspect: [-.12, .12, -.15, .22, -.42, -.78], kick: [.025, .065], equip: [.06, -.20, .05, .55, .18, .22] },
     rifle: { root: [-.12, .14, -.15, .18, .36, -.78], mag: [-.045, -.19, .045, .32, .10, -.25], grip: [-.045, -.10, -.045], timing: [.12, .24, .45, .59, .76, .83], inspect: [-.13, .13, -.19, .20, -.50, -.85], kick: [.053, .13], equip: [.08, -.20, .065, .48, .23, .35] },
@@ -39,6 +45,8 @@ const profiles = {
 // the light. Travel and delay depend on both length and center of mass.
 const inspection = {
     //          settle   x       y      z     pitch   yaw    roll    return roll
+    m4a1:       [.32,  -.135,  .16,  -.11,     .23,   1.13,  -.58,    .54],
+    revolver:   [.27,  -.154,  .178,  .004,    .21,   1.27,  -.62,    .65],
     pistol:     [.28,  -.174,  .182,  .013,    .15,   1.23,  -.73,    .74],
     smg:        [.31,  -.157,  .175, -.075,    .19,   1.14,  -.57,    .55],
     rifle:      [.34,  -.127,  .162, -.110,    .25,   1.12,  -.63,    .59],
@@ -168,7 +176,13 @@ export function choreography(a, inspectLeft = 0, aim = false, out = createChoreo
         else {
             track(t, p.magTrack, out.mag);
             out.hand = envelope(t, p.reach, p.grasp, p.seat, p.release);
-            if (w.id === 'laser') {
+            if (w.id === 'revolver') {
+                // Swing the cylinder and its cartridge carrier together before the hand withdraws.
+                const open = envelope(t, .28, .355, .59, .68);
+                out.mechanism[0] = -.098 * open;
+                out.mag[0] += out.mechanism[0];
+            }
+            else if (w.id === 'laser') {
                 out.mechanism[2] = .018 * envelope(t, .70, .76, .82, .90);
             }
             else if (kind !== 'launcher') {
@@ -217,6 +231,9 @@ export function choreography(a, inspectLeft = 0, aim = false, out = createChoreo
     else if (kind === 'shotgun' && age < .65) {
         track(clamp(age / .65), PUMP, out.mechanism);
         out.actionHand = envelope(age, .06, .15, .44, .65);
+    }
+    else if (w.id === 'revolver' && age < .16) {
+        out.mechanism[5] = Math.PI / 3 * range(age, 0, .16);
     }
     else if (kind === 'pistol' && age < .09)
         track(clamp(age / .09), SLIDE, out.mechanism);

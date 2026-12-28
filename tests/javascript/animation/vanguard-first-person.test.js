@@ -147,7 +147,7 @@ test('elbow hinge basis prevents twist discontinuities and preserves bone length
     }
 });
 
-test('all nine first-person views stay within 3,000 triangles and 18 draw calls at rest and reduce draw calls vs 1f', () => {
+test('all eleven first-person views stay within 3,000 triangles and 18 draw calls at rest and reduce draw calls vs 1f', () => {
     function inspectRest(View) {
         const v = new View();
         v.camera.aspect = 16 / 9;
@@ -191,7 +191,7 @@ test('operator identity updates sleeves and cuff pips in place, reuses buffers p
 
     // Equipped weapons within one ViewModel share the owner's rig geometries and materials.
     assert.equal(a.models[0].arms[0].upper.geometry, a.models[6].arms[0].upper.geometry);
-    assert.equal(a.models[0].support.children[0].geometry, a.models[6].support.children[0].geometry);
+    assert.equal(a.models[0].support.children[0].geometry, a.models[9].support.children[0].geometry);
     assert.notEqual(a.models[6].arms[0].upper.geometry, b.models[6].arms[0].upper.geometry);
 
     let dynamicDisposed = 0;

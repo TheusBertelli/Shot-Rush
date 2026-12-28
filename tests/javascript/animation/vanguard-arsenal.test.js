@@ -40,7 +40,7 @@ function equipment(model) {
     return meshes;
 }
 
-test('nine unique camera shapes have finite indexed data, nondegenerate facets and independent materials', () => {
+test('eleven unique camera shapes have finite indexed data, nondegenerate facets and independent materials', () => {
     const view = new ViewModel(), second = new ViewModel();
     const hashes = new Set(), a = new THREE.Vector3(), b = a.clone(), c = a.clone();
     const owners = new Set();
@@ -77,7 +77,7 @@ test('nine unique camera shapes have finite indexed data, nondegenerate facets a
         for (const mesh of other) assert.ok(!owners.has(mesh.material));
         assert.equal(!!m.g.userData.laserEnergy, w.id === 'laser');
     }
-    assert.equal(hashes.size, 9);
+    assert.equal(hashes.size, WEAPONS.length);
     assert.equal(owners.size, 3);
 });
 
@@ -253,4 +253,60 @@ test('sniper stock is recessed from both receiver walls throughout the walking c
             }
         }
     }
+});
+
+test('knife, MP5 and RPG gloves touch both sides of the held mesh during inspection', () => {
+    // Work in the local space of the grip so camera motion cannot fake a contact.
+    const view = new ViewModel();
+    for (const [index, rear, front] of [[0,-.265,-.373], [4,-.305,-.373], [7,.034,-.085]]) {
+        view.reset();
+        const m = update(view,index);
+        const hand = m.knifeHand || m.support;
+        const descriptor = m.tool || m.g;
+        const surface = equipment(m).find(mesh => mesh.name.endsWith('-trim'));
+        const geo = surface.geometry;
+        const vertices = hand.children[0].geometry.attributes.position;
+        view.inspect();
+        let previous = 0;
+        for (const frame of [0, 68, 99, 144, 198]) {
+            if (frame) update(view,index,0,'idle',(frame-previous)/120);
+            previous = frame;
+            const toGrip = descriptor.matrixWorld.clone().invert().multiply(hand.matrixWorld);
+            const point = new THREE.Vector3(), closest = point.clone(), face = new THREE.Triangle();
+            const sides = new Set();
+            for (let k=0;k<vertices.count;k++) {
+                point.fromBufferAttribute(vertices,k).applyMatrix4(toGrip);
+                if (point.z < front || point.z > rear || Math.abs(point.x) < .012) continue;
+                for (let j=0; j<geo.index.count; j+=3) {
+                    face.setFromAttributeAndIndices(geo.attributes.position,
+                        geo.index.getX(j),geo.index.getX(j+1),geo.index.getX(j+2));
+                    if (face.closestPointToPoint(point,closest).distanceTo(point) < .003) {
+                        sides.add(Math.sign(point.x));
+                        break;
+                    }
+                }
+                if (sides.size === 2) break;
+            }
+            assert.equal(sides.size,2,WEAPONS[index].id+' contact at frame '+frame);
+            if (m.tool) {
+                assert.equal(m.guard.parent,m.g);
+                assert.equal(hand.parent,m.tool);
+            }
+        }
+    }
+});
+
+test('R-357 uses a rotating cylinder and a lateral opening, with a seated return', () => {
+    const view = new ViewModel();
+    const index = WEAPONS.findIndex(w => w.id === 'revolver');
+    const m = update(view,index);
+    update(view,index,.08,'fire');
+    assert.ok(m.slide.rotation.z > .4);
+    assert.equal(m.slide.position.z,m.slide.userData.home.z);
+    update(view,index,WEAPONS[index].reload*.49,'reload');
+    assert.ok(m.slide.position.x < -.08);
+    assert.equal(m.magazine.parent,m.support);
+    update(view,index,0,'idle',.15);
+    assert.equal(m.magazine.parent,m.g);
+    assert.ok(m.slide.position.equals(m.slide.userData.home));
 });

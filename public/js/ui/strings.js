@@ -513,6 +513,10 @@ Metralhadora|Machine gun|Ametralladora
 Bazuca|Rocket launcher|Lanzacohetes
 Sem pen.|No pen.|Sin pen.
 Escopeta|Shotgun|Escopeta
+Carabina|Carbine|Carabina
+Revólver|Revolver|Revólver
+Rajadas estáveis a média distância. Menos dano por acerto que a AK-47.|Stable bursts at medium range. Less damage per hit than the AK-47.|Ráfagas estables a media distancia. Menos daño por impacto que el AK-47.
+Seis tiros de alto impacto. O intervalo entre disparos exige precisão.|Six hard-hitting rounds. Make each shot count between trigger pulls.|Seis tiros de alto impacto. El intervalo entre disparos exige precisión.
 Rifle energético|Energy rifle|Rifle de energía
 Caminhando|Walking|Caminando
 Servidor conectado|Server connected|Servidor conectado

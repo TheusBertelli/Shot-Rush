@@ -226,7 +226,7 @@ function reset() {
     draw();
 }
 const rear = { smg: .26, pistol: .07, sniper: .30, lmg: .31, launcher: .18,
-    shotgun: .31, rifle: .29, knife: .09, laser: .29 };
+    shotgun: .31, rifle: .29, m4a1: .30, revolver: .095, knife: .09, laser: .29 };
 const direction = new THREE.Vector3();
 function equipmentCamera(aspect, isolated) {
     const v = worlds[1].actor.visual;
@@ -306,7 +306,7 @@ function cameraFor(third, aspect, world) {
 function weaponStats(model, camera) {
     const bounds = new THREE.Box3(), v = new THREE.Vector3(), lo = new THREE.Vector2(Infinity, Infinity), hi = new THREE.Vector2(-Infinity, -Infinity);
     let meshes = 0, triangles = 0, armMeshes = 0, armTriangles = 0, minDepth = Infinity;
-    const excluded = new Set([model.support, model.right, model.knifeHand, model.flash]);
+    const excluded = new Set([model.support, model.right, model.knifeHand, model.guard, model.flash]);
     for (const a of model.arms ?? []) {
         excluded.add(a.upper);
         excluded.add(a.lower);

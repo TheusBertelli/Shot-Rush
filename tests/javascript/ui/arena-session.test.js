@@ -257,7 +257,7 @@ test('editor captures a binding, swaps the existing key, cancels with Esc and re
     }
 });
 
-test('session lab exercises both modes, nine items and every result through the real presentation modules', async () => {
+test('session lab exercises both modes, eleven items and every result through the real presentation modules', async () => {
     const old = { document: globalThis.document, window: globalThis.window, Option: globalThis.Option };
     const doc = globalThis.document = fixture();
     const el = doc.getElementById;
@@ -279,7 +279,7 @@ test('session lab exercises both modes, nine items and every result through the 
     proto.showBoard = () => events.push('board');
     try {
         await import('../../../public/js/labs/session-preview.js');
-        assert.equal(el('weapon').children.length, 9);
+        assert.equal(el('weapon').children.length, 11);
         for (const mode of modes) {
             mode.onclick();
             const ffa = mode.dataset.mode === 'ffa';

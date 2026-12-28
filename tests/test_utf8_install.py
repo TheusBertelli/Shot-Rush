@@ -6,7 +6,7 @@ class Utf8Install(unittest.TestCase):
     def test_server_import_under_cp1252(self):
         code="""import io; io.text_encoding=lambda encoding,*a: encoding if encoding is not None else 'cp1252'
 from server import app,match
-assert len(match.CONFIG['weapons']) == 9
+assert len(match.CONFIG['weapons']) == 11
 assert app.PROTOCOL == 1
 """
         subprocess.run([sys.executable,'-X','utf8=0','-B','-c',code],cwd=ROOT,check=True,timeout=15)

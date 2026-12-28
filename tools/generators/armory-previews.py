@@ -35,6 +35,8 @@ RENDER = """async () => {
         stage.add(root);
         root.position.set(0, 0, 0);
         root.rotation.set(0, 0, weapon.kind === 'knife' ? -1.37 : 0);
+        // Show the feed belt while keeping the catalog's common muzzle direction.
+        if (weapon.kind === 'lmg') root.scale.x = -1;
         root.updateMatrixWorld(true);
         const camera = new T.OrthographicCamera(-1,1,1,-1,.01,10);
         camera.position.set(3,.52,.40);

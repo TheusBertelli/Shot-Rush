@@ -1,6 +1,6 @@
-# Shot Rush 2.4.1
+# Shot Rush 2.5.0
 
-FPS tático de **Estagiario da Silva**. Jogue sozinho contra bots, treine na Foundry ou reúna a turma em uma rede local. Há nove mapas de mata-mata, duas arenas exclusivas de Duelo, oito armas e uma faca.
+FPS tático de **Estagiario da Silva**. Jogue sozinho contra bots, treine na Foundry ou reúna a turma em uma rede local. Há nove mapas de mata-mata, duas arenas exclusivas de Duelo, dez armas à distância e uma faca.
 
 [Downloads](https://github.com/TheusBertelli/arena-afterglow/releases/latest) · [Instalação](INSTALACAO.md) · [Novidades](RELEASE_NOTES.md) · [Roadmap](ROADMAP.md) · [Documentação](docs/INDEX.md)
 
@@ -21,6 +21,8 @@ Os executáveis incluem o servidor e seu runtime. O jogo usa arquivos locais. O 
 3. Escolha **Solo** para jogar com bots ou **Multiplayer** para criar uma sala. Siga o [guia da LAN](docs/guides/lan.md) para adicionar outros computadores.
 4. Abra **Modo de jogo** e escolha o formato. Na **Seleção de mapas**, as setas trocam a arena e os pontos indicam os locais de surgimento. Ative os bots para definir quantidade e dificuldade. Na LAN, humanos têm prioridade nas vagas.
 5. Na LAN, aguarde a contagem e clique em **Entrar na arena**. Nos mata-matas, use **B** antes do primeiro ataque para editar o kit. No arsenal tático, clique com o **botão esquerdo** para comprar ou equipar armas e escudos e com o **botão direito** para removê-los. Selecione um cartão para conferir os atributos. Nos modos em equipe, a faixa superior mostra os aliados. A faca ocupa o terceiro espaço e é gratuita. Em equipe, edite o kit na base. Ao morrer, você pode escolher o kit do próximo retorno.
+
+Para experimentar as duas armas novas, equipe a M4A1 (5 CR) e o R-357 (2 CR). Com o escudo leve, o conjunto usa os 8 créditos disponíveis. Use **F** para inspecionar a arma em mãos.
 
 Nos mata-matas, você volta em 1,5 s. No todos contra todos, a imunidade dura até 8 s e termina ao se mover ou atacar. Em equipe, a sua base protege por até 15 s. Saia da faixa marcada antes de começar a perder vida. O brilho azul-claro indica proteção.
 

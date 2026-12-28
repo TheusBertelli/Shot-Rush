@@ -16,6 +16,8 @@ import { WORLD_BINDINGS, WORLD_WEAPONS } from '../weapons/world-model.js';
 const MAX_PARTS = OPERATOR_CAPACITY, color = new THREE.Color(), delta = new THREE.Vector3(), mid = new THREE.Vector3(), DOWN = new THREE.Vector3(0, -1, 0);
 const segX = new THREE.Vector3(), segY = new THREE.Vector3(), segZ = new THREE.Vector3(), handPalm = new THREE.Vector3(), handDir = new THREE.Vector3();
 const WORLD_STANCE = Object.freeze({
+    revolver: { aim: [.092,.114,-.295], rot: [0,.035,0], right: [.015,-.062,.022], left: [-.018,-.066,-.018], poleX: .22, poleZ: .12, palmL: [.92,.34,-.18] },
+    m4a1:     { aim: [.145,.113,-.254], rot: [0,.082,0], right: [.018,-.062,.02], left: [-.022,-.034,-.355], poleX: .25, poleZ: .14, palmL: [.62,.78,-.1] },
     pistol:   { aim: [.092, .114, -.295], rot: [0, .035, 0], right: [.015, -.062, .022], left: [-.018, -.066, -.018], poleX: .22, poleZ: .12, palmL: [.92, .34, -.18] },
     smg:      { aim: [.14, .115, -.262], rot: [0, .075, 0], right: [.018, -.062, .02], left: [-.022, -.03, -.285], poleX: .24, poleZ: .14, palmL: [.64, .76, -.1] },
     rifle:    { aim: [.145, .113, -.254], rot: [0, .082, 0], right: [.018, -.062, .02], left: [-.022, -.034, -.355], poleX: .25, poleZ: .14, palmL: [.62, .78, -.1] },
@@ -479,6 +481,7 @@ export class BotVisuals {
                     n.quaternion.premultiply(v.magRotation);
                 }
                 else if (d.move === 'slide' || d.move === 'pump') {
+                    n.position.x += mech[0];
                     n.position.z += mech[2];
                     n.rotation.z = mech[5];
                 }

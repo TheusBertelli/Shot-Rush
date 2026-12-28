@@ -64,7 +64,7 @@ export function safeSpawn(map, opponents = [], friends = [], team = null, histor
     const candidates = (fresh.length ? fresh : good).slice(0, 4);
     return candidates[Math.min(candidates.length - 1, Math.floor(rng() * candidates.length))].s;
 }
-const kits = [[0, 1], [5, 1], [2, 0], [3, 0], [4, 1], [5, 0], [1, 2], [3, 1], [6, 1], [6, 0], [4], [8, 0]];
+const kits = [[0, 1], [5, 1], [2, 0], [3, 0], [4, 1], [5, 0], [1, 2], [3, 1], [6, 1], [6, 0], [4], [8, 0], [9, 10], [10, 5]];
 export const opponents = (a, b) => a !== b && (!a.team || a.team !== b.team);
 export function preferredWeapon(a, d, role = 'adaptive') {
     const score = i => {

@@ -16,5 +16,5 @@ TICK = 1/R['netHz']
 EPS = R['collisionEpsilon']
 MAPS = {k: k for k in ('foundry', 'oasis', 'metro', 'outpost', 'courtyard', 'industrial-zone', 'maze', 'compound', 'resoforge')}
 LEGACY_MAPS = {'legacy-foundry': 'arena', 'switchyard': 'switchyard', 'cistern': 'cistern'}
-KITS = [[0, 1], [5, 1], [2, 0], [3, 0], [4, 1], [5, 0], [1, 2], [3, 1], [6, 1], [6, 0], [4], [8, 0]]
+KITS = [[0, 1], [5, 1], [2, 0], [3, 0], [4, 1], [5, 0], [1, 2], [3, 1], [6, 1], [6, 0], [4], [8, 0], [9, 10], [10, 5]]
 DIFF = {name: tuple(p[k] for k in ('reaction', 'error', 'speed', 'damage')) for name, p in AI['difficulty'].items()}

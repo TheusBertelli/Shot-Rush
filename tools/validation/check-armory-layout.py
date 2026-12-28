@@ -66,7 +66,7 @@ def run(page, lang):
     page.locator('#shop-open').click()
     page.locator('#shop-list .armory-card').first.wait_for()
     assert page.locator('html').get_attribute('lang') == lang
-    assert page.locator('#shop-list button').count() == 8
+    assert page.locator('#shop-list button').count() == 10
     assert page.locator('#shop-equipment .blade-card').count() == 1
     page.evaluate("Promise.all([...document.querySelectorAll('#shop img')].map(i=>i.decode()))")
     for w, h in [*SIZES, (320, 568)]:
@@ -74,6 +74,9 @@ def run(page, lang):
         page.evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))')
         problems = page.evaluate(CHECK)
         assert not problems, (lang, 'menu', w, h, problems)
+        if w >= 1024:
+            assert not page.locator('#shop .buy-body').evaluate(
+                'el=>el.scrollHeight>el.clientHeight+1'), (lang, 'catalog scroll', w, h)
     page.set_viewport_size({'width': 1366, 'height': 768})
     page.locator('#shop-cancel').click()
     page.locator('#shop').wait_for(state='hidden')
@@ -88,7 +91,7 @@ def run(page, lang):
     page.mouse.move(0, 0)
     for w, h in SIZES:
         page.set_viewport_size({'width': w, 'height': h})
-        for weapon in (0, 1, 2, 3, 4, 5, 6, 7, 8):
+        for weapon in range(11):
             page.evaluate("id=>testShop.inspect({type:'weapon',id})", weapon)
             problems = page.evaluate(CHECK)
             assert not problems, (lang, w, h, weapon, problems)
@@ -115,7 +118,7 @@ def run(page, lang):
     page.evaluate('testShop.open([2,6],true,2,true)')
     assert page.evaluate('testShop.draft') == [2, 6]
     assert page.locator('#shop-credit-meter').is_hidden()
-    print(lang, len(SIZES), 'sizes, 9 weapons, armor, field, free mode and keyboard OK')
+    print(lang, len(SIZES), 'sizes, 11 weapons, armor, field, free mode and keyboard OK')
 
 
 if __name__ == '__main__':

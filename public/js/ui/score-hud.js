@@ -1,4 +1,5 @@
 import { defaultBindings, keyName } from '../entities/bindings.js';
+import { modelKey } from '../models/contract.js';
 import { WEAPONS, KNIFE } from '../weapons/config.js';
 const $ = id => document.getElementById(id);
 let observedHeader = null, scoreObserver = null;
@@ -23,7 +24,10 @@ function node(tag, text = '', cls = '') {
     return el;
 }
 // Original, stylized game silhouettes. SVG paths are static, never from player input.
-export const weaponGlyphs = { laser: 'M2 8h6l3-3h13l2 3h5v3h-9l-3 4h-4l2 5h-4l-5-8H2z M12 8h9v2h-9z', smg: 'M3 7h7l2-2h11v2h5v3h-6l-1 3h-5v4h-4l-1-6H8l-5 3z', pistol: 'M7 5h21v5H17l-1 3-2 6H8l2-9H7z', sniper: 'M2 9h7l2-2h10l2 2h8v2H20l-2 3h-3l-1 4h-4l1-7H7l-5 4zM12 4h10v2H12z', lmg: 'M2 8h8l2-3h10v2h9v3H22l-2 4h-3v4H9v-5H7l-5 3z', launcher: 'M2 6h4V4h22l3 3v6l-3 3H6v-2H2zM12 16h4v4h-4z', shotgun: 'M2 8h8l4-2h16v3H20l-3 4h-5l-2 5H5l3-7-6 3z', rifle: 'M2 8h8l2-3h10v2h8v2h-7l-3 4h-3l3 6h-4l-5-7H8l-6 3z', knife: 'M3 16l6-6 3 2L26 3l4 0-2 5-13 8 1 3-3 2-3-4-4 4z' };
+export const weaponGlyphs = {
+    m4a1: 'M1 7h8l1-2h7v2h8l1-3h1v4h4v2h-6v1h-6l2 7-4 1-2-7h-2l-2 5H8l2-6H6l-5 3z',
+    revolver: 'M5 6l3 1 3-2h6l2 2h9V5h1v6H18l-2 2h-4l-3 7H3l3-8 2-2z',
+    laser: 'M2 8h6l3-3h13l2 3h5v3h-9l-3 4h-4l2 5h-4l-5-8H2z M12 8h9v2h-9z', smg: 'M3 7h7l2-2h11v2h5v3h-6l-1 3h-5v4h-4l-1-6H8l-5 3z', pistol: 'M7 5h21v5H17l-1 3-2 6H8l2-9H7z', sniper: 'M2 9h7l2-2h10l2 2h8v2H20l-2 3h-3l-1 4h-4l1-7H7l-5 4zM12 4h10v2H12z', lmg: 'M2 8h8l2-3h10v2h9v3H22l-2 4h-3v4H9v-5H7l-5 3z', launcher: 'M2 6h4V4h22l3 3v6l-3 3H6v-2H2zM12 16h4v4h-4z', shotgun: 'M2 8h8l4-2h16v3H20l-3 4h-5l-2 5H5l3-7-6 3z', rifle: 'M2 8h8l2-3h10v2h8v2h-7l-3 4h-3l3 6h-4l-5-7H8l-6 3z', knife: 'M3 16l6-6 3 2L26 3l4 0-2 5-13 8 1 3-3 2-3-4-4 4z' };
 function icon(kind) {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('viewBox', '0 0 32 24');
@@ -54,7 +58,7 @@ export function equipmentSlots(equipped, index) {
         el.dataset.weapon = id;
         el.title = `${slotLabels[id === KNIFE ? 2 : n]} · ${w.name}`;
         el.setAttribute('aria-label', `${el.title}${selected ? ' · equipado' : ''}`);
-        el.append(node('kbd', slotLabels[id === KNIFE ? 2 : n], 'slot-key keycap'), icon(w.id === 'laser' ? 'laser' : w.kind), node('b', w.name, 'slot-name'));
+        el.append(node('kbd', slotLabels[id === KNIFE ? 2 : n], 'slot-key keycap'), icon(modelKey(w)), node('b', w.name, 'slot-name'));
         root.append(el);
     }
 }
@@ -163,7 +167,7 @@ export function topScore({ rows, isSelf, color, clock, limit, tdm, scores }) {
 export function appendKillFeedWeapon(line, attacker, w, victim, wallbang = false) {
     line.append(document.createTextNode(attacker + ' › '));
     if (w) {
-        const glyph = icon(w.id === 'laser' ? 'laser' : w.kind);
+        const glyph = icon(modelKey(w));
         glyph.classList.add('feed-glyph');
         glyph.removeAttribute('aria-hidden');
         glyph.setAttribute('role', 'img');

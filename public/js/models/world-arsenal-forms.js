@@ -1,4 +1,5 @@
-import { guard, precisionStock, carbineStock, supportHandle, pumpStock, launcherTube } from './weapon-features.js';
+import { fieldShapes } from './field-arsenal.js';
+import { guard, precisionStock, carbineStock } from './weapon-features.js';
 import { DetailPlan, MEDIUM, DISTANT } from './model-detail.js';
 import { ArsenalProfile, finish } from './arsenal-profile.js';
 import { WORLD_WEAPONS } from '../weapons/world-model.js';
@@ -93,24 +94,6 @@ function swift({ body: b, insert: i, action: a }, spec, pivot) {
     a.tab(pivot.action);
 }
 
-function dart({ body: b, insert: i, action: a }, spec) {
-    b.shell([[.041,.034,-.022,.014],[.02,.045,-.044,.014],[-.165,.045,-.044,.014],
-        [-.252,.038,-.027,.013]], [rubber,graphite,gunmetal]);
-    b.drop([[-.02,.038,.046,-.05],[-.14,.04,.064,-.026]],[slate]);
-    guard(b,-.138,-.09,false);
-    b.block(steel,.044,0,-.058,.009,.012,.068);
-    b.block(graphite,0,.03,.042,.025,.045,.026);
-    b.band(.025,[[-.192,.021],[spec.tip[2],.021]],[ink]);
-    a.shell([[.037,.035,.005,.055],[.018,.044,.005,.074],
-        [-.244,.044,.005,.074],[-.27,.035,.009,.06]], [rubber,cool,graphite]);
-    a.streaks(.044,.004,.022,4,.030,ink,.017,.007);
-    a.paint(.044,[[-.087,.024],[-.109,.052],[-.216,.052],[-.193,.024]],graphite);
-    a.paint(.045,[[-.117,.032],[-.124,.043],[-.2,.043],[-.19,.032]],amber);
-    a.block(amber,0,.082,-.23,.024,.02,.023);
-    a.block(rubber,0,.081,.008,.069,.018,.024);
-    i.shell([[.067,.036,-.164,-.134],[-.029,.036,-.164,-.134]],[rubber]);
-}
-
 function glacier({ body: b, insert: i, action: a }, spec, pivot) {
     precisionStock(b,.272,.047);
     guard(b,-.098,-.106,false);
@@ -130,54 +113,6 @@ function glacier({ body: b, insert: i, action: a }, spec, pivot) {
         [-.157,.033,-.111,-.224]],[graphite,steel]);
     a.tab(pivot.action);
     a.block(ink,.092,.036,-.079,.03,.044,.041);
-}
-
-function bastion({ body: b, insert: i, action: a }, spec, pivot) {
-    b.shoulder(.307);
-    supportHandle(b);
-    guard(b,-.084,-.104,false);
-    b.block(ink,0,.067,-.565,.03,.095,.034);
-    b.block(rubber,0,-.048,-.536,.067,.022,.197);
-    b.handle();
-    b.shell([[.047,.042,-.038,.034],[.007,.072,-.068,.086],
-        [-.338,.072,-.068,.086],[-.39,.052,-.038,.059]], [steel,cool,dark]);
-    b.shell([[-.364,.054,-.054,.059],[-.535,.054,-.054,.059],[-.572,.037,-.024,.047]],
-        [dark,slate]);
-    b.paint(.072,[[-.018,.039],[-.062,-.032],[-.308,-.032],[-.253,.039]], graphite);
-    b.mark(.073,-.097,0);
-    b.streaks(.073,-.148,-.021,3,.045,steel,.033,.019);
-    b.streaks(.054,-.392,-.024,4,.048,ink,.032,.013);
-    b.nose(spec.tip,-.553,.029,graphite);
-    b.block(rubber,0,.093,-.163,.094,.022,.291);
-    i.drop([[-.039,.102,-.082,-.316],[-.077,.102,-.082,-.316],
-        [-.22,.102,-.091,-.309],[-.238,.084,-.097,-.303]],[steel,moss,graphite]);
-    i.streaks(.102,-.123,-.179,3,.085,graphite,.051,.012);
-    a.tab(pivot.action);
-}
-
-function ember({ body: b, insert: i }, spec) {
-    b.handle();
-    b.drop([[-.012,.036,-.357,-.43],[-.145,.033,-.341,-.417]],[graphite]);
-    launcherTube(b, spec.tip[2], true);
-    guard(b,-.098,-.083,false);
-    b.block(graphite,0,-.015,-.386,.059,.074,.06);
-    i.band(.045,[[.172,.042],[.151,.054],[.1,.054],[.041,.049]],[graphite,copper,steel]);
-}
-
-function rift({ body: b, insert: i, action: a }, spec) {
-    pumpStock(b);
-    guard(b,-.102,-.1,false);
-    b.shell([[.062,.034,-.031,.04],[.019,.051,-.062,.068],
-        [-.264,.051,-.062,.068],[-.304,.046,-.043,.058]], [graphite,dark,steel]);
-    b.mark(.051,-.079,.004);
-    b.streaks(.051,-.134,-.024,3,.047,steel,.029,-.014);
-    b.nose(spec.tip,-.286,.028,graphite);
-    b.band(-.028,[[-.266,.024],[-.633,.024],[-.65,.02]],[slate,rubber]);
-    b.block(steel,0,.063,-.776,.016,.016,.021);
-    a.shell([[-.306,.043,-.063,.015],[-.332,.061,-.079,.02],
-        [-.528,.061,-.079,.02],[-.552,.048,-.067,.012]], [graphite,[copper,grain],graphite]);
-    a.streaks(.061,-.367,-.051,5,.047,walnut,.032,-.016);
-    i.band(-.08,[[-.119,.018],[-.136,.018],[-.196,.017]],[honey,copper]);
 }
 
 function redwood({ body: b, insert: i, action: a, lower }, spec, pivot) {
@@ -247,13 +182,16 @@ function shard({ body: b }, spec) {
     }
 }
 
-const shapes = { smg: swift, pistol: dart, sniper: glacier, lmg: bastion, launcher: ember,
-    shotgun: rift, rifle: redwood, laser: radiance, knife: shard };
+const shapes = { smg: swift, sniper: glacier,
+    rifle: redwood, laser: radiance, knife: shard };
 
 export function worldArsenalForm(kind, pivot) {
     const layers = { body: new WorldProfile(), action: new WorldProfile(),
         lower: new WorldProfile(), insert: new WorldProfile() };
-    shapes[kind](layers, WORLD_WEAPONS[kind], pivot);
+    const spec = WORLD_WEAPONS[kind];
+    if (fieldShapes[kind]) {
+        fieldShapes[kind]({ ...layers, trim: layers.body, part: layers.action }, spec.tip[2], true);
+    } else shapes[kind](layers, spec, pivot);
     for (const profile of Object.values(layers)) profile.fit(kind, true);
     return layers;
 }
