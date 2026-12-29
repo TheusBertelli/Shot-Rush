@@ -1,8 +1,8 @@
 import { CameraMotion, refineHandling, smoothPhase } from '../models/vanguard-motion.js';
 import { cameraTile } from '../models/vanguard-surfaces.js';
 import { CAMERA_ARM, FABRIC, modelKey } from '../models/contract.js';
-import { FirstPersonRig, orientFirstPersonArm } from '../models/first-person-forms.js';
-import { ArsenalForms } from '../models/arsenal-forms.js';
+import { FirstPersonRig, KNIFE_GRIP, orientFirstPersonArm } from '../models/first-person-forms.js';
+import { AK_SIGHT_HEIGHT, ArsenalForms } from '../models/arsenal-forms.js';
 import * as THREE from '/vendor/three.module.js';
 import { bloomMode, glowTexture, glowSprite } from '../engine/bloom-mode.js';
 import { WEAPONS, isScoped } from './config.js';
@@ -165,9 +165,12 @@ function bindKnife(g, tool) {
     const rig = g.userData.rig;
     if (rig) {
         if (!g.userData.historical) {
-            // Roll the closed fist around the handle axis, keeping the palm under the knuckles.
-            hand.rotation.set(0, 0, 1.16);
-            hand.position.set(.002, -.033, .018).applyQuaternion(hand.quaternion);
+            // Seat the handle across the knuckles. The hand and blade share one rigid pivot.
+            const grip = KNIFE_GRIP;
+            hand.rotation.set(0, grip.angle - Math.PI / 2, grip.roll, 'ZXY');
+            hand.position.set(0, grip.pad, grip.depth).applyQuaternion(hand.quaternion);
+            hand.position.z += grip.across;
+            tool.position.set(.009, .055, .049);
         }
         rig.populateHand(hand, false, true);
     }
@@ -184,6 +187,52 @@ function bindKnife(g, tool) {
     tool.userData.angle = tool.rotation.clone();
     return { g, flash: { visible: false }, tool, knifeHand: hand, sockets: { grip: hand, foregrip: null, magazine: null, mechanism: null, muzzle: null } };
 }
+// The blade and fist turn together. The free hand is posed in camera space
+// before both elbows are solved, so it can counter the stride and clear a cut.
+function poseKnife(view, m, motion, dt, reduced, bob, breath) {
+    const { g, tool, guard, knifeHand } = m;
+    const stride = reduced ? 0 : (view.movement?.stride.value ?? 0);
+    const phase = view.movement?.phase ?? 0;
+    const step = stride * Math.sin(phase - .31);
+    const swing = stride * Math.cos(phase - .31);
+    const time = view.idleTime;
+    const pulse = reduced ? 0 : Math.sin(time * 2.1 - .33);
+    const cut = motion.state === 'attack' ? Math.abs(motion.knifeTool) : 0;
+    const tilt = spring(m.tilt, motion.knifeTool * (reduced ? .30 : 1), dt, 54);
+    const pressure = spring(m.pressure, cut, dt, 44);
+    const tension = reduced ? pressure * .25 : pressure;
+    const retreat = Math.max(Math.abs(tilt), tension);
+    const rest = reduced ? 0 : (1 - stride) * (1 - retreat);
+    const flex = rest * smoothPhase((Math.sin(time * 1.43) - .52) / .48);
+    const follow = rest * smoothPhase((Math.sin(time * 1.43 - .29) - .52) / .48);
+    const draw = smoothPhase(-m.rootBlend[1] * 5);
+    const lift = .031 * pulse + .037 * step + .032 * flex;
+
+    // Two disjoint shape channels per glove. The middle, ring and little
+    // fingers curl first. The thumb and index finger follow a little later.
+    const free = guard.children[0].morphTargetInfluences;
+    const grip = knifeHand.children[0].morphTargetInfluences;
+    free[0] = .09 + .052 * pulse + .39 * flex + .14 * stride + .29 * tension;
+    free[1] = .07 + .034 * pulse + .26 * follow + .10 * stride + .19 * tension;
+    grip[0] = .16 + .093 * pulse + .19 * follow + .37 * tension;
+    grip[1] = .11 + .052 * pulse + .14 * flex + .18 * tension;
+
+    // Breathe into the grip, then settle the blade slightly after the finger curl.
+    g.position.y += .005 * follow;
+    tool.rotation.set(.395 + lift + .15 * tilt,
+        1.135 + .34 * tilt + .018 * swing, .61 + .37 * tilt + .045 * pulse - .076 * follow);
+    const q = g.quaternion;
+    view.armRotation.set(-q.x,-q.y,-q.z,q.w);
+    guard.position.set(
+        -.177 + .66 * view.swayX - .028 * retreat + .010 * swing + .005 * flex,
+        -.222 + bob + breath + .46 * view.swayY - .048 * retreat - .052 * draw + .010 * step + .011 * flex,
+        -.499 + .026 * retreat - .025 * step + .005 * pulse + .010 * follow
+    ).sub(g.position).applyQuaternion(view.armRotation);
+    guard.rotation.set(.35 + .025 * pulse + .056 * step + .095 * flex - .11 * retreat,
+        -.76 + .074 * retreat - .044 * swing, -.36 + .035 * pulse + .15 * follow - .10 * step);
+    guard.quaternion.premultiply(view.armRotation);
+}
+
 // Each model has an independent silhouette and moving subassemblies.
 function ring(g, outer, inner, z, y, mat = 'metal', length = .035) {
     const sh = new THREE.Shape();
@@ -288,11 +337,12 @@ function model(w, legacy = false, rig = null, forms = null, historical = false) 
                 const guard = hand(g, 0, 0, 0, true);
                 rig.setGrip(guard, 'gloveGuard');
                 m.guard = guard;
-                m.guardRest = new THREE.Quaternion().setFromEuler(new THREE.Euler(.12,-.94,-.46));
+                m.tilt = springState();
+                m.pressure = springState();
                 m.arms.push(rig.makeArm(g, guard, -1));
                 // Tuck both elbows back to align each wrist with its knuckles.
-                m.arms[0].pole.set(.64, -1, 1.10);
-                m.arms[1].pole.set(-.66, -1, .78);
+                m.arms[0].pole.set(.30, -1, .12);
+                m.arms[1].pole.set(-.54, -1, .94);
             }
         }
         delete g.userData.rig;
@@ -667,8 +717,30 @@ function bindModel(w, g, legacy, rig, slide, magazine, mechanism, support, muzzl
     }
     return { g, flash, slide, magazine, magPose, magInverse: new THREE.Quaternion(), mechanism, support, right, arms, sockets: { grip: right, foregrip: support, magazine: magPose, mechanism: mechanism ?? slide, muzzle: flash } };
 }
+// Blend the whole assembly before solving either arm. At full sight the camera
+// already owns pitch and yaw recoil. Follow it with a short axial kick and
+// rotate around the eye line, so neither the post nor the notch drifts off it.
+function shoulderAK(view, group, weight, reduced) {
+    const arc = 4 * weight * (1 - weight);
+    const impulse = view.visualKick * (reduced ? .35 : 1);
+    const roll = reduced ? 0 : .006 * impulse;
+    const slide = reduced ? 0 : .0018 * Math.sin(view.idleTime * 2.1);
+    const p = group.position, r = group.rotation;
+    const free = 1 - weight;
+    p.x = p.x * free + AK_SIGHT_HEIGHT * Math.sin(roll) * weight;
+    p.y = p.y * free - AK_SIGHT_HEIGHT * Math.cos(roll) * weight;
+    p.z = p.z * free + (-.355 + .019 * impulse + slide) * weight;
+    r.set(r.x * free, r.y * free, r.z * free + roll * weight);
+    if (!reduced) {
+        p.y -= .012 * arc;
+        p.z -= .010 * arc;
+        r.z -= .045 * arc;
+    }
+}
+
 export class ViewModel {
-    constructor({ legacy = false, reference1g = false, reference1i = false, reference1j = false } = {}) {
+    constructor({ legacy = false, reference1g = false, reference1i = false, reference1j = false, referenceAim = false } = {}) {
+        this.ironSights = !legacy && !referenceAim;
         this.movement = legacy || reference1j ? null : new CameraMotion();
         const tile = legacy || reference1g || reference1i ? null : cameraTile();
         this.forms = legacy || reference1g ? null : new ArsenalForms(THREE, tile);
@@ -779,7 +851,12 @@ export class ViewModel {
         this.kickSpring.velocity = 0;
     }
     update(dt, a, player, aim, dx, dy, bob, reduced = false) {
+        const iron = this.ironSights && a.weapon.id === 'ak';
+        if (iron && (a.reloadLeft || a.drawLeft)) aim = false;
         if (this.activeIndex !== a.index) {
+            if (iron || (this.ironSights && WEAPONS[this.activeIndex]?.id === 'ak')) {
+                this.adsSpring.value = this.adsSpring.velocity = 0;
+            }
             this.inspectLeft = 0;
             this.activeIndex = a.index;
             const next = this.models[a.index];
@@ -792,6 +869,10 @@ export class ViewModel {
                 next.lastMag.fill(0);
                 next.lastHand = 0;
                 next.lastRight = next.lastAction = next.lastTool = 0;
+                if (next.guard) {
+                    next.tilt.value = next.tilt.velocity = 0;
+                    next.pressure.value = next.pressure.velocity = 0;
+                }
             }
         }
         if (this.shotWeapon !== null && this.shotWeapon !== a.weapon.id) {
@@ -816,6 +897,7 @@ export class ViewModel {
             this.runBlend += (Number(running) - this.runBlend) * (1 - Math.exp(-dt * 10));
         }
         this.ads = spring(this.adsSpring, Number(aim), dt, 30);
+        const sight = iron ? smoothPhase(this.ads / .97) : 0;
         this.strafe = reduced || this.movement ? 0 : damp(this.strafe, strafeRoll(player, aim), dt, 14);
         const mouseScale = 1 / (60 * Math.max(dt, 1 / 240));
         this.swayX = spring(this.swaySpringX, reduced ? 0 : Math.max(-.035, Math.min(.035, -dx * .002 * mouseScale)), dt, 34);
@@ -845,7 +927,12 @@ export class ViewModel {
             g.visible = i === a.index && !(scoped && aim && !a.reloadLeft && !a.drawLeft);
             if (i !== a.index)
                 continue;
-            const launcher = a.weapon.kind === 'launcher', z = knife ? -.49 : scoped ? -.39 : launcher ? -.46 : -.39, focus = this.ads * (knife ? 0 : 1), kickScale = this.legacy ? 1 : presentationKickScale(focus, reduced), visualRecoil = a.recoil * (a.weapon.id === 'laser' && !this.legacy ? .55 : 1);
+            const launcher = a.weapon.kind === 'launcher';
+            const z = knife ? -.49 : launcher ? -.46 : -.39;
+            // AK iron sights replace the generic low-ready interpolation.
+            const focus = iron || knife ? 0 : this.ads;
+            const kickScale = this.legacy ? 1 : presentationKickScale(iron ? sight : focus, reduced);
+            const visualRecoil = a.recoil * (a.weapon.id === 'laser' && !this.legacy ? .55 : 1);
             g.position.set((knife ? .22 : .24) * (1 - focus) + .035 * focus + this.swayX * (1 - focus * .95) + (knife ? -.20 * slash : 0) + run * .035, -(knife ? .24 : .23) - focus * .095 + bob * (1 - focus * .9) - reload * .095 - draw * .19 + this.swayY * (1 - focus * .9) + (knife ? .065 * lift : 0) + breath * (1 - focus) - run * .04, z + (knife ? -.075 * lift : (visualRecoil * .065 + this.visualKick * .022) * kickScale) + draw * .035);
             g.rotation.set(-(visualRecoil * .075 + this.visualKick * .035) * kickScale + reload * .34 + draw * .40 + (knife ? -.12 + .23 * lift : 0), this.swayX * .8 + (knife ? -.22 + .85 * slash : 0) - reload * .15, reload * .36 + (knife ? -.12 + knifeRoll : 0) - draw * .12 - run * .12);
             if (launcher) {
@@ -905,6 +992,24 @@ export class ViewModel {
             }
             if (motion) {
                 const r = m.rootBlend;
+                if (m.guard && motion.state === 'inspect') {
+                    // Lift the tip clear of the fingertips as the blade turns.
+                    const clearance = smoothPhase((motion.progress - .09) / .16)
+                        * smoothPhase((.48 - motion.progress) / .13);
+                    motion.root[1] += .052 * clearance;
+                    motion.root[3] += .18 * clearance;
+                }
+                if (m.guard && motion.state === 'attack') {
+                    // Keep the cutting arc in the forearm. The old yaw sent the
+                    // tip directly away from the camera on the returning cut.
+                    const arc = motion.root;
+                    arc[0] *= arc[0] > 0 ? .54 : .96;
+                    arc[1] *= arc[1] < 0 ? .36 : 1;
+                    arc[2] *= .68;
+                    arc[3] *= .46;
+                    arc[4] *= arc[4] < 0 ? .19 : .32;
+                    arc[5] *= .45;
+                }
                 // Resolve interruptions in two phases: seat the moving part, then release the grip.
                 const cancelDuration = this.movement ? .12 : .10;
                 const interrupted = m.lastMotion === 'reload' || (this.movement && m.lastMotion === 'inspect');
@@ -966,19 +1071,11 @@ export class ViewModel {
                 g.rotation.x += r[3];
                 g.rotation.y += r[4];
                 g.rotation.z += r[5];
-                if (m.tool) {
+                if (m.guard) {
+                    poseKnife(this, m, motion, dt, reduced, bob, breath);
+                } else if (m.tool) {
                     const tilt = reduced && motion.state === 'inspect' ? motion.knifeTool * .52 : motion.knifeTool;
-                    if (m.guard) m.tool.rotation.set(.39 - .19 * Math.abs(tilt), .94 + .62 * tilt, .34 + .72 * tilt);
-                    else m.tool.rotation.set(.86 - .22 * Math.abs(tilt), .52 + .65 * tilt, -.55 + .72 * tilt);
-                    if (m.guard) {
-                        // Counter-rotate the guard from camera space so it never rides the blade.
-                        const guard = m.guard, q = g.quaternion;
-                        const retreat = Math.abs(tilt);
-                        this.armRotation.set(-q.x,-q.y,-q.z,q.w);
-                        guard.position.set(-.216 + this.swayX, -.182 + bob + breath - .079 * retreat,
-                            -.435 + .035 * retreat).sub(g.position).applyQuaternion(this.armRotation);
-                        guard.quaternion.copy(m.guardRest).premultiply(this.armRotation);
-                    }
+                    m.tool.rotation.set(.86 - .22 * Math.abs(tilt), .52 + .65 * tilt, -.55 + .72 * tilt);
                 }
                 if (m.magPose) {
                     applyOffset(m.magPose, motion.mag);
@@ -1028,6 +1125,7 @@ export class ViewModel {
                         m.right.position.y -= .028 * arc;
                     }
                 }
+                if (sight > 0) shoulderAK(this, g, sight, reduced);
                 if (m.arms)
                     for (const arm of m.arms)
                         updateArm(arm, g, this.armVector);
@@ -1037,7 +1135,9 @@ export class ViewModel {
             flash.visible = this.flash > 0 && !knife && !a.drawLeft;
             if (!knife && flash.visible) {
                 const f = Math.max(.42, this.flash / Math.max(.001, this.flashDuration));
-                flash.scale.set(f, f, .6 + .4 * f);
+                // Keep the flash below the post, including the optional local glow.
+                const size = f * (1 - .45 * sight);
+                flash.scale.set(size, size, .6 + .4 * size);
             }
             this.updateLocalGlow(m, a.weapon);
         }

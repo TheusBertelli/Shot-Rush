@@ -129,58 +129,160 @@ function glacier({ body: b, trim: t, part: p, insert: i }) {
     notches(i,.031,.046,-.052,3,.031,.052,.011);
 }
 
-function redwood({ body: b, trim: t, part: p, insert: i }) {
-    t.shell([[.288,.033,-.079,.007],[.269,.043,-.085,.024],[.19,.040,-.058,.043],
-        [.105,.034,-.035,.052],[.054,.041,-.034,.062]], [rubber,[walnut,grain],grain,walnut]);
-    // Warm beveled spine with a dark seam facing the local camera.
-    t.shell([[.216,.020,.021,.033],[.19,.022,.031,.047],[.106,.021,.040,.056],
-        [.087,.020,.035,.049]], [walnut, [grain,ochre], walnut]);
-    b.shell([[.072,.037,-.030,.061],[.045,.048,-.039,.077],[-.253,.048,-.039,.077],
-        [-.29,.041,-.031,.068]], [ink,[gunmetal,glint],graphite]);
-    b.shell([[.05,.033,.056,.086],[.019,.042,.061,.104],[-.204,.042,.061,.104],
-        [-.249,.037,.056,.092],[-.276,.03,.048,.080]], [steel,[graphite,steel],slate,ink]);
-    t.top(.104,[[-.017,.012],[.017,.012],[.017,-.171],[0,-.196],[-.017,-.171]],gunmetal,rubber,.003);
-    crest(b,.107,-.043,.013,steel);
-    b.sides(.048,[[.04,.036],[-.230,.036],[-.208,-.009],[.004,-.009]],slate,ink,.004);
-    b.sides(.052,[[-.057,.022],[-.202,.022],[-.198,.015],[-.053,.015]],glint,gunmetal,.001);
-    insignia(b,.052,-.013,.014);
-    for (const z of [.024,-.044,-.224]) {
-        b.sides(.048,[[z+.006,.005],[z+.003,.011],[z-.003,.011],[z-.006,.005],
-            [z-.003,-.001],[z+.003,-.001]],steel,rubber,.006);
-    }
-    t.shell([[-.261,.045,-.034,.050],[-.285,.051,-.042,.050],[-.304,.051,-.042,.050],
-        [-.313,.048,-.037,.044],[-.478,.048,-.037,.044],[-.488,.052,-.04,.05],
-        [-.51,.052,-.04,.05],[-.522,.036,-.023,.041]], [steel,ink,walnut,[grain,ochre],walnut,ink,steel]);
-    t.shell([[-.279,.035,.035,.073],[-.309,.037,.033,.09],[-.458,.037,.033,.09],
-        [-.498,.029,.027,.074]], [graphite,[walnut,grain],graphite]);
-    for (let j = 0; j < 3; j++) {
-        const y = -.020 + j*.015;
-        t.sides(.048,[[-.323,y],[-.404,y+.007],[-.47,y+.004],[-.408,y+.001]],
-            j === 1 ? walnut : ochre,walnut,.0016);
-    }
-    flutes(t,.09,-.315,.023,5,.029,walnut);
-    spine(b,.045,-.482,-.70,.017);
-    b.drum(.073,[[-.48,.015],[-.621,.015],[-.646,.010]],[slate,ink]);
-    t.shell([[-.611,.018,.043,.079],[-.633,.021,.041,.106],[-.65,.016,.041,.103]], [gunmetal,ink]);
-    b.block(glint,0,.11,-.641,.011,.024,.017);
-    wrap(t,.007,walnut,grain);
-    guard(t,-.093,-.088);
-    b.block(ink,0,.099,-.24,.045,.043,.067);
-    b.block(steel,0,.124,-.22,.048,.011,.018);
-    for (const s of [-1,1]) b.block(ink,s*.016,.109,-.634,.009,.046,.025);
-    b.block(ink,0,.069,-.534,.033,.048,.032);
-    b.block(steel,0,.03,-.553,.01,.01,.157);
+// Common eye line for the rear notch and the very top of the front post.
+export const AK_SIGHT_HEIGHT = .109;
 
-    i.drop([[.019,.034,.048,-.058],[-.044,.035,.024,-.060],[-.102,.035,.002,-.093],
-        [-.156,.035,-.033,-.125],[-.195,.035,-.075,-.164],[-.207,.037,-.084,-.175]],
-        [graphite,[gunmetal,steel],[slate,gunmetal],gunmetal,rubber]);
-    for (let j = 0; j < 3; j++) {
-        const z = .023 - j*.025;
-        i.sides(.035,[[z,-.031],[z-.012,-.031],[z-.036,-.099],[z-.024,-.099]],graphite,glint,.002);
-        i.sides(.035,[[z-.026,-.105],[z-.038,-.105],[z-.098,-.179],[z-.085,-.179]],graphite,steel,.002);
+function redwood({ body: b, trim: t, part: p, insert: i }) {
+    // All coordinates are art space. The hand, magazine and action anchors
+    // stay on the camera rig. The wood tapers in both width and profile.
+    const blued = 0x22272c, edge = 0x41484e;
+    const grain = 0x713c22, copper = 0x82482c;
+    const dome = [[-.85,-1],[.85,-1],[1,-.55],[.98,.12],[.83,.55],[.49,.9],
+        [.17,1],[-.17,1],[-.49,.9],[-.83,.55],[-.98,.12],[-1,-.55]];
+    const comb = [[-.75, -1], [.75, -1], [1, -.5], [1, .30], [.79, .76],
+        [.36, 1], [-.36, 1], [-.79, .76], [-1, .30], [-1, -.5]];
+    t.shell([[.291,.030,-.122,-.010],[.282,.034,-.122,-.008],
+        [.266,.035,-.114,-.006],[.162,.035,-.062,.014],[.139,.033,-.049,.017],
+        [.125,.029,-.040,.013],[.079,.028,-.024,.022],[.046,.032,-.023,.038]],
+        [rubber, walnut, [grain, walnut], grain, grain, grain, grain], comb);
+    // Taper the retaining plate down the comb. It fills the lower center of the ADS view.
+    t.shell([[.118, .006, .010, .0155], [.111, .010, .009, .0175],
+        [.052, .011, .025, .039]], [edge, blued]);
+    const pin = Array.from({ length: 8 }, (_, j) => {
+        const angle = j * Math.PI / 4;
+        const z = .101 + .0058 * Math.cos(angle);
+        return [.0058 * Math.sin(angle), .0175 + (.111 - z) * .0215 / .059, z];
+    });
+    t.inlay(pin, 1, .0012, gunmetal, steel, .19);
+    t.inlay([[-.004, .0222, .1015], [.004, .0222, .1015],
+        [.004, .0226, .1005], [-.004, .0226, .1005]], 1, .0003, ink, graphite, .05);
+    t.shell([[.064,.032,-.024,.032],[.047,.037,-.027,.042]],[blued]);
+    t.drop([[-.021,.026,.032,-.029],[-.056,.029,.040,-.023],
+        [-.124,.028,.066,.002],[-.147,.030,.078,.009],[-.155,.027,.073,.014]],
+        [walnut,[grain,copper],walnut,rubber]);
+    guard(t,-.095,-.081);
+
+    // Rounded cover, uninterrupted flat sides, recessed relief and rivets.
+    b.shell([[.055,.032,-.025,.046],[.041,.038,-.03,.053],
+        [-.245,.038,-.03,.053],[-.268,.035,-.03,.052]], [blued,[graphite,edge],blued]);
+    b.shell([[.052,.029,.028,.052],[.027,.037,.034,.078],
+        [-.196,.037,.034,.078],[-.231,.032,.034,.071]],[graphite,[blued,gunmetal],blued],dome);
+    b.shell([[.058, .010, .049, .061], [.055, .013, .047, .063],
+        [.033, .013, .045, .063]], [gunmetal, blued]);
+    for (const y of [.053, .0565]) {
+        b.back(.058, [[-.007, y], [.007, y], [.007, y + .0013],
+            [-.007, y + .0013]], graphite, ink, .0006, .05);
     }
-    p.shell([[-.066,.011,.042,.066,.056],[-.081,.022,.038,.068,.065],
-        [-.118,.018,.045,.062,.057],[-.16,.012,.042,.061,.052]], [steel,graphite,glint]);
+    b.sides(.038,[[-.129,.024],[-.219,.024],[-.227,.017],[-.222,-.004],[-.136,-.004],[-.127,.002]],
+        0x1b2026,edge,.0018,.10);
+    b.inlay([[.038,.028,.026],[.038,.034,.011],[.038,.011,-.123],
+        [.038,.002,-.119],[.038,.013,.017]],0,.004,gunmetal,ink,.04);
+    for (const z of [.032,.012,-.106,-.240]) {
+        const y = z < -.20 ? .006 : -.011;
+        b.sides(.038,[[z+.004,y],[z+.002,y+.004],[z-.002,y+.004],
+            [z-.004,y],[z-.002,y-.004],[z+.002,y-.004]],blued,edge,.0022,.18);
+    }
+    p.shell([[-.071,.009,.027,.041,.039],[-.085,.017,.026,.043,.054],
+        [-.106,.015,.026,.043,.058],[-.121,.009,.029,.042,.052]], [blued,gunmetal,blued]);
+    b.shell([[-.213,.032,.028,.077],[-.241,.035,.031,.087],
+        [-.281,.029,.027,.076]], [gunmetal,blued]);
+    b.block(blued,0,.087,-.229,.042,.008,.057);
+    const sight = AK_SIGHT_HEIGHT;
+    // The notch has daylight on both sides of the post at the player camera.
+    for (const side of [-1, 1]) {
+        const x = side * .0205;
+        const leaf = [[-1, -1], [1, -1], [1, .35], [.62, 1], [-1, 1]];
+        if (side < 0) {
+            for (const point of leaf) point[0] *= -1;
+            leaf.reverse();
+        }
+        b.shell([[-.197, .011, .086, sight - .001, x],
+            [-.199, .0115, .086, sight, x], [-.214, .0115, .086, sight - .002, x]],
+            [edge, blued], leaf);
+        b.back(-.197, [[x - .006, .101], [x + .006, .101], [x + .006, .103],
+            [x - .006, .103]], glint, gunmetal, .0007, .08);
+    }
+    b.top(.091,[[-.007,-.212],[.007,-.212],[.006,-.249],[-.006,-.249]],graphite,steel,.001);
+
+    // Two separate wood shells with a dark shadow line between them.
+    t.shell([[-.261,.036,-.026,.027],[-.276,.042,-.030,.031],
+        [-.293,.045,-.039,.032],[-.328,.047,-.036,.032],[-.434,.043,-.025,.032],
+        [-.448,.041,-.020,.032],[-.462,.037,-.014,.031]],
+        [blued,[walnut,grain],[grain,copper],[grain,copper],walnut,blued]);
+    b.drum(.042,[[-.262,.021],[-.461,.021]],[ink]);
+    t.shell([[-.275,.031,.036,.073],[-.289,.034,.036,.079],
+        [-.417,.034,.036,.079],[-.433,.03,.036,.075]],
+        [blued,[grain,copper],blued],dome);
+    for (let j = 0; j < 3; j++) {
+        const z = -.31 - .038*j;
+        t.sides(.033,[[z,.038],[z-.003,.045],[z-.024,.045],[z-.027,.038]],ink,walnut,.0015);
+    }
+    b.drum(.045,[[-.438,.014],[-.536,.014],[-.548,.012],[-.646,.012],
+        [-.668,.015],[-.689,.015],[-.692,.012],[-.700,.012]],
+        [blued,edge,blued,graphite,blued,edge,graphite]);
+    b.back(-.700, Array.from({length: 10}, (_, j) => {
+        const a = j * Math.PI / 5;
+        return [.009*Math.cos(a), .045 + .008*Math.sin(a)];
+    }), ink, blued, -.0005, .04);
+    b.drum(.072,[[-.429,.016],[-.449,.017],[-.453,.014],[-.536,.014]],
+        [graphite,edge,blued]);
+    b.shell([[-.52,.016,.031,.084],[-.54,.016,.031,.084],[-.570,.014,.031,.056]],
+        [blued,graphite]);
+    b.block(blued,0,.023,-.551,.009,.008,.209);
+    b.shell([[-.631,.013,.03,.059],[-.647,.018,.029,.091],[-.665,.014,.03,.09]],
+        [graphite,blued]);
+    b.shell([[-.648, .005, .087, .095], [-.658, .005, .087, .095]], [gunmetal]);
+    b.block(ink, 0, (sight + .093) / 2, -.653, .007, sight - .093, .008);
+    b.back(-.649, [[-.0026, sight - .004], [.0026, sight - .004],
+        [.0026, sight - .001], [-.0026, sight - .001]], pearl, steel, .0005, .09);
+    // Bend the two protective ears around the post. Keep the opening unobstructed.
+    for (const side of [-1, 1]) {
+        const outer = [[.012, .080], [.019, .089], [.023, .106], [.021, .118], [.015, .125]];
+        const inner = [[.009, .086], [.013, .092], [.017, .106], [.016, .116], [.011, .124]];
+        const rings = outer.map(([x, y], k) => {
+            const [u, v] = inner[k];
+            const corners = [[side*x, y, -.644], [side*x, y, -.660],
+                [side*u, v, -.660], [side*u, v, -.644]];
+            return side < 0 ? corners : corners.reverse();
+        });
+        b.loft(blued, rings);
+    }
+
+    // Pressed ribs follow the curve on both sides of the magazine.
+    const rows = [[.018,.029,.049,-.051],[-.042,.030,.040,-.051],
+        [-.090,.030,.024,-.066],[-.142,.030,-.001,-.086],
+        [-.184,.030,-.034,-.111],[-.215,.030,-.065,-.134],
+        [-.221,.032,-.068,-.137],[-.233,.032,-.077,-.146]];
+    const begin = i.positions.length;
+    i.drop(rows, [graphite,[blued,gunmetal],blued,[blued,gunmetal],blued,edge,graphite]);
+    for (const s of [-1,1]) {
+        for (const u of [.25, .50, .75]) {
+            const rings = rows.slice(1,6).map(([y,w,z0,z1]) => {
+                const z = z0+(z1-z0)*u;
+                return [[0,.005],[.0025,.0028],[.0025,-.0028],[0,-.005]]
+                    .map(([x,d]) => [s*(w+x),y,z+d]);
+            });
+            for (let k=1; k<rings.length; k++) {
+                for (let j=0; j<3; j++) {
+                    const a=rings[k-1], c=rings[k];
+                    ribFace(i, s, j===1 ? graphite : gunmetal, a[j], c[j], c[j+1], a[j+1]);
+                }
+            }
+        }
+    }
+    // Tilt the base and the pressed ribs as one continuous curve. This is
+    // applied before the local magazine transform, including on reload.
+    for (let k = begin; k < i.positions.length; k += 3) {
+        const y = i.positions[k+1], z = i.positions[k+2];
+        const tip = Math.max(0, -y - .038) / .195;
+        i.positions[k+1] -= (z + .108) * .66 * tip * tip;
+    }
+}
+
+function ribFace(profile, side, tone, a, b, c, d) {
+    profile.tint.set(tone);
+    profile.triangle(a,side>0?b:c,side>0?c:b);
+    profile.triangle(a,side>0?c:d,side>0?d:c);
 }
 
 function radiance({ body: b, trim: t, part: p, insert: i, light: l, cell: c }) {

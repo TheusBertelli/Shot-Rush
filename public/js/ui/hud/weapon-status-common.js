@@ -4,8 +4,10 @@ const $ = id => document.getElementById(id);
 // The caller decides ADS and crosshair visibility: Solo and LAN differ on death.
 export function paintWeaponAim(w, aim, scoped, crosshairVisible) {
     $('scope').hidden = !scoped;
-    $('crosshair').hidden = !crosshairVisible;
-    $('crosshair').classList.toggle('focus', aim && !scoped && w.kind !== 'knife');
+    const reticle = $('crosshair');
+    reticle.hidden = !crosshairVisible;
+    reticle.classList.toggle('focus', aim && !scoped && w.kind !== 'knife');
+    reticle.classList.toggle('iron-sight', aim && !scoped && w.id === 'ak');
 }
 
 export function paintWeaponAmmo(w, slot) {

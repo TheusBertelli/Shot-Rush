@@ -116,29 +116,39 @@ function glacier({ body: b, insert: i, action: a }, spec, pivot) {
 }
 
 function redwood({ body: b, insert: i, action: a, lower }, spec, pivot) {
-    b.shoulder(.29,copper,grain);
+    // Preserve the stepped wrist of the stock and the gap beneath the front
+    // tube. Paint small landmarks instead of multiplying them per operator.
+    const blued = 0x22272c, grain = 0x713c22, copper = 0x82482c;
+    b.shell([[.329,.032,-.126,-.010],[.315,.036,-.126,-.006],
+        [.157,.036,-.052,.016],[.122,.029,-.039,.011],[.041,.030,-.025,.037]],
+        [rubber,[grain,walnut],copper,grain]);
     b.handle(walnut);
-    guard(b,-.096,-.098,false);
-    b.block(ink,0,.084,-.243,.039,.046,.053);
-    b.block(steel,0,.028,-.545,.011,.011,.148);
-    b.shell([[.052,.034,-.033,.046],[.021,.051,-.058,.085],
-        [-.248,.051,-.058,.085],[-.296,.044,-.04,.073]], [graphite,dark,steel]);
-    b.paint(.051,[[-.007,.039],[-.037,-.029],[-.217,-.029],[-.185,.039]],gunmetal);
-    b.mark(.052,-.07,.004);
-    b.shell([[-.267,.047,-.038,.047],[-.297,.056,-.054,.061],
-        [-.473,.056,-.054,.061],[-.492,.042,-.036,.044]], [rubber,[copper,grain],graphite]);
-    b.paint(.056,[[-.307,-.022],[-.323,.003],[-.457,.015],[-.438,-.011]],walnut);
-    b.streaks(.056,-.313,.013,4,.018,graphite,.037,.012);
-    b.nose(spec.tip,-.481,.022,graphite);
-    b.band(.076,[[-.466,.014],[-.599,.014],[-.636,.01]],[graphite,steel]);
-    b.block(graphite,0,.075,-.621,.031,.081,.035);
-    // One continuous curve prevents two internal caps at the bend. The lower
-    // markings follow the second pivot of the original paired assembly.
-    i.drop([[-.034,.038,-.105,-.199],[-.144,.038,-.12,-.218],[-.209,.038,-.148,-.239],
-        [-.255,.038,-.182,-.263],[-.269,.036,-.19,-.272]],[slate,slate,gunmetal,rubber]);
-    i.streaks(.038,-.145,-.135,2,.069,graphite,.035,-.009);
-    lower.streaks(.038,-.18,-.206,2,.055,graphite,.03,-.025);
-    a.tab(pivot.action);
+    guard(b,-.096,-.085,false);
+    b.shell([[.055,.031,-.028,.039],[.026,.041,-.031,.077],
+        [-.224,.041,-.031,.077],[-.265,.034,-.029,.066]], [graphite,[blued,slate],graphite]);
+    b.paint(.041,[[.015,.037],[-.219,.037],[-.218,.025],[.014,.026]],ink);
+    b.block(graphite,0,.081,-.233,.046,.026,.065);
+    b.shell([[-.257,.038,-.027,.070],[-.292,.047,-.042,.077],
+        [-.433,.047,-.026,.076],[-.459,.034,-.016,.052]],
+        [walnut,[grain,copper],graphite]);
+    b.paint(.047,[[-.295,.032],[-.428,.032],[-.428,.019],[-.295,.019]],blued);
+    b.band(.04,[[-.45,.014],[-.67,.014],[spec.tip[2],.016]],[blued,graphite]);
+    b.band(.069,[[-.419,.015],[-.535,.015],[-.569,.006]],[graphite,blued]);
+    b.block(blued,0,.051,-.536,.029,.048,.021);
+    b.block(graphite,0,.070,-.644,.027,.076,.026);
+    i.drop([[-.026,.033,-.102,-.201],[-.093,.033,-.117,-.21],[-.148,.033,-.138,-.229],
+        [-.2,.033,-.17,-.254],[-.248,.033,-.217,-.285],[-.261,.034,-.227,-.294]],
+        [graphite,blued,[blued,gunmetal],blued,graphite]);
+    i.streaks(.033,-.139,-.136,2,.066,gunmetal,.024,-.021);
+    lower.streaks(.033,-.193,-.21,2,.056,gunmetal,.024,-.04);
+    for (const layer of [i, lower]) {
+        for (let k = 0; k < layer.positions.length; k += 3) {
+            const y = layer.positions[k+1], z = layer.positions[k+2];
+            const tip = Math.max(0, -y - .026) / .235;
+            layer.positions[k+1] -= (z + .255) * .60 * tip * tip;
+        }
+    }
+    a.tab(pivot.action,gunmetal);
 }
 
 function radiance({ body: b, insert: i, action: a }, spec) {

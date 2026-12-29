@@ -42,7 +42,7 @@ function recipe(hex, group, kind) {
     }
     if (group === 'glove') return hex === finish.palm ? palm : hex === finish.graphite ? cloth : ceramic;
     if (hex === finish.walnut || hex === finish.grain ||
-        (kind === 'rifle' && (hex === finish.ochre || hex === finish.copper)) ||
+        (kind === 'rifle' && (hex === finish.ochre || hex === finish.copper || hex === 0x713c22 || hex === 0x82482c)) ||
         (kind === 'shotgun' && hex === finish.copper && group === 'action')) return timber;
     if (optics.has(hex)) return lens;
     if (hex === finish.copper || hex === finish.ochre) return inlay;
