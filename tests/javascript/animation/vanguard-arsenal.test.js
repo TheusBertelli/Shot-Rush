@@ -275,7 +275,7 @@ test('knife, MP5 and RPG gloves touch both sides of the held mesh during inspect
             const point = new THREE.Vector3(), closest = point.clone(), face = new THREE.Triangle();
             const sides = new Set();
             for (let k=0;k<vertices.count;k++) {
-                point.fromBufferAttribute(vertices,k).applyMatrix4(toGrip);
+                hand.children[0].getVertexPosition(k,point).applyMatrix4(toGrip);
                 if (point.z < front || point.z > rear || Math.abs(point.x) < .012) continue;
                 for (let j=0; j<geo.index.count; j+=3) {
                     face.setFromAttributeAndIndices(geo.attributes.position,

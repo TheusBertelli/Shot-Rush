@@ -250,9 +250,12 @@ test('inspection reduces both the wrist turn and blade tilt, and releases on aim
     const normal = new ViewModel(), reduced = new ViewModel();
     for (const [i, weapon] of WEAPONS.entries()) {
         const a = state(i);
+        let restYaw;
         for (const view of [normal, reduced]) {
             const step = aim => view.update(dt, a, still, aim, 0, 0, 0, view === reduced);
             step(false);
+            if (weapon.kind === 'knife' && view === reduced)
+                restYaw = view.models[i].tool.rotation.y;
             view.inspect();
             for (let frame = 0; frame < 99; frame++) step(false);
             assert.equal(view.choreography.state, 'inspect');
@@ -260,7 +263,7 @@ test('inspection reduces both the wrist turn and blade tilt, and releases on aim
         const full = normal.models[i], small = reduced.models[i];
         assert.ok(Math.abs(small.rootBlend[5]) < Math.abs(full.rootBlend[5]) * .6, weapon.id);
         if (weapon.kind === 'knife')
-            assert.ok(Math.abs(small.tool.rotation.y - .94) < Math.abs(full.tool.rotation.y - .94) * .6);
+            assert.ok(Math.abs(small.tool.rotation.y - restYaw) < Math.abs(full.tool.rotation.y - restYaw) * .6);
         for (const view of [normal, reduced]) {
             for (let frame = 0; frame < 21; frame++)
                 view.update(dt, a, still, true, 0, 0, 0, view === reduced);

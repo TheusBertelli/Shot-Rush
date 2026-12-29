@@ -2,7 +2,7 @@ import { CameraMotion, refineHandling, smoothPhase } from '../models/vanguard-mo
 import { cameraTile } from '../models/vanguard-surfaces.js';
 import { CAMERA_ARM, FABRIC, modelKey } from '../models/contract.js';
 import { FirstPersonRig, KNIFE_GRIP, orientFirstPersonArm } from '../models/first-person-forms.js';
-import { AK_SIGHT_HEIGHT, ArsenalForms } from '../models/arsenal-forms.js';
+import { ArsenalForms } from '../models/arsenal-forms.js';
 import * as THREE from '/vendor/three.module.js';
 import { bloomMode, glowTexture, glowSprite } from '../engine/bloom-mode.js';
 import { WEAPONS, isScoped } from './config.js';
@@ -717,30 +717,8 @@ function bindModel(w, g, legacy, rig, slide, magazine, mechanism, support, muzzl
     }
     return { g, flash, slide, magazine, magPose, magInverse: new THREE.Quaternion(), mechanism, support, right, arms, sockets: { grip: right, foregrip: support, magazine: magPose, mechanism: mechanism ?? slide, muzzle: flash } };
 }
-// Blend the whole assembly before solving either arm. At full sight the camera
-// already owns pitch and yaw recoil. Follow it with a short axial kick and
-// rotate around the eye line, so neither the post nor the notch drifts off it.
-function shoulderAK(view, group, weight, reduced) {
-    const arc = 4 * weight * (1 - weight);
-    const impulse = view.visualKick * (reduced ? .35 : 1);
-    const roll = reduced ? 0 : .006 * impulse;
-    const slide = reduced ? 0 : .0018 * Math.sin(view.idleTime * 2.1);
-    const p = group.position, r = group.rotation;
-    const free = 1 - weight;
-    p.x = p.x * free + AK_SIGHT_HEIGHT * Math.sin(roll) * weight;
-    p.y = p.y * free - AK_SIGHT_HEIGHT * Math.cos(roll) * weight;
-    p.z = p.z * free + (-.355 + .019 * impulse + slide) * weight;
-    r.set(r.x * free, r.y * free, r.z * free + roll * weight);
-    if (!reduced) {
-        p.y -= .012 * arc;
-        p.z -= .010 * arc;
-        r.z -= .045 * arc;
-    }
-}
-
 export class ViewModel {
-    constructor({ legacy = false, reference1g = false, reference1i = false, reference1j = false, referenceAim = false } = {}) {
-        this.ironSights = !legacy && !referenceAim;
+    constructor({ legacy = false, reference1g = false, reference1i = false, reference1j = false } = {}) {
         this.movement = legacy || reference1j ? null : new CameraMotion();
         const tile = legacy || reference1g || reference1i ? null : cameraTile();
         this.forms = legacy || reference1g ? null : new ArsenalForms(THREE, tile);
@@ -851,12 +829,7 @@ export class ViewModel {
         this.kickSpring.velocity = 0;
     }
     update(dt, a, player, aim, dx, dy, bob, reduced = false) {
-        const iron = this.ironSights && a.weapon.id === 'ak';
-        if (iron && (a.reloadLeft || a.drawLeft)) aim = false;
         if (this.activeIndex !== a.index) {
-            if (iron || (this.ironSights && WEAPONS[this.activeIndex]?.id === 'ak')) {
-                this.adsSpring.value = this.adsSpring.velocity = 0;
-            }
             this.inspectLeft = 0;
             this.activeIndex = a.index;
             const next = this.models[a.index];
@@ -897,7 +870,6 @@ export class ViewModel {
             this.runBlend += (Number(running) - this.runBlend) * (1 - Math.exp(-dt * 10));
         }
         this.ads = spring(this.adsSpring, Number(aim), dt, 30);
-        const sight = iron ? smoothPhase(this.ads / .97) : 0;
         this.strafe = reduced || this.movement ? 0 : damp(this.strafe, strafeRoll(player, aim), dt, 14);
         const mouseScale = 1 / (60 * Math.max(dt, 1 / 240));
         this.swayX = spring(this.swaySpringX, reduced ? 0 : Math.max(-.035, Math.min(.035, -dx * .002 * mouseScale)), dt, 34);
@@ -927,12 +899,7 @@ export class ViewModel {
             g.visible = i === a.index && !(scoped && aim && !a.reloadLeft && !a.drawLeft);
             if (i !== a.index)
                 continue;
-            const launcher = a.weapon.kind === 'launcher';
-            const z = knife ? -.49 : launcher ? -.46 : -.39;
-            // AK iron sights replace the generic low-ready interpolation.
-            const focus = iron || knife ? 0 : this.ads;
-            const kickScale = this.legacy ? 1 : presentationKickScale(iron ? sight : focus, reduced);
-            const visualRecoil = a.recoil * (a.weapon.id === 'laser' && !this.legacy ? .55 : 1);
+            const launcher = a.weapon.kind === 'launcher', z = knife ? -.49 : scoped ? -.39 : launcher ? -.46 : -.39, focus = this.ads * (knife ? 0 : 1), kickScale = this.legacy ? 1 : presentationKickScale(focus, reduced), visualRecoil = a.recoil * (a.weapon.id === 'laser' && !this.legacy ? .55 : 1);
             g.position.set((knife ? .22 : .24) * (1 - focus) + .035 * focus + this.swayX * (1 - focus * .95) + (knife ? -.20 * slash : 0) + run * .035, -(knife ? .24 : .23) - focus * .095 + bob * (1 - focus * .9) - reload * .095 - draw * .19 + this.swayY * (1 - focus * .9) + (knife ? .065 * lift : 0) + breath * (1 - focus) - run * .04, z + (knife ? -.075 * lift : (visualRecoil * .065 + this.visualKick * .022) * kickScale) + draw * .035);
             g.rotation.set(-(visualRecoil * .075 + this.visualKick * .035) * kickScale + reload * .34 + draw * .40 + (knife ? -.12 + .23 * lift : 0), this.swayX * .8 + (knife ? -.22 + .85 * slash : 0) - reload * .15, reload * .36 + (knife ? -.12 + knifeRoll : 0) - draw * .12 - run * .12);
             if (launcher) {
@@ -1125,7 +1092,6 @@ export class ViewModel {
                         m.right.position.y -= .028 * arc;
                     }
                 }
-                if (sight > 0) shoulderAK(this, g, sight, reduced);
                 if (m.arms)
                     for (const arm of m.arms)
                         updateArm(arm, g, this.armVector);
@@ -1135,9 +1101,7 @@ export class ViewModel {
             flash.visible = this.flash > 0 && !knife && !a.drawLeft;
             if (!knife && flash.visible) {
                 const f = Math.max(.42, this.flash / Math.max(.001, this.flashDuration));
-                // Keep the flash below the post, including the optional local glow.
-                const size = f * (1 - .45 * sight);
-                flash.scale.set(size, size, .6 + .4 * size);
+                flash.scale.set(f, f, .6 + .4 * f);
             }
             this.updateLocalGlow(m, a.weapon);
         }

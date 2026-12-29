@@ -286,3 +286,142 @@ test('knife wrists stay aligned and both hands remain in view when breathing and
         }
     }
 });
+
+test('knife guard projects below the reticle, back of the fist facing the camera', () => {
+    const view = new ViewModel();
+    const i = WEAPONS.findIndex(w => w.kind === 'knife');
+    view.camera.aspect = 16/9;
+    view.camera.updateProjectionMatrix();
+    view.update(0, state(i), player, false, 0, 0, 0);
+    const m = view.models[i];
+    m.g.updateMatrixWorld(true);
+    const projected = (obj, point, x, y) => {
+        point.applyMatrix4(obj.matrixWorld).project(view.camera);
+        assert.ok(Math.abs(.5 + .5 * point.x - x) < .035, 'horizontal framing');
+        assert.ok(Math.abs(.5 - .5 * point.y - y) < .045, 'vertical framing');
+    };
+    projected(m.tool, new THREE.Vector3(0,0,-.408), .43, .615);
+    projected(m.tool, new THREE.Vector3(0,0,-.106), .63, .765);
+    projected(m.tool, new THREE.Vector3(0,0,.066), .81, .90);
+    for (const arm of m.arms) {
+        projected(m.g, arm.end.clone(), arm.sign > 0 ? .74 : .27, .97);
+        const towardEye = arm.h.worldToLocal(new THREE.Vector3()).normalize();
+        assert.ok(towardEye.y > .7, 'expose the back of the glove');
+    }
+});
+
+test('knife fingers flex independently at rest and stay still with reduced motion', () => {
+    const i = WEAPONS.findIndex(w => w.kind === 'knife');
+    for (const reduced of [false, true]) {
+        const view = new ViewModel(), a = state(i);
+        view.update(0, a, player, false, 0, 0, 0, reduced);
+        const m = view.models[i];
+        const gloves = [m.knifeHand.children[0], m.guard.children[0]];
+        const weights = gloves.map(() => [[],[]]);
+        const tip = new THREE.Vector3(), start = new THREE.Vector3();
+        for (const glove of gloves) {
+            const geometry = glove.geometry;
+            for (const target of geometry.morphAttributes.position) {
+                let max = 0;
+                for (let k = 0; k < target.count; k++) {
+                    start.fromBufferAttribute(geometry.attributes.position, k);
+                    max = Math.max(max, tip.fromBufferAttribute(target, k).distanceTo(start));
+                }
+                assert.ok(max > (glove === gloves[1] ? .012 : .0025));
+            }
+        }
+        for (let frame = 0; frame < 300; frame++) {
+            view.update(1/60, a, player, false, 0, 0, 0, reduced);
+            gloves.forEach((mesh, j) => {
+                const [curl, pinch] = mesh.morphTargetInfluences;
+                assert.ok(curl >= 0 && pinch >= 0 && curl + pinch <= 1);
+                weights[j][0].push(curl);
+                weights[j][1].push(pinch);
+            });
+        }
+        for (const [curl, pinch] of weights) {
+            for (const track of [curl, pinch]) {
+                const range = Math.max(...track) - Math.min(...track);
+                assert.ok(reduced ? range === 0 : range > .10);
+            }
+            if (!reduced) assert.notEqual(curl.indexOf(Math.max(...curl)), pinch.indexOf(Math.max(...pinch)));
+        }
+    }
+});
+
+test('breaking knife inspection into either slash keeps wrist alignment and grip continuity', () => {
+    const i = WEAPONS.findIndex(w => w.kind === 'knife');
+    const view = new ViewModel();
+    for (const variant of [0,1]) {
+        const a = state(i, { attackVariant: variant });
+        view.reset();
+        view.update(0, a, player, false, 0, 0, 0);
+        const m = view.models[i];
+        m.knifeHand.updateMatrix();
+        const socket = m.knifeHand.matrix.clone();
+        const previous = m.tool.quaternion.clone();
+        const direction = new THREE.Vector3(), forearm = new THREE.Vector3();
+        view.inspect();
+        let squeeze = 0;
+        for (let f = 0; f < 216; f++) {
+            if (f >= 93) {
+                view.inspectLeft = 0;
+                a.attackAge = (f - 93) / 120;
+            }
+            view.update(1/120, a, player, false, 0, 0, 0);
+            m.g.updateMatrixWorld(true);
+            assert.ok(m.knifeHand.matrix.equals(socket));
+            assert.ok(m.tool.quaternion.angleTo(previous) < .10);
+            previous.copy(m.tool.quaternion);
+            squeeze = Math.max(squeeze, m.pressure.value);
+            for (const arm of m.arms) {
+                const [curl, pinch] = arm.h.children[0].morphTargetInfluences;
+                assert.ok(curl >= 0 && pinch >= 0 && curl + pinch <= 1);
+                direction.set(0,0,-.024).applyQuaternion(arm.h.quaternion).add(arm.h.position);
+                if (arm.tool) direction.applyQuaternion(arm.tool.quaternion).add(arm.tool.position);
+                forearm.subVectors(arm.end,arm.elbow);
+                assert.ok(direction.sub(arm.end).angleTo(forearm) < Math.PI/4, 'overextended wrist');
+            }
+        }
+        assert.ok(squeeze > .85 && m.pressure.value < .001);
+        view.update(0, state(0), player, false, 0, 0, 0);
+        view.update(0, state(i), player, false, 0, 0, 0);
+        assert.equal(m.tilt.value, 0);
+        assert.equal(m.pressure.value, 0);
+    }
+});
+
+test('knife inspection keeps the projected edge clear of the free fingertips as it sweeps left', () => {
+    const view = new ViewModel();
+    view.camera.aspect = 16/9;
+    view.camera.updateProjectionMatrix();
+    const i = WEAPONS.findIndex(w => w.kind === 'knife'), a = state(i);
+    const screen = new THREE.Vector3();
+    const sample = (mesh, top) => {
+        let bound = top ? -Infinity : Infinity;
+        for (let k = 0; k < mesh.geometry.attributes.position.count; k++) {
+            mesh.getVertexPosition(k, screen).applyMatrix4(mesh.matrixWorld).project(view.camera);
+            // The left hand stays left of the reticle. Exclude the pommel
+            // and grip on the right, which move below the fingertips.
+            if (!top && screen.x > 0) continue;
+            bound = top ? Math.max(bound, screen.y) : Math.min(bound, screen.y);
+        }
+        return bound;
+    };
+    for (const reduced of [false, true]) {
+        view.reset();
+        view.update(0, a, player, false, 0, 0, 0, reduced);
+        const m = view.models[i];
+        const blade = m.tool.children.filter(child => child.isMesh);
+        assert.ok(blade.length > 0);
+        view.inspect();
+        for (let frame = 1; frame <= 88; frame++) {
+            view.update(1/120, a, player, false, 0, 0, 0, reduced);
+            if (frame < 40 || frame % 4) continue;
+            m.g.updateMatrixWorld(true);
+            const fingertips = sample(m.guard.children[0], true);
+            const edge = Math.min(...blade.map(mesh => sample(mesh, false)));
+            assert.ok(Number.isFinite(edge) && edge - fingertips > .04, 'separation at frame '+frame);
+        }
+    }
+});

@@ -1,5 +1,11 @@
 # Shot Rush
 
+## 2.5.2 — 28 de dezembro de 2026
+
+- Nova pose da faca em primeira pessoa. O dorso da mão direita fica voltado para a câmera, com os dedos ao redor do cabo. A mão esquerda fica em guarda, com os dedos curvados e o polegar separado.
+- As luvas acompanham a respiração, o passo e a mudança de pressão da pegada nos dois golpes. A mão livre recua na inspeção. A opção de movimento reduzido desativa os gestos de repouso.
+- O laboratório de animação agora mostra a flexão das luvas junto dos ângulos dos punhos. Dano, alcance e tempos de ataque continuam iguais.
+
 ## 2.5.1 — 28 de dezembro de 2026
 
 - A mão esquerda em guarda ganhou dedos com comprimentos e curvaturas próprios. O polegar direito envolve o cabo da faca com o punho alinhado ao antebraço. Removidas faces sobrepostas na luva direita que podiam piscar durante o movimento.

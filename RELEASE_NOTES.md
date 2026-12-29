@@ -1,18 +1,16 @@
-# Shot Rush 2.5.1
+# Shot Rush 2.5.2
 
 **Estagiario da Silva**
 
-## Luvas e empunhaduras
+## Faca em primeira pessoa
 
-A mão direita segura a faca com o polegar sobre os dedos e o pulso mais alinhado ao antebraço. O ajuste removeu a sobreposição de superfícies que podia fazer a luva piscar. A mão esquerda em guarda ganhou uma curvatura própria em cada dedo. As poses das armas de fogo também receberam novos pontos de apoio para os punhos.
+A mão direita envolve o cabo com o dorso à vista e a lâmina inclinada para a esquerda. Os dedos da mão livre se curvam em sequência. Os punhos acompanham a respiração e a passada, e a pegada se firma durante os dois golpes.
 
-## M4A1 e R-357
-
-A M4A1 tem coronha vazada, guarda-mão com relevos, miras abertas e carregador com sulcos. O R-357 ganhou um tambor com seis sulcos, empunhadura texturizada e acabamento acetinado. As mudanças aparecem nos modelos em primeira e terceira pessoa e nas imagens do arsenal. As regras de combate e os preços continuam iguais.
+Ao inspecionar a faca, a mão esquerda recua enquanto a lâmina sobe. É possível interromper o giro com um ataque. A opção de movimento reduzido suprime os gestos de repouso e diminui o giro da faca. Dano, alcance e tempos de ataque continuam iguais.
 
 ## Atualização do código-fonte
 
-Feche o jogo e pare o servidor. Extraia `Shot-Rush-2.5.1-PATCH.zip` na pasta de `package.json` da versão 2.5.0, mantendo as subpastas e substituindo os arquivos. Nenhuma exclusão manual é necessária. Reinicie o servidor e recarregue os clientes. Para usar a versão desktop, gere uma nova compilação. Consulte o [relatório de validação](docs/releases/2.5.1.md).
+Feche o jogo e pare o servidor. Extraia `Shot-Rush-2.5.2-PATCH.zip` na pasta de `package.json` da versão 2.5.1, mantendo as subpastas e substituindo os arquivos. Nenhuma exclusão manual é necessária. Reinicie o servidor e recarregue os clientes. Para usar a versão desktop, gere uma nova compilação. Consulte o [relatório de validação](docs/releases/2.5.2.md).
 
 ## Downloads
 

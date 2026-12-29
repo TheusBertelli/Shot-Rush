@@ -19,8 +19,9 @@ Cada versão pública corresponde a uma tag Git no formato `vX.Y.Z`. A série 2.
 | 2.4.1 | Ícones de escudo no arsenal, na equipe e no HUD | Conferir a leitura de cada nível durante o combate no Windows e em LAN física |
 | 2.5.0 | Empunhaduras, modelos das armas, M4A1 e R-357 | Avaliar recuo, custo das duas armas novas, leitura das mãos em movimento e desempenho na Intel UHD em partidas Solo e LAN |
 | 2.5.1 | Luvas em primeira pessoa e acabamento da M4A1 e do R-357 nas duas perspectivas | Conferir os punhos em movimento na Intel UHD e as armas de outros jogadores em LAN física |
+| 2.5.2 | Pose da faca e movimentos das mãos em primeira pessoa | Conferir a leitura da pegada, dos dedos e das transições entre inspeção e golpes no Windows e em LAN física |
 
-A versão em preparação é a 2.5.1. O [relatório de validação](docs/releases/2.5.1.md) registra os testes e as verificações pendentes antes da publicação.
+A versão em preparação é a 2.5.2. O [relatório de validação](docs/releases/2.5.2.md) registra os testes e as verificações pendentes antes da publicação.
 
 ## Como localizar as entregas antigas
 

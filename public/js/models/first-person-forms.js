@@ -239,7 +239,7 @@ function addArticulatedDigit(g, joints, radii, upHint, plateColor = slate, profi
     // Facet 2 connects palmar corners (+U); facets 0 and 4 form the two-plane dorsal armor ridge (-U).
     tubeStrip(g, rings, (band, facet) => {
         if (profile === rounded) {
-            if (band === 1 || band === 3) return facet === 4 ? graphite : 0x20262d;
+            if (band === 1 || band === 3) return facet === 4 ? graphite : 0x2e3843;
             if (facet === 0 || facet === 7) return slate;
             return facet === 4 ? palm : graphite;
         }
@@ -406,81 +406,181 @@ function resolveAccentHex(actor) {
     return css ? Number.parseInt(css.slice(1), 16) : amber;
 }
 
-// The open hand and the fist have different palm and knuckle planes. Both
-// start at the same sealed IK wrist. Longitudinal sections run toward -Z.
-function knifeGlove(open) {
+// The grip lies diagonally across the right palm. All finger centres use the
+// same local handle axis as the knife socket in the view model.
+export const KNIFE_GRIP = Object.freeze({ angle: .37, roll: .55, across: -.021, depth: .016, pad: .011 });
+
+// Three narrow channels and four pads are part of the dorsal surface. Running
+// the stitches through the same rings keeps them flush as the palm tapers.
+const dorsalProfile = [
+    [-.56,-1],[.56,-1],[.93,-.66],[1,.12],[.955,.68],
+    [.81,.94],[.53,.99],[.49,.93],[.45,.995],[.04,1.04],
+    [0,.98],[-.04,1.04],[-.45,.995],[-.49,.93],[-.53,.99],
+    [-.81,.94],[-.955,.68],[-1,.12],[-.93,-.66]
+];
+
+function gloveFabric(band, facet) {
+    if (band === 0) return rubber;
+    if (band < 6) {
+        if (band === 2 || band === 4) return facet > 4 && facet < 15 ? slate : rubber;
+        if (band === 3 && facet > 5 && facet < 14) return 0x303c47;
+        return graphite;
+    }
+    if (facet < 2 || facet > 16) return palm;
+    if (facet === 6 || facet === 9 || facet === 12) return graphite;
+    if (facet === 7 || facet === 10 || facet === 13)
+        return band === 6 || band === 7 ? steel : slate;
+    return facet < 5 || facet > 14 ? 0x2f3943 : 0x394550;
+}
+
+// The open glove has a curved knuckle line. The index finger and thumb
+// close separately from the other three fingers as the guard tightens.
+function knifeSurface(open, curl, pinch) {
     const g = new ProfileGeometry();
     const axis = frame([0,0,0], [0,0,-1], [0,1,0]);
-    const ring = (x, y, z, w, h) => section([x,y,z], axis, w, h);
+    const ring = (x, y, z, w, h, slope = 0) => {
+        const band = section([x,y,z], axis, w, h, dorsalProfile);
+        for (const p of band) {
+            p[2] += slope * p[0];
+            if (!open && z < 0 && p[1] > y) {
+                // Each pad crests on the knuckle, shorter at the little finger.
+                const outer = Math.abs(p[0]) / w;
+                p[2] += .009 * outer * outer - .002;
+                p[1] += .003 * (p[0] < -.028 ? pinch : curl);
+            }
+        }
+        return band;
+    };
+    const palmShell = rings => {
+        // Cut a stitched wrist strap directly into the shell. Its ends follow
+        // the seam on the thumb side so there is no second surface to shimmer.
+        const start = rings[1], end = rings[2];
+        const piping = (t, height) => start.map((a, i) => {
+            const b = end[i], side = dorsalProfile[i][0];
+            const amount = t + (open ? side : -side) * .085;
+            const v = a.map((x, j) => x + amount * (b[j] - x));
+            v[1] += height * dorsalProfile[i][1];
+            v[0] += height * side;
+            return v;
+        });
+        rings.splice(2, 0, piping(.20,.0016), piping(.28,.0018), piping(.82,.0018), piping(.89,.0004));
+        tubeStrip(g, rings, gloveFabric, false, false);
+        // A centred fan avoids crossing the valleys in the padded outline.
+        for (const edge of [rings[0], rings[rings.length-1]]) {
+            const center = [0,0,0];
+            for (const p of edge)
+                for (let i = 0; i < 3; i++) center[i] += p[i] / edge.length;
+            center[2] += edge === rings[0] ? .002 : -.002;
+            for (let i = 0; i < edge.length; i++)
+                face(g, graphite, [center,edge[i],edge[(i+1)%edge.length]], edge !== rings[0]);
+        }
+    };
     const seal = ring(0, CAMERA_ARM.wristY, CAMERA_ARM.wristZ + .013, .036, .033);
-    const digit = (points, r, hint) => {
+    const digit = (points, r, hint, base = 0) => {
         const sizes = points.map((_, i) => {
             const t = i / (points.length - 1);
-            const scale = r * (1.04 - .10*t - .37*t**12);
+            const scale = r * (1.05 - .13*t - .38*t**14 + base * (1 - t)**2);
             return [scale, scale * .98];
         });
         addArticulatedDigit(g, points, sizes, hint, graphite, rounded);
     };
     if (open) {
-        // Broad metacarpal arch, four staggered knuckles and an opposed thumb.
-        tubeStrip(g, [
-            seal, ring(0,-.021,.059,.037,.031), ring(0,-.006,.029,.041,.028),
-            ring(-.002,.004,-.012,.047,.026), ring(-.002,.005,-.037,.045,.021),
-            ring(.001,.002,-.048,.037,.017)
-        ], (k,f) => !k ? rubber : f === 0 ? palm : f === 3 || f === 5 ? slate : graphite);
+        palmShell([
+            seal, ring(0,-.018,.054,.042,.034), ring(.002,-.005,.024,.048,.031),
+            ring(-.001,.005,-.012,.052,.026), ring(-.001,.007,-.037,.051,.022),
+            ring(.001,.004,-.048,.043,.017)
+        ]);
         for (let j = 0; j < 4; j++) {
-            const x = [.032,.010,-.012,-.032][j];
-            const spread = [.008,.001,-.006,-.014][j];
-            const reach = [.086,.093,.079,.062][j];
-            const bend = [.018,.031,.041,.045][j];
-            const z = -.040 + [0,-.004,.001,.010][j];
-            digit([
-                [x,.005,z+.013], [x,.009,z-.008],
-                [x+spread*.56,.011,z-reach*.52], [x+spread,.004-bend*.29,z-reach*.83],
-                [x+spread,-bend*.87,z-reach], [x+spread*.97,-bend-.006,z-reach+.002]
-            ], [.0117,.0121,.0112,.0101][j], [1,0,0]);
+            const x = [.038,.013,-.012,-.036][j];
+            const spread = [.012,.002,-.008,-.016][j];
+            const z = [-.039,-.045,-.040,-.032][j];
+            const length = [.084,.092,.085,.066][j];
+            const flex = (j === 0 ? pinch : curl) * [1,.90,1,1.12][j];
+            // Three articulated phalanges, with a rounded pad at the last joint.
+            const points = [[x,.008,z+.016],[x,.015,z]];
+            let py = .015, pz = z;
+            const bend = [.11,.21,.33,.46][j];
+            const angles = [bend-.30+.43*flex, bend+.46+.92*flex, bend+1.11+1.02*flex];
+            for (let k = 0; k < 3; k++) {
+                const span = length * [.47,.29,.17][k];
+                py -= Math.sin(angles[k]) * span;
+                pz -= Math.cos(angles[k]) * span;
+                points.push([x+spread*[.60,.87,1][k],py,pz]);
+            }
+            points.push([x+spread, py - .006*Math.sin(angles[2]), pz - .006*Math.cos(angles[2])]);
+            digit(points,[.0129,.0132,.0128,.0116][j],[1,0,0]);
         }
-        digit([[.019,-.011,.038],[.040,-.023,.014],[.057,-.032,-.006],
-            [.066,-.032,-.036],[.064,-.032,-.054],[.061,-.031,-.060]], .016, [0,1,0]);
-        // One raised pad with two inset accents. Its base follows the glove's slope.
-        applique(g, slate, rubber, [
-            [-.025,.016,.031],[.025,.016,.031],[.034,.023,-.012],
-            [.021,.025,-.024],[-.024,.025,-.022],[-.033,.023,-.012]
-        ], [0,.012,.002], .16);
-        applique(g, graphite, rubber, [
-            [-.018,.026,.022],[.016,.026,.022],[.022,.032,-.007],[-.021,.032,-.007]
-        ], [0,.004,0], .08);
-        applique(g, amber, graphite, [
-            [-.01,.029,.016],[.007,.029,.016],[.01,.031,.009],[-.007,.031,.009]
-        ], [0,.004,0], .08);
+        digit([[.022,-.007,.036],[.044,-.010,.013],[.061,-.018,-.009],
+            [.076-.006*pinch,-.026,-.035],[.078-.013*pinch,-.018,-.057],
+            [.076-.015*pinch,-.012,-.065]], .0155, [0,1,0], .54);
     } else {
-        // Handle centre in the fist is (-.002,.033). The palm sits outside
-        // the handle, the fingers curl underneath, and the thumb crosses above.
-        tubeStrip(g, [
-            seal, ring(-.002,-.023,.058,.037,.032), ring(-.003,-.018,.035,.042,.032),
-            ring(-.006,-.014,-.005,.043,.029), ring(-.005,-.011,-.052,.042,.025),
-            ring(-.004,-.006,-.075,.033,.019)
-        ], (k,f) => !k ? rubber : f === 4 ? palm : f === 1 || f === 7 ? slate : graphite);
+        const { angle, pad, depth } = KNIFE_GRIP;
+        const slope = Math.tan(angle);
+        palmShell([
+            seal, ring(.001,-.011,.048,.043,.034,.06), ring(.001,.005,.020,.050,.034,.12),
+            ring(.001,.015,.002,.054,.029,.23), ring(.002,.021,-.026,.057,.025,slope),
+            ring(.007,.019,-.046,.056,.022,slope),
+            ring(.010,.011,-.060,.055,.020,slope), ring(.012,-.002,-.065,.053,.015,slope)
+        ]);
+        // Fingers pass over the top ridge, behind the handle, then back under
+        // it. Keep the first two joints fixed as the fingertips tighten.
         for (let j = 0; j < 4; j++) {
-            const z = [-.072,-.046,-.020,.004][j];
-            const span = [.021,.025,.020,.013][j];
-            digit([[-.024,-.010,z+.006],[-.039,.009,z],[-.038,.044,z],
-                [-.022,.061,z],[span-.009,.065,z],[span,.051,z+.002]],
-                [.0138,.0137,.0136,.0126][j], [0,0,-1]);
+            const lateral = [-.043,-.014,.014,.041][j];
+            const x = lateral*Math.cos(angle), z = lateral*Math.sin(angle)-depth;
+            const at = (height, offset) => [
+                x - offset*Math.sin(angle), height-pad, z + offset*Math.cos(angle)
+            ];
+            const bend = (j === 0 ? pinch : curl) * .004;
+            const reach = [.030,.032,.030,.024][j];
+            digit([at(.023,.019),at(.034,-.009),at(.026,-.026),at(.004,-.034),
+                at(-.022,-.027),at(-.035,-.003),at(-.029+bend,.021),at(-.018+bend,reach)],
+                [.0157,.016,.0155,.0145][j], [Math.cos(angle),0,Math.sin(angle)]);
         }
-        digit([[.015,-.020,.032],[.033,-.001,.012],[.039,.019,-.009],
-            [.035,.041,-.031],[.026,.061,-.050],[.018,.068,-.059]], .0167, [0,0,1]);
-        // Keep the dorsal panel and seam off the digit backs. No coincident
-        // buckles or coplanar strips on top of the pad.
-        applique(g, slate, rubber, [
-            [-.027,-.042,.030],[.016,-.042,.030],[.023,-.039,-.015],
-            [.013,-.033,-.051],[-.025,-.033,-.052],[-.036,-.039,-.022]
-        ], [0,-.011,0], .16);
-        applique(g, steel, graphite, [
-            [-.019,-.048,.013],[.004,-.048,.013],[.003,-.047,.004],[-.019,-.047,.004]
-        ], [0,-.005,0], .08);
+        digit([[-.022,-.005,.035],[-.046,.001,.019],[-.059,.001,-.002],
+            [-.063,-.011,-.022],[-.057,-.030,-.032],[-.040,-.042+pinch*.004,-.033],
+            [-.029,-.041+pinch*.004,-.033]], .018, [0,1,0], .40);
     }
-    return g.build();
+
+    return g;
+}
+
+// Keep identical corner order in the three poses, including hard edges.
+// Three interpolates the positions and normals on the GPU in the same draw.
+function knifeGlove(open) {
+    const build = (curl, pinch) => {
+        const geo = knifeSurface(open, curl, pinch).build();
+        const mesh = geo.index ? geo.toNonIndexed() : geo;
+        // Mix adjacent face normals only on these cloth shells. Keep a little
+        // of each facet so the knuckles read in low light.
+        const { position, normal } = mesh.attributes;
+        const groups = new Map();
+        for (let i = 0; i < position.count; i++) {
+            const key = position.getX(i) + ',' + position.getY(i) + ',' + position.getZ(i);
+            let group = groups.get(key);
+            if (!group) groups.set(key, group = []);
+            group.push(i);
+        }
+        for (const indices of groups.values()) {
+            let x = 0, y = 0, z = 0;
+            for (const i of indices) {
+                x += normal.getX(i);
+                y += normal.getY(i);
+                z += normal.getZ(i);
+            }
+            const k = 3 / (Math.hypot(x,y,z) || 1);
+            for (const i of indices) {
+                normal.setXYZ(i, ...norm3([normal.getX(i)+x*k, normal.getY(i)+y*k, normal.getZ(i)+z*k]));
+            }
+        }
+        return mesh;
+    };
+    const rest = build(0,0);
+    const closed = build(1,0), finger = build(0,1);
+    rest.morphAttributes.position = [closed.attributes.position, finger.attributes.position];
+    rest.morphAttributes.normal = [closed.attributes.normal, finger.attributes.normal];
+    rest.computeBoundingBox();
+    rest.computeBoundingSphere();
+    return rest;
 }
 
 function fittedGlove(vertical) {
@@ -615,7 +715,9 @@ export class FirstPersonRig {
     }
 
     setGrip(handGroup, key) {
-        handGroup.children[0].geometry = this.staticGeometries[key];
+        const mesh = handGroup.children[0];
+        mesh.geometry = this.staticGeometries[key];
+        if (mesh.geometry.morphAttributes.position) mesh.updateMorphTargets();
     }
 
     populateHand(handGroup, left = false, knife = false) {

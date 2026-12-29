@@ -1,4 +1,4 @@
-# Shot Rush 2.5.1
+# Shot Rush 2.5.2
 
 FPS tático de **Estagiario da Silva**. Jogue sozinho contra bots, treine na Foundry ou reúna a turma em uma rede local. Há nove mapas de mata-mata, duas arenas exclusivas de Duelo, dez armas à distância e uma faca.
 

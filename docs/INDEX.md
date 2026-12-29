@@ -1,10 +1,10 @@
-# Shot Rush 2.5.1
+# Shot Rush 2.5.2
 
 [Instalação](../INSTALACAO.md) · [Notas da versão](../RELEASE_NOTES.md) · [Roadmap](../ROADMAP.md) · [Changelog](../CHANGELOG.md)
 
 Os relatórios de versões antigas preservam sua numeração de origem. Use os guias abaixo para instalar, testar ou publicar o jogo.
 
-[Anatomia das mãos e acabamento das armas](releases/2.5.1.md) · [Empunhaduras, modelos, M4A1 e R-357](releases/2.5.0.md) · [Escudos no arsenal e no HUD](releases/2.4.1.md) · [Arsenal, luvas, inspeção e céu das arenas](releases/2.4.0.md) · [Anatomia 3P, arsenal ao vivo, regras de Duelo e locuções literais](releases/2.3.2.md) · [Locuções humanas de contagem e rodada](releases/2.3.1.md) · [Arsenal tático, configurações, Duelo e áudio CC0](releases/2.3.0.md) · [Mapas, avisos de rodada, câmera e áudio](releases/2.2.1.md) · [Duelo, salas, bases e arsenal](releases/2.2.0.md) · [Sequências de abates e áudio](releases/2.1.2.md) · [Loja, rampas, arenas e RPG-7](releases/2.1.1.md) · [Validação da entrada na arena e do combate](releases/2.1.0.md)
+[Pegada e animação da faca](releases/2.5.2.md) · [Anatomia das mãos e acabamento das armas](releases/2.5.1.md) · [Empunhaduras, modelos, M4A1 e R-357](releases/2.5.0.md) · [Escudos no arsenal e no HUD](releases/2.4.1.md) · [Arsenal, luvas, inspeção e céu das arenas](releases/2.4.0.md) · [Anatomia 3P, arsenal ao vivo, regras de Duelo e locuções literais](releases/2.3.2.md) · [Locuções humanas de contagem e rodada](releases/2.3.1.md) · [Arsenal tático, configurações, Duelo e áudio CC0](releases/2.3.0.md) · [Mapas, avisos de rodada, câmera e áudio](releases/2.2.1.md) · [Duelo, salas, bases e arsenal](releases/2.2.0.md) · [Sequências de abates e áudio](releases/2.1.2.md) · [Loja, rampas, arenas e RPG-7](releases/2.1.1.md) · [Validação da entrada na arena e do combate](releases/2.1.0.md)
 
 ## Guias
 
