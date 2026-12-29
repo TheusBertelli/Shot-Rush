@@ -20,7 +20,7 @@ const olderFinish = ['1i', '1h', '1g', '1f', '1e', '1c'].includes(reference);
 const BaselineViewModel = historical ? (await import('./baseline132/weapons/viewmodel.js')).ViewModel :
     earlyArms ? (await import('./baseline1c/weapons/viewmodel.js')).ViewModel :
     class extends ViewModel {
-        constructor() { super({ reference1g: reference === '1g', reference1i: olderFinish, reference1j: !comparingDetail }); }
+        constructor() { super({ referenceAim: true, reference1g: reference === '1g', reference1i: olderFinish, reference1j: !comparingDetail }); }
     };
 const BaselineBotVisuals = historical ? (await import('./baseline132/entities/bot-visuals.js')).BotVisuals :
     reference === '1c' ? (await import('./baseline1c/entities/bot-visuals.js')).BotVisuals :
@@ -101,6 +101,14 @@ for (const [i, item] of WEAPONS.entries()) {
 }
 weapon.value = '6';
 const inspect = new URLSearchParams(location.search).get('inspect');
+if (inspect === 'ak-ads') {
+    $('focus').checked = false;
+    $('perspective').value = 'first';
+    $('camera').value = 'player';
+    weapon.value = String(WEAPONS.findIndex(item => item.id === 'ak'));
+    action.value = 'ads';
+    $('intro').textContent = 'Compare o enquadramento da AK-47 à esquerda com a mira de ferro à direita. Pause durante o disparo para conferir o alinhamento da alça com a massa de mira.';
+}
 if (inspect === 'armory') {
     $('focus').checked = true;
     $('perspective').value = 'first';
@@ -133,9 +141,13 @@ if (inspect === 'face' || inspect === 'sniper') {
 function respawnTime() {
     return Number($('respawn').value) || 3;
 }
+const ADS_SHOT_TICK = 114;
 function state(t) {
+    const shotTime = mode === 'ads' ? ADS_SHOT_TICK * fixed : 0;
+    const firing = (mode === 'fire' || mode === 'ads') && t + 1e-8 >= shotTime;
+    const age = firing ? Math.max(0, t - shotTime) : Infinity;
     const loading = mode === 'reload' || mode === 'extreme' || (mode === 'cancel' && t < .57 * w.reload);
-    return { weapon: w, index, reloadTotal: loading ? w.reload : 0, drawLeft: mode === 'equip' ? Math.max(0, drawTime(w) - t) : 0, reloadLeft: loading ? Math.max(0, w.reload - t) : 0, attackAge: mode === 'fire' ? t : Infinity, attackVariant: 1, recoil: mode === 'fire' ? Math.exp(-15 * t) * .6 : 0 };
+    return { weapon: w, index, reloadTotal: loading ? w.reload : 0, drawLeft: mode === 'equip' ? Math.max(0, drawTime(w) - t) : 0, reloadLeft: loading ? Math.max(0, w.reload - t) : 0, attackAge: age, attackVariant: 1, recoil: Math.exp(-15 * age) * .6 };
 }
 function sample(t, dt) {
     const a = state(t), glow = $('local-glow').checked ? 'local' : 'off';
@@ -153,8 +165,12 @@ function sample(t, dt) {
         player.vx = 1.6 * Math.max(0, Math.min(1, (t - 1.72) / .16, (2.73 - t) / .18));
         player.height = 1.72 - .60 * low;
     }
-    for (const v of models)
-        v.update(dt, a, player, false, 0, 0, 0);
+    const aiming = mode === 'ads' && t >= .35 && t < 1.72;
+    const sightShot = mode === 'ads' && dt > 0 && Math.round(t / fixed) === ADS_SHOT_TICK;
+    for (const v of models) {
+        if (sightShot) v.shot(w);
+        v.update(dt, a, player, aiming, 0, 0, 0);
+    }
     for (const { actor, visuals } of worlds) {
         actor.arsenal = a;
         actor.vx = player.vx;
@@ -173,7 +189,7 @@ function sample(t, dt) {
         actor.fallZ = dead ? (from === 'front' ? 1 : from === 'rear' ? -1 : 0) : 0;
         actor.hp = dead ? 0 : mode === 'damage' && t > .4 ? 70 : 100;
         actor.respawn = dead ? Math.max(.001, actor.respawnSeconds - (t - .3)) : 0;
-        if (mode === 'fire' && t < .03)
+        if ((mode === 'fire' && t < .03) || sightShot)
             visuals.fire(actor);
         const preview = comparingDetail && visuals === worlds[1].visuals ? Number($('model-detail').value) : 0;
         visuals.tick(dt, null, glow, null, 0, preview);
@@ -212,6 +228,9 @@ function reset() {
         $('focus').disabled = w.id === 'laser';
         if ($('focus').disabled) $('focus').checked = true;
     }
+    const canCompareAim = w.id === 'ak';
+    action.querySelector('[value=ads]').disabled = !canCompareAim;
+    if (!canCompareAim && action.value === 'ads') action.value = 'idle';
     const reloadModes = ['reload', 'extreme', 'cancel'];
     if (w.kind === 'knife' && reloadModes.includes(action.value))
         action.value = 'fire';
@@ -379,7 +398,7 @@ function draw() {
     const solo = $('focus').checked, third = $('perspective').value === 'third', width = Math.max(320, Math.min(1400, $('stage').clientWidth)), height = Math.max(268, Math.round(width * (solo ? .5 : .39))), half = solo ? width : Math.floor(width / 2);
     const item = !third && $('camera').value === 'item';
     $('model-detail').disabled = !comparingDetail || !third;
-    $('reference').textContent = referenceLabel;
+    $('reference').textContent = mode === 'ads' && !third && comparingDetail ? 'AK-47 · postura genérica' : referenceLabel;
     if (renderer.domElement.width !== width || renderer.domElement.height !== height)
         renderer.setSize(width, height, false);
     const m = models[1].models[index], debug = $('debug').checked && !third && !item;
@@ -528,7 +547,7 @@ action.onchange = () => {
     if (action.value === 'death' || action.value === 'extreme') {
         $('perspective').value = 'third';
         $('camera').value = 'three';
-    } else if (action.value === 'cancel') {
+    } else if (action.value === 'cancel' || action.value === 'ads') {
         $('perspective').value = 'first';
         $('camera').value = 'player';
     }

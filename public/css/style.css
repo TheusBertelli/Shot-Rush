@@ -612,10 +612,8 @@ dd {
   color: #d5e46e;
   padding: 8px 0;
 }
-/* Hand off the center mark to the raised post. Releasing aim restores it immediately. */
-#crosshair.iron-sight {
+#crosshair.iron-sights-ready {
   opacity: 0;
-  transition: opacity 65ms ease-out 80ms;
 }
 #crosshair.focus i {
   opacity: .22;

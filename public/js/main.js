@@ -33,6 +33,7 @@ import { setupGamepad } from './ui/gamepad.js';
 import { Input, bindAction } from './entities/input.js';
 import { loadSettings, bindSettings, applyHUDSettings, particleLimit } from './ui/settings.js';
 import { renderRows } from './ui/hud/solo-scoreboard.js';
+import { paintIronSights } from './ui/hud/weapon-status-common.js';
 import { paintSoloHealth, paintSoloWeapon } from './ui/hud/solo-status.js';
 import { trainingFields, trainingHudText, readTraining, describeTraining } from './ui/menus/training-controls.js';
 const $ = id => document.getElementById(id);
@@ -1071,6 +1072,7 @@ function frame(now) {
         }
         viewmodel.setBloomMode(settings.bloom);
         viewmodel.update(Math.min(.25, elapsed), arsenal, player, aim, settings.reducedMotion ? 0 : dx, settings.reducedMotion ? 0 : dy, 0, settings.reducedMotion);
+        paintIronSights(alive && viewmodel.ironSightsReady);
         if (effects.localPellets.length || effects.localTraces.length)
             effects.flushLocalPellets(alive && arsenal.weapon.kind !== 'knife' ? viewmodel.muzzleWorld(renderer.camera, arsenal.index) : null, arsenal.weapon.id);
         effects.alignLocalRocket(alive && arsenal.weapon.kind === 'launcher' ? viewmodel.muzzleWorld(renderer.camera, arsenal.index) : null);

@@ -129,8 +129,102 @@ function glacier({ body: b, trim: t, part: p, insert: i }) {
     notches(i,.031,.046,-.052,3,.031,.052,.011);
 }
 
-// Common eye line for the rear notch and the very top of the front post.
-export const AK_SIGHT_HEIGHT = .109;
+// The crest of the post and the two shoulders of the rear leaf are coplanar.
+// These art-space coordinates are shared with the first-person camera.
+export const AK_SIGHT_HEIGHT = .123;
+
+function rearLeaf(b) {
+    const y = AK_SIGHT_HEIGHT;
+    const blue = 0x22272c;
+    // Tangent leaf and its low sliding collar. Keep the sight line above the
+    // entire slider so the world is visible through the notch.
+    b.shell([[-.166,.022,.093,.104],[-.191,.022,.089,.103],
+        [-.243,.026,.081,.096],[-.269,.019,.068,.090]], [graphite,blue,graphite]);
+    b.shell([[-.200,.030,.080,.095],[-.204,.032,.080,.097],
+        [-.225,.032,.080,.098]], [gunmetal,blue]);
+    // Recessed pin and rolled edge below the leaf.
+    b.back(-.166, [[-.015,.0995],[-.012,.101],[.012,.101],[.015,.0995],
+        [.012,.096],[-.012,.096]], ink, 0x434a50, .001, .18);
+    b.back(-.165, [[-.008,.0978],[.008,.0978],[.008,.099],[-.008,.099]], gunmetal, ink, .0006);
+    for (const side of [-1, 1]) {
+        const x = side * .019;
+        for (let j = 0; j < 3; j++) {
+            const v = .085 + .0027 * j;
+            ribFace(b, 1, ink, [x-.007,v,-.1997], [x+.007,v,-.1997],
+                [x+.007,v+.0013,-.1997], [x-.007,v+.0013,-.1997]);
+        }
+    }
+    // Sweep the concave U as two continuous strips. Each station contains
+    // the upper contour, then the foot of the leaf. Chamfer only the lip.
+    const half = [
+        [0,-.013,0,-.020], [.0039,-.0124,.004,-.020],
+        [.0065,-.0105,.0065,-.020], [.0076,-.0084,.008,-.020],
+        [.0076,0,.011,-.020], [.029,0,.020,-.020],
+        [.036,-.004,.027,-.014], [.037,-.006,.036,-.011]
+    ];
+    const colors = [0x292e33, 0x5a6066, graphite, ink, blue];
+    for (const side of [-1, 1]) {
+        const rows = half.map(([x, top, u, bottom], k) => {
+            const bevel = k > 1 && k < 5 ? .001 : 0;
+            return [[side*u, y+bottom, -.161], [side*(x+bevel), y+top-.0012, -.161],
+                [side*x, y+top, -.1626], [side*x, y+top-.0005, -.174],
+                [side*u, y+bottom, -.174]];
+        });
+        for (let i = 1; i < rows.length; i++) {
+            const a = rows[i-1], c = rows[i];
+            for (let j = 0; j < a.length; j++) {
+                const k = (j+1) % a.length;
+                ribFace(b, side, colors[j], a[j], c[j], c[k], a[k]);
+            }
+        }
+        // A pair of thin, unlit index cuts catch the light on the steel face.
+        const x = side * .020;
+        b.back(-.161, [[x-.006,y-.004],[x+.006,y-.004],
+            [x+.006,y-.0055],[x-.006,y-.0055]], 0x787e7b, gunmetal, .00035, .10);
+        const cap = rows.at(-1);
+        b.tint.set(blue);
+        for (let i = 2; i < cap.length; i++)
+            b.triangle(cap[0], cap[side > 0 ? i : i-1], cap[side > 0 ? i-1 : i]);
+    }
+}
+
+function frontPost(b) {
+    const y = AK_SIGHT_HEIGHT;
+    const blueSteel = 0x1f2428;
+    // Taper the base, then leave a narrow, square tip on the aim ray.
+    b.drop([[y,.0036,-.649,-.657],[y-.017,.004,-.649,-.657],
+        [y-.021,.0065,-.646,-.660],[.089,.007,-.646,-.660]], [ink,blueSteel,graphite]);
+    b.back(-.649, [[-.0025,y-.004],[.0025,y-.004],[.0025,y-.001],[-.0025,y-.001]],
+        0xbcb8a1, gunmetal, .0004, .1);
+    // Outer radius, inner radius and height of each station in the open hood.
+    const ears = [[.016,.008,.085],[.025,.017,.097],[.030,.022,.113],
+        [.030,.023,.127],[.026,.019,.138],[.019,.013,.145],[.016,.013,.146]];
+    for (const side of [-1, 1]) {
+        const rings = ears.map(([outer, inner, height]) => {
+            const loop = [[outer-.0015,-.644],[outer,-.646],[outer,-.659],
+                [inner,-.659],[inner,-.646],[inner+.001,-.644]];
+            if (side > 0) loop.reverse();
+            return loop.map(([x,z]) => [x*side,height,z]);
+        });
+        b.loft(0x1a1e22, rings);
+    }
+}
+
+// Three shallow stampings follow the curved cover. End the bands below the
+// shoulders, leaving the center line clear of any accessory rail.
+function coverRibs(b, dome) {
+    for (const z of [-.015, -.082, -.149]) {
+        const rows = [[.006,0], [.002,.0023], [-.003,.0023], [-.007,0]];
+        const tones = [0x434954,0x2f3640,graphite];
+        const bands = rows.map(([offset, lift]) => dome.slice(3,11).map(([u,v]) =>
+            [u*(.037+lift), .056+v*(.022+lift), z+offset]));
+        for (let i = 1; i < bands.length; i++) {
+            const a = bands[i-1], c = bands[i];
+            for (let j = 1; j < a.length; j++)
+                ribFace(b, 1, tones[i-1], a[j-1], c[j-1], c[j], a[j]);
+        }
+    }
+}
 
 function redwood({ body: b, trim: t, part: p, insert: i }) {
     // All coordinates are art space. The hand, magazine and action anchors
@@ -142,20 +236,9 @@ function redwood({ body: b, trim: t, part: p, insert: i }) {
     const comb = [[-.75, -1], [.75, -1], [1, -.5], [1, .30], [.79, .76],
         [.36, 1], [-.36, 1], [-.79, .76], [-1, .30], [-1, -.5]];
     t.shell([[.291,.030,-.122,-.010],[.282,.034,-.122,-.008],
-        [.266,.035,-.114,-.006],[.162,.035,-.062,.014],[.139,.033,-.049,.017],
+        [.162,.035,-.062,.014],[.139,.033,-.049,.017],
         [.125,.029,-.040,.013],[.079,.028,-.024,.022],[.046,.032,-.023,.038]],
-        [rubber, walnut, [grain, walnut], grain, grain, grain, grain], comb);
-    // Taper the retaining plate down the comb. It fills the lower center of the ADS view.
-    t.shell([[.118, .006, .010, .0155], [.111, .010, .009, .0175],
-        [.052, .011, .025, .039]], [edge, blued]);
-    const pin = Array.from({ length: 8 }, (_, j) => {
-        const angle = j * Math.PI / 4;
-        const z = .101 + .0058 * Math.cos(angle);
-        return [.0058 * Math.sin(angle), .0175 + (.111 - z) * .0215 / .059, z];
-    });
-    t.inlay(pin, 1, .0012, gunmetal, steel, .19);
-    t.inlay([[-.004, .0222, .1015], [.004, .0222, .1015],
-        [.004, .0226, .1005], [-.004, .0226, .1005]], 1, .0003, ink, graphite, .05);
+        [rubber, [grain, walnut], grain, grain, grain, grain], comb);
     t.shell([[.064,.032,-.024,.032],[.047,.037,-.027,.042]],[blued]);
     t.drop([[-.021,.026,.032,-.029],[-.056,.029,.040,-.023],
         [-.124,.028,.066,.002],[-.147,.030,.078,.009],[-.155,.027,.073,.014]],
@@ -165,8 +248,9 @@ function redwood({ body: b, trim: t, part: p, insert: i }) {
     // Rounded cover, uninterrupted flat sides, recessed relief and rivets.
     b.shell([[.055,.032,-.025,.046],[.041,.038,-.03,.053],
         [-.245,.038,-.03,.053],[-.268,.035,-.03,.052]], [blued,[graphite,edge],blued]);
-    b.shell([[.052,.029,.028,.052],[.027,.037,.034,.078],
+    b.shell([[.052,.029,.028,.054],[.027,.037,.034,.078],
         [-.196,.037,.034,.078],[-.231,.032,.034,.071]],[graphite,[blued,gunmetal],blued],dome);
+    coverRibs(b, dome);
     b.shell([[.058, .010, .049, .061], [.055, .013, .047, .063],
         [.033, .013, .045, .063]], [gunmetal, blued]);
     for (const y of [.053, .0565]) {
@@ -177,76 +261,53 @@ function redwood({ body: b, trim: t, part: p, insert: i }) {
         0x1b2026,edge,.0018,.10);
     b.inlay([[.038,.028,.026],[.038,.034,.011],[.038,.011,-.123],
         [.038,.002,-.119],[.038,.013,.017]],0,.004,gunmetal,ink,.04);
-    for (const z of [.032,.012,-.106,-.240]) {
+    for (const z of [.012, -.240]) {
         const y = z < -.20 ? .006 : -.011;
-        b.sides(.038,[[z+.004,y],[z+.002,y+.004],[z-.002,y+.004],
-            [z-.004,y],[z-.002,y-.004],[z+.002,y-.004]],blued,edge,.0022,.18);
+        for (const side of [-1, 1]) {
+            const x = side * .0383;
+            ribFace(b, side, gunmetal, [x,y,z+.004], [x,y+.004,z], [x,y,z-.004], [x,y-.004,z]);
+        }
     }
     p.shell([[-.071,.009,.027,.041,.039],[-.085,.017,.026,.043,.054],
         [-.106,.015,.026,.043,.058],[-.121,.009,.029,.042,.052]], [blued,gunmetal,blued]);
     b.shell([[-.213,.032,.028,.077],[-.241,.035,.031,.087],
         [-.281,.029,.027,.076]], [gunmetal,blued]);
-    b.block(blued,0,.087,-.229,.042,.008,.057);
-    const sight = AK_SIGHT_HEIGHT;
-    // The notch has daylight on both sides of the post at the player camera.
-    for (const side of [-1, 1]) {
-        const x = side * .0205;
-        const leaf = [[-1, -1], [1, -1], [1, .35], [.62, 1], [-1, 1]];
-        if (side < 0) {
-            for (const point of leaf) point[0] *= -1;
-            leaf.reverse();
-        }
-        b.shell([[-.197, .011, .086, sight - .001, x],
-            [-.199, .0115, .086, sight, x], [-.214, .0115, .086, sight - .002, x]],
-            [edge, blued], leaf);
-        b.back(-.197, [[x - .006, .101], [x + .006, .101], [x + .006, .103],
-            [x - .006, .103]], glint, gunmetal, .0007, .08);
-    }
-    b.top(.091,[[-.007,-.212],[.007,-.212],[.006,-.249],[-.006,-.249]],graphite,steel,.001);
+    rearLeaf(b);
 
     // Two separate wood shells with a dark shadow line between them.
     t.shell([[-.261,.036,-.026,.027],[-.276,.042,-.030,.031],
         [-.293,.045,-.039,.032],[-.328,.047,-.036,.032],[-.434,.043,-.025,.032],
         [-.448,.041,-.020,.032],[-.462,.037,-.014,.031]],
         [blued,[walnut,grain],[grain,copper],[grain,copper],walnut,blued]);
-    b.drum(.042,[[-.262,.021],[-.461,.021]],[ink]);
+    b.block(ink, 0, .042, -.361, .039, .026, .198);
     t.shell([[-.275,.031,.036,.073],[-.289,.034,.036,.079],
         [-.417,.034,.036,.079],[-.433,.03,.036,.075]],
         [blued,[grain,copper],blued],dome);
     for (let j = 0; j < 3; j++) {
         const z = -.31 - .038*j;
-        t.sides(.033,[[z,.038],[z-.003,.045],[z-.024,.045],[z-.027,.038]],ink,walnut,.0015);
+        for (const side of [-1, 1]) {
+            const x = side * .034;
+            ribFace(t, side, ink, [x,.038,z], [x,.045,z-.003], [x,.045,z-.024], [x,.038,z-.027]);
+        }
     }
-    b.drum(.045,[[-.438,.014],[-.536,.014],[-.548,.012],[-.646,.012],
-        [-.668,.015],[-.689,.015],[-.692,.012],[-.700,.012]],
-        [blued,edge,blued,graphite,blued,edge,graphite]);
-    b.back(-.700, Array.from({length: 10}, (_, j) => {
-        const a = j * Math.PI / 5;
-        return [.009*Math.cos(a), .045 + .008*Math.sin(a)];
-    }), ink, blued, -.0005, .04);
-    b.drum(.072,[[-.429,.016],[-.449,.017],[-.453,.014],[-.536,.014]],
+    const tubeSection = Array.from({ length: 8 }, (_, k) => {
+        const angle = (k + .5) * Math.PI / 4;
+        return [Math.cos(angle), Math.sin(angle)];
+    });
+    const tube = (height, rows, colors) =>
+        b.shell(rows.map(([z, r]) => [z, r, height-r, height+r]), colors, tubeSection);
+    tube(.045,[[-.438,.014],[-.536,.014],[-.548,.012],[-.646,.012],
+        [-.668,.015],[-.694,.015],[-.700,.012]],
+        [blued,edge,blued,graphite,blued,edge]);
+    b.back(-.700, tubeSection.map(([x,y]) => [.009*x,.045+.008*y]), ink, blued, -.0005, .04);
+    tube(.072,[[-.429,.016],[-.449,.017],[-.453,.014],[-.536,.014]],
         [graphite,edge,blued]);
     b.shell([[-.52,.016,.031,.084],[-.54,.016,.031,.084],[-.570,.014,.031,.056]],
         [blued,graphite]);
     b.block(blued,0,.023,-.551,.009,.008,.209);
     b.shell([[-.631,.013,.03,.059],[-.647,.018,.029,.091],[-.665,.014,.03,.09]],
         [graphite,blued]);
-    b.shell([[-.648, .005, .087, .095], [-.658, .005, .087, .095]], [gunmetal]);
-    b.block(ink, 0, (sight + .093) / 2, -.653, .007, sight - .093, .008);
-    b.back(-.649, [[-.0026, sight - .004], [.0026, sight - .004],
-        [.0026, sight - .001], [-.0026, sight - .001]], pearl, steel, .0005, .09);
-    // Bend the two protective ears around the post. Keep the opening unobstructed.
-    for (const side of [-1, 1]) {
-        const outer = [[.012, .080], [.019, .089], [.023, .106], [.021, .118], [.015, .125]];
-        const inner = [[.009, .086], [.013, .092], [.017, .106], [.016, .116], [.011, .124]];
-        const rings = outer.map(([x, y], k) => {
-            const [u, v] = inner[k];
-            const corners = [[side*x, y, -.644], [side*x, y, -.660],
-                [side*u, v, -.660], [side*u, v, -.644]];
-            return side < 0 ? corners : corners.reverse();
-        });
-        b.loft(blued, rings);
-    }
+    frontPost(b);
 
     // Pressed ribs follow the curve on both sides of the magazine.
     const rows = [[.018,.029,.049,-.051],[-.042,.030,.040,-.051],
@@ -256,7 +317,7 @@ function redwood({ body: b, trim: t, part: p, insert: i }) {
     const begin = i.positions.length;
     i.drop(rows, [graphite,[blued,gunmetal],blued,[blued,gunmetal],blued,edge,graphite]);
     for (const s of [-1,1]) {
-        for (const u of [.25, .50, .75]) {
+        for (const u of [.32, .68]) {
             const rings = rows.slice(1,6).map(([y,w,z0,z1]) => {
                 const z = z0+(z1-z0)*u;
                 return [[0,.005],[.0025,.0028],[.0025,-.0028],[0,-.005]]

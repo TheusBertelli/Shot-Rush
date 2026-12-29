@@ -40,6 +40,7 @@ import { text } from '../ui/dom-elements.js';
 import { configFields, config, readConfig } from './lobby/room-config.js';
 import { renderList } from './lobby/room-list.js';
 import { rankPlayers, tableRows } from '../ui/hud/lan-scoreboard.js';
+import { paintIronSights } from '../ui/hud/weapon-status-common.js';
 import { paintLanStatus } from '../ui/hud/lan-status.js';
 const $ = id => document.getElementById(id), show = (id, on) => $(id).hidden = !on;
 const fireFeedback = new FireFeedback();
@@ -1060,6 +1061,7 @@ function frame(now) {
         effects.flushRemoteTraces(visuals);
         viewmodel.setBloomMode(settings.bloom);
         viewmodel.update(Math.min(.25, elapsed), arsenal, cameraPlayer, aim, settings.reducedMotion ? 0 : dx, settings.reducedMotion ? 0 : dy, 0, settings.reducedMotion);
+        paintIronSights(alive && viewmodel.ironSightsReady);
         if (effects.localPellets.length || effects.localTraces.length)
             effects.flushLocalPellets(control && arsenal.weapon.kind !== 'knife' ? viewmodel.muzzleWorld(renderer.camera, arsenal.index) : null, arsenal.weapon.id);
         effects.alignLocalRocket(alive && control && arsenal.weapon.kind === 'launcher' ? viewmodel.muzzleWorld(renderer.camera, arsenal.index) : null);

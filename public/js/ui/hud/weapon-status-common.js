@@ -7,7 +7,12 @@ export function paintWeaponAim(w, aim, scoped, crosshairVisible) {
     const reticle = $('crosshair');
     reticle.hidden = !crosshairVisible;
     reticle.classList.toggle('focus', aim && !scoped && w.kind !== 'knife');
-    reticle.classList.toggle('iron-sight', aim && !scoped && w.id === 'ak');
+}
+
+// The status panel refreshes less often than the foreground model. Switch
+// to the iron sights only while the post is aligned with the aim ray.
+export function paintIronSights(active) {
+    $('crosshair').classList.toggle('iron-sights-ready', active);
 }
 
 export function paintWeaponAmmo(w, slot) {

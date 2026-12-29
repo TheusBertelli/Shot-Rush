@@ -127,15 +127,28 @@ function redwood({ body: b, insert: i, action: a, lower }, spec, pivot) {
     b.shell([[.055,.031,-.028,.039],[.026,.041,-.031,.077],
         [-.224,.041,-.031,.077],[-.265,.034,-.029,.066]], [graphite,[blued,slate],graphite]);
     b.paint(.041,[[.015,.037],[-.219,.037],[-.218,.025],[.014,.026]],ink);
-    b.block(graphite,0,.081,-.233,.046,.026,.065);
+    // Low tangent leaf with an open central notch, visible in profile.
+    b.block(blued,0,.089,-.216,.050,.032,.106);
+    for (const side of [-1, 1])
+        b.block(graphite,side*.021,.112,-.169,.026,.022,.016);
     b.shell([[-.257,.038,-.027,.070],[-.292,.047,-.042,.077],
         [-.433,.047,-.026,.076],[-.459,.034,-.016,.052]],
         [walnut,[grain,copper],graphite]);
     b.paint(.047,[[-.295,.032],[-.428,.032],[-.428,.019],[-.295,.019]],blued);
     b.band(.04,[[-.45,.014],[-.67,.014],[spec.tip[2],.016]],[blued,graphite]);
-    b.band(.069,[[-.419,.015],[-.535,.015],[-.569,.006]],[graphite,blued]);
+    b.block(blued,0,.069,-.487,.028,.029,.136);
     b.block(blued,0,.051,-.536,.029,.048,.021);
-    b.block(graphite,0,.070,-.644,.027,.076,.026);
+    b.block(graphite,0,.063,-.644,.027,.062,.026);
+    b.block(ink,0,.106,-.644,.009,.034,.013);
+    for (const side of [-1, 1]) {
+        const ear = [[-.94,-1],[-.44,-1],[1,.15],[.12,1],[-.19,.90]];
+        if (side < 0) {
+            for (const point of ear) point[0] *= -1;
+            ear.reverse();
+        }
+        b.shell([[-.636,.012,.086,.143,side*.019],[-.653,.012,.086,.143,side*.019]],
+            [blued], ear);
+    }
     i.drop([[-.026,.033,-.102,-.201],[-.093,.033,-.117,-.21],[-.148,.033,-.138,-.229],
         [-.2,.033,-.17,-.254],[-.248,.033,-.217,-.285],[-.261,.034,-.227,-.294]],
         [graphite,blued,[blued,gunmetal],blued,graphite]);
